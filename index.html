@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261203t">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261203u">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -137,8 +137,23 @@ a{color:inherit}
 .night.striking i{animation:strike .9s linear both}
 @keyframes strike{0%{opacity:1}14%{opacity:.5}20%{opacity:1}34%{opacity:.62}42%{opacity:.95}52%{opacity:.8}100%{opacity:1}}
 
-/* static hero: the five gates, identical strings to the JS */
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce){
+/* phones and tablets run the same walk-through, laid out for a narrow screen */
+@media (max-width: 720px){
+  .stage{height:100vh;height:100dvh}
+  .band{left:22px;right:22px;bottom:104px}
+  .band h1,.band h2{font-size:clamp(2.1rem,9.2vw,2.6rem);max-width:none}
+  .band .sub{font-size:1rem;margin-top:16px}
+  .band .ctas{gap:10px;margin-top:22px}
+  .hud{top:92px;left:22px;padding:8px 12px;font-size:.66rem}
+  .cue{right:22px;bottom:30px}
+  .intro .copy .big{font-size:clamp(2.6rem,12vw,3.4rem)}
+  .intro .copy .kick{margin-bottom:18px}
+}
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 560px){
+  .band{bottom:28px}.band .sub{display:none}.hud{display:none}
+}
+/* static hero: only when motion is turned off, identical string to the JS */
+@media (prefers-reduced-motion: reduce){
   .hero{height:auto}
   .stage{position:relative;height:100svh;min-height:600px}
   .stage video,.hud,.cue,.band,.intro,.night{display:none}
@@ -895,12 +910,8 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     if (ring.isConnected) ring.replaceWith(makeChevron());
   }
 
-  /* five gates, decided live; strings identical to the CSS */
+  /* the gate, decided live; string identical to the CSS */
   const GATES = [
-    '(max-width: 720px)',
-    '(orientation: portrait) and (max-width: 1024px)',
-    '(orientation: portrait) and (pointer: coarse)',
-    '(orientation: landscape) and (pointer: coarse) and (max-height: 560px)',
     '(prefers-reduced-motion: reduce)'
   ];
   const MQLS = GATES.map(q => matchMedia(q));
@@ -1018,6 +1029,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 
   /* ---------- dark intro: the pointer is a small light, click or scroll switches it on ---------- */
   const intro = $('.intro');
+  if (matchMedia('(pointer: coarse)').matches) { const h = $('.intro .hint'); h.lastChild.textContent = 'Tap or swipe'; }
   let introOn = false, introUsed = false, beamRaf = null, strikeTimer = null;
   const beam = { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, init: false };
   function beamTick(now) {
@@ -1395,6 +1407,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   drawEmblems();
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261203q"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261203r"></script>
 </body>
 </html>

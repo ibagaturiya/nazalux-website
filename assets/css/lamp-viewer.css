@@ -566,3 +566,12 @@
           mask-composite: intersect;
 }
 .lv-is-day .lamp-viewer .lv-nav .lv-arrow { color: #15120d; border-color: rgba(21, 18, 13, .35); }
+
+/* phones: day / night switch in the lamp window's top left corner (the party dot is top right) */
+.lamp-viewer .lv-stage-night { position: absolute; top: 10px; left: 10px; z-index: 4; min-height: 36px !important; padding: 0 .75rem; font-size: .62rem; background: rgba(12, 10, 7, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.lamp-viewer .lv-stage-night .lv-switch-text { min-width: 3.2em; }
+.lv-is-day .lamp-viewer .lv-stage-night { background: rgba(236, 232, 224, .7); color: #15120d; border-color: rgba(21, 18, 13, .3); }
+@media (max-width: 719px) { .lamp-viewer .lv-hint { top: auto; bottom: 10px; } }
+/* daylight: counter and drag hint readable on the grey */
+.lv-is-day .lamp-viewer .lv-nav .lv-counter { color: #15120d; background: rgba(236, 232, 224, .55); }
+.lv-is-day .lamp-viewer .lv-hint { color: #4a443a; }

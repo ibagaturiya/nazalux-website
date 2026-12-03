@@ -426,6 +426,15 @@ class LampViewer {
 
     this.filtersEl = filters;
     r.append(this.stage, this.info, this.filtersEl, this.calloutsEl, this.bar);
+
+    // phones: the day / night switch sits in the lamp window, not at the end of the picker
+    const phoneMQ = matchMedia('(max-width: 719px)');
+    const placeNight = () => {
+      if (phoneMQ.matches) { this.nightBtn.classList.add('lv-stage-night'); this.stage.append(this.nightBtn); g1.hidden = true; }
+      else { this.nightBtn.classList.remove('lv-stage-night'); g1.append(this.nightBtn); g1.hidden = false; }
+    };
+    placeNight();
+    phoneMQ.addEventListener('change', placeNight);
   }
 
   makeSwitch(label, onText, offText) {
@@ -1198,7 +1207,7 @@ class LampViewer {
     const deep = X * sy + Z * cy;                                     // away from the viewer
     const upDown = deep * Math.sin(elev) + H * Math.cos(elev);         // top to bottom on screen
     // share of the window the lamp may use: the clear part of the fade mask ends at about 58 %
-    const kx = this.w < 720 ? 0.74 : 0.5, ky = this.w < 720 ? 0.56 : 0.43;
+    const kx = this.w < 720 ? 0.66 : 0.5, ky = this.w < 720 ? 0.52 : 0.43;
     const dx = across / (2 * kx * Math.tan(hf));
     const dy = upDown / (2 * ky * Math.tan(vf));
     // the near end of a lamp turned toward the viewer looks bigger: step back by part of its depth
