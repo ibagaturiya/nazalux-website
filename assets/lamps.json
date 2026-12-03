@@ -26,7 +26,12 @@
    },
    "up": null,
    "ringDiameterMm": 900,
-   "displayName": "ORA · Ø 900 · 34 × 34 mm"
+   "displayName": "ORA · Ø 900 · 34 × 34 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "link-u5175",
@@ -52,7 +57,13 @@
     "lm": 3600
    },
    "up": null,
-   "displayName": "LINK · 51.2 × 75 mm"
+   "displayName": "LINK · 51.2 × 75 mm",
+   "cctOptions": [
+    2700,
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-h5076-drl",
@@ -74,7 +85,11 @@
    "down": {
     "beamDeg": 60,
     "cct": 3000,
-    "lm": 3750
+    "lm": 3750,
+    "beamOptions": [
+     "60°",
+     "75°"
+    ]
    },
    "up": {
     "beamDeg": 110,
@@ -82,7 +97,12 @@
     "lm": 1550
    },
    "variant": "double-row lens, up and down",
-   "displayName": "LUZX · 50 × 76 mm · double-row lens, up and down"
+   "displayName": "LUZX · 50 × 76 mm · double-row lens, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-h5076-srl",
@@ -112,7 +132,12 @@
     "lm": 1550
    },
    "variant": "single-row lens, up and down",
-   "displayName": "LUZX · 50 × 76 mm · single-row lens, up and down"
+   "displayName": "LUZX · 50 × 76 mm · single-row lens, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-h5076-pm",
@@ -142,7 +167,12 @@
     "lm": 1440
    },
    "variant": "prismatic lens, up and down",
-   "displayName": "LUZX · 50 × 76 mm · prismatic lens, up and down"
+   "displayName": "LUZX · 50 × 76 mm · prismatic lens, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-h5076-pc",
@@ -172,7 +202,12 @@
     "lm": 1500
    },
    "variant": "diffuser, up and down",
-   "displayName": "LUZX · 50 × 76 mm · diffuser, up and down"
+   "displayName": "LUZX · 50 × 76 mm · diffuser, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-u5076-drl",
@@ -194,11 +229,20 @@
    "down": {
     "beamDeg": 60,
     "cct": 3000,
-    "lm": 3750
+    "lm": 3750,
+    "beamOptions": [
+     "60°",
+     "75°"
+    ]
    },
    "up": null,
    "variant": "double-row lens",
-   "displayName": "LUZX · 50 × 76 mm · double-row lens"
+   "displayName": "LUZX · 50 × 76 mm · double-row lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-u5076-srl",
@@ -224,7 +268,12 @@
    },
    "up": null,
    "variant": "single-row lens",
-   "displayName": "LUZX · 50 × 76 mm · single-row lens"
+   "displayName": "LUZX · 50 × 76 mm · single-row lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-u5076-pm",
@@ -250,7 +299,12 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "LUZX · 50 × 76 mm · prismatic lens"
+   "displayName": "LUZX · 50 × 76 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luzx-u5076-pc",
@@ -276,7 +330,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "LUZX · 50 × 76 mm · diffuser"
+   "displayName": "LUZX · 50 × 76 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "firefly-h2280",
@@ -306,7 +365,13 @@
     "lm": 1320
    },
    "variant": "TIR lens, up and down",
-   "displayName": "FIREFLY · 22 × 80 mm · TIR lens, up and down"
+   "displayName": "FIREFLY · 22 × 80 mm · TIR lens, up and down",
+   "cctOptions": [
+    2700,
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "firefly-u2280",
@@ -332,7 +397,13 @@
    },
    "up": null,
    "variant": "TIR lens",
-   "displayName": "FIREFLY · 22 × 80 mm · TIR lens"
+   "displayName": "FIREFLY · 22 × 80 mm · TIR lens",
+   "cctOptions": [
+    2700,
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "cloud-u1545",
@@ -350,7 +421,7 @@
    ],
    "finish": "Textured Black",
    "finishHex": "#1b1a18",
-   "diffuser": "silicone diffuser",
+   "diffuser": "diffuser",
    "down": {
     "beamDeg": 120,
     "cct": 3000,
@@ -359,7 +430,13 @@
    },
    "up": null,
    "minBendDiaMm": 450,
-   "displayName": "CLOUD · free form · 15 × 45 mm"
+   "displayName": "CLOUD · free form · 15 × 45 mm",
+   "cctOptions": [
+    2700,
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "ola-ola20",
@@ -388,7 +465,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 20 × 20 mm"
+   "displayName": "OLA · Ø 450 · 20 × 20 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola30",
@@ -417,7 +499,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 30 × 30 mm"
+   "displayName": "OLA · Ø 450 · 30 × 30 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola-h3035",
@@ -447,7 +534,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 30 × 35 mm"
+   "displayName": "OLA · Ø 450 · 30 × 35 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola50",
@@ -477,7 +569,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 50 × 75 mm"
+   "displayName": "OLA · Ø 450 · 50 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola75",
@@ -503,7 +600,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 75 × 75 mm"
+   "displayName": "OLA · Ø 450 · 75 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola100",
@@ -533,7 +635,12 @@
    },
    "up": null,
    "ringDiameterMm": 450,
-   "displayName": "OLA · Ø 450 · 100 × 75 mm"
+   "displayName": "OLA · Ø 450 · 100 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola20fy",
@@ -566,7 +673,12 @@
     450,
     450
    ],
-   "displayName": "OLA · square 450 · 20 × 20 mm"
+   "displayName": "OLA · square 450 · 20 × 20 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola30fy",
@@ -599,7 +711,12 @@
     450,
     450
    ],
-   "displayName": "OLA · square 450 · 30 × 30 mm"
+   "displayName": "OLA · square 450 · 30 × 30 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola50fy",
@@ -633,7 +750,12 @@
     450,
     450
    ],
-   "displayName": "OLA · square 450 · 50 × 75 mm"
+   "displayName": "OLA · square 450 · 50 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola50cfy",
@@ -666,7 +788,12 @@
     1000,
     450
    ],
-   "displayName": "OLA · rectangle 1000 × 450 · 50 × 75 mm"
+   "displayName": "OLA · rectangle 1000 × 450 · 50 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola50pd",
@@ -699,7 +826,12 @@
     1000,
     450
    ],
-   "displayName": "OLA · track 1000 × 450 · 50 × 75 mm"
+   "displayName": "OLA · track 1000 × 450 · 50 × 75 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "ola-ola50s",
@@ -713,10 +845,7 @@
    "wMm": 50,
    "hMm": 75,
    "sizes": [
-    "L1000xW450xH75",
-    "L1000xW600xH75",
-    "L1200xW450xH75",
-    "L1200xW600xH75"
+    "Ø600 / 900 / 1000 corner to corner"
    ],
    "finish": "Textured Black",
    "finishHex": "#1b1a18",
@@ -729,16 +858,22 @@
    "up": null,
    "outlineMm": [
     1000,
-    450
+    866
    ],
-   "displayName": "OLA · hexagon 1000 × 450 · 50 × 75 mm"
+   "displayName": "OLA · hexagon Ø 1000 · 50 × 75 mm",
+   "hexDiaMm": 1000,
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5168-pm",
    "series": "ZOLI",
    "model": "U5168-PM",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1208,
@@ -758,14 +893,19 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "ZOLI · 51 × 67 mm · prismatic lens"
+   "displayName": "ZOLI · 51 × 67 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5168-pc",
    "series": "ZOLI",
    "model": "U5168-PC",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1208,
@@ -785,14 +925,19 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "ZOLI · 51 × 67 mm · diffuser"
+   "displayName": "ZOLI · 51 × 67 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5165-pm",
    "series": "ZOLI",
    "model": "U5165-PM",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1208,
@@ -812,14 +957,19 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "ZOLI · 51 × 65 mm · prismatic lens"
+   "displayName": "ZOLI · 51 × 65 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5165-pc",
    "series": "ZOLI",
    "model": "U5165-PC",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1208,
@@ -839,7 +989,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "ZOLI · 51 × 65 mm · diffuser"
+   "displayName": "ZOLI · 51 × 65 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5141-pm",
@@ -866,7 +1021,12 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "ZOLI · 51 × 41 mm · prismatic lens"
+   "displayName": "ZOLI · 51 × 41 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u5141-pc",
@@ -893,7 +1053,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "ZOLI · 51 × 41 mm · diffuser"
+   "displayName": "ZOLI · 51 × 41 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u6741-pm",
@@ -920,7 +1085,12 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "ZOLI · 67 × 41 mm · prismatic lens"
+   "displayName": "ZOLI · 67 × 41 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u6741-pc",
@@ -947,7 +1117,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "ZOLI · 67 × 41 mm · diffuser"
+   "displayName": "ZOLI · 67 × 41 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "zoli-u3536",
@@ -975,7 +1150,34 @@
     "lm": 2670
    },
    "up": null,
-   "displayName": "ZOLI · 35 × 37 mm"
+   "displayName": "ZOLI · 35 × 37 mm",
+   "cctOptions": [
+    2700,
+    3000,
+    3500,
+    4000,
+    5000,
+    6000,
+    6500
+   ],
+   "cctTunable": "2700–6500 K",
+   "beamByCover": {
+    "crystal louver": [
+     "24°",
+     "38°"
+    ],
+    "cone louver": [
+     "24°",
+     "38°"
+    ],
+    "TIR lens": [
+     "50×50°",
+     "35×75°",
+     "50° square",
+     "diamond 50°"
+    ],
+    "wall washer": "asym"
+   }
   },
   {
    "id": "zoli-u4633",
@@ -1001,7 +1203,29 @@
     "lm": 2660
    },
    "up": null,
-   "displayName": "ZOLI · 46 × 33 mm"
+   "displayName": "ZOLI · 46 × 33 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null,
+   "beamByCover": {
+    "crystal louver": [
+     "24°",
+     "38°"
+    ],
+    "cone louver": [
+     "24°",
+     "38°"
+    ],
+    "TIR lens": [
+     "50×50°",
+     "35×75°",
+     "50° square",
+     "diamond 50°"
+    ],
+    "wall washer": "asym"
+   }
   },
   {
    "id": "slim-slim-cl",
@@ -1024,11 +1248,20 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2234
+    "lm": 2234,
+    "beamOptions": [
+     "24°",
+     "38°"
+    ]
    },
    "up": null,
    "variant": "crystal louver",
-   "displayName": "SLIM · 35 × 72 mm · crystal louver"
+   "displayName": "SLIM · 35 × 72 mm · crystal louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-sc",
@@ -1055,7 +1288,12 @@
    },
    "up": null,
    "variant": "silicone lens",
-   "displayName": "SLIM · 35 × 72 mm · silicone lens"
+   "displayName": "SLIM · 35 × 72 mm · silicone lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-pc",
@@ -1082,7 +1320,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "SLIM · 35 × 72 mm · diffuser"
+   "displayName": "SLIM · 35 × 72 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-llt",
@@ -1104,11 +1347,21 @@
    "down": {
     "beamDeg": 75,
     "cct": 3000,
-    "lm": 2190
+    "lm": 2190,
+    "beamOptions": [
+     "35×75°",
+     "50×50°",
+     "diamond 50°"
+    ]
    },
    "up": null,
    "variant": "TIR lens",
-   "displayName": "SLIM · 35 × 72 mm · TIR lens"
+   "displayName": "SLIM · 35 × 72 mm · TIR lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-cn",
@@ -1131,11 +1384,20 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2020
+    "lm": 2200,
+    "beamOptions": [
+     "24°",
+     "38°"
+    ]
    },
    "up": null,
    "variant": "cone louver",
-   "displayName": "SLIM · 35 × 72 mm · cone louver"
+   "displayName": "SLIM · 35 × 72 mm · cone louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-lt",
@@ -1158,11 +1420,23 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "24°",
+     "38°",
+     "50°",
+     "35×75°",
+     "50×50°"
+    ]
    },
    "up": null,
    "variant": "nickel louver lens",
-   "displayName": "SLIM · 35 × 72 mm · nickel louver lens"
+   "displayName": "SLIM · 35 × 72 mm · nickel louver lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-ww",
@@ -1185,11 +1459,17 @@
    "down": {
     "beamDeg": 90,
     "cct": 3000,
-    "lm": 1830
+    "lm": 1830,
+    "asym": "wall washer, asymmetric"
    },
    "up": null,
    "variant": "wall washer",
-   "displayName": "SLIM · 35 × 72 mm · wall washer"
+   "displayName": "SLIM · 35 × 72 mm · wall washer",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-lv",
@@ -1212,11 +1492,21 @@
    "down": {
     "beamDeg": 15,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "15°",
+     "30°",
+     "45°"
+    ]
    },
    "up": null,
    "variant": "reflector louver",
-   "displayName": "SLIM · 35 × 72 mm · reflector louver"
+   "displayName": "SLIM · 35 × 72 mm · reflector louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-rhcl",
@@ -1239,11 +1529,20 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "24°",
+     "38°"
+    ]
    },
    "up": null,
    "variant": "crystal louver",
-   "displayName": "SLIM · 55 × 73 mm · crystal louver"
+   "displayName": "SLIM · 55 × 73 mm · crystal louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-rsc",
@@ -1270,7 +1569,12 @@
    },
    "up": null,
    "variant": "silicone lens",
-   "displayName": "SLIM · 55 × 73 mm · silicone lens"
+   "displayName": "SLIM · 55 × 73 mm · silicone lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-rpc",
@@ -1297,7 +1601,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "SLIM · 55 × 73 mm · diffuser"
+   "displayName": "SLIM · 55 × 73 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slim-slim-rllt",
@@ -1319,11 +1628,21 @@
    "down": {
     "beamDeg": 75,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "35×75°",
+     "50×50°",
+     "diamond 50°"
+    ]
    },
    "up": null,
    "variant": "TIR lens",
-   "displayName": "SLIM · 55 × 73 mm · TIR lens"
+   "displayName": "SLIM · 55 × 73 mm · TIR lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-rcn",
@@ -1346,11 +1665,20 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "24°",
+     "38°"
+    ]
    },
    "up": null,
    "variant": "cone louver",
-   "displayName": "SLIM · 55 × 73 mm · cone louver"
+   "displayName": "SLIM · 55 × 73 mm · cone louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-rlt",
@@ -1373,11 +1701,23 @@
    "down": {
     "beamDeg": 24,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "24°",
+     "38°",
+     "50°",
+     "35×75°",
+     "50×50°"
+    ]
    },
    "up": null,
    "variant": "nickel louver lens",
-   "displayName": "SLIM · 55 × 73 mm · nickel louver lens"
+   "displayName": "SLIM · 55 × 73 mm · nickel louver lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-rww",
@@ -1400,11 +1740,17 @@
    "down": {
     "beamDeg": 90,
     "cct": 3000,
-    "lm": 1780
+    "lm": 1780,
+    "asym": "wall washer, asymmetric"
    },
    "up": null,
    "variant": "wall washer",
-   "displayName": "SLIM · 55 × 73 mm · wall washer"
+   "displayName": "SLIM · 55 × 73 mm · wall washer",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slim-slim-rlv",
@@ -1427,11 +1773,21 @@
    "down": {
     "beamDeg": 15,
     "cct": 3000,
-    "lm": 2240
+    "lm": 2240,
+    "beamOptions": [
+     "15°",
+     "30°",
+     "45°"
+    ]
    },
    "up": null,
    "variant": "reflector louver",
-   "displayName": "SLIM · 55 × 73 mm · reflector louver"
+   "displayName": "SLIM · 55 × 73 mm · reflector louver",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "hao-h5593",
@@ -1454,7 +1810,11 @@
    "down": {
     "beamDeg": 12,
     "cct": 3000,
-    "lm": 3100
+    "lm": 3100,
+    "beamOptions": [
+     "12°",
+     "24°"
+    ]
    },
    "up": {
     "beamDeg": 110,
@@ -1462,7 +1822,12 @@
     "lm": 1040
    },
    "variant": "louver + reflector, up and down",
-   "displayName": "HAO · 55 × 93 mm · louver + reflector, up and down"
+   "displayName": "HAO · 55 × 93 mm · louver + reflector, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "hao-u5593",
@@ -1485,11 +1850,20 @@
    "down": {
     "beamDeg": 12,
     "cct": 3000,
-    "lm": 4520
+    "lm": 4520,
+    "beamOptions": [
+     "12°",
+     "24°"
+    ]
    },
    "up": null,
    "variant": "louver + reflector",
-   "displayName": "HAO · 55 × 93 mm · louver + reflector"
+   "displayName": "HAO · 55 × 93 mm · louver + reflector",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luz-luz-agf",
@@ -1516,7 +1890,12 @@
    },
    "up": null,
    "variant": "anti-glare film",
-   "displayName": "LUZ · 50 × 85 mm · anti-glare film"
+   "displayName": "LUZ · 50 × 85 mm · anti-glare film",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "luz-luz-pc",
@@ -1539,11 +1918,16 @@
    "down": {
     "beamDeg": 105,
     "cct": 3000,
-    "lm": 3300
+    "lm": 3350
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "LUZ · 50 × 85 mm · diffuser"
+   "displayName": "LUZ · 50 × 85 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "luz-luz-lt",
@@ -1566,11 +1950,23 @@
    "down": {
     "beamDeg": 12,
     "cct": 3000,
-    "lm": 2670
+    "lm": 2670,
+    "beamOptions": [
+     "12°",
+     "24°",
+     "38°",
+     "50°",
+     "35×70°"
+    ]
    },
    "up": null,
    "variant": "louver lens",
-   "displayName": "LUZ · 50 × 85 mm · louver lens"
+   "displayName": "LUZ · 50 × 85 mm · louver lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luz-luz-ww",
@@ -1593,11 +1989,17 @@
    "down": {
     "beamDeg": 90,
     "cct": 3000,
-    "lm": 2180
+    "lm": 2180,
+    "asym": "wall washer, asymmetric"
    },
    "up": null,
    "variant": "wall washer",
-   "displayName": "LUZ · 50 × 85 mm · wall washer"
+   "displayName": "LUZ · 50 × 85 mm · wall washer",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luz-u7085-agf",
@@ -1624,7 +2026,12 @@
    },
    "up": null,
    "variant": "anti-glare film",
-   "displayName": "LUZ · 70 × 85 mm · anti-glare film"
+   "displayName": "LUZ · 70 × 85 mm · anti-glare film",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "luz-u7085-pc",
@@ -1650,7 +2057,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "LUZ · 70 × 85 mm · diffuser"
+   "displayName": "LUZ · 70 × 85 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "luz-u7085-lt",
@@ -1673,11 +2085,23 @@
    "down": {
     "beamDeg": 12,
     "cct": 3000,
-    "lm": 2670
+    "lm": 2670,
+    "beamOptions": [
+     "12°",
+     "24°",
+     "38°",
+     "50°",
+     "35×70°"
+    ]
    },
    "up": null,
    "variant": "louver lens",
-   "displayName": "LUZ · 70 × 85 mm · louver lens"
+   "displayName": "LUZ · 70 × 85 mm · louver lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "luz-u7085-ww",
@@ -1700,18 +2124,24 @@
    "down": {
     "beamDeg": 90,
     "cct": 3000,
-    "lm": 1980
+    "lm": 1980,
+    "asym": "wall washer, asymmetric"
    },
    "up": null,
    "variant": "wall washer",
-   "displayName": "LUZ · 70 × 85 mm · wall washer"
+   "displayName": "LUZ · 70 × 85 mm · wall washer",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "hong-h7590-pm",
    "series": "HONG",
    "model": "H7590-PM",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant / surface / wall",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1215,
@@ -1735,14 +2165,19 @@
     "lm": 2800
    },
    "variant": "prismatic lens, up and down",
-   "displayName": "HONG · 75 × 90 mm · prismatic lens, up and down"
+   "displayName": "HONG · 75 × 90 mm · prismatic lens, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-h7590-pc",
    "series": "HONG",
    "model": "H7590-PC",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant / surface / wall",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1215,
@@ -1766,14 +2201,19 @@
     "lm": 2230
    },
    "variant": "diffuser, up and down",
-   "displayName": "HONG · 75 × 90 mm · diffuser, up and down"
+   "displayName": "HONG · 75 × 90 mm · diffuser, up and down",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u7590-pm",
    "series": "HONG",
    "model": "U7590-PM",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant / surface / wall",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1215,
@@ -1793,14 +2233,19 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "HONG · 75 × 90 mm · prismatic lens"
+   "displayName": "HONG · 75 × 90 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u7590-pc",
    "series": "HONG",
    "model": "U7590-PC",
    "mounting": "pendant",
-   "mountingOptions": "pendant / surface",
+   "mountingOptions": "pendant / surface / wall",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1215,
@@ -1820,7 +2265,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "HONG · 75 × 90 mm · diffuser"
+   "displayName": "HONG · 75 × 90 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u9190-pm",
@@ -1847,7 +2297,12 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "HONG · 91 × 90 mm · prismatic lens"
+   "displayName": "HONG · 91 × 90 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u9190-pc",
@@ -1874,7 +2329,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "HONG · 91 × 90 mm · diffuser"
+   "displayName": "HONG · 91 × 90 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u12590-pm",
@@ -1901,7 +2361,12 @@
    },
    "up": null,
    "variant": "prismatic lens",
-   "displayName": "HONG · 125 × 90 mm · prismatic lens"
+   "displayName": "HONG · 125 × 90 mm · prismatic lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "hong-u12590-pc",
@@ -1928,7 +2393,12 @@
    },
    "up": null,
    "variant": "diffuser",
-   "displayName": "HONG · 125 × 90 mm · diffuser"
+   "displayName": "HONG · 125 × 90 mm · diffuser",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": "2700–4000 K"
   },
   {
    "id": "slx1517-slx1517",
@@ -1951,10 +2421,19 @@
     "beamDeg": 25,
     "cct": 3000,
     "lmPerM": 1600,
-    "lm": 1928
+    "lm": 1920,
+    "asym": "25° asymmetric (ASY25)"
    },
    "up": null,
-   "displayName": "SLX1517 · 15 × 17 mm"
+   "displayName": "SLX1517 · 15 × 17 mm",
+   "cctOptions": [
+    2700,
+    3000,
+    3500,
+    4000,
+    5000
+   ],
+   "cctTunable": null
   },
   {
    "id": "slx2613-slx2613",
@@ -1977,17 +2456,24 @@
     "beamDeg": 30,
     "cct": 3000,
     "lmPerM": 1950,
-    "lm": 2346
+    "lm": 2340,
+    "asym": "30–165°, asymmetric ASY15 or double ASY25"
    },
    "up": null,
-   "displayName": "SLX2613 · 26.5 × 15 mm"
+   "displayName": "SLX2613 · 26.5 × 15 mm",
+   "cctOptions": [
+    2700,
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "bvg-bvg-t",
    "series": "BVG",
    "model": "BVG-T",
    "mounting": "surface",
-   "mountingOptions": "wall / ceiling grazer",
+   "mountingOptions": "ceiling, swivel bracket (±80°)",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1207,
@@ -2002,18 +2488,24 @@
    "down": {
     "beamDeg": 30,
     "cct": 3000,
-    "lm": 2500
+    "lm": 2500,
+    "asym": "30°, wall grazer"
    },
    "up": null,
    "variant": "precision TIR lens",
-   "displayName": "BVG · 25.5 × 35.3 mm · precision TIR lens"
+   "displayName": "BVG · 25.5 × 35.3 mm · precision TIR lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "bvg-bvg-o",
    "series": "BVG",
    "model": "BVG-O",
    "mounting": "surface",
-   "mountingOptions": "wall / ceiling grazer",
+   "mountingOptions": "ceiling, swivel bracket (±80°)",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1207,
@@ -2028,17 +2520,23 @@
    "down": {
     "beamDeg": 9,
     "cct": 3000,
-    "lm": 2450
+    "lm": 2450,
+    "asym": "9°, wall grazer"
    },
    "up": null,
-   "displayName": "BVG · 29.5 × 39.5 mm"
+   "displayName": "BVG · 29.5 × 39.5 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "bvg-bvg-l",
    "series": "BVG",
    "model": "BVG-L",
    "mounting": "surface",
-   "mountingOptions": "wall / ceiling grazer",
+   "mountingOptions": "ceiling, swivel bracket (±80°)",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1207,
@@ -2053,18 +2551,24 @@
    "down": {
     "beamDeg": 25,
     "cct": 3000,
-    "lm": 1940
+    "lm": 1940,
+    "asym": "25°, wall grazer"
    },
    "up": null,
    "variant": "louver reflector",
-   "displayName": "BVG · 25.5 × 35.3 mm · louver reflector"
+   "displayName": "BVG · 25.5 × 35.3 mm · louver reflector",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "bvg-bvg-e",
    "series": "BVG",
    "model": "BVG-E",
    "mounting": "surface",
-   "mountingOptions": "wall / ceiling grazer",
+   "mountingOptions": "ceiling, swivel bracket (±80°)",
    "shape": "linear",
    "profile": "rect",
    "lengthMm": 1207,
@@ -2079,11 +2583,17 @@
    "down": {
     "beamDeg": 18,
     "cct": 3000,
-    "lm": 1750
+    "lm": 1750,
+    "asym": "18°, wall grazer"
    },
    "up": null,
    "variant": "extruded lens",
-   "displayName": "BVG · 25.5 × 35.3 mm · extruded lens"
+   "displayName": "BVG · 25.5 × 35.3 mm · extruded lens",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   },
   {
    "id": "oli-oli6-pc",
@@ -2112,7 +2622,12 @@
     "cct": 3000,
     "lm": 1570
    },
-   "displayName": "OLI · 63.4 × 63.4 mm"
+   "displayName": "OLI · 63.4 × 63.4 mm",
+   "cctOptions": [
+    3000,
+    4000
+   ],
+   "cctTunable": null
   }
  ]
 }

@@ -100,6 +100,7 @@ function lampSpecs(l) {
   const rows = [];
   rows.push(['Section', `${l.wMm} × ${l.hMm} mm`]);
   if (l.shape === 'ring') rows.push(['Diameter', `Ø ${fmt(l.ringDiameterMm)} mm`]);
+  else if (l.hexDiaMm) rows.push(['Outline', `Ø ${fmt(l.hexDiaMm)} mm corner to corner`]);
   else if (l.outlineMm) rows.push(['Outline', `${fmt(l.outlineMm[0])} × ${fmt(l.outlineMm[1])} mm`]);
   else if (l.shape === 'freeform') rows.push(['Length', 'Free length, bends to Ø ' + (l.minBendDiaMm || 450) + ' mm']);
   else rows.push(['Length', `${fmt(l.lengthMm)} mm`]);
@@ -110,11 +111,18 @@ function lampSpecs(l) {
   if (d && u && u.option) rows.push(['Lumen', `${lm(d)} down, up on request`]);
   else if (d && u) rows.push(['Lumen', `${lm(d)} down, ${lm(u)} up`]);
   else if (d || u) rows.push(['Lumen', lm(d || u)]);
-  if (d && u && u.option) rows.push(['Beam', `${d.beamDeg}° down`]);
-  else if (d && u) rows.push(['Beam', `${d.beamDeg}° down, ${u.beamDeg}° up`]);
-  else if (d || u) rows.push(['Beam', `${(d || u).beamDeg}°`]);
-  const ccts = [...new Set([d, u].filter(Boolean).map((x) => x.cct))];
-  rows.push(['Colour temp.', ccts.map((c) => `${c} K`).join(', ')]);
+  // beam as the catalogue prints it: every angle the optic comes in, asymmetric optics by name
+  const coverBeams = l.beamByCover && l.cover ? l.beamByCover[l.cover] : null;
+  const beamOf = (x) => coverBeams === 'asym' ? 'wall washer, asymmetric'
+    : coverBeams ? coverBeams.join(', ')
+    : x.asym ? x.asym
+    : x.beamOptions ? x.beamOptions.join(', ') : `${x.beamDeg}°`;
+  if (d && u && u.option) rows.push(['Beam', `${beamOf(d)} down`]);
+  else if (d && u) rows.push(['Beam', `${beamOf(d)} down, ${u.beamDeg}° up`]);
+  else if (d || u) rows.push(['Beam', beamOf(d || u)]);
+  const ccts = l.cctOptions || [...new Set([d, u].filter(Boolean).map((x) => x.cct))];
+  const wide = l.cctTunable && ccts.length > 3;     // a long list inside one tunable range reads as the range
+  rows.push(['Colour temp.', wide ? `${l.cctTunable}, tunable white` : ccts.join(', ') + ' K' + (l.cctTunable ? `, or tunable ${l.cctTunable}` : '')]);
   rows.push(['Mounting', l.mountingOptions || l.mounting]);
   rows.push(['Finish', l.finish]);
   rows.push(['Diffuser', l.diffuser]);
@@ -151,6 +159,13 @@ const SERIES_FINISHES = {
   LUZ: ['black', 'white', 'silver'], HONG: ['black', 'white', 'silver'], OLI: ['black', 'white', 'silver'],
   BVG: ['black', 'white', 'silver'], SLX1517: ['silver', 'black', 'white'], SLX2613: ['silver', 'black', 'white'],
 };
+// does the catalogue offer this colour temperature for the lamp (fixed, or inside its tunable range)
+function cctOffered(l, k) {
+  if (!l || !l.cctOptions) return true;
+  if (l.cctOptions.includes(k)) return true;
+  const m = /(\d{4})\D+(\d{4})/.exec(l.cctTunable || '');
+  return !!m && k >= +m[1] && k <= +m[2];
+}
 function buildModels(lamps) {
   const map = new Map();
   for (const l of lamps) {
@@ -561,8 +576,13 @@ class LampViewer {
     this.root.classList.toggle('lv-party-on', s.party);
     for (const key of ['down', 'up']) {
       const g = key === 'down' ? this.downGroup : this.upGroup;
+      // a colour temperature this lamp does not come in falls back to 3000K
+      if (s[key].kind === 'cct' && !cctOffered(this.lamps[this.index], s[key].cct)) s[key] = { kind: 'cct', cct: 3000, hex: srgbToHex(kelvinToSRGB(3000)) };
       const c = s[key];
-      g.buttons.forEach((b, i) => b.setAttribute('aria-pressed', c.kind === 'cct' && c.cct === PRESETS[i] ? 'true' : 'false'));
+      g.buttons.forEach((b, i) => {
+        b.setAttribute('aria-pressed', c.kind === 'cct' && c.cct === PRESETS[i] ? 'true' : 'false');
+        b.hidden = !cctOffered(this.lamps[this.index], PRESETS[i]);
+      });
       g.swatch.classList.toggle('is-active', c.kind === 'rgb');
       g.dot.style.background = c.hex;
       if (g.rainbow) g.rainbow.setAttribute('aria-pressed', c.kind === 'rainbow' ? 'true' : 'false');
