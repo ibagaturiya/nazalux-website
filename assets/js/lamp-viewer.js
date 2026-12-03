@@ -142,6 +142,15 @@ const BODY_FINISH = {
   silver: { name: 'Silver', hex: '#b8bab9' },
   black: { name: 'Matt Black', hex: '#1c1b19' },
 };
+// body finishes each series is offered in, as the 2026 catalogue prints them (checked 03.12.2026);
+// LINK and CLOUD print no finish, so they keep the one finish of the spec sheet
+const SERIES_FINISHES = {
+  ORA: ['black', 'white', 'silver'], OLA: ['black', 'white', 'silver'],
+  LUZX: ['black', 'white'], FIREFLY: ['white', 'black', 'silver'],
+  ZOLI: ['black', 'white', 'silver'], SLIM: ['black', 'white', 'silver'], HAO: ['black', 'white', 'silver'],
+  LUZ: ['black', 'white', 'silver'], HONG: ['black', 'white', 'silver'], OLI: ['black', 'white', 'silver'],
+  BVG: ['black', 'white', 'silver'], SLX1517: ['silver', 'black', 'white'], SLX2613: ['silver', 'black', 'white'],
+};
 function buildModels(lamps) {
   const map = new Map();
   for (const l of lamps) {
@@ -177,7 +186,8 @@ function buildModels(lamps) {
     const up = canUp;                                  // standard: up light on where there is one
     const fin = variants[0].finish || '';
     const body = /white/i.test(fin) ? 'white' : /silver/i.test(fin) ? 'silver' : 'black';
-    return { variants, covers, own, name, canUp, cover: 0, up, body, catBody: body, is360 };
+    const bodies = SERIES_FINISHES[variants[0].series] || [body];
+    return { variants, covers, own, name, canUp, cover: 0, up, body, bodies, is360 };
   });
 }
 function lampForModel(m) {
@@ -451,7 +461,7 @@ class LampViewer {
     this.dirGroup.buttons[1].hidden = !m.canUp;
     this.bodyGroup.buttons.forEach((b) => {
       b.setAttribute('aria-pressed', b.dataset.v === m.body ? 'true' : 'false');
-      b.hidden = b.dataset.v !== m.catBody;               // only the finish the catalogue has
+      b.hidden = !m.bodies.includes(b.dataset.v);         // only the finishes the catalogue offers
     });
   }
 

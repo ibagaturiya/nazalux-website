@@ -22,7 +22,7 @@
    "down": {
     "beamDeg": 80,
     "cct": 3000,
-    "lm": 4800
+    "lm": 7200
    },
    "up": null,
    "ringDiameterMm": 900,
