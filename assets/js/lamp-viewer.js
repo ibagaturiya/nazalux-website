@@ -1256,6 +1256,11 @@ class LampViewer {
     }
     this.bounce.width = f.x + 1.8;
     this.bounce.height = f.z + 1.6;
+    // asymmetric optics (wall washers, grazers, ASY lenses) throw their light to one side, not straight down:
+    // the light the room sends back comes from that side, narrower
+    const asym = !!(l.down && l.down.asym) || /wall washer/i.test(l.cover || '');
+    this.bounce.position.set(0, -2.9, asym ? 1.1 + f.z / 2 : 0);
+    if (asym) this.bounce.height = f.z + 0.7;
     // leader anchors: a sample of points on each light; each frame the one facing its panel is used
     const sample = (mat) => {
       if (!mat) return [];
