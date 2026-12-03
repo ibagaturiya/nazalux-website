@@ -1,0 +1,554 @@
+/* NAZALUX lamp viewer. All rules scoped under .lamp-viewer */
+
+.lamp-viewer {
+  --lv-canvas: var(--canvas, #0f0d0a);
+  --lv-panel: var(--panel, #17140f);
+  --lv-line: var(--line, #3a3326);
+  --lv-accent: var(--accent, #c4af65);
+  --lv-text: var(--text, #efe8da);
+  --lv-text2: var(--text2, #aaa192);
+  --lv-display: var(--display, "Instrument Serif", Georgia, serif);
+  --lv-body: var(--body, "Geist", system-ui, sans-serif);
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  color: var(--lv-text);
+  font-family: var(--lv-body);
+  background: none;
+  border: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lamp-viewer *,
+.lamp-viewer *::before,
+.lamp-viewer *::after { box-sizing: border-box; }
+
+/* before the module runs: hold the space */
+.lamp-viewer:not(.lv-ready):not(.lv-is-fallback) {
+  aspect-ratio: 16 / 9;
+  min-height: 520px;
+}
+
+.lamp-viewer .lv-label {
+  margin: 0;
+  font-family: var(--lv-body);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--lv-text2);
+}
+
+.lamp-viewer .lv-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- stage ---------- */
+.lamp-viewer .lv-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 520px;
+  outline: none;
+  background: none;   /* in daylight the section behind turns light (see the page css) */
+  cursor: grab;
+  touch-action: pan-y;
+}
+.lamp-viewer.lv-dragging .lv-stage { cursor: grabbing; }
+/* edges: blur first, then fade to nothing, so the scene dissolves into the page */
+.lamp-viewer .lv-canvas {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.6) 78%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.6) 78%, transparent 100%);
+}
+.lamp-viewer .lv-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 50%, #000 74%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 50%, #000 74%, transparent 100%);
+}
+.lamp-viewer .lv-hint {
+  position: absolute;
+  left: 50%;
+  top: 16px;
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+  font: 500 .66rem/1 var(--lv-body);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--lv-text2);
+  opacity: .7;
+  pointer-events: none;
+  transition: opacity .6s;
+}
+.lamp-viewer.lv-turned .lv-hint { opacity: 0; }
+.lamp-viewer .lv-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(100deg, rgba(15, 13, 10, .62) 0%, rgba(15, 13, 10, .28) 26%, rgba(15, 13, 10, 0) 44%),
+    linear-gradient(0deg, rgba(15, 13, 10, .5) 0%, rgba(15, 13, 10, 0) 28%);
+}
+.lamp-viewer .lv-stage::after {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%);
+}
+.lamp-viewer .lv-stage:focus-visible { box-shadow: inset 0 0 0 1px var(--lv-accent); }
+
+.lamp-viewer .lv-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+/* ---------- arrows ---------- */
+.lamp-viewer .lv-arrow {
+  position: absolute;
+  top: 44%;
+  transform: translateY(-50%);
+  width: 48px; height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(239, 232, 218, .28);
+  background: rgba(15, 13, 10, .42);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--lv-text);
+  cursor: pointer;
+  transition: border-color .25s, color .25s, background .25s;
+  z-index: 2;
+}
+.lamp-viewer .lv-prev { left: clamp(12px, 2.5vw, 28px); }
+.lamp-viewer .lv-next { right: clamp(12px, 2.5vw, 28px); }
+.lamp-viewer .lv-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.lamp-viewer .lv-arrow:hover { border-color: var(--lv-accent); color: var(--lv-accent); }
+.lamp-viewer .lv-arrow:focus-visible,
+.lamp-viewer .lv-pill:focus-visible,
+.lamp-viewer .lv-switch:focus-visible,
+.lamp-viewer .lv-select:focus-visible,
+.lamp-viewer .lv-party:focus-visible,
+.lamp-viewer .lv-swatch:focus-within {
+  outline: 1px solid var(--lv-accent);
+  outline-offset: 3px;
+}
+
+.lamp-viewer .lv-counter {
+  position: absolute;
+  top: clamp(14px, 2.2vw, 26px);
+  right: clamp(44px, 5vw, 64px);
+  margin: 0;
+  font-size: .7rem;
+  letter-spacing: .2em;
+  color: var(--lv-text2);
+  font-variant-numeric: tabular-nums;
+  padding: .2rem .5rem;
+  border-radius: 999px;
+  background: rgba(15, 13, 10, .35);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+  z-index: 2;
+}
+
+/* ---------- secret party dot ---------- */
+.lamp-viewer .lv-party {
+  position: absolute;
+  top: clamp(8px, 1.8vw, 20px);
+  right: clamp(8px, 1.8vw, 20px);
+  width: 28px; height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: .22;
+  transition: opacity .3s;
+  z-index: 2;
+}
+.lamp-viewer .lv-party span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: conic-gradient(#ff5f6d, #ffc371, #7cff8b, #5fb8ff, #c77dff, #ff5f6d);
+}
+.lamp-viewer .lv-party:hover,
+.lamp-viewer .lv-party:focus-visible { opacity: .75; }
+.lamp-viewer.lv-party-on .lv-party { opacity: 1; }
+.lamp-viewer.lv-party-on .lv-party span { box-shadow: 0 0 10px 2px rgba(255, 255, 255, .35); }
+
+/* ---------- info ---------- */
+.lamp-viewer .lv-info {
+  position: absolute;
+  top: clamp(14px, 2.2vw, 26px);
+  /* clear of the arrow column: arrow inset + 48px arrow + gap */
+  left: calc(clamp(12px, 2.5vw, 28px) + 64px);
+  max-width: min(300px, 30%);
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
+}
+.lamp-viewer .lv-name {
+  margin: .45rem 0 .8rem;
+  font-family: var(--lv-body);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  font-size: clamp(1.25rem, 1.9vw, 1.7rem);
+  line-height: 1.12;
+  color: var(--lv-text);
+}
+.lamp-viewer .lv-specs {
+  margin: 0;
+  display: grid;
+  gap: .28rem;
+  font-size: .8rem;
+  line-height: 1.35;
+}
+.lamp-viewer .lv-specs > div { display: grid; grid-template-columns: 9.5em 1fr; gap: .8em; }
+.lamp-viewer .lv-specs dt {
+  font-size: .64rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--lv-text2);
+  padding-top: .15em;
+}
+.lamp-viewer .lv-specs dd { margin: 0; color: var(--lv-text); }
+.lamp-viewer .lv-specs dd.lv-key { font-weight: 600; }
+/* finish and diffuser are long: only in the stacked phone layout, not over the canvas */
+.lamp-viewer .lv-specs .lv-row-finish { display: none; }
+
+/* ---------- control bar ---------- */
+.lamp-viewer .lv-bar {
+  position: absolute;
+  left: clamp(12px, 2vw, 24px);
+  right: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2vw, 22px);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .7rem 1.6rem;
+  padding: .75rem 1.1rem;
+  border: 0;
+  border-radius: 18px;
+  /* no outline: a soft glass that fades out at its ends */
+  background: radial-gradient(120% 160% at 50% 50%, rgba(23, 20, 15, .62) 0%, rgba(23, 20, 15, .38) 70%, rgba(23, 20, 15, 0) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+.lamp-viewer .lv-group { display: flex; align-items: center; gap: .45rem; }
+.lamp-viewer .lv-group[hidden] { display: none; }
+.lamp-viewer .lv-group > .lv-label { margin-right: .3rem; }
+.lamp-viewer .lv-group-series { margin-left: auto; }
+/* light callouts: a thin leader from the light on the lamp to its panel */
+.lamp-viewer .lv-callouts { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.lamp-viewer .lv-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lamp-viewer .lv-leaders line { stroke: rgba(196, 175, 101, .42); stroke-width: .8; }
+.lamp-viewer .lv-leaders circle { fill: rgba(196, 175, 101, .7); }
+.lamp-viewer .lv-callout {
+  position: absolute; left: 0; top: 0;
+  width: 212px;
+  display: grid; gap: .45rem;
+  padding: .6rem .7rem .7rem;
+  border-radius: 12px;
+  /* quiet: the lamp is the main thing, the panel only a note beside it */
+  background: rgba(18, 16, 12, .42);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--lv-text2);
+  font-size: .9em;
+  pointer-events: auto;
+  will-change: transform;
+}
+.lamp-viewer .lv-callout[hidden] { display: none; }
+.lamp-viewer .lv-callout-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.lamp-viewer .lv-callout-lm { font-weight: 500; font-size: .78rem; color: var(--lv-text); opacity: .85; font-variant-numeric: tabular-nums; }
+.lamp-viewer .lv-range { -webkit-appearance: none; appearance: none; width: 100%; height: 14px; margin: 0; background: transparent; cursor: pointer; }
+.lamp-viewer .lv-range::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: rgba(196, 175, 101, .35); }
+.lamp-viewer .lv-range::-moz-range-track { height: 2px; border-radius: 2px; background: rgba(196, 175, 101, .35); }
+.lamp-viewer .lv-range::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; margin-top: -4.5px; border-radius: 50%; background: var(--lv-accent); border: 0; }
+.lamp-viewer .lv-range::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--lv-accent); border: 0; }
+.lamp-viewer .lv-range:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 3px; }
+.lamp-viewer .lv-callout .lv-colour { flex-wrap: wrap; gap: .3rem; }
+.lamp-viewer .lv-callout .lv-pill { min-height: 24px; padding: 0 .5rem; font-size: .6rem; }
+.lamp-viewer .lv-callout .lv-swatch { min-height: 24px; font-size: .6rem; }
+.lamp-viewer .lv-callout .lv-switch { min-height: 26px; font-size: .62rem; }
+.lamp-viewer .lv-rainbow[aria-pressed="true"] { background: linear-gradient(90deg, #ff5f6d, #ffc371, #7cff8a, #5fd3ff, #b57bff); color: #15120d; border-color: transparent; }
+.lamp-viewer .lv-callout .lv-switch { justify-self: start; }
+/* covers this model comes with */
+.lamp-viewer .lv-covers { max-width: none; }
+/* the picker: step by step on the right, opposite the specs */
+.lamp-viewer .lv-filters {
+  position: absolute;
+  top: calc(clamp(14px, 2.2vw, 26px) + 52px);
+  right: clamp(12px, 2.5vw, 28px);
+  z-index: 3;
+  width: 292px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .85rem;
+  padding: .9rem 1rem 1rem;
+  border-radius: 14px;
+  background: rgba(18, 16, 12, .38);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.lamp-viewer .lv-picker-title { margin: 0; font-family: var(--lv-display); font-size: 1.15rem; letter-spacing: -.01em; color: var(--lv-text); }
+.lamp-viewer .lv-filters .lv-filter { flex-wrap: wrap; justify-content: flex-start; gap: .35rem; }
+.lamp-viewer .lv-filters .lv-filter > .lv-label { flex-basis: 100%; margin: 0 0 .1rem; color: var(--lv-accent); }
+.lamp-viewer .lv-room .lv-switch { min-height: 28px; font-size: .62rem; }
+.lamp-viewer .lv-filter .lv-pill { min-height: 28px; padding: 0 .7rem; font-size: .66rem; }
+.lamp-viewer .lv-pill:disabled { opacity: .3; cursor: default; }
+
+.lamp-viewer button { font: inherit; }
+
+.lamp-viewer .lv-pill {
+  min-height: 32px;
+  padding: 0 .8rem;
+  border: 1px solid var(--lv-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lv-text2);
+  font-size: .72rem;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.lamp-viewer .lv-pill:hover { color: var(--lv-text); border-color: rgba(239, 232, 218, .45); }
+.lamp-viewer .lv-pill[aria-pressed="true"] {
+  color: var(--lv-canvas);
+  background: var(--lv-accent);
+  border-color: var(--lv-accent);
+}
+
+.lamp-viewer .lv-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 32px;
+  padding: 0 .85rem 0 .45rem;
+  border: 1px solid var(--lv-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lv-text2);
+  font-size: .7rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.lamp-viewer .lv-switch:hover { color: var(--lv-text); }
+/* fixed width so "light on" / "light off" does not reflow the bar */
+.lamp-viewer .lv-switch-text { display: inline-block; min-width: 7.5em; text-align: left; }
+.lamp-viewer .lv-switch-track {
+  position: relative;
+  width: 30px; height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 232, 218, .3);
+  transition: border-color .2s, background .2s;
+}
+.lamp-viewer .lv-switch-knob {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--lv-text2);
+  transition: transform .25s ease, background .2s;
+}
+.lamp-viewer .lv-switch[aria-pressed="true"] { border-color: var(--lv-accent); color: var(--lv-accent); }
+.lamp-viewer .lv-switch[aria-pressed="true"] .lv-switch-track { border-color: var(--lv-accent); background: rgba(196, 175, 101, .15); }
+.lamp-viewer .lv-switch[aria-pressed="true"] .lv-switch-knob { transform: translateX(14px); background: var(--lv-accent); }
+
+.lamp-viewer .lv-swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 32px;
+  padding: 0 .7rem 0 .4rem;
+  border: 1px solid var(--lv-line);
+  border-radius: 999px;
+  color: var(--lv-text2);
+  font-size: .68rem;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.lamp-viewer .lv-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+}
+.lamp-viewer .lv-swatch-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(239, 232, 218, .35);
+  pointer-events: none;
+}
+.lamp-viewer .lv-swatch-text { pointer-events: none; }
+.lamp-viewer .lv-swatch.is-active { border-color: var(--lv-accent); color: var(--lv-accent); }
+/* in party mode the presets are not in effect: show them as remembered, not active */
+.lamp-viewer.lv-party-on .lv-pill[aria-pressed="true"] { background: transparent; color: var(--lv-accent); }
+
+.lamp-viewer .lv-select {
+  min-height: 32px;
+  padding: 0 2rem 0 .85rem;
+  border: 1px solid var(--lv-line);
+  border-radius: 999px;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23aaa192' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right .7rem center / 12px;
+  color: var(--lv-text);
+  font: inherit;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.lamp-viewer .lv-select option { background: var(--lv-panel); color: var(--lv-text); }
+
+/* ---------- fallback ---------- */
+.lamp-viewer.lv-is-fallback { padding: clamp(18px, 3vw, 36px); }
+.lamp-viewer .lv-fallback-note { color: var(--lv-text2); font-size: .9rem; margin: .6rem 0 0; }
+.lamp-viewer .lv-fallback-list {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  max-height: 640px;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1px;
+  background: var(--lv-line);
+  border: 1px solid var(--lv-line);
+}
+.lamp-viewer .lv-fallback-list li { background: var(--lv-canvas); padding: 1rem 1.1rem; }
+.lamp-viewer .lv-fallback-name {
+  margin: 0 0 .7rem;
+  font-family: var(--lv-body);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+/* ---------- mid widths: bar gets two rows, keep it square-ish ---------- */
+@media (max-width: 1100px) {
+  .lamp-viewer .lv-group-series { margin-left: 0; }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 719px) {
+  /* controls right under the canvas, specs after them, so toggles stay next to the lamp */
+  .lamp-viewer.lv-ready { display: flex; flex-direction: column; }
+  .lamp-viewer .lv-stage { aspect-ratio: 4 / 5; min-height: 0; order: 1; }
+  .lamp-viewer .lv-bar { order: 2; }
+  .lamp-viewer .lv-info { order: 3; }
+  .lamp-viewer .lv-filters { position: static; order: 2; width: auto; margin: .6rem 1.1rem 0; }
+  .lamp-viewer .lv-filter .lv-pill { min-height: 44px; }
+  .lamp-viewer .lv-covers { justify-content: flex-start; max-width: none; }
+  .lamp-viewer .lv-callouts { position: static; order: 2; display: grid; gap: .6rem; margin: .6rem 1.1rem 0; }
+  .lamp-viewer .lv-leaders { display: none; }
+  .lamp-viewer .lv-callout { position: static; width: auto; transform: none !important; }
+  .lamp-viewer .lv-callout .lv-pill { min-height: 44px; }
+  .lamp-viewer .lv-specs .lv-row-finish { display: grid; }
+  .lamp-viewer:not(.lv-ready):not(.lv-is-fallback) { aspect-ratio: 4 / 5; min-height: 0; }
+  .lamp-viewer .lv-info {
+    position: static;
+    max-width: none;
+    padding: 1.1rem 1.1rem .4rem;
+    pointer-events: auto;
+    text-shadow: none;
+  }
+  .lamp-viewer .lv-specs > div { grid-template-columns: 8.5em 1fr; }
+  .lamp-viewer .lv-bar {
+    position: static;
+    margin: .6rem 1.1rem 1.1rem;
+    border-radius: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .9rem;
+    padding: 1rem;
+  }
+  .lamp-viewer .lv-group { flex-wrap: wrap; }
+  .lamp-viewer .lv-group > .lv-label { flex-basis: 100%; margin: 0 0 .1rem; }
+  .lamp-viewer .lv-group-series { margin-left: 0; }
+  .lamp-viewer .lv-pill,
+  .lamp-viewer .lv-switch,
+  .lamp-viewer .lv-swatch,
+  .lamp-viewer .lv-select { min-height: 44px; }
+  .lamp-viewer .lv-pill { padding: 0 1rem; }
+  .lamp-viewer .lv-select { flex: 1; }
+  .lamp-viewer .lv-party { width: 44px; height: 44px; top: 4px; right: 4px; }
+  .lamp-viewer .lv-counter { right: 52px; top: 18px; }
+  .lamp-viewer .lv-arrow { top: auto; bottom: 14px; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-viewer * { transition: none !important; }
+}
+
+/* daylight: the specs sit on a light ceiling, so they turn dark */
+.lv-is-day .lamp-viewer .lv-info { --lv-text: #15120d; --lv-text2: #4a443a; text-shadow: none; }
+.lamp-viewer .lv-info, .lamp-viewer .lv-info * { transition: color .8s; }
+
+/* covers outside the catalogue for this lamp: possible on request, shown a little quieter */
+.lamp-viewer .lv-pill-req { border-style: dashed; }
+
+/* on/off for each light, in its panel */
+.lamp-viewer .lv-callout-title { display: inline-flex; align-items: center; gap: .45rem; }
+.lamp-viewer .lv-power {
+  display: inline-grid; place-items: center;
+  width: 22px; height: 22px; padding: 0;
+  border: 1px solid var(--lv-line); border-radius: 50%;
+  background: transparent; color: var(--lv-text2); cursor: pointer;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.lamp-viewer .lv-power svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lamp-viewer .lv-power[aria-pressed="true"] { background: var(--lv-accent); border-color: var(--lv-accent); color: #15120d; }
+.lamp-viewer .lv-power:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 2px; }
+.lamp-viewer .lv-callout.is-off .lv-range,
+.lamp-viewer .lv-callout.is-off .lv-colour { opacity: .4; }
+@media (max-width: 719px) { .lamp-viewer .lv-power { width: 36px; height: 36px; } .lamp-viewer .lv-power svg { width: 16px; height: 16px; } }
+
+/* lamp arrows: small, under the name, the counter between them */
+.lamp-viewer .lv-nav { display: flex; align-items: center; gap: .6rem; margin: -.3rem 0 .9rem; pointer-events: auto; }
+.lamp-viewer .lv-nav .lv-arrow { position: static; transform: none; width: 30px; height: 30px; }
+.lamp-viewer .lv-nav .lv-arrow svg { width: 15px; height: 15px; }
+.lamp-viewer .lv-nav .lv-counter { position: static; margin: 0; min-width: 4.5em; text-align: center; }
+/* daylight: no dark wash in the window, the page and the haze are one grey */
+.lamp-viewer .lv-stage::after { transition: opacity .8s; }
+.lv-is-day .lamp-viewer .lv-stage::after { opacity: 0; }
+/* daylight: no vignette on the right; the scene runs out to the right edge (chef) and only fades at top and bottom */
+.products.lv-is-day .lamp-viewer .lv-canvas {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.6) 78%, transparent 100%),
+                      radial-gradient(ellipse 72% 50% at 100% 50%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.6) 78%, transparent 100%),
+                      radial-gradient(ellipse 72% 50% at 100% 50%, #000 55%, transparent 100%);
+}
+.products.lv-is-day .lamp-viewer .lv-stage::before {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 50%, #000 74%, transparent 100%),
+                      linear-gradient(to right, #000 40%, transparent 60%);
+  -webkit-mask-composite: source-in;
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 50%, #000 74%, transparent 100%),
+                      linear-gradient(to right, #000 40%, transparent 60%);
+          mask-composite: intersect;
+}
+.lv-is-day .lamp-viewer .lv-nav .lv-arrow { color: #15120d; border-color: rgba(21, 18, 13, .35); }

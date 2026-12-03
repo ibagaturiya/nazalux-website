@@ -1,0 +1,2118 @@
+{
+ "count": 76,
+ "lamps": [
+  {
+   "id": "ora-ora3434",
+   "series": "ORA",
+   "model": "ORA3434",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 900,
+   "wMm": 34,
+   "hMm": 34,
+   "sizes": [
+    "O600 / 900 / 1200",
+    "L600 / 900 / 1200"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "reflector louver",
+   "down": {
+    "beamDeg": 80,
+    "cct": 3000,
+    "lm": 4800
+   },
+   "up": null,
+   "ringDiameterMm": 900,
+   "displayName": "ORA · Ø 900 · 34 × 34 mm"
+  },
+  {
+   "id": "link-u5175",
+   "series": "LINK",
+   "model": "U5175",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / ceiling",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1200,
+   "wMm": 51.2,
+   "hMm": 75,
+   "sizes": [
+    "L1200 / 1500 / customized"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser (roll-up)",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lmPerM": 3000,
+    "lm": 3600
+   },
+   "up": null,
+   "displayName": "LINK · 51.2 × 75 mm"
+  },
+  {
+   "id": "luzx-h5076-drl",
+   "series": "LUZX",
+   "model": "H5076-DRL",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "down: double-row lens; up: PC diffuser",
+   "down": {
+    "beamDeg": 60,
+    "cct": 3000,
+    "lm": 3750
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1550
+   },
+   "variant": "double-row lens, up and down",
+   "displayName": "LUZX · 50 × 76 mm · double-row lens, up and down"
+  },
+  {
+   "id": "luzx-h5076-srl",
+   "series": "LUZX",
+   "model": "H5076-SRL",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "down: single-row lens; up: PC diffuser",
+   "down": {
+    "beamDeg": 75,
+    "cct": 3000,
+    "lm": 3750
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1550
+   },
+   "variant": "single-row lens, up and down",
+   "displayName": "LUZX · 50 × 76 mm · single-row lens, up and down"
+  },
+  {
+   "id": "luzx-h5076-pm",
+   "series": "LUZX",
+   "model": "H5076-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "down: prismatic lens; up: PC diffuser",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 2750
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1440
+   },
+   "variant": "prismatic lens, up and down",
+   "displayName": "LUZX · 50 × 76 mm · prismatic lens, up and down"
+  },
+  {
+   "id": "luzx-h5076-pc",
+   "series": "LUZX",
+   "model": "H5076-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "down: PC diffuser; up: PC diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 3000
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1500
+   },
+   "variant": "diffuser, up and down",
+   "displayName": "LUZX · 50 × 76 mm · diffuser, up and down"
+  },
+  {
+   "id": "luzx-u5076-drl",
+   "series": "LUZX",
+   "model": "U5076-DRL",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "double-row lens",
+   "down": {
+    "beamDeg": 60,
+    "cct": 3000,
+    "lm": 3750
+   },
+   "up": null,
+   "variant": "double-row lens",
+   "displayName": "LUZX · 50 × 76 mm · double-row lens"
+  },
+  {
+   "id": "luzx-u5076-srl",
+   "series": "LUZX",
+   "model": "U5076-SRL",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "single-row lens",
+   "down": {
+    "beamDeg": 75,
+    "cct": 3000,
+    "lm": 3750
+   },
+   "up": null,
+   "variant": "single-row lens",
+   "displayName": "LUZX · 50 × 76 mm · single-row lens"
+  },
+  {
+   "id": "luzx-u5076-pm",
+   "series": "LUZX",
+   "model": "U5076-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 2750
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "LUZX · 50 × 76 mm · prismatic lens"
+  },
+  {
+   "id": "luzx-u5076-pc",
+   "series": "LUZX",
+   "model": "U5076-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1114,
+   "wMm": 50,
+   "hMm": 76,
+   "sizes": [
+    "L1114xW50xH76"
+   ],
+   "finish": "Matt Black",
+   "finishHex": "#1f1e1c",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 3000
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "LUZX · 50 × 76 mm · diffuser"
+  },
+  {
+   "id": "firefly-h2280",
+   "series": "FIREFLY",
+   "model": "H2280",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1200,
+   "wMm": 22,
+   "hMm": 80,
+   "sizes": [
+    "L1200xW22xH80"
+   ],
+   "finish": "White",
+   "finishHex": "#ecebe6",
+   "diffuser": "down: TIR lens; up: PC diffuser",
+   "down": {
+    "beamDeg": 40,
+    "cct": 3000,
+    "lm": 3600
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1320
+   },
+   "variant": "TIR lens, up and down",
+   "displayName": "FIREFLY · 22 × 80 mm · TIR lens, up and down"
+  },
+  {
+   "id": "firefly-u2280",
+   "series": "FIREFLY",
+   "model": "U2280",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1200,
+   "wMm": 22,
+   "hMm": 80,
+   "sizes": [
+    "L1200xW22xH80"
+   ],
+   "finish": "White",
+   "finishHex": "#ecebe6",
+   "diffuser": "TIR lens",
+   "down": {
+    "beamDeg": 40,
+    "cct": 3000,
+    "lm": 3600
+   },
+   "up": null,
+   "variant": "TIR lens",
+   "displayName": "FIREFLY · 22 × 80 mm · TIR lens"
+  },
+  {
+   "id": "cloud-u1545",
+   "series": "CLOUD",
+   "model": "U1545",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "freeform",
+   "profile": "rect",
+   "lengthMm": null,
+   "wMm": 15,
+   "hMm": 45,
+   "sizes": [
+    "free length x W15 x H45"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 120,
+    "cct": 3000,
+    "lmPerM": 780,
+    "lm": null
+   },
+   "up": null,
+   "minBendDiaMm": 450,
+   "displayName": "CLOUD · free form · 15 × 45 mm"
+  },
+  {
+   "id": "ola-ola20",
+   "series": "OLA",
+   "model": "OLA20",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 20,
+   "hMm": 20,
+   "sizes": [
+    "Ø450xW20xH20",
+    "Ø600xW20xH20",
+    "Ø900xW20xH20",
+    "Ø1200xW20xH20"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1280
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 20 × 20 mm"
+  },
+  {
+   "id": "ola-ola30",
+   "series": "OLA",
+   "model": "OLA30",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 30,
+   "hMm": 30,
+   "sizes": [
+    "Ø450xW30xH30",
+    "Ø600xW30xH30",
+    "Ø900xW30xH30",
+    "Ø1200xW30xH30"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1550
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 30 × 30 mm"
+  },
+  {
+   "id": "ola-ola-h3035",
+   "series": "OLA",
+   "model": "OLA-H3035",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 30,
+   "hMm": 35,
+   "sizes": [
+    "Ø450xW30xH35",
+    "Ø600xW30xH35",
+    "Ø900xW30xH35",
+    "Ø1200xW30xH35",
+    "Ø1500xW30xH35"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2850
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 30 × 35 mm"
+  },
+  {
+   "id": "ola-ola50",
+   "series": "OLA",
+   "model": "OLA50",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 50,
+   "hMm": 75,
+   "sizes": [
+    "Ø450xW50xH75",
+    "Ø600xW50xH75",
+    "Ø900xW50xH75",
+    "Ø1000xW50xH75",
+    "Ø1200xW50xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1850
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 50 × 75 mm"
+  },
+  {
+   "id": "ola-ola75",
+   "series": "OLA",
+   "model": "OLA75",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 75,
+   "hMm": 75,
+   "sizes": [
+    "O450 / 600 / 900 / 1000 / 1200 x W75 x H75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2075
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 75 × 75 mm"
+  },
+  {
+   "id": "ola-ola100",
+   "series": "OLA",
+   "model": "OLA100",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "ring",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 100,
+   "hMm": 75,
+   "sizes": [
+    "Ø450xW100xH75",
+    "Ø600xW100xH75",
+    "Ø900xW100xH75",
+    "Ø1000xW100xH75",
+    "Ø1200xW100xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2594
+   },
+   "up": null,
+   "ringDiameterMm": 450,
+   "displayName": "OLA · Ø 450 · 100 × 75 mm"
+  },
+  {
+   "id": "ola-ola20fy",
+   "series": "OLA",
+   "model": "OLA20FY",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "other",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 20,
+   "hMm": 20,
+   "sizes": [
+    "L450xW450xH20",
+    "L600xW600xH20",
+    "L1000xW1000xH20",
+    "L1200xW1200xH20"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1300
+   },
+   "up": null,
+   "outline": "roundedSquare",
+   "outlineMm": [
+    450,
+    450
+   ],
+   "displayName": "OLA · square 450 · 20 × 20 mm"
+  },
+  {
+   "id": "ola-ola30fy",
+   "series": "OLA",
+   "model": "OLA30FY",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "other",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 30,
+   "hMm": 30,
+   "sizes": [
+    "L450xW450xH30",
+    "L600xW600xH30",
+    "L1000xW1000xH30",
+    "L1200xW1200xH30"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1550
+   },
+   "up": null,
+   "outline": "roundedSquare",
+   "outlineMm": [
+    450,
+    450
+   ],
+   "displayName": "OLA · square 450 · 30 × 30 mm"
+  },
+  {
+   "id": "ola-ola50fy",
+   "series": "OLA",
+   "model": "OLA50FY",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "other",
+   "profile": "rect",
+   "lengthMm": 450,
+   "wMm": 50,
+   "hMm": 75,
+   "sizes": [
+    "L450xW450xH75",
+    "L600xW600xH75",
+    "L900xW900xH75",
+    "L1000xW1000xH75",
+    "L1200xW1200xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1850
+   },
+   "up": null,
+   "outline": "roundedSquare",
+   "outlineMm": [
+    450,
+    450
+   ],
+   "displayName": "OLA · square 450 · 50 × 75 mm"
+  },
+  {
+   "id": "ola-ola50cfy",
+   "series": "OLA",
+   "model": "OLA50CFY",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "other",
+   "profile": "rect",
+   "lengthMm": 1000,
+   "wMm": 50,
+   "hMm": 75,
+   "sizes": [
+    "L1000xW450xH75",
+    "L1000xW600xH75",
+    "L1200xW450xH75",
+    "L1200xW600xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2810
+   },
+   "up": null,
+   "outline": "roundedRect",
+   "outlineMm": [
+    1000,
+    450
+   ],
+   "displayName": "OLA · rectangle 1000 × 450 · 50 × 75 mm"
+  },
+  {
+   "id": "ola-ola50pd",
+   "series": "OLA",
+   "model": "OLA50PD",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "other",
+   "profile": "rect",
+   "lengthMm": 1000,
+   "wMm": 50,
+   "hMm": 75,
+   "sizes": [
+    "L1000xW450xH75",
+    "L1000xW600xH75",
+    "L1200xW450xH75",
+    "L1200xW600xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2850
+   },
+   "up": null,
+   "outline": "track",
+   "outlineMm": [
+    1000,
+    450
+   ],
+   "displayName": "OLA · track 1000 × 450 · 50 × 75 mm"
+  },
+  {
+   "id": "ola-ola50s",
+   "series": "OLA",
+   "model": "OLA50S",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "hexagon",
+   "profile": "rect",
+   "lengthMm": 1000,
+   "wMm": 50,
+   "hMm": 75,
+   "sizes": [
+    "L1000xW450xH75",
+    "L1000xW600xH75",
+    "L1200xW450xH75",
+    "L1200xW600xH75"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone diffuser",
+   "down": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2810
+   },
+   "up": null,
+   "outlineMm": [
+    1000,
+    450
+   ],
+   "displayName": "OLA · hexagon 1000 × 450 · 50 × 75 mm"
+  },
+  {
+   "id": "zoli-u5168-pm",
+   "series": "ZOLI",
+   "model": "U5168-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 67,
+   "sizes": [
+    "L1208xW51xH68",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2750
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "ZOLI · 51 × 67 mm · prismatic lens"
+  },
+  {
+   "id": "zoli-u5168-pc",
+   "series": "ZOLI",
+   "model": "U5168-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 67,
+   "sizes": [
+    "L1208xW51xH68",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 3260
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "ZOLI · 51 × 67 mm · diffuser"
+  },
+  {
+   "id": "zoli-u5165-pm",
+   "series": "ZOLI",
+   "model": "U5165-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 65,
+   "sizes": [
+    "L1208xW51xH68",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2750
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "ZOLI · 51 × 65 mm · prismatic lens"
+  },
+  {
+   "id": "zoli-u5165-pc",
+   "series": "ZOLI",
+   "model": "U5165-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 65,
+   "sizes": [
+    "L1208xW51xH68",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2750
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "ZOLI · 51 × 65 mm · diffuser"
+  },
+  {
+   "id": "zoli-u5141-pm",
+   "series": "ZOLI",
+   "model": "U5141-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 41,
+   "sizes": [
+    "L1208xW51xH41",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2900
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "ZOLI · 51 × 41 mm · prismatic lens"
+  },
+  {
+   "id": "zoli-u5141-pc",
+   "series": "ZOLI",
+   "model": "U5141-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 51,
+   "hMm": 41,
+   "sizes": [
+    "L1208xW51xH68",
+    "L1508xW51xH68"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 3050
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "ZOLI · 51 × 41 mm · diffuser"
+  },
+  {
+   "id": "zoli-u6741-pm",
+   "series": "ZOLI",
+   "model": "U6741-PM",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 67,
+   "hMm": 41,
+   "sizes": [
+    "L1222xW67xH41",
+    "L1522xW67xH41"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2920
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "ZOLI · 67 × 41 mm · prismatic lens"
+  },
+  {
+   "id": "zoli-u6741-pc",
+   "series": "ZOLI",
+   "model": "U6741-PC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 67,
+   "hMm": 41,
+   "sizes": [
+    "L1222xW67xH41",
+    "L1522xW67xH41"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 3050
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "ZOLI · 67 × 41 mm · diffuser"
+  },
+  {
+   "id": "zoli-u3536",
+   "series": "ZOLI",
+   "model": "U3536",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 37,
+   "sizes": [
+    "L1208xW35xH37",
+    "L1208xW35xH36",
+    "L1508xW35xH37",
+    "L1508xW35xH36"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "crystal louver / cone louver / TIR lens / wall washer",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2670
+   },
+   "up": null,
+   "displayName": "ZOLI · 35 × 37 mm"
+  },
+  {
+   "id": "zoli-u4633",
+   "series": "ZOLI",
+   "model": "U4633",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1220,
+   "wMm": 46,
+   "hMm": 33,
+   "sizes": [
+    "L1220xW46xH33",
+    "L1520xW46xH33"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "crystal louver / cone louver / TIR lens / wall washer",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2660
+   },
+   "up": null,
+   "displayName": "ZOLI · 46 × 33 mm"
+  },
+  {
+   "id": "slim-slim-cl",
+   "series": "SLIM",
+   "model": "SLIM-CL",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "crystal louver",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2234
+   },
+   "up": null,
+   "variant": "crystal louver",
+   "displayName": "SLIM · 35 × 72 mm · crystal louver"
+  },
+  {
+   "id": "slim-slim-sc",
+   "series": "SLIM",
+   "model": "SLIM-SC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone lens",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 1740
+   },
+   "up": null,
+   "variant": "silicone lens",
+   "displayName": "SLIM · 35 × 72 mm · silicone lens"
+  },
+  {
+   "id": "slim-slim-pc",
+   "series": "SLIM",
+   "model": "SLIM-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 1655
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "SLIM · 35 × 72 mm · diffuser"
+  },
+  {
+   "id": "slim-slim-llt",
+   "series": "SLIM",
+   "model": "SLIM-LLT",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "TIR lens",
+   "down": {
+    "beamDeg": 75,
+    "cct": 3000,
+    "lm": 2190
+   },
+   "up": null,
+   "variant": "TIR lens",
+   "displayName": "SLIM · 35 × 72 mm · TIR lens"
+  },
+  {
+   "id": "slim-slim-cn",
+   "series": "SLIM",
+   "model": "SLIM-CN",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "cone louver",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2020
+   },
+   "up": null,
+   "variant": "cone louver",
+   "displayName": "SLIM · 35 × 72 mm · cone louver"
+  },
+  {
+   "id": "slim-slim-lt",
+   "series": "SLIM",
+   "model": "SLIM-LT",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "nickel louver lens",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "nickel louver lens",
+   "displayName": "SLIM · 35 × 72 mm · nickel louver lens"
+  },
+  {
+   "id": "slim-slim-ww",
+   "series": "SLIM",
+   "model": "SLIM-WW",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "wall washer",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 1830
+   },
+   "up": null,
+   "variant": "wall washer",
+   "displayName": "SLIM · 35 × 72 mm · wall washer"
+  },
+  {
+   "id": "slim-slim-lv",
+   "series": "SLIM",
+   "model": "SLIM-LV",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 35,
+   "hMm": 72,
+   "sizes": [
+    "L1208xW35xH72",
+    "L1508xW35xH72"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "reflector louver",
+   "down": {
+    "beamDeg": 15,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "reflector louver",
+   "displayName": "SLIM · 35 × 72 mm · reflector louver"
+  },
+  {
+   "id": "slim-slim-rhcl",
+   "series": "SLIM",
+   "model": "SLIM-RHCL",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "crystal louver",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "crystal louver",
+   "displayName": "SLIM · 55 × 73 mm · crystal louver"
+  },
+  {
+   "id": "slim-slim-rsc",
+   "series": "SLIM",
+   "model": "SLIM-RSC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "silicone lens",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 1800
+   },
+   "up": null,
+   "variant": "silicone lens",
+   "displayName": "SLIM · 55 × 73 mm · silicone lens"
+  },
+  {
+   "id": "slim-slim-rpc",
+   "series": "SLIM",
+   "model": "SLIM-RPC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 1500
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "SLIM · 55 × 73 mm · diffuser"
+  },
+  {
+   "id": "slim-slim-rllt",
+   "series": "SLIM",
+   "model": "SLIM-RLLT",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "TIR lens",
+   "down": {
+    "beamDeg": 75,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "TIR lens",
+   "displayName": "SLIM · 55 × 73 mm · TIR lens"
+  },
+  {
+   "id": "slim-slim-rcn",
+   "series": "SLIM",
+   "model": "SLIM-RCN",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "cone louver",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "cone louver",
+   "displayName": "SLIM · 55 × 73 mm · cone louver"
+  },
+  {
+   "id": "slim-slim-rlt",
+   "series": "SLIM",
+   "model": "SLIM-RLT",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "nickel louver lens",
+   "down": {
+    "beamDeg": 24,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "nickel louver lens",
+   "displayName": "SLIM · 55 × 73 mm · nickel louver lens"
+  },
+  {
+   "id": "slim-slim-rww",
+   "series": "SLIM",
+   "model": "SLIM-RWW",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "wall washer",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 1780
+   },
+   "up": null,
+   "variant": "wall washer",
+   "displayName": "SLIM · 55 × 73 mm · wall washer"
+  },
+  {
+   "id": "slim-slim-rlv",
+   "series": "SLIM",
+   "model": "SLIM-RLV",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1222,
+   "wMm": 55,
+   "hMm": 73,
+   "sizes": [
+    "L1222xW55xH73",
+    "L1522xW55xH73"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "reflector louver",
+   "down": {
+    "beamDeg": 15,
+    "cct": 3000,
+    "lm": 2240
+   },
+   "up": null,
+   "variant": "reflector louver",
+   "displayName": "SLIM · 55 × 73 mm · reflector louver"
+  },
+  {
+   "id": "hao-h5593",
+   "series": "HAO",
+   "model": "H5593",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 55,
+   "hMm": 93,
+   "sizes": [
+    "L1208xW55xH93",
+    "L1508xW55xH93"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "down: louver + reflector; up: PC diffuser",
+   "down": {
+    "beamDeg": 12,
+    "cct": 3000,
+    "lm": 3100
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 1040
+   },
+   "variant": "louver + reflector, up and down",
+   "displayName": "HAO · 55 × 93 mm · louver + reflector, up and down"
+  },
+  {
+   "id": "hao-u5593",
+   "series": "HAO",
+   "model": "U5593",
+   "mounting": "pendant",
+   "mountingOptions": "pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 55,
+   "hMm": 93,
+   "sizes": [
+    "L1208xW55xH93",
+    "L1508xW55xH93"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "louver + reflector",
+   "down": {
+    "beamDeg": 12,
+    "cct": 3000,
+    "lm": 4520
+   },
+   "up": null,
+   "variant": "louver + reflector",
+   "displayName": "HAO · 55 × 93 mm · louver + reflector"
+  },
+  {
+   "id": "luz-luz-agf",
+   "series": "LUZ",
+   "model": "LUZ-AGF",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface / wall",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 50,
+   "hMm": 85,
+   "sizes": [
+    "L1215xW50xH85",
+    "L1515xW50xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "anti-glare film / prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2930
+   },
+   "up": null,
+   "variant": "anti-glare film",
+   "displayName": "LUZ · 50 × 85 mm · anti-glare film"
+  },
+  {
+   "id": "luz-luz-pc",
+   "series": "LUZ",
+   "model": "LUZ-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface / wall",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 50,
+   "hMm": 85,
+   "sizes": [
+    "L1215xW50xH85",
+    "L1515xW50xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 3300
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "LUZ · 50 × 85 mm · diffuser"
+  },
+  {
+   "id": "luz-luz-lt",
+   "series": "LUZ",
+   "model": "LUZ-LT",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface / wall",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 50,
+   "hMm": 85,
+   "sizes": [
+    "L1208xW50xH85",
+    "L1508xW50xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "louver lens",
+   "down": {
+    "beamDeg": 12,
+    "cct": 3000,
+    "lm": 2670
+   },
+   "up": null,
+   "variant": "louver lens",
+   "displayName": "LUZ · 50 × 85 mm · louver lens"
+  },
+  {
+   "id": "luz-luz-ww",
+   "series": "LUZ",
+   "model": "LUZ-WW",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface / wall",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1208,
+   "wMm": 50,
+   "hMm": 85,
+   "sizes": [
+    "L1208xW50xH85",
+    "L1508xW50xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "wall washer",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 2180
+   },
+   "up": null,
+   "variant": "wall washer",
+   "displayName": "LUZ · 50 × 85 mm · wall washer"
+  },
+  {
+   "id": "luz-u7085-agf",
+   "series": "LUZ",
+   "model": "U7085-AGF",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 70,
+   "hMm": 85,
+   "sizes": [
+    "L1229xW70xH85",
+    "L1529xW70xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "anti-glare film / prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 2930
+   },
+   "up": null,
+   "variant": "anti-glare film",
+   "displayName": "LUZ · 70 × 85 mm · anti-glare film"
+  },
+  {
+   "id": "luz-u7085-pc",
+   "series": "LUZ",
+   "model": "U7085-PC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 70,
+   "hMm": 85,
+   "sizes": [
+    "L1229xW70xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 3200
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "LUZ · 70 × 85 mm · diffuser"
+  },
+  {
+   "id": "luz-u7085-lt",
+   "series": "LUZ",
+   "model": "U7085-LT",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 70,
+   "hMm": 85,
+   "sizes": [
+    "L1229xW70xH85",
+    "L1529xW70xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "louver lens",
+   "down": {
+    "beamDeg": 12,
+    "cct": 3000,
+    "lm": 2670
+   },
+   "up": null,
+   "variant": "louver lens",
+   "displayName": "LUZ · 70 × 85 mm · louver lens"
+  },
+  {
+   "id": "luz-u7085-ww",
+   "series": "LUZ",
+   "model": "U7085-WW",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 70,
+   "hMm": 85,
+   "sizes": [
+    "L1229xW50xH85",
+    "L1529xW50xH85"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "wall washer",
+   "down": {
+    "beamDeg": 90,
+    "cct": 3000,
+    "lm": 1980
+   },
+   "up": null,
+   "variant": "wall washer",
+   "displayName": "LUZ · 70 × 85 mm · wall washer"
+  },
+  {
+   "id": "hong-h7590-pm",
+   "series": "HONG",
+   "model": "H7590-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 75,
+   "hMm": 90,
+   "sizes": [
+    "L1215xW75xH90",
+    "L1515xW75xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "down: prismatic lens; up: PC diffuser",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 4860
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2800
+   },
+   "variant": "prismatic lens, up and down",
+   "displayName": "HONG · 75 × 90 mm · prismatic lens, up and down"
+  },
+  {
+   "id": "hong-h7590-pc",
+   "series": "HONG",
+   "model": "H7590-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 75,
+   "hMm": 90,
+   "sizes": [
+    "L1215xW75xH90",
+    "L1515xW75xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "down: PC diffuser; up: PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 4400
+   },
+   "up": {
+    "beamDeg": 110,
+    "cct": 3000,
+    "lm": 2230
+   },
+   "variant": "diffuser, up and down",
+   "displayName": "HONG · 75 × 90 mm · diffuser, up and down"
+  },
+  {
+   "id": "hong-u7590-pm",
+   "series": "HONG",
+   "model": "U7590-PM",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 75,
+   "hMm": 90,
+   "sizes": [
+    "L1215xW75xH90",
+    "L1515xW75xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 3800
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "HONG · 75 × 90 mm · prismatic lens"
+  },
+  {
+   "id": "hong-u7590-pc",
+   "series": "HONG",
+   "model": "U7590-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant / surface",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1215,
+   "wMm": 75,
+   "hMm": 90,
+   "sizes": [
+    "L1215xW75xH90",
+    "L1515xW75xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 4470
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "HONG · 75 × 90 mm · diffuser"
+  },
+  {
+   "id": "hong-u9190-pm",
+   "series": "HONG",
+   "model": "U9190-PM",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 91,
+   "hMm": 90,
+   "sizes": [
+    "L1229xW91xH90",
+    "L1529xW91xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 4030
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "HONG · 91 × 90 mm · prismatic lens"
+  },
+  {
+   "id": "hong-u9190-pc",
+   "series": "HONG",
+   "model": "U9190-PC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1229,
+   "wMm": 91,
+   "hMm": 90,
+   "sizes": [
+    "L1229xW91xH90",
+    "L1529xW91xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 4470
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "HONG · 91 × 90 mm · diffuser"
+  },
+  {
+   "id": "hong-u12590-pm",
+   "series": "HONG",
+   "model": "U12590-PM",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1248,
+   "wMm": 125,
+   "hMm": 90,
+   "sizes": [
+    "L1248xW125xH90",
+    "L1548xW125xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "prismatic lens",
+   "down": {
+    "beamDeg": 85,
+    "cct": 3000,
+    "lm": 4080
+   },
+   "up": null,
+   "variant": "prismatic lens",
+   "displayName": "HONG · 125 × 90 mm · prismatic lens"
+  },
+  {
+   "id": "hong-u12590-pc",
+   "series": "HONG",
+   "model": "U12590-PC",
+   "mounting": "recessed",
+   "mountingOptions": "recessed",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1248,
+   "wMm": 125,
+   "hMm": 90,
+   "sizes": [
+    "L1248xW125xH90",
+    "L1548xW125xH90"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser",
+   "down": {
+    "beamDeg": 105,
+    "cct": 3000,
+    "lm": 4410
+   },
+   "up": null,
+   "variant": "diffuser",
+   "displayName": "HONG · 125 × 90 mm · diffuser"
+  },
+  {
+   "id": "slx1517-slx1517",
+   "series": "SLX1517",
+   "model": "SLX1517",
+   "mounting": "surface",
+   "mountingOptions": "surface / magnet",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1205,
+   "wMm": 15,
+   "hMm": 17,
+   "sizes": [
+    "L305-2405 x W15 x H17"
+   ],
+   "finish": "Silver",
+   "finishHex": "#b8bab9",
+   "diffuser": "ASY25 lens",
+   "down": {
+    "beamDeg": 25,
+    "cct": 3000,
+    "lmPerM": 1600,
+    "lm": 1928
+   },
+   "up": null,
+   "displayName": "SLX1517 · 15 × 17 mm"
+  },
+  {
+   "id": "slx2613-slx2613",
+   "series": "SLX2613",
+   "model": "SLX2613",
+   "mounting": "surface",
+   "mountingOptions": "ceiling / magnet / pendant",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1203,
+   "wMm": 26.5,
+   "hMm": 15,
+   "sizes": [
+    "L603-2403 x W26.5 x H15"
+   ],
+   "finish": "Silver",
+   "finishHex": "#b8bab9",
+   "diffuser": "lens 30-165 deg / ASY15 / double ASY25",
+   "down": {
+    "beamDeg": 30,
+    "cct": 3000,
+    "lmPerM": 1950,
+    "lm": 2346
+   },
+   "up": null,
+   "displayName": "SLX2613 · 26.5 × 15 mm"
+  },
+  {
+   "id": "bvg-bvg-t",
+   "series": "BVG",
+   "model": "BVG-T",
+   "mounting": "surface",
+   "mountingOptions": "wall / ceiling grazer",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1207,
+   "wMm": 25.5,
+   "hMm": 35.3,
+   "sizes": [
+    "L1207xW25.5xH35.3"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "precision TIR lens",
+   "down": {
+    "beamDeg": 30,
+    "cct": 3000,
+    "lm": 2500
+   },
+   "up": null,
+   "variant": "precision TIR lens",
+   "displayName": "BVG · 25.5 × 35.3 mm · precision TIR lens"
+  },
+  {
+   "id": "bvg-bvg-o",
+   "series": "BVG",
+   "model": "BVG-O",
+   "mounting": "surface",
+   "mountingOptions": "wall / ceiling grazer",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1207,
+   "wMm": 29.5,
+   "hMm": 39.5,
+   "sizes": [
+    "L1207xW29.5xH39.5"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "precision TIR lens IP65",
+   "down": {
+    "beamDeg": 9,
+    "cct": 3000,
+    "lm": 2450
+   },
+   "up": null,
+   "displayName": "BVG · 29.5 × 39.5 mm"
+  },
+  {
+   "id": "bvg-bvg-l",
+   "series": "BVG",
+   "model": "BVG-L",
+   "mounting": "surface",
+   "mountingOptions": "wall / ceiling grazer",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1207,
+   "wMm": 25.5,
+   "hMm": 35.3,
+   "sizes": [
+    "L1207xW25.5xH35.3"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "louver reflector",
+   "down": {
+    "beamDeg": 25,
+    "cct": 3000,
+    "lm": 1940
+   },
+   "up": null,
+   "variant": "louver reflector",
+   "displayName": "BVG · 25.5 × 35.3 mm · louver reflector"
+  },
+  {
+   "id": "bvg-bvg-e",
+   "series": "BVG",
+   "model": "BVG-E",
+   "mounting": "surface",
+   "mountingOptions": "wall / ceiling grazer",
+   "shape": "linear",
+   "profile": "rect",
+   "lengthMm": 1207,
+   "wMm": 25.5,
+   "hMm": 35.3,
+   "sizes": [
+    "L1207xW25.5xH35.3"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "extruded lens",
+   "down": {
+    "beamDeg": 18,
+    "cct": 3000,
+    "lm": 1750
+   },
+   "up": null,
+   "variant": "extruded lens",
+   "displayName": "BVG · 25.5 × 35.3 mm · extruded lens"
+  },
+  {
+   "id": "oli-oli6-pc",
+   "series": "OLI",
+   "model": "OLI6-PC",
+   "mounting": "pendant",
+   "mountingOptions": "pendant (horizontal / vertical)",
+   "shape": "linear",
+   "profile": "round",
+   "lengthMm": 1200,
+   "wMm": 63.4,
+   "hMm": 63.4,
+   "sizes": [
+    "L600-2400 x O63.4"
+   ],
+   "finish": "Textured Black",
+   "finishHex": "#1b1a18",
+   "diffuser": "PC diffuser 360 deg",
+   "down": {
+    "beamDeg": 180,
+    "cct": 3000,
+    "lm": 1570
+   },
+   "up": {
+    "beamDeg": 180,
+    "cct": 3000,
+    "lm": 1570
+   },
+   "displayName": "OLI · 63.4 × 63.4 mm"
+  }
+ ]
+}
