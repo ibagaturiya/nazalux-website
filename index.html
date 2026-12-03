@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261203i">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261203t">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -366,6 +366,8 @@ body.menu-open .scrim::after{opacity:1}
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:right center;mask-position:right center;
   /* the right half stays light all the way down: no dark in the bottom right corner */
   -webkit-mask-size:calc(100% + 230px - var(--rail)) 100%,100% 100%;mask-size:calc(100% + 230px - var(--rail)) 100%,100% 100%}
+/* phones: no dark curve, the whole products part stays light by day so specs at the left edge stay readable */
+@media (max-width:719px){.products::before{-webkit-mask-image:none;mask-image:none;background:linear-gradient(to bottom,rgba(175,170,160,0) 0,#afaaa0 140px,#afaaa0 calc(100% - 90px),rgba(175,170,160,0) 100%)}}
 .products.lv-is-day>.wrap .label,.products.lv-is-day>.wrap h2,.products.lv-is-day>.wrap .lede{color:#15120d}
 .products.lv-is-day>.wrap h2 em{color:#6b5512}
 .products.lv-is-day>.wrap .lede strong{color:#15120d}
@@ -1393,6 +1395,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   drawEmblems();
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261203o"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261203q"></script>
 </body>
 </html>

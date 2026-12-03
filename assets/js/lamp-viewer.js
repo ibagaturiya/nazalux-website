@@ -354,7 +354,7 @@ class LampViewer {
     this.partyBtn.innerHTML = '<span aria-hidden="true"></span>';
     this.live = el('p', 'lv-sr', { 'aria-live': 'polite' });
     this.counter = el('p', 'lv-counter', { 'aria-hidden': 'true' });
-    this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: 'Drag to turn' });
+    this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Drag the lamp to turn it' : 'Drag to turn' });
     this.stage.append(this.canvas, this.prevBtn, this.nextBtn, this.partyBtn, this.counter, this.hint, this.live);
 
     // info
@@ -666,7 +666,7 @@ class LampViewer {
     this.stage.addEventListener('pointerleave', () => { this.pointer.x = 0; this.pointer.y = 0; this.kick(); });
     // drag to turn the lamp (mouse and touch; on touch only sideways, so the page still scrolls)
     this.stage.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || e.target.closest('button, a, input, select, label')) return;
+      if (e.button !== 0 || e.target.closest('button, a, input, select, label, .lv-callouts')) return;
       this.rot.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), touch: e.pointerType === 'touch' };
       this.rot.vYaw = 0; this.rot.vTilt = 0;
       try { this.stage.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ }
@@ -679,7 +679,7 @@ class LampViewer {
       const now = performance.now(), dt = Math.max(8, now - d.t) / 1000;
       const w = Math.max(320, this.stage.clientWidth);
       const dYaw = ((e.clientX - d.x) / w) * Math.PI * 1.6;
-      const dTilt = d.touch ? 0 : -((e.clientY - d.y) / this.stage.clientHeight) * 150;   // mirrored: the lamp follows the hand
+      const dTilt = -((e.clientY - d.y) / this.stage.clientHeight) * 150;   // mirrored: the lamp follows the hand (mouse and touch)
       this.rot.yaw += dYaw;
       this.rot.tilt = Math.max(-58, Math.min(20, this.rot.tilt + dTilt));   // view from 8° (almost front) to 86° (straight up)
       this.rot.vYaw = Math.max(-4.5, Math.min(4.5, dYaw / dt)); this.rot.vTilt = 0; // gentle spin-out, capped
@@ -1486,8 +1486,10 @@ class LampViewer {
     const uArea = this.upWash.width * this.upWash.height;
     this.upWash.intensity = l.up ? on * upLm * (0.00025 + 0.0008 * night) / Math.max(0.02, uArea) : 0;
     // a wide soft halo round the LEDs, so the strip reads as light, not as pixels
-    this.bloom.strength = 0.22 + 0.3 * night + (this.state.party ? 0.1 : 0);
-    this.bloom.radius = 0.35;
+    // a small canvas has few pixels, so the same glow spreads relatively further: phones get a tighter, weaker one
+    const small = this.w < 720;
+    this.bloom.strength = (0.22 + 0.3 * night + (this.state.party ? 0.1 : 0)) * (small ? 0.55 : 1);
+    this.bloom.radius = small ? 0.18 : 0.35;
     this.bloom.threshold = 0.8 + 0.13 * day;
     this.renderer.toneMappingExposure = 1.0;
     this.placeCallouts(l);

@@ -456,18 +456,32 @@
 
 /* ---------- phones ---------- */
 @media (max-width: 719px) {
-  /* controls right under the canvas, specs after them, so toggles stay next to the lamp */
+  /* phone order: lamp name and arrows, the lamp, its light panels right under it, the picker, then the specs */
   .lamp-viewer.lv-ready { display: flex; flex-direction: column; }
-  .lamp-viewer .lv-stage { aspect-ratio: 4 / 5; min-height: 0; order: 1; }
-  .lamp-viewer .lv-bar { order: 2; }
-  .lamp-viewer .lv-info { order: 3; }
-  .lamp-viewer .lv-filters { position: static; order: 2; width: auto; margin: .6rem 1.1rem 0; }
+  .lamp-viewer .lv-info { display: contents; }
+  .lamp-viewer .lv-info > .lv-label { order: 0; margin: 0; padding: 1.2rem 1.1rem .3rem; }
+  .lamp-viewer .lv-info > .lv-name { order: 0; padding: 0 1.1rem; margin: 0 0 .5rem; }
+  .lamp-viewer .lv-info > .lv-nav { order: 0; padding: 0 1.1rem; }
+  .lamp-viewer .lv-stage { aspect-ratio: 1 / 1; min-height: 0; order: 1; touch-action: none; }
+  .lamp-viewer .lv-callouts { order: 2; }
+  .lamp-viewer .lv-filters { position: static; order: 3; width: auto; margin: .9rem 1.1rem 0; }
+  .lamp-viewer .lv-bar:empty { display: none; }
+  .lamp-viewer .lv-bar { order: 4; }
+  .lamp-viewer .lv-info > .lv-specs { order: 5; padding: 1.1rem 1.1rem 3rem; margin: 0; }
   .lamp-viewer .lv-filter .lv-pill { min-height: 44px; }
   .lamp-viewer .lv-covers { justify-content: flex-start; max-width: none; }
-  .lamp-viewer .lv-callouts { position: static; order: 2; display: grid; gap: .6rem; margin: .6rem 1.1rem 0; }
+  /* the light panels hug the lamp: side by side when there is an up light, compact */
+  .lamp-viewer .lv-callouts { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; margin: -.2rem .8rem 0; z-index: 3; }
+  .lamp-viewer .lv-callout { padding: .6rem .7rem; }
+  .lamp-viewer .lv-hint { white-space: nowrap; top: 10px; }
+  .lamp-viewer .lv-callout-head { align-items: center; gap: .4rem; }
+  .lamp-viewer .lv-callout-title { white-space: nowrap; letter-spacing: .12em; font-size: .6rem; }
+  .lamp-viewer .lv-callout-lm { white-space: nowrap; font-size: .72rem; }
+  .lamp-viewer .lv-callout .lv-colour { gap: .3rem; }
+  .lamp-viewer .lv-callout .lv-colour .lv-pill { padding: 0 .6rem; }
   .lamp-viewer .lv-leaders { display: none; }
   .lamp-viewer .lv-callout { position: static; width: auto; transform: none !important; }
-  .lamp-viewer .lv-callout .lv-pill { min-height: 44px; }
+  .lamp-viewer .lv-callout .lv-pill, .lamp-viewer .lv-callout .lv-swatch { min-height: 38px; }
   .lamp-viewer .lv-specs .lv-row-finish { display: grid; }
   .lamp-viewer:not(.lv-ready):not(.lv-is-fallback) { aspect-ratio: 4 / 5; min-height: 0; }
   .lamp-viewer .lv-info {
