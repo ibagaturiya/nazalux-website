@@ -573,38 +573,30 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   const head = [[120, 20, '#e4c468', .1], [52, 9, '#f3dc9c', .3], [17, 4, '#fff7e4', .95]].map(([len, w, c, o]) => ({ len, p: layer(w, c, o) }));
   const L = tube[0].getTotalLength();
   const cut = (p, from, to) => { p.style.strokeDasharray = `${Math.max(0, to - from)} ${L * 2}`; p.style.strokeDashoffset = String(-from); };
-  const t0 = performance.now(), MAX = 7000, LIGHT = 950;
-  let target = 0.05, drawn = 0, ready = false, litStart = 0, finished = false;
-  const aim = v => { target = Math.max(target, v); };
-  // real steps move it; in between it creeps on, so it never looks stuck (never past 90 % before the lamps are ready)
-  addEventListener('DOMContentLoaded', () => aim(0.25));
-  addEventListener('load', () => aim(0.45));
-  document.addEventListener('lv:three', () => aim(0.7));
-  const done = () => { ready = true; aim(1); };
-  document.addEventListener('lv:ready', done);
-  setTimeout(done, MAX);
-  addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) done(); });
+  // everything runs on the clock, not per frame: a busy computer skips frames but never stretches the show.
+  // The strip is laid out in DRAW ms; it switches on when the lamp window is ready, or at WAIT ms at the latest.
+  const t0 = performance.now(), DRAW = 1700, WAIT = 3000, LIGHT = 900, HOLD = 350;
+  let ready = false, litStart = 0, finished = false;
+  document.addEventListener('lv:ready', () => { ready = true; });
+  addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) ready = true; });
   const ease = t => 1 - Math.pow(1 - t, 3);
   function frame(now) {
-    if (!ready) target = Math.min(0.9, Math.max(target, target + (0.9 - target) * 0.004));
-    drawn += (target - drawn) * (ready ? 0.12 : 0.05);
-    if (ready && target - drawn < 0.002) drawn = 1;
-    const tip = drawn * L;
+    const e = now - t0;
+    const tip = ease(Math.min(1, e / DRAW)) * L;
     tube.forEach(p => cut(p, 0, tip));
     let front = tip;
-    if (drawn >= 1) {
-      if (!litStart) { litStart = now; el.classList.add('lit'); }
+    if (!litStart && e >= DRAW && (ready || e >= WAIT)) { litStart = now; el.classList.add('lit'); }
+    if (litStart) {
       const k = Math.min(1, (now - litStart) / LIGHT);
       front = ease(k) * L;
       lit.forEach(p => cut(p, 0, front));
-      if (k >= 1 && !finished) {
+      if (k >= 1) {
         finished = true;
         head.forEach(h => h.p.style.opacity = '0');
-        setTimeout(() => { el.classList.add('gone'); root.classList.remove('nzx-loading'); setTimeout(() => el.remove(), 1000); }, 450);
+        setTimeout(() => { el.classList.add('gone'); root.classList.remove('nzx-loading'); setTimeout(() => el.remove(), 1000); }, HOLD);
       }
-    } else lit.forEach(p => cut(p, 0, 0));
-    if (!finished) head.forEach(h => cut(h.p, Math.max(0, front - h.len), front));
-    if (!finished) requestAnimationFrame(frame);
+    }
+    if (!finished) { head.forEach(h => cut(h.p, Math.max(0, front - h.len), front)); requestAnimationFrame(frame); }
   }
   lit.forEach(p => cut(p, 0, 0));
   requestAnimationFrame(frame);
@@ -1708,6 +1700,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   });
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261204l"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261205a"></script>
 </body>
 </html>

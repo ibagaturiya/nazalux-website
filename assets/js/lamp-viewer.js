@@ -20,7 +20,7 @@ const DPR_CAP = 1.75;
 // at most this many pixels drawn per frame: a big window on a sharp screen does not multiply the work
 const PIXEL_BUDGET = 2.4e6;
 // adaptive quality: when frames come too slowly, the window draws fewer pixels (steps of this list)
-const QUALITY_STEPS = [1, 0.82, 0.68, 0.55];
+const QUALITY_STEPS = [1, 0.82, 0.68, 0.55, 0.42];   // the last step also drops the glow pass
 // the opening run through the lamps (landing on ORA)
 const TOUR = [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/];
 const PRESETS = [2700, 3000, 4000];
@@ -348,14 +348,39 @@ class LampViewer {
     // compile every shader the lamps need in the background, before the opening run (see warmLamps)
     const warmFirst = [0, ...TOUR.map((re) => this.findLamp(re)), this.findLamp(/^ORA/)].filter((i) => i >= 0);
     this.ready = this.warmLamps(warmFirst).catch(() => {}).then(() => {
-      // draw one frame now, off screen, so the glow passes are compiled too: when the window scrolls in, it is instant
-      try { this.composer.render(1 / 60); } catch (e) { /* the first visible frame does it instead */ }
+      // draw one frame now, off screen, so the glow passes are compiled too: when the window scrolls in, it is instant;
+      // then time a second one and pick the quality this computer can carry before anyone sees a frame
+      try { this.calibrate(); } catch (e) { /* the first visible frames decide instead */ }
       signal('ready');
       this.kick(true);
     });
     // the other lamps' variants: later, when the browser is idle
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     this.ready.then(() => idle(() => this.warmLamps(this.lamps.map((_, i) => i), idle)));
+  }
+
+  calibrate() {
+    const gl = this.renderer.getContext(), px = new Uint8Array(4);
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/swiftshader|llvmpipe|software|basic render/i.test(name)) { this.applyQuality(QUALITY_STEPS.length - 1); return; }
+    // reading one pixel waits until the graphics chip has really finished the frame
+    const timeOne = () => { const t = performance.now(); this.composer.render(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
+    timeOne();                                           // compiles the glow passes
+    for (let i = 0; i < 2; i++) {
+      const ms = timeOne();
+      const q = ms < 22 ? 0 : ms < 40 ? 1 : ms < 70 ? 2 : ms < 130 ? 3 : 4;
+      if (q <= this.quality) break;
+      this.applyQuality(q);
+    }
+  }
+
+  applyQuality(q) {
+    this.quality = Math.min(QUALITY_STEPS.length - 1, q);
+    this.bloom.enabled = this.quality < QUALITY_STEPS.length - 1;
+    this.root.classList.toggle('lv-lowq', this.quality >= 2);   // slow computer: no glass blurs over the moving picture
+    this.slowMs = 0; this.bigGaps = 0;
+    this.resize(true);
   }
 
   findLamp(re) { return this.lamps.findIndex((l) => re.test(l.displayName || '')); }
@@ -818,7 +843,8 @@ class LampViewer {
       const at = (ms, fn) => this.introTimers.push(setTimeout(() => { fn(); this.syncUi(); this.kick(); }, ms));
       // a quick run through a few different shapes, so it is clear there are many lamps, landing on ORA
       const findLamp = (re) => this.findLamp(re);
-      const tour = this.reduced ? [] : TOUR.map(findLamp).filter((i) => i > 0);
+      // a computer that can only draw a few frames a second gets ORA straight away, without the run through the lamps
+      const tour = this.reduced || this.quality >= 3 ? [] : TOUR.map(findLamp).filter((i) => i > 0);
       const home = Math.max(0, findLamp(/^ORA/));
       // the lamps glide through from left to right in one steady motion, no stops; ORA slows down and lands
       at(120, () => { this.state.on = true; });
@@ -832,7 +858,11 @@ class LampViewer {
           };
           this.setLamp(tour[0], -1);
         });
-      } else at(2600, () => { this.state.night = true; });
+      } else {
+        if (home !== this.index) this.setLamp(home, 0, true);
+        at(300, () => this.revealData());                           // no run: the data comes in straight away
+        at(2600, () => { this.state.night = true; });
+      }
     };
     this.onVis = () => {
       this.pageVisible = !document.hidden;
@@ -1443,11 +1473,13 @@ class LampViewer {
     const dt = this.lastT ? Math.min(0.05, gap / 1000) : 1 / 60;
     // a slow computer: frames keep coming later than ~30 per second for over a second -> draw fewer pixels
     // (not in the first 2 s on screen, while the page is still busy loading pictures)
-    if (this.chained && gap > 0 && gap < 250 && this.time > 2 && this.quality < QUALITY_STEPS.length - 1) {
-      this.slowMs = gap > 34 ? this.slowMs + gap : Math.max(0, this.slowMs - gap * 2);
-      if (this.slowMs > 1200) {
-        this.quality++; this.slowMs = 0; this.resize(true);
-        this.root.classList.add('lv-lowq');               // a slow computer: no glass blurs over the moving picture
+    if (this.chained && gap > 0 && this.quality < QUALITY_STEPS.length - 1) {
+      // two very slow frames in a row: drop two steps at once; otherwise a second of slow frames: one step
+      this.bigGaps = gap > 250 ? (this.bigGaps || 0) + 1 : 0;
+      if (this.bigGaps >= 2) this.applyQuality(this.quality + 2);
+      else if (gap < 250) {
+        this.slowMs = gap > 34 ? this.slowMs + gap : Math.max(0, this.slowMs - gap * 2);
+        if (this.slowMs > 1000) this.applyQuality(this.quality + 1);
       }
     }
     this.lastT = now;
