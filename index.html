@@ -10,15 +10,15 @@
 <meta property="og:description" content="Light design for existing spaces. Upgrade your space without rebuilding it.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NAZALUX">
-<meta property="og:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg">
+<meta property="og:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A group fitness room with floating ring lights, a visualisation by NAZALUX">
+<meta property="og:image:alt" content="nazalux as a handwritten neon sign glowing on a dark wall">
 <meta property="og:url" content="https://ibagaturiya.github.io/nazalux-website/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="We give your space its character.">
 <meta name="twitter:description" content="Light design for existing spaces. Upgrade your space without rebuilding it.">
-<meta name="twitter:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg">
+<meta name="twitter:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -334,17 +334,33 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 /* ===== Variant B · "Your hand is the light" ===== */
 /* no mouse pointer anywhere: a small glowing dot in the trail's colour (mouse only; touch screens are untouched) */
 /* the pointer itself is a glowing dot: built as a cursor image by the script below, drawn by the system, so it never lags or freezes */
-/* loading screen: one LED strip across the screen, bent into the word NAZALUX. While the page loads a point of light
-   lays the strip out (unlit); when the lamp window is ready a wave runs along it and switches it on, then the page appears */
+/* loading screen: a 1960s neon sign on a dark wall. While the page loads the unlit glass tube is laid out;
+   when the lamp window is ready the sign strikes on in bursts like a cold neon, lights the room, then the page appears */
 .nzx-load{display:none}
 html.nzx-loading .nzx-load,.nzx-load.gone{display:block}
 html.nzx-loading,html.nzx-loading body{overflow:hidden}
-.nzx-load{position:fixed;inset:0;z-index:2147483100;background:#090806;overflow:hidden;transition:opacity .9s var(--ease-out),visibility 0s linear .9s}
+.nzx-load{position:fixed;inset:0;z-index:2147483100;overflow:hidden;background:#0e0b09;transition:opacity .9s var(--ease-out),visibility 0s linear .9s}
 .nzx-load.gone{opacity:0;visibility:hidden;pointer-events:none}
-.nzx-load svg{position:absolute;left:4vw;top:0;width:92vw;height:100%;overflow:visible}
+.nzx-load .nz-wall{position:absolute;inset:0;background:radial-gradient(ellipse 120% 90% at 50% 40%,#1a130d 0%,#0d0a07 58%,#050403 100%)}
+.nzx-load .nz-floor{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(5,4,3,0),rgba(5,4,3,.55) 45%,rgba(4,3,2,.9))}
+.nzx-load .nz-wash{position:absolute;left:4%;right:4%;top:4%;height:78%;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,140,60,.42),rgba(255,120,50,.14) 40%,rgba(255,110,40,.04) 65%,rgba(255,110,40,0) 85%);opacity:0;will-change:opacity}
+.nzx-load .nz-pool{position:absolute;left:8%;right:8%;top:56%;bottom:-10%;background:radial-gradient(ellipse 50% 42% at 50% 30%,rgba(255,140,60,.24),rgba(255,130,55,.07) 50%,rgba(255,130,55,0) 100%);opacity:0;will-change:opacity}
+.nzx-load svg{position:absolute;left:4vw;top:0;width:92vw;height:76vh;overflow:visible}
 .nzx-load path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.nzx-load-txt{position:absolute;left:0;right:0;bottom:9vh;margin:0;text-align:center;font:400 .64rem/1 var(--body);letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;color:var(--text2);opacity:.6;transition:opacity .5s}
-.nzx-load.lit .nzx-load-txt{opacity:0}
+.nzx-load .lyr{will-change:opacity;opacity:0}
+.nzx-load .room{filter:blur(80px);transition:opacity 90ms linear}
+.nzx-load .spill{filter:blur(24px);transition:opacity 60ms linear}
+.nzx-load .halo{filter:blur(6px);transition:opacity 45ms linear}
+.nzx-load .body{filter:blur(.6px)}
+.nzx-load .nz-reflwrap{position:absolute;left:0;right:0;top:66%;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%);mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%)}
+.nzx-load .refl{top:-66vh;transform-origin:50% 66vh;transform:scaleY(-1.35);filter:blur(13px)}
+.nzx-load .refl.wide{filter:blur(28px)}
+.nzx-load .nz-grain{position:absolute;inset:-50%;background:url(assets/grain.png);background-size:256px;pointer-events:none;animation:nz-grain .25s steps(6) infinite}
+.nzx-load .nz-grain.g1{mix-blend-mode:screen;opacity:.07}
+.nzx-load .nz-grain.g2{mix-blend-mode:soft-light;opacity:.38;background-position:37px 61px;animation-delay:-.12s}
+@keyframes nz-grain{0%{transform:translate(0,0)}17%{transform:translate(-7%,4%)}33%{transform:translate(5%,-6%)}50%{transform:translate(-3%,8%)}67%{transform:translate(8%,2%)}83%{transform:translate(-5%,-3%)}100%{transform:translate(0,0)}}
+.nzx-load .nz-vig{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.78) 100%);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nzx-load .nz-grain{animation:none}}
 /* first screen: dark, a soft light follows the pointer and lights the words */
 .hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#090806;display:grid;place-items:center;--mx:50%;--my:55%;--r:clamp(280px,36vw,600px)}
 /* the spot takes the colour of the pointer trail (--hue, set by the trail script, new each visit) */
@@ -545,61 +561,140 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 <script>document.documentElement.classList.add('nzx-loading');</script>
 </head>
 <body>
-<div class="nzx-load" aria-hidden="true"><svg viewBox="-20 0 880 290" preserveAspectRatio="xMidYMid meet"></svg><p class="nzx-load-txt">Warming up the lights</p></div>
+<div class="nzx-load" aria-hidden="true">
+  <div class="nz-wall"></div><div class="nz-floor"></div>
+  <div class="nz-wash"></div><div class="nz-pool"></div>
+  <div class="nz-reflwrap"></div>
+  <div class="nz-vig"></div>
+  <div class="nz-grain g1"></div><div class="nz-grain g2"></div>
+</div>
 <script>
-/* loading screen: waits until the lamp window is compiled and drawn once (so it is ready when you reach it),
-   never longer than 7 s. The strip is one path; every look (tube, glow, the running light) is the same path stroked
-   differently and cut with a dash, so it costs nothing and looks the same in every browser. */
+/* loading screen (neon sign): waits until the lamp window is compiled and drawn once, so it is ready when you reach it;
+   runs on the clock, so a busy computer skips frames but never stretches it (opens at most ~5.3 s after the start) */
 (() => {
-  const el = document.querySelector('.nzx-load'), root = document.documentElement, svg = el.querySelector('svg');
-  // N · Λ · Z · Λ · L · U · X in one line, sweeping in from the left edge and out to the right
-  // "nazalux" written by hand in one line, the way script is written anyway; in from the left edge, out to the right
-  const D = 'M-420 236C-200 236 20 232 50 222C70 214 78 180 82 140' +
-    'C84 170 84 200 84 220C90 165 115 130 140 130C168 130 176 155 176 185C176 205 180 220 200 220' +           // n
-    'C204 160 238 116 272 138C250 124 214 140 210 178C208 212 238 228 258 210C270 198 274 168 275 138' +       // a
-    'C274 175 272 214 296 220C305 200 300 150 312 138C330 128 360 140 375 136' +                                // a -> z top
-    'C360 160 330 200 312 220C335 205 360 228 390 218' +                                                        // z
-    'C394 158 438 116 472 138C450 124 414 140 410 178C408 212 438 228 458 210C470 198 474 168 475 138' +       // a
-    'C474 175 472 214 496 220C520 210 548 140 552 80C555 45 535 35 528 60C518 100 520 180 530 210' +            // l
-    'C536 222 552 222 566 214C575 190 578 150 582 135C580 180 585 220 612 220C640 220 652 190 655 135' +       // u
-    'C652 180 655 218 675 220C700 205 705 140 730 138C750 160 770 200 795 222C820 228 830 150 800 135' +       // x
-    'C780 160 755 200 735 225C760 245 900 240 1000 236C1150 233 1300 234 1400 235';
-  const layer = (w, col, op) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); svg.append(p); return p; };
-  // unlit strip: a dark tube with a faint edge
-  const tube = [layer(6.5, '#1e1b15', 1), layer(4.5, '#2e291f', 1), layer(.8, '#51493a', .9)];
-  // lit strip: halo, glow, body, hot core
-  const lit = [layer(30, '#d9b866', .05), layer(15, '#e4c468', .12), layer(6.5, '#f3dc9c', .5), layer(2.2, '#fff7e4', 1)];
-  // the running light (head of the drawing, then the switch-on wave): a bright point with a fading tail
-  const head = [[120, 20, '#e4c468', .1], [52, 9, '#f3dc9c', .3], [17, 4, '#fff7e4', .95]].map(([len, w, c, o]) => ({ len, p: layer(w, c, o) }));
-  const L = tube[0].getTotalLength();
-  const cut = (p, from, to) => { p.style.strokeDasharray = `${Math.max(0, to - from)} ${L * 2}`; p.style.strokeDashoffset = String(-from); };
-  // everything runs on the clock, not per frame: a busy computer skips frames but never stretches the show.
-  // The strip is laid out in DRAW ms; it switches on when the lamp window is ready, or at WAIT ms at the latest.
-  const t0 = performance.now(), DRAW = 1700, WAIT = 3000, LIGHT = 900, HOLD = 350;
-  let ready = false, litStart = 0, finished = false;
-  document.addEventListener('lv:ready', () => { ready = true; });
-  addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) ready = true; });
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  function frame(now) {
-    const e = now - t0;
-    const tip = ease(Math.min(1, e / DRAW)) * L;
-    tube.forEach(p => cut(p, 0, tip));
-    let front = tip;
-    if (!litStart && e >= DRAW && (ready || e >= WAIT)) { litStart = now; el.classList.add('lit'); }
-    if (litStart) {
-      const k = Math.min(1, (now - litStart) / LIGHT);
-      front = ease(k) * L;
-      lit.forEach(p => cut(p, 0, front));
-      if (k >= 1) {
-        finished = true;
-        head.forEach(h => h.p.style.opacity = '0');
-        setTimeout(() => { el.classList.add('gone'); root.classList.remove('nzx-loading'); setTimeout(() => el.remove(), 1000); }, HOLD);
-      }
-    }
-    if (!finished) { head.forEach(h => cut(h.p, Math.max(0, front - h.len), front)); requestAnimationFrame(frame); }
+const BODY = 'M-420 236C-200 236 20 232 50 222C70 214 78 180 82 140' +
+  'C84 170 84 200 84 220C90 165 115 130 140 130C168 130 176 155 176 185C176 205 180 220 200 220' +
+  'C204 160 238 116 272 138C250 124 214 140 210 178C208 212 238 228 258 210C270 198 274 168 275 138' +
+  'C274 175 272 214 296 220C305 200 300 150 312 138C330 128 360 140 375 136' +
+  'C360 160 330 200 312 220C335 205 360 228 390 218' +
+  'C394 158 438 116 472 138C450 124 414 140 410 178C408 212 438 228 458 210C470 198 474 168 475 138' +
+  'C474 175 472 214 496 220C520 210 548 140 552 80C555 45 535 35 528 60C518 100 520 180 530 210' +
+  'C536 222 552 222 566 214C575 190 578 150 582 135C580 180 585 220 612 220C640 220 652 190 655 135' +
+  'C652 180 655 218 675 220C700 205 705 140 730 138C750 160 770 200 795 222C820 228 830 150 800 135' +
+  'C780 160 755 200 735 225';
+const RAW = BODY + 'C760 245 900 240 1000 236C1150 233 1300 234 1400 235';
+const NS = 'http://www.w3.org/2000/svg', nz = document.querySelector('.nzx-load'), root = document.documentElement, VB = '-20 0 880 290';
+const len = (d) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.style.cssText = 'position:absolute;visibility:hidden'; s.append(p); document.body.append(s); const l = p.getTotalLength(); s.remove(); return l; };
+/* A glass tube cannot fold back on itself: wherever the line reverses (sharper than ~100 degrees) the bender makes a
+   small loop. Found and built from the line, so the letters keep their shape and every bend stays round. */
+function loopCusps(d, h = 26, w = 24) {
+  const nums = d.match(/-?\d*\.?\d+/g).map(Number);
+  const start = [nums[0], nums[1]], segs = [];
+  let p = start;
+  for (let i = 2; i + 5 < nums.length; i += 6) { const s = { p0: p, c1: [nums[i], nums[i + 1]], c2: [nums[i + 2], nums[i + 3]], p3: [nums[i + 4], nums[i + 5]] }; segs.push(s); p = s.p3; }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+  const unit = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+  const out = [];
+  segs.forEach((s, i) => {
+    out.push(s);
+    const n = segs[i + 1]; if (!n) return;
+    const din = unit(Math.hypot(...sub(s.p3, s.c2)) > .01 ? sub(s.p3, s.c2) : sub(s.p3, s.c1));
+    const dout = unit(Math.hypot(...sub(n.c1, n.p0)) > .01 ? sub(n.c1, n.p0) : sub(n.c2, n.p0));
+    const turn = Math.acos(Math.max(-1, Math.min(1, din[0] * dout[0] + din[1] * dout[1]))) * 180 / Math.PI;
+    if (turn < 100) return;
+    const P = s.p3, ax = unit(sub(din, dout));                 // the loop points on, into where the line came from
+    let nv = [-ax[1], ax[0]];
+    const ahead = sub(n.p3, P); if (nv[0] * ahead[0] + nv[1] * ahead[1] < 0) nv = mul(nv, -1);   // it opens toward where the line goes next
+    const A = add(add(P, mul(ax, h)), mul(nv, w * .5));
+    out.push({ p0: P, c1: add(P, mul(din, h * .6)), c2: sub(A, mul(nv, w * .55)), p3: A, loop: true });
+    out.push({ p0: A, c1: add(A, mul(nv, w * .55)), c2: sub(P, mul(dout, h * .6)), p3: P, loop: true });
+  });
+  const f = (v) => v.map((x) => +x.toFixed(2)).join(' ');
+  return { d: `M${f(start)}` + out.map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''), segs: out, start };
+}
+const T = loopCusps(RAW), D = T.d;
+// lengths up to a point of the original line (where the glass starts, where "naza" ends, where the glass ends)
+const upTo = (x, y) => { const i = T.segs.findIndex((s) => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = (v) => v.join(' '); return len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
+const L = len(D), S0 = upTo(82, 140) - 4, S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14;
+const COL = { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' };
+function svg(cls, parent) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', VB); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); s.setAttribute('class', cls); (parent || nz).insertBefore(s, parent ? null : nz.querySelector('.nz-vig')); return s; }
+function path(s, w, col, op, a = 0, b = L, tf) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${b - a} ${L * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; }
+const cut = (p, a, b) => { p.style.strokeDasharray = `${Math.max(0, b - a)} ${L * 2}`; p.style.strokeDashoffset = String(-a); };
+
+// behind everything: the tube's shadow on the wall and the dark lower edge of the glass
+const under = svg('under');
+const shade = path(under, 5, 'rgba(0,0,0,.5)', 1, 0, 0, 'translate(2.5 5)'); shade.style.filter = 'blur(2px)';
+const edge = path(under, 7.6, 'rgba(0,0,0,.4)', 1, S0, S0, 'translate(.9 1.5)');
+// lit, per section ("naza", "lux"): each look its own svg, so a blur is drawn once and the flicker only changes opacity
+const sections = [[S0 + DARK, S1], [S1, S2 - DARK]].map(([a, b]) => {
+  const room = svg('lyr room'); path(room, 80, COL.room, .16, a, b);
+  const spill = svg('lyr spill'); path(spill, 22, COL.spill, .3, a, b);
+  const halo = svg('lyr halo'); path(halo, 11, COL.halo, .48, a, b);
+  // the gas fills the tube: a wide even column, a warm (not white) core, a darker glass rim at the edges
+  const body = svg('lyr body'); path(body, 7.4, COL.rim, 1, a, b); path(body, 6.4, COL.body, .95, a, b); path(body, 3.4, COL.core, 1, a, b);
+  const wrap = nz.querySelector('.nz-reflwrap');
+  const refl = svg('lyr refl', wrap); path(refl, 10, COL.body, .9, a, b);
+  const reflW = svg('lyr refl wide', wrap); path(reflW, 16, COL.halo, .5, a, b);
+  return { glow: [room, spill, halo], body, refl, reflW };
+});
+// the glass on top, visible lit or not: tube, an off-centre highlight, a dark lower edge; cables, caps
+const glass = svg('glass');
+// the cable only runs to the electrodes, at both ends; the glass between is the sign
+const cable = [3, .7].flatMap((w, j) => [0, 1].map((k) => ({ p: path(under, w, j ? '#2c2723' : '#020202', 1, 0, 0), k })));
+const tube = [path(glass, 7.2, 'rgba(255,236,214,.07)', 1, S0, S0), path(glass, .6, 'rgba(255,245,230,.33)', 1, S0, S0, 'translate(-.8 -1.4)'), edge];
+const probe = cable[0].p;
+const tangent = (at) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(L, at + 1)); return [p, Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI]; };
+const caps = [S0, S2].map((at) => { const [p, ang] = tangent(at); const c = document.createElementNS(NS, 'rect'); c.setAttribute('x', -7); c.setAttribute('y', -3.5); c.setAttribute('width', 14); c.setAttribute('height', 7); c.setAttribute('rx', 2.5); c.setAttribute('fill', '#141210'); c.setAttribute('stroke', '#3a332c'); c.setAttribute('stroke-width', .5); c.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`); c.style.opacity = 0; glass.append(c); return { c, at }; });
+const wash = nz.querySelector('.nz-wash'), pool = nz.querySelector('.nz-pool');
+
+// cold start of an old neon: all-or-nothing strike bursts, a flutter, then it catches and warms up over ~1.6 s
+const FLICK = [
+  [[0, 0], [180, .9], [215, 0], [300, .25], [340, .5], [370, .3], [410, .6], [450, 1]],
+  [[520, .85], [550, 0], [900, .3], [935, .15], [970, .4], [1010, .2], [1060, .75], [1100, 0], [1650, .9], [1690, 0], [1760, 1]],
+];
+const level = (steps, t) => { let v = 0; for (const [at, l] of steps) if (t >= at) v = l; return v; };
+const firstFull = FLICK.map((f) => f.find(([, l]) => l === 1)[0]);
+// everything on the clock: the tube is laid out in DRAW ms; the sign strikes when the lamp window is ready, at WAIT ms
+// at the latest; the page opens OPEN ms after the strike (when both sections run steady)
+const DRAW = 1700, WAIT = 3000, OPEN = 2300;
+let t0 = performance.now(), litAt = 0, ready = false, nextBlink = 0, blink = null, opened = false;
+document.addEventListener('lv:ready', () => { ready = true; });
+addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) ready = true; });
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+function frame(now) {
+  const e = now - t0;
+  const tip = ease(Math.min(1, e / DRAW)) * L;
+  cable.forEach(({ p, k }) => k ? cut(p, S2, Math.max(S2, tip)) : cut(p, 0, Math.min(S0, tip)));
+  shade.style.strokeDasharray = `${Math.max(0, Math.min(S2, tip) - S0)} ${L * 2}`; shade.style.strokeDashoffset = String(-S0);
+  tube.forEach((p) => cut(p, S0, Math.max(S0, Math.min(S2, tip))));
+  caps.forEach((k) => k.c.style.opacity = tip > k.at ? 1 : 0);
+  if (!litAt && e >= DRAW && (ready || e >= WAIT)) litAt = now;
+  const t = litAt ? now - litAt : -1;
+  // steady once running; now and then one section drops out for a frame or two, like an old transformer
+  if (t > 2400 && now > nextBlink) {
+    if (nextBlink) blink = { i: Math.random() < .7 ? 1 : 0, at: now, steps: Math.random() < .3 ? [[0, .2], [40, .9], [80, .15], [130, 1]] : [[0, .35], [33, 1]] };
+    nextBlink = now + 2500 + Math.random() * 3500;
   }
-  lit.forEach(p => cut(p, 0, 0));
+  let total = 0;
+  sections.forEach((s, i) => {
+    let v = t < 0 ? 0 : level(FLICK[i], t);
+    if (v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 1600));   // warming up
+    if (blink && blink.i === i) v *= level(blink.steps, now - blink.at);
+    const o = v.toFixed(3);
+    s.body.style.opacity = o; s.glow.forEach((el) => el.style.opacity = o);
+    s.refl.style.opacity = (v * .15).toFixed(3); s.reflW.style.opacity = (v * .1).toFixed(3);
+    total += v / 2;
+  });
+  wash.style.opacity = total.toFixed(3); pool.style.opacity = total.toFixed(3);
+  if (t >= OPEN && !opened) {
+    opened = true;
+    nz.classList.add('gone'); root.classList.remove('nzx-loading');
+    setTimeout(() => { nz.remove(); }, 1000);
+    return;
+  }
   requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 })();
 </script>
 <a class="skip" href="#main">Skip to content</a>
@@ -810,7 +905,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
       <div class="reveal">
         <p class="label" style="--i:0">Team</p>
         <h2 class="big" style="--i:1">A studio for <em>light</em>, nothing else.</h2>
-        <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light. Chef sends the real text.</div>
+        <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
       </div>
       <div>
         <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
@@ -824,10 +919,10 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     </div>
     <!-- team: black and white portraits (like flos.com designers); two in the middle; name and story open on the outer side on hover, placeholders until chef sends them -->
     <div class="wrap team reveal">
-      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
-      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
-      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
-      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
     </div>
   </section>
 
