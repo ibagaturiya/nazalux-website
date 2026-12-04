@@ -3,15 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NAZALUX · Light design</title>
+<title>NAZALUX · See your space lit, before you build it</title>
 <meta name="description" content="NAZALUX designs light for gyms, shops, offices and restaurants, and shows it in photos of your real room before anything is built.">
 <meta name="theme-color" content="#0f0d0a">
-<meta property="og:title" content="NAZALUX · Light design">
-<meta property="og:description" content="See your space lit, before you build it.">
+<meta property="og:title" content="See your space lit, before you build it.">
+<meta property="og:description" content="Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.">
 <meta property="og:type" content="website">
-<!-- DEPLOY STEP: patch og:image and og:url with absolute live URLs before zipping -->
-<meta property="og:image" content="assets/hero-ending.jpg">
-<meta property="og:url" content="/">
+<meta property="og:site_name" content="NAZALUX">
+<meta property="og:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A group fitness room with floating ring lights, a visualisation by NAZALUX">
+<meta property="og:url" content="https://ibagaturiya.github.io/nazalux-website/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See your space lit, before you build it.">
+<meta name="twitter:description" content="Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.">
+<meta name="twitter:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg">
+<link rel="preload" as="image" href="assets/landing/lp-before-p.webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/landing/lp-before.webp" media="(min-width: 721px)" fetchpriority="high">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,109 +72,6 @@ a{color:inherit}
 @media (min-width:721px){.nav{padding-left:clamp(78px,7vw,104px)}}
 @media (pointer:coarse){.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
 
-/* hero */
-.hero{position:relative;height:1000vh}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#120f0b}
-.poster,.stage video{position:absolute;inset:0;width:100%;height:100%}
-.poster{background:center/cover no-repeat}
-.stage video{object-fit:cover;opacity:0;transition:opacity .9s var(--ease-out);transform:translateZ(0);will-change:transform}
-.stage.video-ready video{opacity:1}
-.stage.video-failed video{display:none}
-.scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 55% 40%,rgba(10,8,5,0) 35%,rgba(10,8,5,.62) 100%),linear-gradient(90deg,rgba(10,8,5,.35),rgba(10,8,5,0) 55%)}
-.band{isolation:isolate;position:absolute;left:calc(var(--rail) + clamp(24px,6vw,104px));bottom:clamp(84px,15vh,170px);opacity:0;visibility:hidden;text-shadow:var(--tshadow);pointer-events:none}
-.band.live{visibility:visible}
-.band.last{pointer-events:auto}
-.band::before{content:"";position:absolute;inset:-34% -40% -30% -26%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75*var(--k,1));background:radial-gradient(ellipse 62% 58% at 38% 55%,rgba(10,8,5,var(--sa,.66)) 0%,rgba(10,8,5,calc(var(--sa,.66)*.66)) 46%,rgba(10,8,5,0) 76%)}
-.kick{font:500 .8rem/1 var(--mark);letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin:0 0 22px}
-.band h1,.band h2{font:400 clamp(2.31rem,4.51vw,4.29rem)/1.08 var(--display);letter-spacing:-.035em;margin:0;max-width:20ch}
-.band h2 em,.band h1 em{font-style:normal;color:#d8c47c}
-.band .sub{font:400 clamp(1rem,1.35vw,1.2rem)/1.55 var(--body);color:#e4dccb;margin:22px 0 0;max-width:44ch}
-.band .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
-.band .btn{text-shadow:none}
-/* split text */
-.vis{display:block}
-.w{display:inline-block;white-space:nowrap}
-.c{display:inline-block}
-/* entrances, all scrubbed off --k */
-.fx-rise .w{--kc:clamp(0,(var(--k,0) - var(--th,0))*2.4,1);opacity:var(--kc);filter:blur(calc((1 - var(--kc))*14px));transform:translateY(calc((1 - var(--kc))*.18em))}
-.band .vis,.band .sub,.band .ctas{filter:blur(calc(var(--out,0)*14px))}
-.fx-flicker .c{--kc:clamp(0,(var(--k,0) - var(--th,0))*7,1);opacity:calc(.04 + .96*var(--kc))}
-.fx-snap .c{--kc:clamp(0,(var(--k,0) - var(--th,0))*2.6,1);opacity:var(--kc);transform:translateX(calc((1 - var(--kc))*var(--jx,0px)))}
-.blurpair{display:grid}
-.blurpair>*{grid-area:1/1}
-.blurpair .soft{filter:blur(10px);opacity:calc(1 - var(--k,0))}
-.blurpair .sharp{opacity:var(--k,0);transform:scale(calc(.9 + .1*var(--k,0)));transform-origin:0 100%}
-.band .sub,.band .kick.late{--ks:clamp(0,(var(--k,0) - .62)*4,1);opacity:var(--ks);transform:translateY(calc((1 - var(--ks))*10px))}
-.band .ctas{--kb:clamp(0,(var(--k,0) - .78)*5,1);opacity:var(--kb);transform:translateY(calc((1 - var(--kb))*14px))}
-/* HUD, cue, ring */
-.hud{position:absolute;top:88px;left:calc(var(--rail) + clamp(24px,6vw,104px));display:flex;align-items:baseline;gap:14px;padding:9px 14px;font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text);background:rgba(12,10,7,.55);border:1px solid rgba(120,106,74,.35);border-radius:10px;backdrop-filter:blur(10px);text-shadow:0 1px 3px rgba(8,6,4,.85)}
-.hud .state{color:var(--accent);transition:color .4s var(--ease-out)}
-.hud .state.off{color:var(--text2)}
-.cue{position:absolute;right:clamp(24px,5vw,72px);bottom:40px;display:flex;align-items:center;gap:12px;font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);transition:opacity .6s var(--ease-out)}
-.cue.gone{opacity:0}
-.ring{width:30px;height:30px;color:var(--accent)}
-.ring circle.track{stroke:rgba(196,175,101,.22)}
-.ring .bar{transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .2s linear}
-.chev{width:14px;height:22px;animation:nudge 2.6s var(--ease-io) infinite;animation-delay:-1s}
-@keyframes nudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
-.static-copy{display:none}
-@media (max-height:560px){.hud,.cue{display:none}}
-/* dark intro: the room is dark, the pointer is a small light, click or scroll switches it on */
-.hud,.cue{transition:opacity .6s var(--ease-out)}
-.hero.intro-on .hud,.hero.intro-on .cue,.hero.intro-on .band{opacity:0!important;transition:opacity .3s var(--ease-out)}
-.intro{position:absolute;inset:0;display:block;width:100%;margin:0;padding:0;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1s var(--ease-out),visibility 0s linear 1s;--mx:50%;--my:62%;--r:clamp(130px,15vw,250px)}
-.hero.intro-on .intro{opacity:1;visibility:visible;transition:opacity .7s var(--ease-out),visibility 0s}
-.intro:focus-visible{outline:none}
-.intro:focus-visible .hint{color:var(--accent)}
-.intro .dark{position:absolute;inset:0;background:#060504;-webkit-mask:radial-gradient(circle var(--r) at var(--mx) var(--my),rgba(0,0,0,.22) 0%,rgba(0,0,0,.42) 32%,rgba(0,0,0,.8) 68%,#000 100%);mask:radial-gradient(circle var(--r) at var(--mx) var(--my),rgba(0,0,0,.22) 0%,rgba(0,0,0,.42) 32%,rgba(0,0,0,.8) 68%,#000 100%)}
-.intro .glow{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle calc(var(--r)*1.1) at var(--mx) var(--my),rgba(230,196,120,.10),rgba(230,196,120,0) 70%)}
-.intro .copy{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:min(90vw,900px);text-shadow:var(--tshadow);transition:opacity .35s var(--ease-out),transform .9s var(--ease-out)}
-.intro .copy .kick{margin-bottom:26px}
-.intro .copy .big{display:block;font:400 clamp(2.86rem,6.16vw,5.72rem)/1.04 var(--display);letter-spacing:-.035em}
-.intro .copy .big em{font-style:normal;color:#d8c47c}
-.intro .hint{display:inline-flex;align-items:center;gap:12px;margin-top:34px;font:400 .76rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);transition:color .3s var(--ease-out)}
-.intro .hint i{width:9px;height:9px;border-radius:50%;border:1px solid var(--accent);animation:breathe 2.4s var(--ease-io) infinite}
-@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(196,175,101,0);background:transparent}50%{box-shadow:0 0 14px 2px rgba(196,175,101,.45);background:rgba(196,175,101,.5)}}
-.intro .copy{animation:blurin 1.8s var(--ease-out) .3s both}
-@keyframes blurin{from{opacity:0;filter:blur(18px)}to{opacity:1;filter:blur(0)}}
-.intro.striking .copy{opacity:0;filter:blur(16px);transform:translate(-50%,-50%) scale(1.03);transition:opacity .5s var(--ease-out),filter .5s var(--ease-out),transform .9s var(--ease-out)}
-.intro.striking .glow{opacity:0;transition:opacity .2s}
-.hero:not(.intro-on) .intro{transition:opacity .45s var(--ease-out),visibility 0s linear .45s}
-/* night: the room stays dark during the first step and lifts with the switch-on, with a short tube flicker */
-.night{position:absolute;inset:0;pointer-events:none;opacity:0}
-.night i{position:absolute;inset:0;background:#060504}
-.night.striking i{animation:strike .9s linear both}
-@keyframes strike{0%{opacity:1}14%{opacity:.5}20%{opacity:1}34%{opacity:.62}42%{opacity:.95}52%{opacity:.8}100%{opacity:1}}
-
-/* phones and tablets run the same walk-through, laid out for a narrow screen */
-@media (max-width: 720px){
-  .stage{height:100vh;height:100dvh}
-  .band{left:22px;right:22px;bottom:104px}
-  .band h1,.band h2{font-size:clamp(2.1rem,9.2vw,2.6rem);max-width:none}
-  .band .sub{font-size:1rem;margin-top:16px}
-  .band .ctas{gap:10px;margin-top:22px}
-  .hud{top:92px;left:22px;padding:8px 12px;font-size:.66rem}
-  .cue{right:22px;bottom:30px}
-  .intro .copy .big{font-size:clamp(2.6rem,12vw,3.4rem)}
-  .intro .copy .kick{margin-bottom:18px}
-}
-@media (orientation: landscape) and (pointer: coarse) and (max-height: 560px){
-  .band{bottom:28px}.band .sub{display:none}.hud{display:none}
-}
-/* static hero: only when motion is turned off, identical string to the JS */
-@media (prefers-reduced-motion: reduce){
-  .hero{height:auto}
-  .stage{position:relative;height:100svh;min-height:600px}
-  .stage video,.hud,.cue,.band,.intro,.night{display:none}
-  .poster{background-image:url('assets/hero-ending.jpg');background-position:50% 30%}
-  .scrim{background:linear-gradient(180deg,rgba(10,8,5,.35) 0%,rgba(10,8,5,.1) 35%,rgba(10,8,5,.78) 72%,rgba(10,8,5,.92) 100%)}
-  .static-copy{display:block;position:absolute;left:clamp(22px,6vw,64px);right:clamp(22px,6vw,64px);bottom:clamp(36px,8vh,80px);text-shadow:var(--tshadow)}
-  .static-copy h1{font:400 clamp(2.42rem,9.35vw,3.96rem)/1.06 var(--display);margin:0;max-width:14ch}
-  .static-copy p{color:#e4dccb;margin:18px 0 0;max-width:40ch}
-  .static-copy .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-  .static-copy .btn{text-shadow:none}
-}
-
 /* sections */
 main{position:relative}
 section{position:relative;padding:clamp(96px,14vh,170px) clamp(22px,6vw,104px)}
@@ -195,30 +101,6 @@ h2.big em{font-style:normal;color:#d8c47c}
 .pains span{color:var(--text2)}
 @media (max-width:900px){.premise .wrap{grid-template-columns:1fr}}
 
-/* switch (interactive moment) */
-.switch{background:linear-gradient(180deg,transparent,rgba(23,20,15,.7) 20%,rgba(23,20,15,.7) 80%,transparent)}
-.switch .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(36px,5vw,80px);align-items:center}
-.room{position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:1200/896;background:#1a1610;box-shadow:0 40px 120px -40px rgba(0,0,0,.8)}
-.room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.room .glow{opacity:var(--g,0)}
-.room .on{opacity:var(--o,0)}
-.room .tag{position:absolute;left:16px;top:16px;z-index:2}
-.notes{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:12px}
-.notes li{display:flex;align-items:baseline;gap:12px;color:var(--text2);opacity:.35;transform:translateX(-8px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out),color .7s var(--ease-out)}
-.notes li::before{content:"";width:18px;height:1px;background:var(--line-strong);transform:translateY(-.3em);transition:background .7s var(--ease-out)}
-.switch.lit .notes li{opacity:1;transform:none;color:var(--text)}
-.switch.lit .notes li::before{background:var(--accent)}
-.switch.lit .notes li:nth-child(2){transition-delay:.15s}
-.switch.lit .notes li:nth-child(3){transition-delay:.3s}
-.holdbtn{position:relative;display:inline-flex;align-items:center;gap:16px;margin-top:34px;padding:12px 26px 12px 12px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);font:500 .76rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:border-color .4s var(--ease-out)}
-.holdbtn:hover{border-color:var(--accent)}
-.holdbtn svg{width:46px;height:46px;flex:none}
-.holdbtn .track{stroke:rgba(196,175,101,.2)}
-.holdbtn .prog{stroke:var(--accent);transform:rotate(-90deg);transform-origin:50% 50%}
-.holdbtn .dot{fill:var(--line-strong);transition:fill .4s var(--ease-out)}
-.switch.lit .holdbtn{border-color:var(--accent)}
-.switch.lit .holdbtn .dot{fill:var(--accent)}
-@media (max-width:900px){.switch .wrap{grid-template-columns:1fr}}
 
 /* method: alternating rows, a different skeleton */
 .steps{list-style:none;margin:70px 0 0;padding:0;display:grid;gap:clamp(70px,10vw,130px)}
@@ -347,16 +229,6 @@ body.menu-open .scrim::after{opacity:1}
 }
 @media (max-width:720px){.burger{top:auto;bottom:18px;margin-top:0}.sidemenu{width:100vw;padding-left:56px;background:rgba(10,8,5,.97)}}
 
-/* more examples: one room, several moods */
-.moods{margin-top:56px}
-.mood-stage{position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#1a1610}
-.mood-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(14px);transform:scale(1.02);transition:opacity .9s var(--ease-out),filter .9s var(--ease-out),transform 1.2s var(--ease-out)}
-.mood-stage img.on{opacity:1;filter:none;transform:none}
-.mood-stage .tag{position:absolute;left:16px;top:16px;z-index:2}
-.mood-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.mood-chips button{font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:12px 18px;cursor:pointer;transition:color .3s,border-color .3s,background .3s}
-.mood-chips button:hover{color:var(--text);border-color:var(--accent)}
-.mood-chips button[aria-pressed="true"]{color:#14110b;background:var(--accent);border-color:var(--accent)}
 .more-grid{display:grid;grid-template-columns:1.4fr 1fr;grid-auto-rows:clamp(200px,22vw,320px);gap:14px;margin-top:70px}
 .more-grid figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#1a1610}
 .more-grid img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.4s var(--ease-out)}
@@ -422,6 +294,169 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   .emblem path,.emblem rect,.emblem circle{stroke-dashoffset:0}
   .gallery img{transform:none}
 }
+/* ===== Variant B · "Your hand is the light" ===== */
+/* first screen: the room today; the pointer or a sideways finger paints the light in */
+.first{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#120f0b;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.paint{position:absolute;inset:0;cursor:crosshair}
+.paint img,.paint canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.paint .pa{opacity:0}
+.paint canvas{opacity:0;transition:opacity .5s var(--ease-out)}
+.paint.gl canvas{opacity:1}
+/* fallback without WebGL: the lit photo shows through a soft round mask driven by --x/--y/--r */
+.paint.css .pa{opacity:1;-webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 0%,rgba(0,0,0,.9) 38%,rgba(0,0,0,.35) 70%,transparent 100%);mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 0%,rgba(0,0,0,.9) 38%,rgba(0,0,0,.35) 70%,transparent 100%)}
+.shade{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 70% 75% at 0% 100%,rgba(10,8,5,.86) 0%,rgba(10,8,5,.62) 42%,rgba(10,8,5,0) 78%),
+  linear-gradient(0deg,rgba(10,8,5,.55) 0%,rgba(10,8,5,0) 40%),
+  linear-gradient(180deg,rgba(10,8,5,.6) 0%,rgba(10,8,5,0) 20%)}
+.shade::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease-out);background:linear-gradient(90deg,rgba(10,8,5,.62) 0,rgba(10,8,5,.5) 180px,rgba(10,8,5,.22) 330px,rgba(10,8,5,0) 480px)}
+body.menu-open .shade::after{opacity:1}
+.lp-meta{position:absolute;z-index:3;top:96px;left:calc(var(--rail) + clamp(24px,5.5vw,96px));display:flex;align-items:center;gap:14px;pointer-events:none;transition:left .5s var(--ease-out)}
+.lp-meta .tag{transition:color .5s var(--ease-out),border-color .5s var(--ease-out),background .5s var(--ease-out)}
+.first.lit .lp-meta .tag{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.lp-meta .where{font:400 .7rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text);text-shadow:0 1px 3px rgba(8,6,4,.9),0 2px 14px rgba(8,6,4,.7)}
+.lp-copy{position:absolute;z-index:3;left:calc(var(--rail) + clamp(24px,5.5vw,96px));bottom:clamp(48px,10vh,120px);width:min(640px,calc(100vw - var(--rail) - 48px));text-shadow:var(--tshadow);transition:left .5s var(--ease-out);animation:lpin 1.1s var(--ease-out) .1s both}
+@keyframes lpin{from{opacity:0;transform:translateY(12px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.kick{font:500 .8rem/1 var(--mark);letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin:0 0 22px}
+.lp-copy .kick{margin:0 0 20px}
+.lp-copy h1{font:400 clamp(2.5rem,4.7vw,4.5rem)/1.04 var(--display);letter-spacing:-.035em;margin:0;max-width:15ch}
+.lp-copy h1 em{font-style:normal;color:#d8c47c}
+.lp-copy .offer{font:400 clamp(1.02rem,1.3vw,1.2rem)/1.55 var(--body);color:#efe7d6;margin:20px 0 0;max-width:42ch}
+.lp-copy .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+.lp-copy .btn{text-shadow:none}
+.textlink{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text);text-decoration:none}
+.textlink span{border-bottom:1px solid rgba(196,175,101,.55);padding-bottom:5px;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.textlink:hover span{border-color:var(--accent);color:var(--accent)}
+.lp-switch{position:absolute;z-index:3;right:clamp(24px,4vw,64px);bottom:clamp(44px,7vh,72px);display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid rgba(120,106,74,.45);background:rgba(12,10,7,.5);backdrop-filter:blur(8px);color:var(--text);font:400 .7rem/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.lp-switch:hover{border-color:var(--accent)}
+.lp-switch i{flex:none;width:10px;height:10px;border-radius:50%;border:1px solid var(--accent);animation:lpdot 2.4s var(--ease-io) infinite}
+.first.lit .lp-switch i{background:var(--accent);animation:none}
+@keyframes lpdot{0%,100%{box-shadow:0 0 0 0 rgba(196,175,101,0);background:transparent}50%{box-shadow:0 0 14px 2px rgba(196,175,101,.45);background:rgba(196,175,101,.5)}}
+@media (max-height:600px) and (min-width:721px){.lp-copy .offer{display:none}.lp-meta{top:84px}}
+
+/* phones: the room fills the top, the offer sits below it on solid ground (nothing covers it) */
+@media (max-width:720px){
+  .first{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+  .paint{position:relative;inset:auto;flex:1 1 auto;min-height:46svh}
+  .shade{background:linear-gradient(0deg,#0f0d0a 0%,rgba(15,13,10,.55) 14%,rgba(15,13,10,0) 34%),linear-gradient(180deg,rgba(10,8,5,.7) 0%,rgba(10,8,5,0) 26%)}
+  .lp-meta{top:80px;left:16px;right:16px;flex-direction:column;align-items:flex-start;gap:8px}
+  .lp-meta .where{font-size:.6rem;letter-spacing:.12em}
+  .lp-switch{left:50%;right:auto;transform:translateX(-50%);bottom:14px;white-space:nowrap;font-size:.62rem;letter-spacing:.12em}
+  .lp-copy{position:relative;left:auto;bottom:auto;width:auto;padding:14px 22px 44px;text-shadow:none;background:#0f0d0a}
+  .lp-copy .kick{margin-bottom:14px;font-size:.7rem}
+  .lp-copy h1{font-size:clamp(2rem,8.6vw,2.5rem)}
+  .lp-copy .offer{font-size:1rem;margin-top:14px}
+  .lp-copy .ctas{margin-top:20px;gap:6px 20px}
+  .lp-copy .btn.primary{width:100%}
+}
+
+/* chapters: one real room per screen, it switches on as you arrive */
+.chapters{padding:0}
+.ch-intro{padding:clamp(96px,14vh,170px) clamp(22px,6vw,104px) clamp(48px,7vh,80px)}
+.ch{position:relative;height:100vh;height:100svh;min-height:540px;overflow:hidden;background:#120f0b}
+.ch-fig{position:absolute;inset:0;margin:0}
+.ch-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ch-fig .l-lit{opacity:0;transition:opacity .6s var(--ease-out),filter .35s var(--ease-out)}
+.ch.hold .l-lit{filter:opacity(0)}
+.ch.on .l-lit{opacity:1;animation:lightup 1.5s linear both}
+@keyframes lightup{0%{opacity:0}12%{opacity:.5}18%{opacity:.18}30%{opacity:.72}38%{opacity:.5}100%{opacity:1}}
+.ch-fig .l-today{opacity:0;transition:opacity .35s var(--ease-out);z-index:1}
+.ch.hold .l-today{opacity:1}
+.ch-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 72% 74% at 0% 100%,rgba(10,8,5,.9) 0%,rgba(10,8,5,.66) 45%,rgba(10,8,5,0) 82%),linear-gradient(180deg,rgba(10,8,5,.45) 0%,rgba(10,8,5,0) 18%)}
+.ch-copy{position:absolute;z-index:2;left:clamp(22px,5vw,88px);bottom:clamp(48px,10vh,110px);width:min(600px,calc(100% - 44px));text-shadow:var(--tshadow)}
+.ch-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ch-num{font:400 .76rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.ch .tag{text-shadow:none;transition:color .4s var(--ease-out),background .4s var(--ease-out),border-color .4s var(--ease-out)}
+.ch.on:not(.hold) .tag.lit-tag{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.ch-copy h2{font:400 clamp(2.1rem,3.9vw,3.6rem)/1.08 var(--display);letter-spacing:-.03em;margin:18px 0 0;max-width:18ch}
+.ch-copy h2 em{font-style:normal;color:#d8c47c}
+.ch-sub{margin:14px 0 0;color:#e7dfce;max-width:44ch}
+.ch-hold{display:inline-flex;align-items:center;gap:12px;margin-top:24px;min-height:44px;padding:8px 18px 8px 10px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.55);backdrop-filter:blur(8px);color:var(--text);font:500 .7rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:none;transition:border-color .3s var(--ease-out)}
+.ch-hold:hover{border-color:var(--accent)}
+.ch-hold i{width:24px;height:24px;border-radius:50%;border:1px solid var(--accent);display:grid;place-items:center}
+.ch-hold i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);transition:transform .3s var(--ease-out)}
+.ch.hold .ch-hold{border-color:var(--accent)}
+.ch.hold .ch-hold i::after{transform:scale(0)}
+/* numbered rail, right side, only while the chapters are on screen */
+.ch-rail{position:fixed;z-index:40;right:clamp(14px,2.2vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:6px;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-out),visibility 0s linear .45s}
+body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--ease-out),visibility 0s}
+.ch-rail a{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:36px;text-decoration:none;font:400 .68rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);text-shadow:0 1px 3px rgba(8,6,4,.9),0 2px 12px rgba(8,6,4,.7)}
+.ch-rail a span{opacity:0;transform:translateX(6px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out)}
+.ch-rail a b{font-weight:400;width:28px;text-align:right;position:relative}
+.ch-rail a b::after{content:"";position:absolute;right:-10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--line-strong);transition:background .3s,transform .3s}
+.ch-rail a.on{color:var(--text)}
+.ch-rail a.on b::after{background:var(--accent);transform:scale(1.6)}
+.ch-rail a.on span,.ch-rail a:hover span{opacity:1;transform:none}
+@media (max-width:720px){
+  .ch{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+  .ch-fig{position:relative;inset:auto;flex:1 1 auto;min-height:56svh}
+  .ch-shade{background:linear-gradient(0deg,#0f0d0a 0%,rgba(15,13,10,0) 22%),linear-gradient(180deg,rgba(10,8,5,.6) 0%,rgba(10,8,5,0) 22%)}
+  .ch-copy{position:relative;left:auto;bottom:auto;width:auto;padding:8px 22px 48px;text-shadow:none;background:#0f0d0a}
+  .ch-copy h2{font-size:clamp(1.8rem,7.6vw,2.3rem);margin-top:14px}
+  .ch-sub{font-size:.98rem}
+  .ch-hold{margin-top:18px}
+  .ch-rail{top:84px;transform:none;right:10px;gap:0}
+  .ch-rail a{min-height:30px;font-size:.62rem}
+  .ch-rail a span{display:none}
+}
+
+/* keypad: one fixed view, five moods */
+.keypad .kp-stage{position:relative;width:min(100%,max(480px,calc((100vh - 410px) * 16 / 9)));width:min(100%,max(480px,calc((100svh - 410px) * 16 / 9)));margin:36px 0 0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#1a1610;box-shadow:0 40px 120px -40px rgba(0,0,0,.8)}
+.kp-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.kp-stage img.on{opacity:1}
+.kp-stage img.in{opacity:1;z-index:2;animation:sweep 1s var(--ease-out) both}
+.kp-stage img.fade{opacity:1;z-index:2;animation:kfade .8s var(--ease-out) both}
+@keyframes sweep{from{clip-path:circle(0% at 50% 35%);filter:brightness(1.6)}60%{filter:brightness(1.15)}to{clip-path:circle(125% at 50% 35%);filter:none}}
+@keyframes kfade{from{opacity:0}to{opacity:1}}
+.kp-flash{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 50% 35%,rgba(255,236,200,.55),rgba(255,236,200,.12) 30%,rgba(255,236,200,0) 55%)}
+.kp-flash.go{animation:kflash 1s var(--ease-out)}
+@keyframes kflash{0%{opacity:0;transform:scale(.5)}25%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+.kp-stage .tag{position:absolute;left:16px;top:16px;z-index:4}
+.kp-keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.kp-keys button{min-height:44px;font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:12px 20px;cursor:pointer;transition:color .3s,border-color .3s,background .3s}
+.kp-keys button:hover{color:var(--text);border-color:var(--accent)}
+.kp-keys button[aria-pressed="true"]{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.kp-note{margin:16px 0 0;font:400 .72rem/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text2)}
+@media (max-width:720px){
+  .keypad .kp-stage{width:100%;aspect-ratio:4/5;border-radius:14px;margin-top:34px}
+  .kp-keys{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -22px 0;padding:2px 22px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .kp-keys::-webkit-scrollbar{display:none}
+  .kp-keys button{flex:none;scroll-snap-align:start;padding:14px 20px}
+}
+
+/* offer card: the last stop of the landing */
+.offer-card{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0;overflow:hidden}
+.oc-bg{position:absolute;inset:0;margin:0}
+.oc-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.95)}
+.oc-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,13,10,.96) 0%,rgba(15,13,10,.7) 38%,rgba(15,13,10,.1) 75%),linear-gradient(180deg,var(--canvas) 0%,rgba(15,13,10,0) 22%)}
+.oc-bg .tag{position:absolute;right:16px;top:96px;z-index:2}
+.oc{position:relative;z-index:2;padding:clamp(120px,18vh,200px) clamp(22px,6vw,104px) clamp(70px,12vh,140px);max-width:900px}
+.oc .lede{color:#e4dccb}
+.oc-chips{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.oc-chips li{font:400 .72rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);border:1px solid rgba(196,175,101,.45);border-radius:999px;padding:11px 15px;background:rgba(12,10,7,.5);backdrop-filter:blur(6px)}
+.oc .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:34px}
+
+
+/* phones: the menu button moves up into the top bar, clear of captions and buttons */
+@media (max-width:720px){
+  .burger{top:14px;bottom:auto;left:12px;margin-top:0;width:44px;height:44px}
+  .nav{padding:14px 12px 14px 66px;gap:10px}
+  .mark{font-size:.92rem;letter-spacing:.14em}
+  .nav .btn{padding:10px 12px;font-size:.6rem;letter-spacing:.1em;white-space:nowrap}
+}
+@media (max-width:350px){.mark{display:none}}
+
+@media (prefers-reduced-motion: reduce){
+  .ch.on .l-lit{animation:none;opacity:1}
+}
+/* motto */
+.motto{min-height:72vh;display:flex;align-items:center;text-align:center}
+.motto .wrap{max-width:980px}
+.motto .emblem{margin:0 auto 34px}
+.motto .label{justify-content:center}
+.motto .label::before{display:none}
+.motto-h{font:400 clamp(2.6rem,7vw,5.6rem)/1.04 var(--display);letter-spacing:-.035em;margin:0}
+.motto-h em{font-style:normal;color:#d8c47c}
+.motto .lede{margin:30px auto 0}
 </style>
 </head>
 <body>
@@ -433,12 +468,10 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 <nav class="sidemenu" id="sidemenu" aria-label="Sections">
   <ol>
     <li><a href="#top" data-spy="top">Landing</a></li>
-    <li><a href="#projects" data-spy="projects">Example projects</a></li>
+    <li><a href="#character" data-spy="character">Character</a></li>
     <li><a href="#products" data-spy="products">Products</a></li>
-    <li><a href="#process" data-spy="process">Process</a></li>
-    <li><a href="#examples" data-spy="examples">More examples</a></li>
-    <li><a href="#about" data-spy="about">About</a></li>
-    <li><a href="#faq" data-spy="faq">FAQ</a></li>
+    <li><a href="#project" data-spy="project">Examples</a></li>
+    <li><a href="#team" data-spy="team">Team</a></li>
     <li><a href="#contact" data-spy="contact">Contact</a></li>
   </ol>
   <p class="menu-foot">Light concepts, shown in photos of your real room. <a href="#contact">Request one</a></p>
@@ -447,113 +480,159 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 <nav class="nav" aria-label="Main">
   <a class="mark" href="#top" aria-label="NAZALUX, back to top">NAZALUX</a>
   <ul>
-    <li><a href="#process">Process</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#faq">Questions</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#project">Examples</a></li>
+    <li><a href="#team">Team</a></li>
   </ul>
-  <a class="btn primary" href="#contact">Request a concept</a>
+  <a class="btn primary" href="#contact">Request a light concept</a>
 </nav>
 
-<header class="hero" id="top">
-  <div class="stage" id="stage">
-    <div class="poster" aria-hidden="true"></div>
-    <video id="hero" preload="none" muted playsinline aria-hidden="true" tabindex="-1"></video>
-    <div class="scrim" aria-hidden="true"></div>
-    <div class="night" aria-hidden="true"><i></i></div>
-
-    <button class="intro" type="button" aria-label="Turn the light on">
-      <span class="dark" aria-hidden="true"></span>
-      <span class="glow" aria-hidden="true"></span>
-      <span class="copy" aria-hidden="true">
-        <span class="kick" style="display:block">NAZALUX · Light design</span>
-        <span class="big">Turn the <em>light</em> on.</span>
-        <span class="hint"><i></i>Click or scroll</span>
-      </span>
-    </button>
-
-    <div class="hud" aria-hidden="true"><span class="hud-room">01 · Free weights</span><span class="state off">Before</span></div>
-
-    <div class="band fx-rise" data-a="0" data-b="0.215" data-k0="0.10" data-ramp="0.08" style="--sa:.7">
-      <p class="kick late">NAZALUX · Light design</p>
-      <h1 data-split>Light is the first thing people <em>feel</em> in a room.</h1>
-      <p class="sub">Scroll for the next room.</p>
+<header class="first" id="top" aria-labelledby="lp-h">
+  <div class="paint" id="paint">
+    <picture>
+      <source media="(max-width: 720px)" srcset="assets/landing/lp-before-p.webp" width="760" height="896">
+      <img class="pb" src="assets/landing/lp-before.webp" width="1200" height="896" alt="A group fitness room today, in plain daylight" fetchpriority="high" decoding="async" draggable="false">
+    </picture>
+    <picture>
+      <source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp" width="760" height="896">
+      <img class="pa" src="assets/landing/lp-after.webp" width="1200" height="896" alt="" decoding="async" draggable="false">
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="lp-meta">
+      <span class="tag" id="lp-tag">Today</span>
+      <span class="where">Real project · Fitness studio, Zurich Oberland</span>
     </div>
-    <div class="band fx-rise" data-a="0.235" data-b="0.415" style="--sa:.68">
-      <h2 data-split>Same walls. Same floor. <em>New light.</em></h2>
-    </div>
-    <div class="band fx-rise" data-a="0.44" data-b="0.64" style="--sa:.66">
-      <h2 data-split>Every line is planned before anything is drilled.</h2>
-    </div>
-    <div class="band fx-rise" data-a="0.665" data-b="0.84" style="--sa:.7">
-      <h2 data-split>Then one room can hold more than <em>one mood.</em></h2>
-    </div>
-    <div class="band fx-rise last" data-a="0.86" data-b="1" style="--sa:.72">
-      <h2 data-split>See your space lit, <em>before</em> you build it.</h2>
-      <p class="sub">Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.</p>
-      <div class="ctas"><a class="btn primary" href="#contact">Request a light concept</a><a class="btn ghost" href="#process">See how it works</a></div>
-    </div>
-
-    <div class="static-copy">
-      <p class="kick">NAZALUX · Light design</p>
-      <h1>See your space lit, <em>before</em> you build it.</h1>
-      <p>Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.</p>
-      <div class="ctas"><a class="btn primary" href="#contact">Request a light concept</a><a class="btn ghost" href="#process">See how it works</a></div>
-    </div>
-
-    <div class="cue" aria-hidden="true">
-      <span class="cue-label">Loading the walk-through</span>
-      <svg class="ring" viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20" fill="none" stroke-width="3"/><circle class="bar" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="126" style="stroke-dashoffset:var(--ld,126)"/></svg>
-    </div>
+    <button class="lp-switch" id="lp-switch" type="button" aria-pressed="false"><i aria-hidden="true"></i><span class="lbl">Move across the room to light it</span></button>
+    <p class="sr" id="lp-status" aria-live="polite"></p>
+  </div>
+  <div class="lp-copy">
+    <p class="kick">NAZALUX · Light design studio</p>
+    <h1 id="lp-h">See your space lit, <em>before</em> you build it.</h1>
+    <p class="offer">Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.</p>
+    <div class="ctas"><a class="btn primary" href="#contact">Request a light concept</a><a class="textlink" href="#project"><span>See examples</span><span aria-hidden="true" style="border:0">↓</span></a></div>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
-
-  <section class="premise living" id="premise">
-    <div class="wrap">
-      <div class="reveal">
-        <svg class="emblem" style="--i:0" viewBox="0 0 160 80" aria-hidden="true"><path class="glow" pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/><path pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/></svg>
-        <p class="label" style="--i:1">Lux</p>
-        <h2 class="big" style="--i:2">Lux measures how much light lands on a surface. We design for <em>where it lands.</em></h2>
-        <p class="lede" style="--i:3"><strong>Most spaces get their light last.</strong> A grid of panels from a catalogue, picked after the ceiling is closed. People feel the result without naming it.</p>
-        <p class="lede" style="--i:4"><strong>We start with the room itself,</strong> and give the light a job in every corner of it.</p>
-      </div>
-      <ul class="pains reveal">
-        <li style="--i:0"><b>Flat</b><span>Everything lit the same, so nothing stands out.</span></li>
-        <li style="--i:1"><b>Glare</b><span>Light that hits your eyes instead of the wall.</span></li>
-        <li style="--i:2"><b>Too late</b><span>Lights chosen after the ceiling is closed and the budget is spent.</span></li>
-      </ul>
+  <section class="motto living" id="character" aria-labelledby="motto-h">
+    <div class="wrap reveal">
+      <svg class="emblem" style="--i:0" viewBox="0 0 160 80" aria-hidden="true"><path class="glow" pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/><path pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/></svg>
+      <p class="label" style="--i:1">NAZALUX</p>
+      <h2 class="motto-h" id="motto-h" style="--i:2">We give your space its <em>character.</em></h2>
+      <p class="lede" style="--i:3"><strong>Light decides how a room feels:</strong> calm or charged, open or close, plain or unforgettable. We design that feeling for your room, and you see it in photos of the real space before anything is bought.</p>
     </div>
   </section>
 
-  <section class="switch" id="switch" aria-labelledby="switch-h">
+  <section class="products" id="products">
     <div class="wrap">
       <div class="reveal">
-        <p class="label" style="--i:0">Try it</p>
-        <h2 class="big" id="switch-h" style="--i:1">Hold the switch.</h2>
-        <p class="lede" style="--i:2">This is a group fitness room as it looks today. Hold the button to see the light we drew for it.</p>
-        <div style="--i:3"><button class="holdbtn" type="button" id="holdbtn" aria-describedby="switch-status">
-          <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="20" fill="none" stroke-width="3"/><circle class="prog" cx="24" cy="24" r="20" fill="none" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/><circle class="dot" cx="24" cy="24" r="6"/></svg>
-          <span class="holdlabel">Hold to switch on</span>
-        </button></div>
-        <p class="sr" id="switch-status" aria-live="polite"></p>
-        <ul class="notes" style="--i:4">
-          <li>Rings float over the floor</li>
-          <li>A warm line runs under the windows</li>
-          <li>The ceiling itself stays calm</li>
-        </ul>
+        <p class="label" style="--i:0">Products</p>
+        <h2 class="big" style="--i:1">Every lamp in our catalogue, <em>on a ceiling.</em></h2>
+        <p class="lede" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
       </div>
-      <figure class="room" id="room" aria-label="Group fitness room, before and after the light concept">
-        <img src="assets/switch-before.jpg" alt="The group fitness room today, lit by plain ceiling panels" width="1200" height="896" loading="lazy" decoding="async">
-        <img class="glow" src="assets/switch-glow.webp" alt="" width="1200" height="896" loading="lazy" decoding="async">
-        <img class="on" src="assets/switch-after.jpg" alt="The same room with ring lights over the floor and a warm line under the windows" width="1200" height="896" loading="lazy" decoding="async">
-        <span class="tag">Visualisation</span>
+    </div>
+    <div class="lamp-viewer" data-src="assets/lamps.json"></div>
+  </section>
+
+  <section class="chapters" id="project" aria-labelledby="ch-h">
+    <div class="ch-intro">
+      <div class="wrap reveal">
+        <p class="label" style="--i:0">Examples · Real project · Fitness studio, Zurich Oberland</p>
+        <h2 class="big" id="ch-h" style="--i:1">One studio, room by room. <em>Lit as you arrive.</em></h2>
+        <p class="lede" style="--i:2"><strong>Each room starts as a photo of the real space.</strong> Scroll and it switches on with the light we designed for it. Hold the button to see it today.</p>
+      </div>
+    </div>
+    <nav class="ch-rail" aria-label="Rooms">
+      <a href="#ch-1"><span>Free weights</span><b>01</b></a>
+      <a href="#ch-2"><span>Group fitness</span><b>02</b></a>
+      <a href="#ch-3"><span>Main hall</span><b>03</b></a>
+      <a href="#ch-4"><span>Second mood</span><b>04</b></a>
+    </nav>
+
+    <article class="ch" id="ch-1" data-base="Today" data-lit="Visualisation">
+      <figure class="ch-fig">
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch1-today-p.webp" width="640" height="896"><img class="l-base" src="assets/landing/ch1-today.webp" width="1200" height="896" loading="lazy" decoding="async" alt="Free weight area today, under plain ceiling panels"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch1-lit-p.webp" width="640" height="896"><img class="l-lit" src="assets/landing/ch1-lit.webp" width="1200" height="896" loading="lazy" decoding="async" alt="The same free weight area under a field of white hexagon lights, with a light line along the mirror"></picture>
       </figure>
-    </div>
+      <div class="ch-shade" aria-hidden="true"></div>
+      <div class="ch-copy">
+        <div class="ch-top"><span class="ch-num">01 · Free weights</span><span class="tag lit-tag" aria-live="polite">Today</span></div>
+        <h2>You send photos of your room.</h2>
+        <p class="ch-sub">We send it back lit, before anything is bought.</p>
+        <button class="ch-hold" type="button"><i aria-hidden="true"></i>Hold to see it today</button>
+      </div>
+    </article>
+
+    <article class="ch" id="ch-2" data-base="Today" data-lit="Visualisation">
+      <figure class="ch-fig">
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-today-p.webp" width="640" height="896"><img class="l-base" src="assets/landing/ch2-today.webp" width="1200" height="896" loading="lazy" decoding="async" alt="Group fitness room today, in daylight"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp" width="640" height="896"><img class="l-lit" src="assets/landing/ch2-lit.webp" width="1200" height="896" loading="lazy" decoding="async" alt="The same room with light lines running across the ceiling and a warm line along the floor"></picture>
+      </figure>
+      <div class="ch-shade" aria-hidden="true"></div>
+      <div class="ch-copy">
+        <div class="ch-top"><span class="ch-num">02 · Group fitness</span><span class="tag lit-tag" aria-live="polite">Today</span></div>
+        <h2>Same walls. Same floor. <em>New light.</em></h2>
+        <p class="ch-sub">Lines across the ceiling, a warm line along the floor.</p>
+        <button class="ch-hold" type="button"><i aria-hidden="true"></i>Hold to see it today</button>
+      </div>
+    </article>
+
+    <article class="ch" id="ch-3" data-base="Today" data-lit="Visualisation">
+      <figure class="ch-fig">
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-today-p.webp" width="640" height="896"><img class="l-base" src="assets/landing/ch3-today.webp" width="1200" height="896" loading="lazy" decoding="async" alt="Main training hall today, lit by rows of tubes"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-lit-p.webp" width="640" height="896"><img class="l-lit" src="assets/landing/ch3-lit.webp" width="1200" height="896" loading="lazy" decoding="async" alt="The same hall with square and ring lights and radiating light lines in warm white"></picture>
+      </figure>
+      <div class="ch-shade" aria-hidden="true"></div>
+      <div class="ch-copy">
+        <div class="ch-top"><span class="ch-num">03 · Main hall</span><span class="tag lit-tag" aria-live="polite">Today</span></div>
+        <h2>Every line is planned before anything is drilled.</h2>
+        <p class="ch-sub">Positions and lengths your electrician can build from.</p>
+        <button class="ch-hold" type="button"><i aria-hidden="true"></i>Hold to see it today</button>
+      </div>
+    </article>
+
+    <article class="ch" id="ch-4" data-base="Visualisation · Warm white" data-lit="Visualisation · Orange">
+      <figure class="ch-fig">
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-today-p.webp" width="640" height="896"><img class="l-today" src="assets/landing/ch3-today.webp" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-lit-p.webp" width="640" height="896"><img class="l-base" src="assets/landing/ch3-lit.webp" width="1200" height="896" loading="lazy" decoding="async" alt="The main hall in warm white light"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch4-lit-p.webp" width="640" height="896"><img class="l-lit" src="assets/landing/ch4-lit.webp" width="1200" height="896" loading="lazy" decoding="async" alt="The same lights switched to orange, the whole ceiling glowing warm"></picture>
+      </figure>
+      <div class="ch-shade" aria-hidden="true"></div>
+      <div class="ch-copy">
+        <div class="ch-top"><span class="ch-num">04 · Second mood</span><span class="tag lit-tag" aria-live="polite">Visualisation · Warm white</span></div>
+        <h2>One ceiling. More than <em>one mood.</em></h2>
+        <p class="ch-sub">Warm white for training, orange for the evening.</p>
+        <button class="ch-hold" type="button"><i aria-hidden="true"></i>Hold to see it today</button>
+      </div>
+    </article>
   </section>
 
-
-
+  <section class="keypad" id="moods" aria-labelledby="kp-h">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Gym, Zurich region · one room, five moods</p>
+        <h2 class="big" id="kp-h" style="--i:1">Same room. Five moods. <em>Chosen before anything is drilled.</em></h2>
+      </div>
+      <figure class="kp-stage">
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-today-p.webp" width="720" height="900"><img class="on" data-mood="today" src="assets/landing/kp-today.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor today, from the 3D scan"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-white-p.webp" width="720" height="900"><img data-mood="white" src="assets/landing/kp-white.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor with white light lines"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-turquoise-p.webp" width="720" height="900"><img data-mood="turquoise" src="assets/landing/kp-turquoise.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor in turquoise and green light"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-magenta-p.webp" width="720" height="900"><img data-mood="magenta" src="assets/landing/kp-magenta.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor bathed in magenta light"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-rainbow-p.webp" width="720" height="900"><img data-mood="rainbow" src="assets/landing/kp-rainbow.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor with a rainbow of light colours"></picture>
+        <span class="kp-flash" aria-hidden="true"></span>
+        <span class="tag" id="kp-tag" aria-live="polite">Today · 3D scan</span>
+      </figure>
+      <div class="kp-keys" role="group" aria-label="Choose a mood">
+        <button type="button" data-mood="today" data-tag="Today · 3D scan" aria-pressed="true">Today</button>
+        <button type="button" data-mood="white" data-tag="Visualisation · White" aria-pressed="false">White</button>
+        <button type="button" data-mood="turquoise" data-tag="Visualisation · Turquoise" aria-pressed="false">Turquoise</button>
+        <button type="button" data-mood="magenta" data-tag="Visualisation · Magenta" aria-pressed="false">Magenta</button>
+        <button type="button" data-mood="rainbow" data-tag="Visualisation · Rainbow" aria-pressed="false">Rainbow</button>
+      </div>
+      <p class="kp-note">Today is the 3D scan of the room. The four moods share one camera view.</p>
+    </div>
+  </section>
 
   <section class="project living" id="projects">
     <div class="wrap">
@@ -574,69 +653,12 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     </div>
   </section>
 
-  <section class="products" id="products">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">Products</p>
-        <h2 class="big" style="--i:1">Every lamp in our catalogue, <em>on a ceiling.</em></h2>
-        <p class="lede" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
-      </div>
-    </div>
-    <div class="lamp-viewer" data-src="assets/lamps.json"></div>
-  </section>
-
-  <figure class="quote reveal">
-    <blockquote style="--i:0">We design where the light <em>lands</em>, not which lamp hangs.</blockquote>
-    <figcaption style="--i:1">NAZALUX</figcaption>
-  </figure>
-
-  <section class="method living" id="process">
-    <div class="wrap">
-      <div class="reveal">
-        <svg class="emblem" style="--i:0" viewBox="0 0 160 96" aria-hidden="true"><path class="glow" pathLength="1" d="M30 8 L52 20 L52 44 L30 56 L8 44 L8 20 Z M74 32 L96 44 L96 68 L74 80 L52 68 L52 44 Z M118 8 L140 20 L140 44 L118 56 L96 44 L96 20 Z"/><path pathLength="1" d="M30 8 L52 20 L52 44 L30 56 L8 44 L8 20 Z M74 32 L96 44 L96 68 L74 80 L52 68 L52 44 Z M118 8 L140 20 L140 44 L118 56 L96 44 L96 20 Z"/></svg>
-        <p class="label" style="--i:1">Process</p>
-        <h2 class="big" style="--i:2">Three steps, and you see the result <em>before</em> you spend on hardware.</h2>
-      </div>
-      <ol class="steps">
-        <li class="step reveal">
-          <figure class="shot" style="--i:0"><img src="assets/step-scan.jpg" alt="A 3D scan of a fitness studio seen from above" width="1200" height="675" loading="lazy" decoding="async"></figure>
-          <div style="--i:1"><span class="num">01</span><h3>Scan</h3><p><strong>We scan the room in 3D.</strong> Beams, pipes, windows and the height of every ceiling, measured instead of guessed.</p></div>
-        </li>
-        <li class="step reveal">
-          <figure class="shot contain" style="--i:0"><img src="assets/step-plan.jpg" alt="A floor plan with the planned light lines drawn in colour" width="1200" height="764" loading="lazy" decoding="async"></figure>
-          <div style="--i:1"><span class="num">02</span><h3>Plan</h3><p><strong>We draw the light into the plan:</strong> where every line runs, how long it is, and what it lights.</p></div>
-        </li>
-        <li class="step reveal">
-          <figure class="shot" style="--i:0"><img src="assets/step-render.jpg" alt="The main training hall with white light lines on the ceiling" width="1200" height="896" loading="lazy" decoding="async"><span class="tag">Visualisation</span></figure>
-          <div style="--i:1"><span class="num">03</span><h3>See</h3><p><strong>We render the new light into photos of your own room.</strong> You decide with your eyes, and change it while change is still free.</p></div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
   <section class="examples" id="examples">
     <div class="wrap">
       <div class="reveal">
-        <p class="label" style="--i:0">More examples · Gym, Zurich region</p>
-        <h2 class="big" style="--i:1">One room, <em>five moods.</em></h2>
-        <p class="lede" style="--i:2"><strong>The same training floor, scanned once and lit five ways.</strong> Pick a mood and watch the room change.</p>
-      </div>
-      <div class="moods reveal">
-        <figure class="mood-stage" style="--i:0" aria-live="polite">
-          <img class="on" data-mood="today" src="assets/ex-room-today.jpg" alt="The training floor today, from the 3D scan" width="1600" height="900" decoding="async" loading="lazy">
-          <img data-mood="white" src="assets/ex-room-white.jpg" alt="The training floor with white light lines" width="1600" height="900" decoding="async" loading="lazy">
-          <img data-mood="magenta" src="assets/ex-room-magenta.jpg" alt="The training floor bathed in magenta light" width="1600" height="900" decoding="async" loading="lazy">
-          <img data-mood="turquoise" src="assets/ex-room-turquoise.jpg" alt="The training floor in turquoise and green light" width="1600" height="900" decoding="async" loading="lazy">
-          <img data-mood="rainbow" src="assets/ex-room-rainbow.jpg" alt="The training floor with a rainbow of light colours" width="1600" height="900" decoding="async" loading="lazy">
-          <span class="tag">Visualisation</span>
-        </figure>
-        <div class="mood-chips" role="group" aria-label="Choose a mood" style="--i:1">
-          <button type="button" data-mood="today" aria-pressed="true">Today</button>
-          <button type="button" data-mood="white" aria-pressed="false">White</button>
-          <button type="button" data-mood="magenta" aria-pressed="false">Magenta</button>
-          <button type="button" data-mood="turquoise" aria-pressed="false">Turquoise</button>
-          <button type="button" data-mood="rainbow" aria-pressed="false">Rainbow</button>
-        </div>
+        <p class="label" style="--i:0">More examples</p>
+        <h2 class="big" style="--i:1">Corridors and studios, <em>after hours.</em></h2>
+        <p class="lede" style="--i:2"><strong>More rooms, each drawn into a scan or a photo of the real space.</strong> A corridor in two moods, and a studio at night.</p>
       </div>
       <div class="more-grid reveal">
         <figure style="--i:0"><img src="assets/ex-corridor-warm.jpg" alt="A wood panelled corridor with warm white light lines" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · warm white</span><span>Visualisation</span></figcaption></figure>
@@ -647,10 +669,10 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     </div>
   </section>
 
-  <section class="about" id="about">
+  <section class="about" id="team">
     <div class="wrap">
       <div class="reveal">
-        <p class="label" style="--i:0">About</p>
+        <p class="label" style="--i:0">Team</p>
         <h2 class="big" style="--i:1">A studio for <em>light</em>, nothing else.</h2>
         <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light. Chef sends the real text.</div>
         <div class="placeholder" style="--i:3;margin-top:14px"><b>Placeholder</b>Portrait or studio photo, plus a line about the team.</div>
@@ -667,22 +689,21 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     </div>
   </section>
 
-  <figure class="quote reveal">
-    <blockquote style="--i:0">A room is finished when the <em>light</em> is.</blockquote>
-    <figcaption style="--i:1">NAZALUX</figcaption>
-  </figure>
-
-  <section class="faq" id="faq">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">Questions</p>
-        <h2 class="big" style="--i:1">What people ask before they start.</h2>
-      </div>
-      <details><summary>Do I need to replace all my lights?</summary><p>No. Often a few strong lines do more than a whole new ceiling. The visuals show you where light matters and where it does not.</p></details>
-      <details><summary>Can I see it before I pay for hardware?</summary><p>Yes. That is the point of the visuals: your room, with the new light, before anything is ordered.</p></details>
-      <details><summary>Will it be too bright, or glare?</summary><p>We plan the direction of every line, so the light lands on walls, floors and products, not in people's eyes.</p></details>
-      <details><summary>What does a light concept cost?</summary><p>It depends on the size of the space. Send a few photos and the floor area, and we reply with a price for the concept.</p></details>
-      <details><summary>We are already renovating. Is it too late?</summary><p>Light works best when it is planned before the ceiling closes. Write to us early, even if all you have is a floor plan.</p></details>
+  <section class="offer-card" id="next" aria-labelledby="next-h">
+    <figure class="oc-bg" aria-hidden="true">
+      <picture><source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp" width="760" height="896"><img src="assets/landing/lp-after.webp" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
+      <span class="tag">Visualisation</span>
+    </figure>
+    <div class="oc reveal">
+      <p class="label" style="--i:0">Your turn</p>
+      <h2 class="big" id="next-h" style="--i:1">Your room is <em>next.</em></h2>
+      <p class="lede" style="--i:2">We draw the light into photos of your own room, and into a plan your electrician can build from.</p>
+      <ul class="oc-chips" style="--i:3">
+        <li>Your real room, shown lit</li>
+        <li>A plan your electrician can build from</li>
+        <li>Nothing ordered until you have seen it</li>
+      </ul>
+      <div class="ctas" style="--i:4"><a class="btn primary" href="#contact">Request a light concept</a><a class="textlink" href="#products"><span>Build your lamp</span></a></div>
     </div>
   </section>
 
@@ -731,397 +752,376 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const smoothstep = (p, e0, e1) => { const t = clamp((p - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const reducedMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const coarseMQ = matchMedia('(pointer: coarse)');
 
-  /* ---------- split text (seeded, once) ---------- */
-  function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
-  $$('[data-split]').forEach((el, n) => {
-    const band = el.closest('.band');
-    const fx = band.className.match(/fx-(\w+)/)[1];
-    const spread = parseFloat(band.dataset.spread || '0.45');
-    const r = rng(1234 + n * 97);
-    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = el.textContent.trim();
-    const vis = document.createElement('span'); vis.className = 'vis'; vis.setAttribute('aria-hidden', 'true');
-    const tokens = [];
-    el.childNodes.forEach(node => {
-      const em = node.nodeType === 1 && node.tagName === 'EM';
-      node.textContent.split(/(\s+)/).forEach(t => { if (t) tokens.push({ t, em }); });
-    });
-    const words = tokens.filter(x => !/^\s+$/.test(x.t));
-    const totalChars = words.reduce((a, w) => a + w.t.length, 0);
-    let wi = 0, ci = 0;
-    tokens.forEach(tok => {
-      if (/^\s+$/.test(tok.t)) { vis.appendChild(document.createTextNode(' ')); return; }
-      const w = document.createElement(tok.em ? 'em' : 'span'); w.className = 'w';
-      if (fx === 'rise') w.style.setProperty('--th', (wi / Math.max(1, words.length) * 0.5).toFixed(3));
-      [...tok.t].forEach(ch => {
-        const c = document.createElement('span'); c.className = 'c'; c.textContent = ch;
-        if (fx === 'flicker') c.style.setProperty('--th', (r() * 0.72).toFixed(3));
-        if (fx === 'snap') { c.style.setProperty('--th', (ci / totalChars * spread + r() * 0.06).toFixed(3)); c.style.setProperty('--jx', ((r() < .5 ? -1 : 1) * (18 + r() * 40)).toFixed(1) + 'px'); }
-        w.appendChild(c); ci++;
-      });
-      vis.appendChild(w); wi++;
-    });
-    el.textContent = ''; el.append(sr, vis);
-  });
-
-  /* ---------- hero ---------- */
-  const hero = $('.hero'), stage = $('#stage'), video = $('#hero'), posterLayer = $('.poster');
-  const cue = $('.cue'), cueLabel = $('.cue-label'), ring = $('.ring');
-  const hudRoom = $('.hud .hud-room'), hudState = $('.hud .state');
-  const bands = $$('.band').map((el, i, all) => ({ el, a: +el.dataset.a, b: +el.dataset.b, ramp: el.dataset.ramp ? +el.dataset.ramp : 0, k0: el.dataset.k0 ? +el.dataset.k0 : 0, first: i === 0, last: i === all.length - 1, op: -1, k: -1, live: null }));
-  const VIDEO_URL = 'assets/hero-scrub.mp4', VIDEO_BYTES = 7904162;
-  // room timeline in progress units (from the frame build: 298 frames)
-  const ROOMS = [
-    { from: 0, name: '01 · Free weights', on: 0.115 },
-    { from: 0.20, name: '02 · Group fitness', on: 0.315 },
-    { from: 0.40, name: '03 · Main hall', on: 0.515 }
-  ];
-  // step stops: each lands on a fully lit frame (frame / 297) with its caption fully in
-  // room 1 lit f58, room 2 lit f117, hall white f178..195, hall orange f243, rest to f297
-  const STOPS = [0, 0.195, 0.395, 0.62, 0.82, 1];
-
-  const heroProgress = () => {
-    const range = hero.offsetHeight - innerHeight;
-    return range > 0 ? clamp((scrollY - hero.offsetTop) / range, 0, 1) : 0;
-  };
-
-  let loadK = 0, loadStart = 0, loadRaf = null, lastDim = -1;
-  const night = $('.night');
-  function updateCaptions(p) {
-    for (const b of bands) {
-      const len = b.b - b.a, f = Math.min(0.02, len / 3);
-      let op = (b.first ? 1 : smoothstep(p, b.a, b.a + f)) * (b.last ? 1 : 1 - smoothstep(p, b.b - f, b.b));
-      if (p < b.a - 0.0001 || p > b.b + 0.0001) op = (b.last && p >= b.b) ? 1 : 0;
-      let k = clamp((p - b.a - b.k0) / (b.ramp || Math.min(0.025, len * 0.35)), 0, 1);
-      if (b.first) k = Math.max(k, loadK);
-      op = Math.round(op * 1000) / 1000;
-      if (Math.abs(op - b.op) > 0.001) { b.el.style.opacity = op; b.op = op; }
-      // leaving: the caption blurs away as it fades (arriving words blur in on their own)
-      const out = (!b.last && p > b.b - f - 0.0001) ? Math.round((1 - op) * 100) / 100 : 0;
-      if (out !== b.out) { b.el.style.setProperty('--out', out); b.out = out; }
-      const live = op > 0.004;
-      if (live !== b.live) { b.el.classList.toggle('live', live); b.live = live; }
-      if (Math.abs(k - b.k) > 0.008 || (k !== b.k && (k === 0 || k === 1))) { b.el.style.setProperty('--k', k.toFixed(3)); b.k = k; }
-    }
-    const dim = introUsed && !introOn ? Math.round((1 - smoothstep(p, 0.02, 0.17)) * 1000) / 1000 : 0;
-    if (dim !== lastDim) { night.style.opacity = dim; lastDim = dim; }
-    if (cue) { const gone = p > 0.02; if (gone !== cue._gone) { cue.classList.toggle('gone', gone); cue._gone = gone; } }
-    updateHud(p);
-  }
-  let lastHud = '', lastHudAt = 0;
-  function updateHud(p) {
-    const now = performance.now();
-    if (now - lastHudAt < 100) return;
-    let r = ROOMS[0]; for (const x of ROOMS) if (p >= x.from) r = x;
-    const on = p >= r.on;
-    const key = r.name + on;
-    if (key === lastHud) return;
-    lastHud = key; lastHudAt = now;
-    hudRoom.textContent = r.name;
-    hudState.textContent = on ? 'Visualisation' : 'Before';
-    hudState.classList.toggle('off', !on);
-  }
-  function runLoadRamp(t) {
-    if (!loadStart) loadStart = t;
-    loadK = smoothstep(t - loadStart, 250, 1650);
-    updateCaptions(shownForCaptions());
-    loadRaf = loadK < 1 ? requestAnimationFrame(runLoadRamp) : null;
-  }
-
-  /* lerp loop that rests */
-  let target = 0, shown = 0, rafId = null, lastTick = 0, heroOnScreen = true, scrubOn = false;
-  const shownForCaptions = () => scrubOn ? shown : 1;
-  function tick(now) {
-    const dt = Math.min(100, now - (lastTick || now)); lastTick = now;
-    const k = 0.16;
-    shown += (target - shown) * (1 - Math.pow(1 - k, dt / 16.667));
-    if (Math.abs(target - shown) < 0.0005) { shown = target; rafId = null; lastTick = 0; }
-    else rafId = requestAnimationFrame(tick);
-    requestSeek(shown * (video.duration || 0));
-    updateCaptions(shown);
-    if (rafId === null) maybeReenterIntro();
-  }
-  function onScroll() {
-    target = heroProgress();
-    if (introOn && target > 0.002) endIntro();
-    if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
-  }
-  new IntersectionObserver(es => { heroOnScreen = es[0].isIntersecting; if (heroOnScreen && scrubOn) onScroll(); }).observe(hero);
-
-  /* gated seeks */
-  let seekBusy = false, pendingTime = null;
-  function requestSeek(t) {
-    if (!video.duration || !videoReady) return;
-    if (seekBusy) { pendingTime = t; return; }
-    if (Math.abs(video.currentTime - t) < 0.004) return;
-    seekBusy = true; video.currentTime = t;
-  }
-  video.addEventListener('seeked', () => { seekBusy = false; if (pendingTime !== null) { const t = pendingTime; pendingTime = null; requestSeek(t); } });
-  video.addEventListener('error', () => { seekBusy = false; pendingTime = null; if (video.src) failVideo(); });
-
-  /* streamed blob with ring, poster first */
-  let heroInit = false, videoReady = false;
-  function initHeroOnce() {
-    if (heroInit) return; heroInit = true;
-    posterLayer.style.backgroundImage = "url('assets/hero-poster.jpg')";
-    let started = false;
-    const start = () => { if (started) return; started = true; loadHeroBlob().catch(failVideo); };
-    const img = new Image(); img.onload = start; img.onerror = start; img.src = 'assets/hero-poster.jpg';
-    setTimeout(start, 4000);
-  }
-  async function loadHeroBlob() {
-    const ctrl = new AbortController();
-    let watchdog = setTimeout(() => ctrl.abort(), 20000);
-    const res = await fetch(VIDEO_URL, { priority: 'low', signal: ctrl.signal });
-    if (!res.ok || !res.body) throw new Error('video ' + res.status);
-    const total = Number(res.headers.get('Content-Length')) || VIDEO_BYTES;
-    const reader = res.body.getReader(); const chunks = []; let got = 0, lastRing = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      clearTimeout(watchdog); watchdog = setTimeout(() => ctrl.abort(), 20000);
-      chunks.push(value); got += value.length;
-      const frac = Math.min(1, got / total), now = performance.now();
-      if (now - lastRing > 100 || frac === 1) { lastRing = now; ring.style.setProperty('--ld', Math.round(126 * (1 - frac))); }
-    }
-    clearTimeout(watchdog);
-    ring.style.setProperty('--ld', 0);
-    video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
-    video.load();
-    video.addEventListener('canplay', () => {
-      videoReady = true;
-      stage.classList.add('video-ready');
-      cueLabel.textContent = 'Scroll';
-      ring.replaceWith(makeChevron());
-      requestSeek(heroProgress() * video.duration);
-    }, { once: true });
-  }
-  function makeChevron() {
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    s.setAttribute('viewBox', '0 0 14 22'); s.setAttribute('class', 'chev');
-    s.innerHTML = '<path d="M2 8l5 5 5-5" fill="none" stroke="#c4af65" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-    return s;
-  }
-  function failVideo() {
-    stage.classList.add('video-failed');
-    cueLabel.textContent = 'Scroll';
-    if (ring.isConnected) ring.replaceWith(makeChevron());
-  }
-
-  /* the gate, decided live; string identical to the CSS */
-  const GATES = [
-    '(prefers-reduced-motion: reduce)'
-  ];
-  const MQLS = GATES.map(q => matchMedia(q));
-  function enableScrub() {
-    if (scrubOn) return; scrubOn = true;
-    initHeroOnce();
-    addEventListener('scroll', onScroll, { passive: true });
-    bands.forEach(b => { b.op = -1; b.k = -1; b.live = null; });
-    lastHud = '';
-    unpinFinalStates();
-    shown = target = heroProgress();
-    if (shown < 0.002) { introUsed = true; setIntro(true); }
-    updateCaptions(shown);
-    onScroll();
-    if (!introUsed && loadK < 1 && loadRaf === null) loadRaf = requestAnimationFrame(runLoadRamp);
-  }
-  function disableScrub() {
-    if (!scrubOn) return; scrubOn = false;
-    removeEventListener('scroll', onScroll);
-    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
-    setIntro(false);
-  }
-  function applyHeroMode() { if (MQLS.some(m => m.matches)) disableScrub(); else enableScrub(); }
-  MQLS.forEach(m => m.addEventListener('change', applyHeroMode));
-
-  /* ---------- step scroll: one wheel turn, key or swipe = one stop ---------- */
-  // Only while the scrub runs (desktop, motion allowed). Below the hero the page scrolls normally.
-  const heroRange = () => hero.offsetHeight - innerHeight;          // scroll length of the video
-  const yAt = p => hero.offsetTop + p * heroRange();
-  const heroBottom = () => hero.offsetTop + hero.offsetHeight;       // next section at the top
-  const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  let stepAnim = null, lastWheelAt = 0, wheelAcc = 0, wheelArmed = true, stepEndedAt = 0, lastAbsDy = 0;
-
-  function stepTarget(dir) {
-    // returns the y to go to, or null if the page should scroll normally
-    const y = scrollY, end = yAt(1), bottom = heroBottom();
-    if (y < hero.offsetTop - 2) return null;
-    if (dir > 0) {
-      if (y >= bottom - 2) return null;                                // already past the hero
-      if (y >= end - 2) return bottom;                                 // last stop: on to the next section
-      const p = heroProgress();
-      const next = STOPS.find(s => s > p + 0.004);
-      return next === undefined ? bottom : yAt(next);
-    }
-    if (y > bottom + 2) return null;                                   // reading below: scroll normally
-    if (y > end + 2) return end;                                       // back up onto the last stop
-    const p = heroProgress();
-    if (p <= 0.001) return null;
-    const prev = [...STOPS].reverse().find(s => s < p - 0.004);
-    return yAt(prev === undefined ? 0 : prev);
-  }
-
-  function animateTo(y) {
-    const from = scrollY, dist = y - from;
-    if (Math.abs(dist) < 1) return;
-    const span = Math.abs(dist) / Math.max(1, heroRange());            // fraction of the video crossed
-    const dur = clamp(1100 + span * 5200, 1300, 2600);
-    if (stepAnim) cancelAnimationFrame(stepAnim.raf);
-    const a = { raf: 0, t0: 0, last: from };
-    stepAnim = a;
-    const frame = now => {
-      if (stepAnim !== a) return;
-      if (!a.t0) a.t0 = now;
-      if (Math.abs(scrollY - a.last) > 3) { stepAnim = null; return; } // user grabbed the scrollbar
-      const t = Math.min(1, (now - a.t0) / dur);
-      a.last = Math.round(from + dist * easeIO(t));
-      scrollTo({ top: a.last, behavior: 'instant' });
-      if (t < 1) a.raf = requestAnimationFrame(frame);
-      else { stepAnim = null; stepEndedAt = performance.now(); maybeReenterIntro(); }
+  /* ---------- first screen: your hand is the light ---------- */
+  // The room today (daylight photo) with the lit visualisation underneath. Wherever the pointer
+  // or a sideways finger moves, a soft pool of the lit room shows; the pool fades again.
+  // Around a third of the room painted, or a tap, and the whole room switches on.
+  const LP = (() => {
+    const first = $('#top'), paint = $('#paint'), cvs = $('#paint canvas');
+    const imgB = $('#paint .pb'), imgA = $('#paint .pa');
+    const tag = $('#lp-tag'), btn = $('#lp-switch'), lbl = $('#lp-switch .lbl'), status = $('#lp-status');
+    const GX = 20, GY = 14, COVER = 0.35, BLOOM_MS = 650, HALF_LIFE = 1500, IDLE_MS = 2200, AUTO_MS = 16000;
+    const st = {
+      mode: 'none', gl: null, w: 0, h: 0, dpr: 1, mw: 0, mh: 0, mask: null, bytes: null,
+      visited: new Uint8Array(GX * GY), visitedN: 0, maxV: 0,
+      lit: false, bloom: 0, bFrom: 0, bTo: 0, bT0: 0, bc: [0.5, 0.45],
+      lastInput: -1e9, lastT: 0, raf: null, onScreen: true,
+      px: null, py: null, ax: null, ay: null, cssX: 0, cssY: 0, cssPool: 0,
+      touch: null
     };
-    a.raf = requestAnimationFrame(frame);
-  }
+    const idleText = () => coarseMQ.matches ? 'Swipe sideways across the room, or tap' : 'Move across the room, or click to switch on';
+    lbl.textContent = idleText();
 
-  function step(dir) {
-    const y = stepTarget(dir);
-    if (y === null) return false;
-    animateTo(y);
-    return true;
-  }
+    const brush = () => coarseMQ.matches ? Math.max(48, Math.min(st.w, st.h) * 0.14) : Math.max(70, Math.min(st.w, st.h) * 0.15);
 
-  addEventListener('wheel', e => {
-    if (!scrubOn || e.ctrlKey) return;                                 // ctrl+wheel is zoom
-    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    if (Math.abs(dy) < Math.abs(e.deltaX)) return;                     // sideways swipes
-    const now = performance.now(), gap = now - lastWheelAt;
-    lastWheelAt = now;
-    const dir = Math.sign(dy);
-    if (!dir || stepTarget(dir) === null) return;                      // normal scroll outside the hero
-    e.preventDefault();
-    // a gesture is a run of wheel events with gaps under 220 ms (a mouse notch, or a trackpad
-    // swipe plus its momentum); each gesture moves exactly one stop
-    // also re-arm when the wheel keeps turning steadily after a step has finished
-    // (a mouse wheel turned without a pause); fading trackpad momentum does not re-arm
-    const absDy = Math.abs(dy), growing = absDy >= lastAbsDy * 0.9;
-    lastAbsDy = absDy;
-    if (gap >= 220 || (!wheelArmed && !stepAnim && now - stepEndedAt > 300 && growing && absDy >= 40)) { wheelArmed = true; wheelAcc = 0; }
-    if (!wheelArmed || stepAnim) return;
-    wheelAcc += Math.abs(dy);
-    if (wheelAcc < 6) return;                                          // ignore a feather touch
-    wheelArmed = false;
-    step(dir);
-  }, { passive: false });
-
-  addEventListener('keydown', e => {
-    if (!scrubOn || e.altKey || e.ctrlKey || e.metaKey) return;
-    const t = e.target;
-    if (t.closest && t.closest('input, textarea, select, button, [contenteditable], .holdbtn')) return;
-    let dir = 0;
-    if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) dir = 1;
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) dir = -1;
-    if (!dir || stepTarget(dir) === null) return;
-    e.preventDefault();
-    if (!stepAnim && !e.repeat) step(dir);
-  });
-
-  /* ---------- dark intro: the pointer is a small light, click or scroll switches it on ---------- */
-  const intro = $('.intro');
-  if (matchMedia('(pointer: coarse)').matches) { const h = $('.intro .hint'); h.lastChild.textContent = 'Tap or swipe'; }
-  let introOn = false, introUsed = false, beamRaf = null, strikeTimer = null;
-  const beam = { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, init: false };
-  function beamTick(now) {
-    const r = stage.getBoundingClientRect();
-    if (!beam.init) { beam.x = beam.tx = r.width * 0.5; beam.y = beam.ty = r.height * 0.62; beam.init = true; }
-    if (now - beam.at > 2600) {                                        // no pointer: drift slowly around the room
-      const t = now / 1000;
-      beam.tx = r.width * (0.5 + 0.22 * Math.sin(t * 0.42));
-      beam.ty = r.height * (0.6 + 0.12 * Math.sin(t * 0.31 + 1.3));
+    /* --- WebGL: two textures and a mask, one full screen triangle --- */
+    function initGL() {
+      let gl = null;
+      try { gl = cvs.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' }); } catch (_) { gl = null; }
+      if (!gl) return null;
+      const vs = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+      const fs = [
+        'precision mediump float;varying vec2 v;',
+        'uniform sampler2D uB,uA,uM;uniform vec2 uS,uO,uC;uniform float uBl,uAs,uR;',
+        'void main(){',
+        ' vec2 t=v*uS+uO;vec3 b=texture2D(uB,t).rgb;vec3 a=texture2D(uA,t).rgb;',
+        ' float m=texture2D(uM,v).r;',
+        ' vec2 d=v-uC;d.x*=uAs;float r=uBl*(uR+.45);',
+        ' float bm=uBl>.001?1.-smoothstep(r-.4,r,length(d)):0.;',
+        ' m=max(m,bm);float k=smoothstep(.05,.9,m);float e=k*(1.-k)*4.;',
+        // the edge of the pool is lifted, so it reads as light falling off, not a wipe
+        ' vec3 lit=a*(1.+e*.55)+vec3(.32,.22,.09)*e*.3;',
+        ' vec3 day=b+vec3(.09,.06,.015)*smoothstep(0.,.3,m)*(1.-k);',
+        ' gl_FragColor=vec4(mix(day,lit,k),1.);',
+        '}'
+      ].join('\n');
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+      try {
+        const pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('link');
+        gl.useProgram(pr);
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(pr, 'p');
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+        const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
+        const g = { gl, pr, tB: tex(), tA: tex(), tM: tex(), u: {} };
+        ['uB', 'uA', 'uM', 'uS', 'uO', 'uC', 'uBl', 'uAs', 'uR'].forEach(n => { g.u[n] = gl.getUniformLocation(pr, n); });
+        gl.uniform1i(g.u.uB, 0); gl.uniform1i(g.u.uA, 1); gl.uniform1i(g.u.uM, 2);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        return g;
+      } catch (err) { return null; }
     }
-    const k = now - beam.at > 2600 ? 0.03 : 0.16;
-    beam.x += (beam.tx - beam.x) * k; beam.y += (beam.ty - beam.y) * k;
-    intro.style.setProperty('--mx', beam.x.toFixed(1) + 'px');
-    intro.style.setProperty('--my', beam.y.toFixed(1) + 'px');
-    beamRaf = (introOn || intro.classList.contains('striking')) && !document.hidden ? requestAnimationFrame(beamTick) : null;
-  }
-  intro.addEventListener('pointermove', e => {
-    const r = stage.getBoundingClientRect();
-    beam.tx = e.clientX - r.left; beam.ty = e.clientY - r.top; beam.at = performance.now();
-  });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && introOn && beamRaf === null) beamRaf = requestAnimationFrame(beamTick); });
-  // back at the very top (scroll and video both at rest): the room goes dark again
-  function maybeReenterIntro() {
-    if (!scrubOn || introOn || !introUsed || stepAnim) return;
-    if (heroProgress() < 0.002 && shown < 0.01) setIntro(true);
-  }
-  function setIntro(on) {
-    if (on === introOn) return;
-    introOn = on;
-    clearTimeout(strikeTimer);
-    intro.classList.remove('striking');
-    hero.classList.toggle('intro-on', on);
-    if (on) { night.style.opacity = 0; lastDim = 0; }
-    if (on && beamRaf === null) beamRaf = requestAnimationFrame(beamTick);
-  }
-  function endIntro() {
-    if (!introOn) return;
-    introOn = false;
-    intro.classList.add('striking');
-    night.classList.remove('striking'); void night.offsetWidth;
-    night.classList.add('striking');                                   // the tubes strike, then the dark lifts with the scroll
-    hero.classList.remove('intro-on');
-    updateCaptions(shownForCaptions());
-    if (document.activeElement === intro) intro.blur();
-    strikeTimer = setTimeout(() => { intro.classList.remove('striking'); night.classList.remove('striking'); }, 1000);
-  }
-  intro.addEventListener('click', () => {
-    if (!introOn) return;
-    endIntro();
-    step(1);
-  });
-
-  // settle: if a normal scroll (scrollbar, scrolling up out of the next section, a link)
-  // comes to rest between two stops, glide to the nearest one
-  let settleTimer = null;
-  function settle() {
-    settleTimer = null;
-    if (!scrubOn || stepAnim) return;
-    const y = scrollY, top = hero.offsetTop, end = yAt(1), bottom = heroBottom();
-    if (y < top + 2 || y > bottom - 2) return;
-    let best;
-    if (y > end + 2) best = lastDir < 0 ? end : bottom;                // leaving or entering the hero: follow the scroll
-    else {
-      const spots = STOPS.map(yAt);
-      best = spots[0];
-      for (const s of spots) if (Math.abs(s - y) < Math.abs(best - y)) best = s;
+    function uploadImages() {
+      const g = st.gl; if (!g) return false;
+      const gl = g.gl;
+      try {
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.tB); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, imgB);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, g.tA); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, imgA);
+      } catch (_) { return false; }
+      return true;
     }
-    if (Math.abs(best - y) > 2) animateTo(best);
-  }
-  let lastY = scrollY, lastDir = 1;
-  addEventListener('scroll', () => {
-    if (scrollY !== lastY) { lastDir = scrollY > lastY ? 1 : -1; lastY = scrollY; }
-    if (stepAnim || !scrubOn) return;
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(settle, 180);
-  }, { passive: true });
+    function cover() {
+      const iw = imgB.naturalWidth || 1200, ih = imgB.naturalHeight || 896;
+      const s = Math.max(st.w / iw, st.h / ih);
+      const fx = st.w / (s * iw), fy = st.h / (s * ih);
+      return [fx, fy, (1 - fx) * 0.5, (1 - fy) * 0.5];
+    }
 
-  let touchY = null, touchDone = false;
-  addEventListener('touchstart', e => { touchY = e.touches.length === 1 ? e.touches[0].clientY : null; touchDone = false; }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (!scrubOn || touchY === null) return;
-    const dy = touchY - e.touches[0].clientY;
-    const dir = Math.sign(dy);
-    if (!dir || stepTarget(dir) === null) return;
-    e.preventDefault();
-    if (!touchDone && !stepAnim && Math.abs(dy) > 36) { touchDone = true; step(dir); }
-  }, { passive: false });
-  addEventListener('touchend', () => { touchY = null; }, { passive: true });
+    /* --- sizes --- */
+    function size() {
+      const r = paint.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const changed = Math.round(r.width) !== Math.round(st.w) || Math.round(r.height) !== Math.round(st.h);
+      st.w = r.width; st.h = r.height;
+      if (!changed && st.mask) return;
+      st.dpr = Math.min(devicePixelRatio || 1, coarseMQ.matches ? 1.5 : 2);
+      st.mw = 128; st.mh = Math.max(16, Math.round(128 * st.h / st.w));
+      st.mask = new Float32Array(st.mw * st.mh); st.bytes = new Uint8Array(st.mw * st.mh);
+      if (st.mode === 'gl') {
+        cvs.width = Math.round(st.w * st.dpr); cvs.height = Math.round(st.h * st.dpr);
+        st.gl.gl.viewport(0, 0, cvs.width, cvs.height);
+      }
+      wake();
+    }
+
+    /* --- painting --- */
+    function stamp(x, y, str, mark) {
+      const r = brush(), cw = st.w / st.mw, chh = st.h / st.mh;
+      const x0 = Math.max(0, Math.floor((x - r) / cw)), x1 = Math.min(st.mw - 1, Math.ceil((x + r) / cw));
+      const y0 = Math.max(0, Math.floor((y - r) / chh)), y1 = Math.min(st.mh - 1, Math.ceil((y + r) / chh));
+      for (let j = y0; j <= y1; j++) {
+        const dy = (j + 0.5) * chh - y;
+        for (let i = x0; i <= x1; i++) {
+          const dx = (i + 0.5) * cw - x, d = Math.sqrt(dx * dx + dy * dy) / r;
+          if (d >= 1) continue;
+          const f = 1 - d, v = str * f * f * (3 - 2 * f), k = j * st.mw + i;
+          if (v > st.mask[k]) st.mask[k] = v;
+        }
+      }
+      if (mark && !st.lit) {
+        const gw = st.w / GX, gh = st.h / GY, rr = r * 0.8;
+        for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) {
+          const k = j * GX + i; if (st.visited[k]) continue;
+          if (Math.hypot((i + 0.5) * gw - x, (j + 0.5) * gh - y) < rr) { st.visited[k] = 1; st.visitedN++; }
+        }
+        if (st.visitedN / (GX * GY) >= COVER) setLit(true, x, y);
+      }
+    }
+    function strokeTo(x, y, str, mark, from) {
+      const [fx, fy] = from;
+      if (fx === null) { stamp(x, y, str, mark); return; }
+      const dist = Math.hypot(x - fx, y - fy), stepLen = brush() * 0.3, n = Math.max(1, Math.ceil(dist / stepLen));
+      for (let s = 1; s <= n; s++) stamp(fx + (x - fx) * s / n, fy + (y - fy) * s / n, str, mark);
+    }
+    function userPaint(x, y) {
+      if (st.lit) return;
+      st.lastInput = performance.now();
+      strokeTo(x, y, 1, true, [st.px, st.py]);
+      st.px = x; st.py = y; st.ax = null;
+      st.cssX = x; st.cssY = y; st.cssPool = 1;
+      wake();
+    }
+
+    /* --- switching the whole room on and off --- */
+    function setLit(on, x, y) {
+      if (on === st.lit) return;
+      st.lit = on;
+      if (on && x !== undefined) st.bc = [clamp(x / st.w, 0, 1), clamp(y / st.h, 0, 1)];
+      st.bFrom = st.bloom; st.bTo = on ? 1 : 0; st.bT0 = performance.now();
+      if (!on) { st.visited.fill(0); st.visitedN = 0; st.mask && st.mask.fill(0); st.px = st.py = null; st.lastInput = performance.now(); }
+      first.classList.toggle('lit', on);
+      tag.textContent = on ? 'Visualisation' : 'Today';
+      lbl.textContent = on ? 'See it today' : idleText();
+      btn.setAttribute('aria-pressed', String(on));
+      status.textContent = on ? 'The room now shows the light concept, a visualisation.' : 'The room as it looks today.';
+      wake();
+    }
+    function toggleAt(x, y) { setLit(!st.lit, x, y); }
+
+    /* --- the loop: runs only while something changes --- */
+    function frame(now) {
+      st.raf = null;
+      const dt = Math.min(64, now - (st.lastT || now)); st.lastT = now;
+      // decay
+      const k = Math.pow(0.5, dt / HALF_LIFE);
+      let maxV = 0;
+      const m = st.mask;
+      if (m) for (let i = 0; i < m.length; i++) { const v = m[i] * k; m[i] = v < 0.004 ? 0 : v; if (v > maxV) maxV = v; }
+      st.maxV = maxV;
+      st.cssPool *= k;
+      // idle: a slow sweep shows what the room can do
+      const idle = now - st.lastInput;
+      const auto = !st.lit && !reducedMQ.matches && st.onScreen && idle > IDLE_MS && idle < IDLE_MS + AUTO_MS && st.mask;
+      if (auto) {
+        const t = now / 1000;
+        const x = st.w * (0.5 + 0.34 * Math.sin(t * 0.52)), y = st.h * (0.42 + 0.16 * Math.sin(t * 0.83 + 1.1));
+        strokeTo(x, y, 0.9, false, [st.ax, st.ay]);
+        st.ax = x; st.ay = y;
+        st.cssX = x; st.cssY = y; st.cssPool = Math.max(st.cssPool, 0.85);
+      } else st.ax = st.ay = null;
+      // bloom
+      if (st.bT0) {
+        const u = reducedMQ.matches ? 1 : clamp((now - st.bT0) / BLOOM_MS, 0, 1);
+        st.bloom = st.bFrom + (st.bTo - st.bFrom) * ease(u);
+        if (u >= 1) st.bT0 = 0;
+      }
+      draw();
+      const busy = auto || st.bT0 || st.maxV > 0 || st.cssPool > 0.01;
+      if (busy && st.onScreen && !document.hidden) st.raf = requestAnimationFrame(frame);
+      else st.lastT = 0;
+    }
+    function wake() { if (st.raf === null && st.onScreen && !document.hidden && st.mode !== 'none') st.raf = requestAnimationFrame(frame); }
+    function draw() {
+      if (st.mode === 'gl') {
+        const g = st.gl, gl = g.gl;
+        const b = st.bytes, m = st.mask;
+        for (let i = 0; i < m.length; i++) b[i] = m[i] >= 1 ? 255 : (m[i] * 255) | 0;
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, g.tM);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, st.mw, st.mh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, b);
+        const c = cover();
+        gl.uniform2f(g.u.uS, c[0], c[1]); gl.uniform2f(g.u.uO, c[2], c[3]);
+        const as = st.w / st.h;
+        gl.uniform2f(g.u.uC, st.bc[0], st.bc[1]); gl.uniform1f(g.u.uAs, as);
+        const far = Math.max(Math.hypot(st.bc[0] * as, st.bc[1]), Math.hypot((1 - st.bc[0]) * as, st.bc[1]), Math.hypot(st.bc[0] * as, 1 - st.bc[1]), Math.hypot((1 - st.bc[0]) * as, 1 - st.bc[1]));
+        gl.uniform1f(g.u.uR, far); gl.uniform1f(g.u.uBl, st.bloom);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else if (st.mode === 'css') {
+        const far = Math.hypot(st.w, st.h);
+        const r = brush() * 1.5 * st.cssPool + st.bloom * far * 1.2;
+        paint.style.setProperty('--x', (st.bloom > 0.001 ? st.bc[0] * st.w : st.cssX).toFixed(1) + 'px');
+        paint.style.setProperty('--y', (st.bloom > 0.001 ? st.bc[1] * st.h : st.cssY).toFixed(1) + 'px');
+        paint.style.setProperty('--r', r.toFixed(1) + 'px');
+      }
+    }
+
+    /* --- input --- */
+    const local = e => { const r = paint.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r]; };
+    const onControl = e => e.target.closest && e.target.closest('a, button, input, select, textarea');
+    let down = null;
+    first.addEventListener('pointerdown', e => {
+      if (onControl(e) || (e.pointerType === 'mouse' && e.button !== 0)) { down = null; return; }
+      const [x, y] = local(e);
+      down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, moved: false, dir: 0 };
+      if (e.pointerType !== 'mouse') { st.px = st.py = null; }
+      else userPaint(x, y);
+    });
+    first.addEventListener('pointermove', e => {
+      const [x, y, r] = local(e);
+      const inside = x >= 0 && y >= 0 && x <= r.width && y <= r.height;
+      if (e.pointerType === 'mouse') {
+        if (!inside) { st.px = st.py = null; return; }
+        if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) down.moved = true;
+        userPaint(x, y);
+        return;
+      }
+      // touch and pen: only a sideways drag paints, an up or down drag is the page scrolling
+      if (!down || down.id !== e.pointerId || !inside) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      if (!down.dir && Math.hypot(dx, dy) > 8) down.dir = Math.abs(dx) > Math.abs(dy) * 1.1 ? 1 : -1;
+      if (down.dir) down.moved = true;
+      if (down.dir === 1) userPaint(x, y);
+    });
+    first.addEventListener('pointerup', e => {
+      if (!down || down.id !== e.pointerId) return;
+      const quick = performance.now() - down.t < 450 && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10;
+      const [x, y, r] = local(e);
+      down = null; st.px = st.py = null;
+      if (quick && !onControl(e) && x >= 0 && y >= 0 && x <= r.width && y <= r.height) toggleAt(x, y);
+    });
+    first.addEventListener('pointercancel', () => { down = null; st.px = st.py = null; });
+    first.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') st.px = st.py = null; });
+    btn.addEventListener('click', () => toggleAt(st.bc[0] * st.w || st.w / 2, st.bc[1] * st.h || st.h * 0.45));
+
+    /* --- start: WebGL if it works, a CSS mask if not --- */
+    const ready = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(res => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); });
+    function start() {
+      if (!imgA.naturalWidth || !imgB.naturalWidth) return;           // lit photo missing: the room just stays as it is today
+      st.gl = initGL();
+      if (st.gl && uploadImages()) { st.mode = 'gl'; paint.classList.add('gl'); }
+      else { st.gl = null; st.mode = 'css'; paint.classList.add('css'); }
+      st.mask = null; size();
+      st.lastInput = performance.now() - IDLE_MS + 1200;              // first demo sweep a moment after load
+      wake();
+    }
+    Promise.all([ready(imgB), ready(imgA)]).then(() => {
+      const go = () => start();
+      if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 }); else setTimeout(go, 60);
+    });
+    // a picture can swap its file when the window crosses the phone width: upload again
+    [imgA, imgB].forEach(img => img.addEventListener('load', () => { if (st.mode === 'gl' && imgA.complete && imgB.complete) { uploadImages(); wake(); } }));
+    cvs.addEventListener('webglcontextlost', e => { e.preventDefault(); st.mode = 'css'; st.gl = null; paint.classList.remove('gl'); paint.classList.add('css'); wake(); });
+    if ('ResizeObserver' in window) new ResizeObserver(size).observe(paint); else addEventListener('resize', size);
+    new IntersectionObserver(es => {
+      const was = st.onScreen; st.onScreen = es[0].isIntersecting;
+      if (st.onScreen) { if (!was && performance.now() - st.lastInput > IDLE_MS) st.lastInput = performance.now() - IDLE_MS + 600; st.lastT = 0; wake(); }
+    }).observe(first);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { st.lastT = 0; wake(); } });
+    coarseMQ.addEventListener('change', () => { if (!st.lit) lbl.textContent = idleText(); });
+    return { wake };
+  })();
+
+  /* ---------- chapters: each room switches on as it arrives ---------- */
+  const chs = $$('.ch');
+  function setCh(ch, on) {
+    if (ch.classList.contains('on') === on) return;
+    ch.classList.toggle('on', on);
+    chTag(ch);
+  }
+  function chTag(ch) {
+    const t = $('.tag', ch);
+    t.textContent = ch.classList.contains('hold') ? 'Today' : (ch.classList.contains('on') ? ch.dataset.lit : ch.dataset.base);
+  }
+  const chIO = new IntersectionObserver(es => es.forEach(e => {
+    const ch = e.target;
+    if (e.intersectionRatio >= 0.55) {
+      // the lit photo must be there before the flicker plays (a jump from the rail can arrive before it loads)
+      if (!ch.classList.contains('on') && !ch._t) ch._t = setTimeout(() => {
+        const img = $('.l-lit', ch);
+        const go = () => { if (ch._t === 'wait') { ch._t = null; setCh(ch, true); } };
+        if (!img || (img.complete && img.naturalWidth)) { ch._t = null; setCh(ch, true); return; }
+        ch._t = 'wait';
+        img.loading = 'eager';
+        img.addEventListener('load', go, { once: true });
+        img.addEventListener('error', () => { if (ch._t === 'wait') ch._t = null; }, { once: true });
+      }, reducedMQ.matches ? 0 : 260);
+    } else {
+      if (ch._t && ch._t !== 'wait') clearTimeout(ch._t);
+      ch._t = null;
+      if (!e.isIntersecting) setCh(ch, false);                       // gone: it switches on again next time
+    }
+  }), { threshold: [0, 0.55, 0.8] });
+  chs.forEach(ch => chIO.observe(ch));
+
+  // hold for today
+  chs.forEach(ch => {
+    const b = $('.ch-hold', ch);
+    const on = () => { ch.classList.add('hold'); chTag(ch); };
+    const off = () => { if (!ch.classList.contains('hold')) return; ch.classList.remove('hold'); chTag(ch); };
+    b.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      on();
+      try { b.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ }
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(t => b.addEventListener(t, off));
+    b.addEventListener('keydown', e => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) on(); });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') off(); });
+    b.addEventListener('click', e => e.preventDefault());
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  // numbered rail: shown while the chapters are on screen, the dot follows the room in view
+  const chapters = $('#project'), railLinks = $$('.ch-rail a');
+  let railRaf = null, inCh = null, railOn = -1;
+  function rail() {
+    railRaf = null;
+    const vh = innerHeight, r = chapters.getBoundingClientRect();
+    const first = chs[0].getBoundingClientRect();
+    const show = first.top < vh * 0.5 && r.bottom > vh * 0.5;
+    if (show !== inCh) { document.body.classList.toggle('in-ch', show); inCh = show; }
+    let cur = 0;
+    chs.forEach((ch, i) => { if (ch.getBoundingClientRect().top <= vh * 0.5) cur = i; });
+    if (cur !== railOn) {
+      railOn = cur;
+      railLinks.forEach((a, i) => { a.classList.toggle('on', i === cur); if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    }
+  }
+  addEventListener('scroll', () => { if (railRaf === null) railRaf = requestAnimationFrame(rail); }, { passive: true });
+  addEventListener('resize', () => { if (railRaf === null) railRaf = requestAnimationFrame(rail); });
+  rail();
+
+  /* ---------- keypad: one room, five moods, each sweeps in from the ceiling ---------- */
+  const kpImgs = $$('.kp-stage img'), kpBtns = $$('.kp-keys button'), kpTag = $('#kp-tag'), kpFlash = $('.kp-flash');
+  let kpCur = 'today', kpDone = null, kpTimer = null;
+  kpBtns.forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mood;
+    if (m === kpCur) return;
+    if (kpDone) { clearTimeout(kpTimer); kpDone(); }
+    kpBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const prev = kpCur; kpCur = m;
+    const next = kpImgs.find(i => i.dataset.mood === m);
+    // the four moods share one camera; the scan of today does not, so it cross-fades instead
+    const aligned = m !== 'today' && prev !== 'today';
+    kpTag.textContent = b.dataset.tag;
+    kpDone = () => { kpDone = null; kpImgs.forEach(i => { i.classList.toggle('on', i === next); i.classList.remove('in', 'fade'); }); };
+    if (reducedMQ.matches) { kpDone(); return; }
+    next.classList.add(aligned ? 'in' : 'fade');
+    if (aligned) { kpFlash.classList.remove('go'); void kpFlash.offsetWidth; kpFlash.classList.add('go'); }
+    kpTimer = setTimeout(kpDone, aligned ? 1020 : 820);
+  }));
 
   /* ---------- nav ---------- */
   const nav = $('.nav'); let navSolid = null;
-  function navCheck() { const s = scrollY > hero.offsetTop + hero.offsetHeight - innerHeight * 1.05; if (s !== navSolid) { nav.classList.toggle('solid', s); navSolid = s; } }
+  function navCheck() { const s = scrollY > innerHeight * 0.6; if (s !== navSolid) { nav.classList.toggle('solid', s); navSolid = s; } }
   addEventListener('scroll', navCheck, { passive: true });
 
   /* ---------- entrances ---------- */
@@ -1154,67 +1154,13 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     }
   }
   addEventListener('scroll', () => { if (emRaf === null) emRaf = requestAnimationFrame(drawEmblems); }, { passive: true });
-  addEventListener('resize', () => { drawEmblems(); if (scrubOn) onScroll(); });
-
-  /* ---------- the interactive moment: hold the switch ---------- */
-  const sw = $('#switch'), room = $('#room'), holdBtn = $('#holdbtn'), holdLabel = $('.holdlabel'), prog = $('.holdbtn .prog'), status = $('#switch-status');
-  let hp = 0, holding = false, lit = false, hRaf = null, hLast = 0, lastHp = -1;
-  const HOLD_MS = 1500, RELEASE_MS = 900;
-  function renderHold() {
-    if (Math.abs(hp - lastHp) < 0.002 && hp !== 1 && hp !== 0) return;
-    lastHp = hp;
-    room.style.setProperty('--g', smoothstep(hp, 0, 0.55).toFixed(3));
-    room.style.setProperty('--o', smoothstep(hp, 0.35, 1).toFixed(3));
-    prog.setAttribute('stroke-dashoffset', (126 * (1 - hp)).toFixed(1));
-  }
-  function holdTick(t) {
-    const dt = Math.min(64, t - (hLast || t)); hLast = t;
-    if (holding && !lit) hp = Math.min(1, hp + dt / HOLD_MS);
-    else if (!lit) hp = Math.max(0, hp - dt / RELEASE_MS * (0.4 + hp));
-    renderHold();
-    if (hp >= 1 && !lit) setLit(true);
-    if (lit || (!holding && hp === 0)) { hRaf = null; hLast = 0; return; }
-    hRaf = requestAnimationFrame(holdTick);
-  }
-  function setLit(on) {
-    lit = on; hp = on ? 1 : 0; renderHold();
-    sw.classList.toggle('lit', on);
-    holdLabel.textContent = on ? 'Lights on. Press to reset' : 'Hold to switch on';
-    status.textContent = on ? 'Lights on. The room now shows the new light concept.' : '';
-  }
-  function press(e) {
-    if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter') return; if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); }
-    if (e.type === 'pointerdown' && e.button !== 0) return;
-    if (lit) { setLit(false); return; }
-    if (reducedMQ.matches) { setLit(true); return; }
-    holding = true;
-    if (e.pointerId !== undefined) { try { holdBtn.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ } }
-    if (hRaf === null) hRaf = requestAnimationFrame(holdTick);
-  }
-  function release(e) {
-    if (e && e.type === 'keyup' && e.key !== ' ' && e.key !== 'Enter') return;
-    if (!holding) return;
-    holding = false;
-    if (hRaf === null && !lit) hRaf = requestAnimationFrame(holdTick);
-  }
-  holdBtn.addEventListener('pointerdown', press);
-  holdBtn.addEventListener('pointerup', release);
-  holdBtn.addEventListener('pointercancel', release);
-  holdBtn.addEventListener('lostpointercapture', release);
-  holdBtn.addEventListener('keydown', press);
-  holdBtn.addEventListener('keyup', release);
-  holdBtn.addEventListener('blur', release);
-  holdBtn.addEventListener('click', e => e.preventDefault());
-  holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('resize', drawEmblems);
 
   /* ---------- reduced motion, live in both directions ---------- */
   function pinToFinalStates() {
     emPinned = true;
     emblems.forEach(e => { e.el.style.setProperty('--d', 0); e.d = 0; });
     $$('.reveal').forEach(el => el.classList.add('in', 'done'));
-    if (holding) holding = false;
-    if (hRaf !== null) { cancelAnimationFrame(hRaf); hRaf = null; }
-    if (!lit && hp > 0) setLit(true);
   }
   function unpinFinalStates() {
     if (!emPinned) return;
@@ -1222,7 +1168,7 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     emblems.forEach(e => { e.d = -1; });
     drawEmblems();
   }
-  reducedMQ.addEventListener('change', e => { if (e.matches) pinToFinalStates(); else applyHeroMode(); });
+  reducedMQ.addEventListener('change', e => { if (e.matches) pinToFinalStates(); else { unpinFinalStates(); LP.wake(); } });
 
   /* ---------- side menu: opens on hover (tap on touch), dot follows the section in view ---------- */
   const burger = $('.burger'), side = $('#sidemenu');
@@ -1243,7 +1189,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     const pin = deskMQ.matches && store.get() !== 'folded';
     document.body.classList.toggle('menu-pinned', pin);
     setMenu(pin);
-    if (scrubOn) onScroll();                                          // hero captions moved with the rail
   }
   deskMQ.addEventListener('change', applyPin);
   [burger, side].forEach(el => {
@@ -1362,12 +1307,19 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     }
     // no trail around the products: it fades out long before the lamp window comes in, and back after it has gone
     const prod = $('#products');
+    // and none over the first screen, where the pointer already paints the light
+    const lp = $('#top');
     function quiet() {
-      if (!prod) return;
-      const r = prod.getBoundingClientRect(), vh = innerHeight;
-      const before = Math.min(1, Math.max(0, (r.top - vh) / (0.8 * vh)));   // off once the section starts to enter
-      const after = Math.min(1, Math.max(0, -r.bottom / (0.6 * vh)));       // back once it has fully left
-      cv.style.opacity = Math.max(before, after).toFixed(3);
+      const vh = innerHeight;
+      let op = 1;
+      if (prod) {
+        const r = prod.getBoundingClientRect();
+        const before = Math.min(1, Math.max(0, (r.top - vh) / (0.8 * vh)));   // off once the section starts to enter
+        const after = Math.min(1, Math.max(0, -r.bottom / (0.6 * vh)));       // back once it has fully left
+        op = Math.max(before, after);
+      }
+      if (lp) op = Math.min(op, clamp(1 - lp.getBoundingClientRect().bottom / (0.5 * vh), 0, 1));
+      cv.style.opacity = op.toFixed(3);
     }
     addEventListener('scroll', quiet, { passive: true });
     addEventListener('resize', quiet);
@@ -1376,13 +1328,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
     document.addEventListener('visibilitychange', () => { if (document.hidden) wipe(); });
     reducedMQ.addEventListener('change', () => { if (reducedMQ.matches) wipe(); });
   })();
-
-  /* ---------- more examples: one room, five moods ---------- */
-  const moodImgs = $$('.mood-stage img'), moodBtns = $$('.mood-chips button');
-  moodBtns.forEach(b => b.addEventListener('click', () => {
-    moodBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    moodImgs.forEach(img => img.classList.toggle('on', img.dataset.mood === b.dataset.mood));
-  }));
 
   /* ---------- form (preview: nothing is sent) ---------- */
   const form = $('#form'), err = $('#f-err');
@@ -1400,8 +1345,6 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   });
 
   /* ---------- start ---------- */
-  applyHeroMode();
-  if (!scrubOn) { loadK = 1; }
   if (reducedMQ.matches) pinToFinalStates();
   navCheck();
   drawEmblems();
