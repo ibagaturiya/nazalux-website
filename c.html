@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAZALUX · Light design · Preview C</title>
+<meta name="description" content="NAZALUX designs light for gyms, shops, offices and restaurants, and shows it in photos of your real room before anything is built.">
+<meta name="theme-color" content="#0f0d0a">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="See your space lit, before you build it.">
+<meta property="og:description" content="Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ibagaturiya.github.io/nazalux-website/assets/var-c/og-hall.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ibagaturiya.github.io/nazalux-website/c.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See your space lit, before you build it.">
+<meta name="twitter:image" content="https://ibagaturiya.github.io/nazalux-website/assets/var-c/og-hall.jpg">
+<link rel="preload" as="image" href="assets/var-c/hall-lit-p.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/var-c/hall-lit-l.webp" media="(min-aspect-ratio: 801/1000)" fetchpriority="high">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261203u">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rail:0px;
+  --canvas:#0f0d0a;--panel:#17140f;--line:#3a3326;--line-strong:#6d6145;
+  --accent:#c4af65;--accent-hover:#d8c47c;--accent-muted:rgba(196,175,101,.28);
+  --text:#efe8da;--text2:#aaa192;
+  --display:'Newsreader',Georgia,serif;--body:'Geist',system-ui,sans-serif;--mono:'Geist',system-ui,sans-serif;--quote:'Cormorant Garamond',Georgia,serif;--mark:'Cinzel',Georgia,serif;
+  --ease-out:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --tshadow:0 1px 2px rgba(8,6,4,.95),0 3px 12px rgba(8,6,4,.78),0 10px 44px rgba(8,6,4,.8);
+}
+*{box-sizing:border-box}
+html{overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;overflow-x:hidden;overflow-x:clip;background:var(--canvas);color:var(--text);font:400 1.0625rem/1.7 var(--body);-webkit-font-smoothing:antialiased;animation:pagein 1.1s var(--ease-out) both}
+@keyframes pagein{from{opacity:0}to{opacity:1}}
+img{display:block;max-width:100%}
+a{color:inherit}
+::selection{background:var(--accent);color:#14110b}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-60px;z-index:100;background:var(--accent);color:#14110b;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:600;transition:top .3s var(--ease-out)}
+.skip:focus{top:16px}
+
+/* one environment: fixed ambient layer */
+.env{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.env::before{content:"";position:absolute;inset:-30%;background:radial-gradient(40% 35% at 30% 30%,rgba(196,140,70,.10),transparent 70%),radial-gradient(35% 30% at 75% 70%,rgba(196,175,101,.07),transparent 70%);animation:drift 90s var(--ease-io) infinite alternate;animation-delay:-30s}
+.env::after{content:"";position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{from{transform:translate3d(-4%,-3%,0) rotate(0)}to{transform:translate3d(5%,4%,0) rotate(8deg)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px clamp(20px,4vw,56px);background:linear-gradient(rgba(15,13,10,.82),rgba(15,13,10,0));transition:background .5s var(--ease-out)}
+.nav.solid{background:rgba(15,13,10,.9);backdrop-filter:blur(12px)}
+.mark{font:500 1.18rem/1 var(--mark);letter-spacing:.2em;color:var(--accent);text-decoration:none;padding-left:.2em}
+.nav ul{display:flex;align-items:baseline;gap:clamp(14px,2.4vw,34px);list-style:none;margin:0;padding:0}
+.nav li a{font:400 .78rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);text-decoration:none;transition:color .3s var(--ease-out)}
+.nav li a:hover{color:var(--text)}
+.btn{display:inline-block;font:500 .74rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-radius:999px;padding:15px 26px;border:1px solid var(--accent);transition:background .35s var(--ease-out),color .35s var(--ease-out),border-color .35s var(--ease-out),transform .35s var(--ease-out);cursor:pointer}
+.btn.primary{background:var(--accent);color:#14110b}
+.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);transform:translateY(-1px)}
+.btn.ghost{background:rgba(15,13,10,.35);color:var(--text);border-color:var(--line-strong)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.nav .btn{padding:12px 18px;font-size:.7rem}
+.nav ul{display:none}
+@media (min-width:721px){.nav{padding-left:clamp(78px,7vw,104px)}}
+@media (pointer:coarse){.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}}
+
+.kick{font:500 .8rem/1 var(--mark);letter-spacing:.32em;color:var(--accent);text-transform:uppercase;margin:0 0 22px}
+
+/* sections */
+main{position:relative}
+section{position:relative;padding:clamp(96px,14vh,170px) clamp(22px,6vw,104px)}
+.wrap{max-width:1240px;margin:0 auto}
+.label{font:400 .76rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 22px;display:flex;align-items:baseline;gap:12px}
+.label::before{content:"";width:28px;height:1px;background:var(--accent);transform:translateY(-.3em)}
+h2.big{font:400 clamp(2.2rem,4.62vw,3.85rem)/1.1 var(--display);letter-spacing:-.035em;margin:0;max-width:24ch}
+h2.big em{font-style:normal;color:#d8c47c}
+.lede{color:var(--text2);font-size:1.125rem;max-width:56ch;margin:26px 0 0}
+.tag{display:inline-block;font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text);background:rgba(12,10,7,.62);border:1px solid rgba(120,106,74,.45);border-radius:6px;padding:6px 8px;backdrop-filter:blur(6px)}
+.emblem{width:clamp(110px,12vw,160px);height:auto;color:var(--accent);overflow:visible;margin-bottom:34px}
+.emblem path,.emblem rect,.emblem circle{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:var(--d,1)}
+.emblem .glow{stroke-width:6;opacity:.16;filter:blur(3px)}
+.living .emblem .glow{animation:breathe 6s var(--ease-io) infinite;animation-delay:-2s}
+@keyframes breathe{0%,100%{opacity:.08}50%{opacity:.26}}
+
+/* entrances */
+.reveal>*{opacity:0;filter:blur(12px);transform:translateY(14px);transition:opacity 1.1s var(--ease-out),filter 1.1s var(--ease-out),transform 1.1s var(--ease-out)}
+.reveal.in>*{opacity:1;filter:none;transform:none;transition-delay:calc(var(--i,0)*110ms)}
+.reveal.in.done>*{transition-delay:0s}
+
+/* premise */
+.premise .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(40px,7vw,120px);align-items:start}
+.pains{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.pains li{display:grid;grid-template-columns:7.5rem 1fr;gap:18px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.pains b{font:400 1.76rem/1 var(--display);font-style:normal;color:var(--text)}
+.pains span{color:var(--text2)}
+@media (max-width:900px){.premise .wrap{grid-template-columns:1fr}}
+
+/* switch (interactive moment) */
+.switch{background:linear-gradient(180deg,transparent,rgba(23,20,15,.7) 20%,rgba(23,20,15,.7) 80%,transparent)}
+.switch .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(36px,5vw,80px);align-items:center}
+.room{position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:1200/896;background:#1a1610;box-shadow:0 40px 120px -40px rgba(0,0,0,.8)}
+.room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.room .glow{opacity:var(--g,0)}
+.room .on{opacity:var(--o,0)}
+.room .tag{position:absolute;left:16px;top:16px;z-index:2}
+.notes{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:12px}
+.notes li{display:flex;align-items:baseline;gap:12px;color:var(--text2);opacity:.35;transform:translateX(-8px);transition:opacity .7s var(--ease-out),transform .7s var(--ease-out),color .7s var(--ease-out)}
+.notes li::before{content:"";width:18px;height:1px;background:var(--line-strong);transform:translateY(-.3em);transition:background .7s var(--ease-out)}
+.switch.lit .notes li{opacity:1;transform:none;color:var(--text)}
+.switch.lit .notes li::before{background:var(--accent)}
+.switch.lit .notes li:nth-child(2){transition-delay:.15s}
+.switch.lit .notes li:nth-child(3){transition-delay:.3s}
+.holdbtn{position:relative;display:inline-flex;align-items:center;gap:16px;margin-top:34px;padding:12px 26px 12px 12px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);font:500 .76rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;transition:border-color .4s var(--ease-out)}
+.holdbtn:hover{border-color:var(--accent)}
+.holdbtn svg{width:46px;height:46px;flex:none}
+.holdbtn .track{stroke:rgba(196,175,101,.2)}
+.holdbtn .prog{stroke:var(--accent);transform:rotate(-90deg);transform-origin:50% 50%}
+.holdbtn .dot{fill:var(--line-strong);transition:fill .4s var(--ease-out)}
+.switch.lit .holdbtn{border-color:var(--accent)}
+.switch.lit .holdbtn .dot{fill:var(--accent)}
+@media (max-width:900px){.switch .wrap{grid-template-columns:1fr}}
+
+/* method: alternating rows, a different skeleton */
+.steps{list-style:none;margin:70px 0 0;padding:0;display:grid;gap:clamp(70px,10vw,130px)}
+.step{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(30px,5vw,80px);align-items:center}
+.step:nth-child(even){grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+.step:nth-child(even) .shot{order:2}
+.shot{position:relative;margin:0;border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#e9e7e2}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot.contain img{object-fit:contain;padding:4%}
+.shot .tag{position:absolute;left:14px;top:14px}
+.num{font:400 .8rem/1 var(--mono);letter-spacing:.26em;color:var(--accent)}
+.step h3{font:400 clamp(2.2rem,3.74vw,3.3rem)/1 var(--display);font-style:normal;margin:16px 0 18px}
+.step p{color:var(--text2);margin:0;max-width:38ch}
+@media (max-width:900px){.step,.step:nth-child(even){grid-template-columns:1fr}.step:nth-child(even) .shot{order:0}}
+
+/* project gallery */
+.project .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}
+.gallery{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(120px,13vw,190px);gap:14px;margin-top:60px}
+.gallery figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#1a1610}
+.gallery img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.4s var(--ease-out)}
+.gallery figure:hover img{transform:scale(1)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(10,8,5,.82));font:400 .74rem/1.3 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text)}
+.g1{grid-column:1/8;grid-row:span 3}
+.g2{grid-column:8/13;grid-row:span 4}
+.g3{grid-column:1/5;grid-row:span 2}
+.g4{grid-column:5/8;grid-row:span 2}
+@media (max-width:820px){.gallery figcaption{flex-direction:column;gap:4px;padding:30px 10px 10px;font-size:.62rem}.gallery figcaption span:last-child{color:var(--accent)}.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:46vw}.g1{grid-column:1/3;grid-row:span 1}.g2{grid-column:1/2;grid-row:span 2}.g3,.g4{grid-column:2/3;grid-row:span 1}}
+
+/* spaces: a typographic list, another skeleton */
+.spaces .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line)}
+.rows b{font:400 clamp(1.54rem,2.42vw,2.09rem)/1.15 var(--display)}
+.rows span{color:var(--text2)}
+@media (max-width:900px){.spaces .wrap{grid-template-columns:1fr}.rows li{grid-template-columns:1fr;gap:6px}}
+
+/* faq */
+.faq .wrap{max-width:900px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:first-of-type{border-top:1px solid var(--line);margin-top:50px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:26px 0;font:400 clamp(1.38rem,2.2vw,1.76rem)/1.3 var(--display)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 1.4rem/1 var(--mono);color:var(--accent);transition:transform .4s var(--ease-out)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 28px;color:var(--text2);max-width:62ch;animation:fadeup .6s var(--ease-out) both}
+@keyframes fadeup{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* contact */
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start}
+form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3.4vw,44px);display:grid;gap:20px}
+.field{display:grid;gap:8px}
+.field label{font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2)}
+.field input,.field select,.field textarea{font:400 1rem/1.4 var(--body);color:var(--text);background:#0f0d0a;border:1px solid var(--line-strong);border-radius:10px;padding:14px 14px;transition:border-color .3s var(--ease-out)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);outline:none}
+.field textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+form .btn{justify-self:start;margin-top:6px}
+.formnote{font-size:.9rem;color:var(--text2);margin:0}
+.thanks{display:none}
+form.sent .fields{display:none}
+form.sent .thanks{display:block;animation:fadeup .7s var(--ease-out) both}
+.thanks h3{font:400 2.2rem/1.15 var(--display);font-style:normal;margin:0 0 12px}
+.thanks p{color:var(--text2);margin:0}
+@media (max-width:900px){.contact .wrap{grid-template-columns:1fr}}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+
+/* footer */
+footer{padding:60px clamp(22px,6vw,104px) 50px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:30px;flex-wrap:wrap}
+footer p{margin:0;color:var(--text2);font-size:.9rem;max-width:62ch}
+footer .mark{font-size:1rem}
+
+/* bold lead words in body copy */
+strong{font-weight:600;color:var(--text)}
+.lede strong{color:var(--text)}
+
+/* quotes: the only place for Cormorant */
+.quote{padding:clamp(80px,12vh,150px) clamp(22px,6vw,104px);text-align:center}
+.quote blockquote{margin:0 auto;max-width:28ch;font:300 clamp(2rem,4.2vw,3.6rem)/1.18 var(--quote);letter-spacing:.005em;color:var(--text)}
+.quote blockquote em{font-style:normal;color:#d8c47c}
+.quote figcaption{margin-top:28px;font:500 .72rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+
+/* side menu: a burger on the left, the list opens on hover (tap on touch) */
+.burger{position:fixed;left:clamp(14px,2vw,28px);top:50%;z-index:60;width:46px;height:46px;margin-top:-23px;border-radius:50%;border:1px solid rgba(120,106,74,.45);background:rgba(15,13,10,.55);backdrop-filter:blur(10px);display:grid;place-items:center;cursor:pointer;color:var(--text);transition:border-color .3s var(--ease-out),background .3s var(--ease-out)}
+.burger span,.burger span::before,.burger span::after{display:block;width:16px;height:1px;background:currentColor;transition:transform .4s var(--ease-out),opacity .3s}
+.burger span{position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-5px}.burger span::after{top:5px}
+.menu-open .burger{border-color:var(--accent)}
+.menu-open .burger span{background:transparent}
+.menu-open .burger span::before{transform:translateY(5px) rotate(45deg)}
+.menu-open .burger span::after{transform:translateY(-5px) rotate(-45deg)}
+.sidemenu{position:fixed;left:0;top:0;bottom:0;z-index:55;width:min(340px,86vw);padding:0 0 0 clamp(78px,7vw,104px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse 100% 78% at 0% 50%,rgba(10,8,5,.94) 0%,rgba(10,8,5,.86) 55%,rgba(10,8,5,0) 100%);opacity:0;visibility:hidden;transform:translateX(-14px);transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),visibility 0s linear .45s}
+.menu-open .sidemenu{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),visibility 0s}
+.sidemenu ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sidemenu a{position:relative;display:inline-block;padding:7px 0;font:500 .74rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--text);opacity:.45;text-decoration:none;transition:opacity .3s var(--ease-out),transform .35s var(--ease-out)}
+.sidemenu a::before{content:"";position:absolute;left:-22px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .35s var(--ease-out)}
+.sidemenu a:hover,.sidemenu a:focus-visible{opacity:1;transform:translateX(10px)}
+.sidemenu a.on{opacity:1}
+.sidemenu a.on::before{transform:scale(1)}
+.sidemenu .menu-foot{margin-top:40px;font:400 .82rem/1.5 var(--body);color:var(--text2);max-width:22ch}
+.sidemenu .menu-foot a{opacity:1;padding:0;font:inherit;letter-spacing:0;text-transform:none;color:var(--accent)}
+.sidemenu .menu-foot a::before{display:none}
+/* pinned rail (computers): the list stays open in a left column, the page moves over */
+body.menu-pinned{--rail:230px}
+body.menu-pinned .burger{top:calc(50% - 190px)}
+.sidemenu a{white-space:nowrap}
+main,footer{margin-left:var(--rail);transition:margin-left .5s var(--ease-out)}
+.band,.hud{transition:left .5s var(--ease-out)}
+body.menu-pinned .sidemenu{width:var(--rail);padding-left:clamp(44px,3.6vw,56px);background:none}
+body.menu-pinned .sidemenu a{text-shadow:0 1px 6px rgba(8,6,4,.9)}
+body.menu-pinned .sidemenu .menu-foot{display:none}
+/* hero behind the open menu: a soft dark fade so lit parts of the render (the concrete pillar) don't read as a glitch behind the list */
+.scrim::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease-out);
+  background:linear-gradient(90deg,rgba(10,8,5,.62) 0,rgba(10,8,5,.5) 180px,rgba(10,8,5,.22) 330px,rgba(10,8,5,0) 480px)}
+body.menu-open .scrim::after{opacity:1}
+/* computers: a small quiet arrow instead of the burger; it folds (‹) and unfolds (›) the menu */
+@media (min-width:1100px) and (hover:hover) and (pointer:fine){
+  .burger{width:30px;height:30px;margin-top:-15px;border:0;border-radius:6px;background:none;backdrop-filter:none;color:var(--text2);opacity:.6;transition:opacity .3s var(--ease-out),color .3s var(--ease-out),top .5s var(--ease-out)}
+  .burger:hover,.burger:focus-visible{opacity:1;color:var(--accent)}
+  .burger span,.menu-open .burger span{width:8px;height:8px;background:none;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateX(-2px) rotate(225deg);transition:transform .45s var(--ease-out)}
+  .burger span::before,.burger span::after{display:none}
+  body.menu-pinned .burger span{transform:translateX(2px) rotate(45deg)}
+  body.menu-pinned .burger{top:calc(50% - 170px)}
+  .menu-open .burger{border-color:transparent}
+}
+@media (max-width:720px){.burger{top:auto;bottom:18px;margin-top:0}.sidemenu{width:100vw;padding-left:56px;background:rgba(10,8,5,.97)}}
+
+/* more examples: one room, several moods */
+.moods{margin-top:56px}
+.mood-stage{position:relative;margin:0;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#1a1610}
+.mood-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;filter:blur(14px);transform:scale(1.02);transition:opacity .9s var(--ease-out),filter .9s var(--ease-out),transform 1.2s var(--ease-out)}
+.mood-stage img.on{opacity:1;filter:none;transform:none}
+.mood-stage .tag{position:absolute;left:16px;top:16px;z-index:2}
+.mood-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.mood-chips button{font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:12px 18px;cursor:pointer;transition:color .3s,border-color .3s,background .3s}
+.mood-chips button:hover{color:var(--text);border-color:var(--accent)}
+.mood-chips button[aria-pressed="true"]{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.more-grid{display:grid;grid-template-columns:1.4fr 1fr;grid-auto-rows:clamp(200px,22vw,320px);gap:14px;margin-top:70px}
+.more-grid figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#1a1610}
+.more-grid img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 1.4s var(--ease-out)}
+.more-grid figure:hover img{transform:scale(1)}
+.more-grid figcaption{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(10,8,5,.82));font:500 .7rem/1.3 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--text)}
+.more-grid .tall{grid-row:span 2}
+@media (max-width:820px){.more-grid{grid-template-columns:1fr;grid-auto-rows:56vw}.more-grid .tall{grid-row:span 2}}
+
+/* products */
+/* products: a big window, full page width and almost a screen tall; its soft top edge slides under the heading */
+.products{padding-left:0;padding-right:0;padding-bottom:clamp(40px,6vh,80px)}
+/* daylight in the lamp viewer: the whole part turns to the ceiling's light grey, fading in and out at its ends */
+.products::before{content:"";position:absolute;top:0;right:0;bottom:0;left:calc(0px - var(--rail));z-index:0;pointer-events:none;opacity:var(--lv-day,0);
+  /* approved by chef: this exact daylight look (long soft fade at the menu side, the window's blur ring curves it) */
+  background:linear-gradient(to bottom,rgba(175,170,160,0) 0%,#afaaa0 16%,#afaaa0 84%,rgba(175,170,160,0) 100%);
+  /* the dark side is the curve chef drew: dark top-left and bottom-left, reaching in to just past the menu
+     at mid height, with a wide soft edge. Measured from the window's left edge, so it is the same with the
+     menu pinned or folded */
+  -webkit-mask-image:radial-gradient(ellipse 71% 62% at 85% 50%,#000 85%,transparent 100%),linear-gradient(to right,transparent 50%,#000 72%);
+          mask-image:radial-gradient(ellipse 71% 62% at 85% 50%,#000 85%,transparent 100%),linear-gradient(to right,transparent 50%,#000 72%);
+  /* menu folded (--rail 0): the curve steps back to the left so the text that slides left stays in the light */
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:right center;mask-position:right center;
+  /* the right half stays light all the way down: no dark in the bottom right corner */
+  -webkit-mask-size:calc(100% + 230px - var(--rail)) 100%,100% 100%;mask-size:calc(100% + 230px - var(--rail)) 100%,100% 100%}
+/* phones: no dark curve, the whole products part stays light by day so specs at the left edge stay readable */
+@media (max-width:719px){.products::before{-webkit-mask-image:none;mask-image:none;background:linear-gradient(to bottom,rgba(175,170,160,0) 0,#afaaa0 140px,#afaaa0 calc(100% - 90px),rgba(175,170,160,0) 100%)}}
+.products.lv-is-day>.wrap .label,.products.lv-is-day>.wrap h2,.products.lv-is-day>.wrap .lede{color:#15120d}
+.products.lv-is-day>.wrap h2 em{color:#6b5512}
+.products.lv-is-day>.wrap .lede strong{color:#15120d}
+.products>.wrap .label,.products>.wrap h2,.products>.wrap .lede,.products>.wrap h2 em{transition:color .8s}
+.products>.wrap{position:relative;z-index:47;padding:0 clamp(22px,6vw,104px);pointer-events:none}
+.products>.wrap a,.products>.wrap button{pointer-events:auto}
+.products .lamp-viewer{position:relative;z-index:46;margin-top:clamp(-200px,-14vh,-90px)} /* above the light trail (z 45) */
+@media (min-width:720px){
+  .products .lamp-viewer .lv-stage{aspect-ratio:auto;height:clamp(620px,94vh,1080px);min-height:0}
+  /* specs and controls stay in line with the text column */
+  /* the lamp gets the middle: specs and arrows sit out at the window's left edge, filters at the right */
+  /* specs in the light pocket chef marked: mid height, just right of the dark curve, menu pinned or folded */
+  .products .lamp-viewer .lv-info{top:50%;transform:translateY(-50%);left:max(24px,calc(24.6vw - 113px - var(--rail) * .246))}
+  .products .lamp-viewer .lv-bar{left:max(clamp(22px,6vw,104px),calc(50% - 620px));right:auto;bottom:clamp(30px,6vh,70px)}
+  .products .lamp-viewer .lv-party{top:clamp(150px,19vh,230px)}
+  .products .lamp-viewer .lv-party{right:22px}
+  .products .lamp-viewer .lv-filters{top:calc(clamp(150px,19vh,230px) + 50px);right:22px}
+  .products .lamp-viewer .lv-hint{top:clamp(150px,19vh,230px)}
+}
+@media (max-width:719px){.products .lamp-viewer{margin-top:28px}}
+
+/* about (placeholder content until chef sends the real text) */
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,100px);align-items:start}
+.placeholder{border:1px dashed var(--line-strong);border-radius:14px;padding:22px 24px;color:var(--text2)}
+.placeholder b{display:block;font:600 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+@media (max-width:900px){.about .wrap{grid-template-columns:1fr}}
+
+/* long exposure light trail behind the pointer */
+#trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:45;pointer-events:none;mix-blend-mode:screen;transition:opacity .25s linear}
+
+/* paused tabs */
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .reveal>*{opacity:1;filter:none;transform:none}
+  .emblem path,.emblem rect,.emblem circle{stroke-dashoffset:0}
+  .gallery img{transform:none}
+}
+/* hero · Variant C, calm studio portfolio: one lit room full bleed, hold to see it today, then a list of rooms that relights the screen */
+.c-hero{position:relative;isolation:isolate;clip-path:inset(0);--padl:calc(var(--rail) + clamp(24px,6vw,104px));--padr:clamp(24px,5vw,72px)}
+.c-bg{position:sticky;top:0;z-index:0;height:100vh;height:100lvh;margin-bottom:-100vh;margin-bottom:-100lvh;overflow:hidden;background:#120f0b}
+.c-layers,.c-layer,.c-layer img{position:absolute;inset:0;width:100%;height:100%}
+.c-layer img{object-fit:cover;object-position:50% 36%;transform:scale(1.035);transition:transform 9s var(--ease-out)}
+.c-layer.on img{transform:none}
+.c-layer{opacity:0;transition:opacity .6s linear .45s}
+.c-layer.on{opacity:1;transition:opacity .9s var(--ease-out)}
+.c-layer.today{z-index:9000;transition:opacity .28s var(--ease-out)}
+.c-layer.today.on{transition:opacity .2s var(--ease-out)}
+.c-layer.today img{transform:none;transition:none}
+.c-shade{position:absolute;inset:0;z-index:9500;pointer-events:none;background:linear-gradient(180deg,rgba(10,8,5,.66) 0,rgba(10,8,5,.22) 24%,rgba(10,8,5,0) 40%,rgba(10,8,5,.08) 54%,rgba(10,8,5,.72) 84%,rgba(10,8,5,.88) 100%)}
+.c-shade::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,5,.5),rgba(10,8,5,0) 58%)}
+.c-shade::after{content:"";position:absolute;inset:0;background:rgba(10,8,5,.5);opacity:0;transition:opacity .8s var(--ease-out)}
+.c-listing .c-shade::after{opacity:1}
+.c-shade i{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease-out);background:linear-gradient(90deg,rgba(10,8,5,.62) 0,rgba(10,8,5,.5) 180px,rgba(10,8,5,.2) 330px,rgba(10,8,5,0) 480px)}
+body.menu-open .c-shade i{opacity:1}
+
+.c-first{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:clamp(92px,13vh,128px) var(--padr) clamp(118px,16vh,156px) var(--padl);pointer-events:none;text-shadow:var(--tshadow);transition:padding-left .5s var(--ease-out)}
+.c-first a,.c-first button{pointer-events:auto}
+.c-offer,.c-head{animation:c-in 1.2s var(--ease-out) both}
+.c-head{animation-delay:.12s}
+@keyframes c-in{from{opacity:0;filter:blur(10px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
+.c-offer .kick{margin:0 0 14px}
+.c-value{margin:0;max-width:40ch;font:400 clamp(1rem,1.25vw,1.15rem)/1.55 var(--body);color:#efe8da}
+.c-head h1{font:400 clamp(2.5rem,5vw,4.9rem)/1.04 var(--display);letter-spacing:-.035em;margin:0;max-width:15ch}
+.c-head h1 em{font-style:normal;color:#d8c47c}
+.c-head .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.c-head .btn{text-shadow:none}
+
+/* the room fades into the page at the end of the hero (the sticky image would otherwise run on behind the next section) */
+.c-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:2;height:min(34vh,300px);pointer-events:none;background:linear-gradient(rgba(15,13,10,0),var(--canvas) 78%)}
+.c-dock{position:sticky;bottom:0;z-index:3;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:30px var(--padr) calc(22px + env(safe-area-inset-bottom)) var(--padl);pointer-events:none;background:linear-gradient(rgba(10,8,5,0),rgba(10,8,5,.5) 55%,rgba(10,8,5,.7));transition:padding-left .5s var(--ease-out)}
+.c-listing .c-dock{background:linear-gradient(rgba(10,8,5,0),rgba(10,8,5,.86) 42%,rgba(10,8,5,.94))}
+.c-cap{margin:0;display:grid;gap:7px;font:400 .7rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);text-shadow:0 1px 3px rgba(8,6,4,.9)}
+.c-line{color:var(--text)}
+.c-state{color:var(--accent);transition:color .3s var(--ease-out)}
+.c-holding .c-state{color:var(--text)}
+.c-hold{pointer-events:auto;flex:none;display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:8px 18px 8px 10px;border-radius:999px;border:1px solid rgba(196,175,101,.5);background:rgba(15,13,10,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--text);font:500 .68rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;transition:border-color .3s var(--ease-out),background .3s var(--ease-out)}
+.c-hold:hover{border-color:var(--accent)}
+.c-hold i{width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--accent);display:grid;place-items:center}
+.c-hold i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px 2px rgba(196,175,101,.45);transition:transform .25s var(--ease-out),background .25s,box-shadow .25s}
+.c-holding .c-hold{border-color:var(--text);background:rgba(239,232,218,.14)}
+.c-holding .c-hold i{border-color:var(--text2)}
+.c-holding .c-hold i::after{background:var(--text2);box-shadow:none;transform:scale(.6)}
+
+.c-rooms{position:relative;z-index:1;padding:clamp(90px,24vh,240px) var(--padr) clamp(120px,30vh,300px) var(--padl);pointer-events:none;transition:padding-left .5s var(--ease-out)}
+.c-rooms a{pointer-events:auto}
+.c-rooms-head{max-width:1240px;margin:0 0 clamp(26px,5vh,54px);text-shadow:var(--tshadow)}
+.c-rooms-head h2{font:400 clamp(1.6rem,2.4vw,2.2rem)/1.2 var(--display);letter-spacing:-.02em;margin:0;max-width:30ch}
+.c-rooms-head h2 em{font-style:normal;color:#d8c47c}
+.c-rooms-head p{margin:10px 0 0;color:#d9d1c1;font-size:.98rem}
+.c-list{list-style:none;margin:0;padding:0;max-width:1240px;border-top:1px solid rgba(239,232,218,.2)}
+.c-list li{border-bottom:1px solid rgba(239,232,218,.2)}
+.c-row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) auto 2rem;align-items:baseline;gap:clamp(12px,2vw,28px);padding:clamp(10px,1.7vh,20px) 0;color:inherit;text-decoration:none}
+.c-row:focus-visible{outline-offset:-2px}
+.c-n{font:400 .74rem/1 var(--mono);letter-spacing:.2em;color:var(--text2);transition:color .4s var(--ease-out)}
+.c-name{font:400 clamp(2.4rem,5.2vw,5.2rem)/1.04 var(--display);letter-spacing:-.035em;color:rgba(239,232,218,.46);text-shadow:0 2px 28px rgba(8,6,4,.55);transition:color .5s var(--ease-out),transform .6s var(--ease-out)}
+.c-meta{font:400 .72rem/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);text-shadow:0 1px 3px rgba(8,6,4,.9);transition:color .4s var(--ease-out)}
+.c-go{font:400 1.3rem/1 var(--body);color:var(--accent);opacity:0;transform:translateX(-8px);transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
+.c-list li.on .c-name,.c-row:hover .c-name,.c-row:focus-visible .c-name{color:var(--text);transform:translateX(10px)}
+.c-list li.on .c-meta{color:var(--text)}
+.c-list li.on .c-n{color:var(--accent)}
+.c-list li.on .c-go,.c-row:hover .c-go,.c-row:focus-visible .c-go{opacity:1;transform:none}
+.c-next .c-name em{font-style:normal;color:#d8c47c}
+.c-next .c-meta{color:var(--accent)}
+.c-next.on .c-meta{color:var(--accent-hover)}
+
+/* the room cards the list links to */
+#card-hex,#card-pace,#card-halle,#card-corr,#card-yoga{scroll-margin-top:96px}
+.gallery figure:target,.more-grid figure:target{box-shadow:0 0 0 2px var(--accent)}
+
+/* preview marker for chef */
+.c-preview{position:fixed;right:0;top:50%;z-index:70;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);padding:12px 5px;border-radius:0 6px 6px 0;background:rgba(15,13,10,.6);font:500 .58rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(239,232,218,.66);pointer-events:none;white-space:nowrap}
+
+/* tablets and up: clear of the round menu button at the left edge */
+@media (min-width:721px){.c-hero{--padl:calc(var(--rail) + clamp(80px,7.4vw,104px))}}
+@media (max-width:720px){
+  .c-hero{--padl:22px;--padr:22px}
+  .c-first{padding-top:84px;padding-bottom:138px;gap:28px}
+  .c-offer .kick{font-size:.7rem;letter-spacing:.26em;margin-bottom:12px}
+  .c-value{font-size:1rem;max-width:34ch}
+  .c-head h1{font-size:clamp(2.2rem,10.4vw,2.9rem);max-width:none}
+  .c-head .ctas{gap:10px;margin-top:22px}
+  .c-head .ctas .btn{flex:1 1 auto}
+  .c-head .ctas .btn.primary{flex-basis:100%}
+  .c-dock{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:12px;row-gap:6px;padding-top:34px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .c-cap{display:contents;font-size:.6rem;letter-spacing:.1em}
+  .c-proj{grid-column:1/-1;font:400 .6rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text2);text-shadow:0 1px 3px rgba(8,6,4,.9)}
+  .c-sep{display:none}
+  .c-state{display:block;margin-top:3px}
+  .c-line{align-self:center;font:400 .62rem/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 3px rgba(8,6,4,.9)}
+  .c-hold{padding:6px 14px 6px 8px;font-size:.6rem;letter-spacing:.1em;gap:9px}
+  .c-rooms{padding-top:22vh;padding-bottom:42vh;padding-right:30px}
+  .c-row{grid-template-columns:2.1rem minmax(0,1fr) 1.2rem;row-gap:6px;padding:16px 0}
+  .c-meta{grid-column:2;grid-row:2;font-size:.64rem;letter-spacing:.12em}
+  .c-go{grid-column:3;grid-row:1}
+  .c-name{font-size:clamp(2.1rem,10vw,2.8rem)}
+  .c-list li.on .c-name,.c-row:hover .c-name{transform:translateX(4px)}
+  .c-next{border-bottom:0!important}
+  .c-next .c-row{margin-top:22px;padding:18px 16px;border:1px solid var(--accent);border-radius:16px;background:rgba(196,175,101,.14)}
+  .c-next .c-name{color:var(--text)}
+  .c-next .c-go{opacity:1;transform:none}
+  /* phones: the round menu button moves to the top bar, so it never sits on hero captions or buttons */
+  .burger{top:13px;bottom:auto;left:12px;width:44px;height:44px;margin-top:0}
+  .nav{padding:14px 14px 14px 62px;gap:10px}
+  .nav .mark{font-size:.98rem;letter-spacing:.16em;padding:14px 0 14px .2em}
+  .nav .btn{padding:10px 12px;font-size:.58rem;letter-spacing:.08em;min-height:44px}
+  .c-preview{font-size:.52rem;padding:10px 4px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .c-offer .kick{display:none}
+  .c-first{padding-top:72px;padding-bottom:110px}
+  .c-head h1{font-size:clamp(1.9rem,5vw,2.6rem)}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="env" aria-hidden="true"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<button class="burger" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="sidemenu"><span></span></button>
+<nav class="sidemenu" id="sidemenu" aria-label="Sections">
+  <ol>
+    <li><a href="#top" data-spy="top">Landing</a></li>
+    <li><a href="#projects" data-spy="projects">Example projects</a></li>
+    <li><a href="#products" data-spy="products">Products</a></li>
+    <li><a href="#process" data-spy="process">Process</a></li>
+    <li><a href="#examples" data-spy="examples">More examples</a></li>
+    <li><a href="#about" data-spy="about">About</a></li>
+    <li><a href="#faq" data-spy="faq">FAQ</a></li>
+    <li><a href="#contact" data-spy="contact">Contact</a></li>
+  </ol>
+  <p class="menu-foot">Light concepts, shown in photos of your real room. <a href="#contact">Request one</a></p>
+</nav>
+
+<nav class="nav" aria-label="Main">
+  <a class="mark" href="#top" aria-label="NAZALUX, back to top">NAZALUX</a>
+  <ul>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#faq">Questions</a></li>
+  </ul>
+  <a class="btn primary" href="#contact">Request a light concept</a>
+</nav>
+
+<header class="c-hero" id="top">
+  <div class="c-bg">
+    <div class="c-layers" aria-hidden="true">
+      <picture class="c-layer on" data-files="hall-lit-p.webp|hall-lit-l.webp"><source media="(max-aspect-ratio: 4/5)" srcset="assets/var-c/hall-lit-p.webp" width="560" height="896"><img src="assets/var-c/hall-lit-l.webp" alt="" width="1200" height="896" fetchpriority="high" decoding="async"></picture>
+    </div>
+    <div class="c-shade" aria-hidden="true"><i></i></div>
+  </div>
+
+  <div class="c-first" data-room="hall">
+    <div class="c-offer">
+      <p class="kick">NAZALUX · Light design studio</p>
+      <p class="c-value">Light concepts for gyms, shops, offices and restaurants, shown in photos of your real room.</p>
+    </div>
+    <div class="c-head">
+      <h1>See your space lit, <em>before</em> you build it.</h1>
+      <div class="ctas"><a class="btn primary" href="#contact">Request a light concept</a><a class="btn ghost" href="#rooms">See the rooms ↓</a></div>
+    </div>
+  </div>
+
+  <section class="c-rooms" id="rooms" aria-labelledby="rooms-h">
+    <div class="c-rooms-head" data-room="">
+      <p class="label">Real project · Fitness studio, Zurich Oberland</p>
+      <h2 id="rooms-h">One studio, <em>room by room.</em></h2>
+      <p class="c-hint">Point at a room to light the screen.</p>
+    </div>
+    <ol class="c-list reveal">
+      <li style="--i:0" data-room="hex"><a class="c-row" href="#card-hex"><span class="c-n">01</span><span class="c-name">Free weights</span><span class="c-meta">Hexagon field · Visualisation</span><span class="c-go" aria-hidden="true">→</span></a></li>
+      <li style="--i:1" data-room="pace"><a class="c-row" href="#card-pace"><span class="c-n">02</span><span class="c-name">Group fitness</span><span class="c-meta">Pace lines · Visualisation</span><span class="c-go" aria-hidden="true">→</span></a></li>
+      <li style="--i:2" data-room="rgb"><a class="c-row" href="#card-halle"><span class="c-n">03</span><span class="c-name">Main hall</span><span class="c-meta">Colour zones · Visualisation</span><span class="c-go" aria-hidden="true">→</span></a></li>
+      <li style="--i:3" data-room="corr"><a class="c-row" href="#card-corr"><span class="c-n">04</span><span class="c-name">Corridor</span><span class="c-meta">Three curves · Visualisation</span><span class="c-go" aria-hidden="true">→</span></a></li>
+      <li style="--i:4" data-room="yoga"><a class="c-row" href="#card-yoga"><span class="c-n">05</span><span class="c-name">Yoga, night</span><span class="c-meta">Rings at night · Visualisation</span><span class="c-go" aria-hidden="true">→</span></a></li>
+      <li style="--i:5" class="c-next" data-room=""><a class="c-row" href="#contact"><span class="c-n">06</span><span class="c-name">Your space <em>next</em></span><span class="c-meta">Request a light concept</span><span class="c-go" aria-hidden="true">→</span></a></li>
+    </ol>
+  </section>
+
+  <div class="c-dock">
+    <p class="c-cap"><span class="c-proj">Real project · Fitness studio, Zurich Oberland</span><span class="c-line"><span class="c-room">Main hall</span><span class="c-sep"> · </span><span class="c-state">Visualisation</span></span></p>
+    <button class="c-hold" id="c-hold" type="button" aria-pressed="false" aria-describedby="c-status"><i aria-hidden="true"></i><span class="c-hold-label">Hold to see it today</span></button>
+    <p class="sr" id="c-status" aria-live="polite"></p>
+  </div>
+</header>
+<p class="c-preview">Preview · Variant C</p>
+
+<main id="main" tabindex="-1">
+
+  <section class="premise living" id="premise">
+    <div class="wrap">
+      <div class="reveal">
+        <svg class="emblem" style="--i:0" viewBox="0 0 160 80" aria-hidden="true"><path class="glow" pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/><path pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/></svg>
+        <p class="label" style="--i:1">Lux</p>
+        <h2 class="big" style="--i:2">Lux measures how much light lands on a surface. We design for <em>where it lands.</em></h2>
+        <p class="lede" style="--i:3"><strong>Most spaces get their light last.</strong> A grid of panels from a catalogue, picked after the ceiling is closed. People feel the result without naming it.</p>
+        <p class="lede" style="--i:4"><strong>We start with the room itself,</strong> and give the light a job in every corner of it.</p>
+      </div>
+      <ul class="pains reveal">
+        <li style="--i:0"><b>Flat</b><span>Everything lit the same, so nothing stands out.</span></li>
+        <li style="--i:1"><b>Glare</b><span>Light that hits your eyes instead of the wall.</span></li>
+        <li style="--i:2"><b>Too late</b><span>Lights chosen after the ceiling is closed and the budget is spent.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="switch" id="switch" aria-labelledby="switch-h">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Try it</p>
+        <h2 class="big" id="switch-h" style="--i:1">Hold the switch.</h2>
+        <p class="lede" style="--i:2">This is a group fitness room as it looks today. Hold the button to see the light we drew for it.</p>
+        <div style="--i:3"><button class="holdbtn" type="button" id="holdbtn" aria-describedby="switch-status">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="track" cx="24" cy="24" r="20" fill="none" stroke-width="3"/><circle class="prog" cx="24" cy="24" r="20" fill="none" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126"/><circle class="dot" cx="24" cy="24" r="6"/></svg>
+          <span class="holdlabel">Hold to switch on</span>
+        </button></div>
+        <p class="sr" id="switch-status" aria-live="polite"></p>
+        <ul class="notes" style="--i:4">
+          <li>Rings float over the floor</li>
+          <li>A warm line runs under the windows</li>
+          <li>The ceiling itself stays calm</li>
+        </ul>
+      </div>
+      <figure class="room" id="room" aria-label="Group fitness room, before and after the light concept">
+        <img src="assets/switch-before.jpg" alt="The group fitness room today, lit by plain ceiling panels" width="1200" height="896" loading="lazy" decoding="async">
+        <img class="glow" src="assets/switch-glow.webp" alt="" width="1200" height="896" loading="lazy" decoding="async">
+        <img class="on" src="assets/switch-after.jpg" alt="The same room with ring lights over the floor and a warm line under the windows" width="1200" height="896" loading="lazy" decoding="async">
+        <span class="tag">Visualisation</span>
+      </figure>
+    </div>
+  </section>
+
+
+
+
+  <section class="project living" id="projects">
+    <div class="wrap">
+      <div class="head reveal">
+        <div>
+          <svg class="emblem" style="--i:0" viewBox="0 0 160 70" aria-hidden="true"><path class="glow" pathLength="1" d="M8 10 L38 35 L8 60 M56 10 L86 35 L56 60 M104 10 L134 35 L104 60"/><path pathLength="1" d="M8 10 L38 35 L8 60 M56 10 L86 35 L56 60 M104 10 L134 35 L104 60"/></svg>
+          <p class="label" style="--i:1">Example projects · Fitness studio, Zurich Oberland</p>
+          <h2 class="big" style="--i:2">Six rooms. Each one shown as it is, and as it <em>could be.</em></h2>
+        </div>
+        <div style="--i:3"><a class="btn ghost" href="#contact">Start with your room</a></div>
+      </div>
+      <div class="gallery reveal">
+        <figure class="g1" id="card-hex" style="--i:0"><img src="assets/proj-hexagon.jpg" alt="Free weight area under a field of coloured hexagon lights" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Free weights · hexagon field</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g2" id="card-corr" style="--i:1"><img src="assets/var-c/corr-lit.webp" alt="A corridor with three curved light lines running along the pipes" width="720" height="964" loading="lazy" decoding="async"><figcaption><span>Corridor · three curves</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g3" id="card-halle" style="--i:2"><img src="assets/proj-halle-rgb.jpg" alt="The main hall split into orange, blue and green light zones" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Main hall · colour zones</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g4" id="card-pace" style="--i:3"><img src="assets/proj-pace.jpg" alt="An empty group fitness room with arrow shaped light lines on the ceiling" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Group fitness · pace lines</span><span>Visualisation</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="products" id="products">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Products</p>
+        <h2 class="big" style="--i:1">Every lamp in our catalogue, <em>on a ceiling.</em></h2>
+        <p class="lede" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
+      </div>
+    </div>
+    <div class="lamp-viewer" data-src="assets/lamps.json"></div>
+  </section>
+
+  <figure class="quote reveal">
+    <blockquote style="--i:0">We design where the light <em>lands</em>, not which lamp hangs.</blockquote>
+    <figcaption style="--i:1">NAZALUX</figcaption>
+  </figure>
+
+  <section class="method living" id="process">
+    <div class="wrap">
+      <div class="reveal">
+        <svg class="emblem" style="--i:0" viewBox="0 0 160 96" aria-hidden="true"><path class="glow" pathLength="1" d="M30 8 L52 20 L52 44 L30 56 L8 44 L8 20 Z M74 32 L96 44 L96 68 L74 80 L52 68 L52 44 Z M118 8 L140 20 L140 44 L118 56 L96 44 L96 20 Z"/><path pathLength="1" d="M30 8 L52 20 L52 44 L30 56 L8 44 L8 20 Z M74 32 L96 44 L96 68 L74 80 L52 68 L52 44 Z M118 8 L140 20 L140 44 L118 56 L96 44 L96 20 Z"/></svg>
+        <p class="label" style="--i:1">Process</p>
+        <h2 class="big" style="--i:2">Three steps, and you see the result <em>before</em> you spend on hardware.</h2>
+      </div>
+      <ol class="steps">
+        <li class="step reveal">
+          <figure class="shot" style="--i:0"><img src="assets/step-scan.jpg" alt="A 3D scan of a fitness studio seen from above" width="1200" height="675" loading="lazy" decoding="async"></figure>
+          <div style="--i:1"><span class="num">01</span><h3>Scan</h3><p><strong>We scan the room in 3D.</strong> Beams, pipes, windows and the height of every ceiling, measured instead of guessed.</p></div>
+        </li>
+        <li class="step reveal">
+          <figure class="shot contain" style="--i:0"><img src="assets/step-plan.jpg" alt="A floor plan with the planned light lines drawn in colour" width="1200" height="764" loading="lazy" decoding="async"></figure>
+          <div style="--i:1"><span class="num">02</span><h3>Plan</h3><p><strong>We draw the light into the plan:</strong> where every line runs, how long it is, and what it lights.</p></div>
+        </li>
+        <li class="step reveal">
+          <figure class="shot" style="--i:0"><img src="assets/step-render.jpg" alt="The main training hall with white light lines on the ceiling" width="1200" height="896" loading="lazy" decoding="async"><span class="tag">Visualisation</span></figure>
+          <div style="--i:1"><span class="num">03</span><h3>See</h3><p><strong>We render the new light into photos of your own room.</strong> You decide with your eyes, and change it while change is still free.</p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="examples" id="examples">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">More examples · Gym, Zurich region</p>
+        <h2 class="big" style="--i:1">One room, <em>five moods.</em></h2>
+        <p class="lede" style="--i:2"><strong>The same training floor, scanned once and lit five ways.</strong> Pick a mood and watch the room change.</p>
+      </div>
+      <div class="moods reveal">
+        <figure class="mood-stage" style="--i:0" aria-live="polite">
+          <img class="on" data-mood="today" src="assets/ex-room-today.jpg" alt="The training floor today, from the 3D scan" width="1600" height="900" decoding="async" loading="lazy">
+          <img data-mood="white" src="assets/ex-room-white.jpg" alt="The training floor with white light lines" width="1600" height="900" decoding="async" loading="lazy">
+          <img data-mood="magenta" src="assets/ex-room-magenta.jpg" alt="The training floor bathed in magenta light" width="1600" height="900" decoding="async" loading="lazy">
+          <img data-mood="turquoise" src="assets/ex-room-turquoise.jpg" alt="The training floor in turquoise and green light" width="1600" height="900" decoding="async" loading="lazy">
+          <img data-mood="rainbow" src="assets/ex-room-rainbow.jpg" alt="The training floor with a rainbow of light colours" width="1600" height="900" decoding="async" loading="lazy">
+          <span class="tag">Visualisation</span>
+        </figure>
+        <div class="mood-chips" role="group" aria-label="Choose a mood" style="--i:1">
+          <button type="button" data-mood="today" aria-pressed="true">Today</button>
+          <button type="button" data-mood="white" aria-pressed="false">White</button>
+          <button type="button" data-mood="magenta" aria-pressed="false">Magenta</button>
+          <button type="button" data-mood="turquoise" aria-pressed="false">Turquoise</button>
+          <button type="button" data-mood="rainbow" aria-pressed="false">Rainbow</button>
+        </div>
+      </div>
+      <div class="more-grid reveal">
+        <figure style="--i:0"><img src="assets/ex-corridor-warm.jpg" alt="A wood panelled corridor with warm white light lines" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · warm white</span><span>Visualisation</span></figcaption></figure>
+        <figure class="tall" style="--i:1"><img src="assets/var-c/corridor-green.jpg" alt="A long corridor lit green by lines along the pipes" width="896" height="1200" loading="lazy" decoding="async"><figcaption><span>Corridor · green</span><span>Visualisation</span></figcaption></figure>
+        <figure style="--i:2"><img src="assets/ex-corridor-rainbow.jpg" alt="The same corridor in violet and blue light" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · after hours</span><span>Visualisation</span></figcaption></figure>
+        <figure id="card-yoga" style="--i:3"><img src="assets/ex-yoga-night.jpg" alt="A studio at night with floating ring lights" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Studio · rings at night</span><span>Visualisation</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">About</p>
+        <h2 class="big" style="--i:1">A studio for <em>light</em>, nothing else.</h2>
+        <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light. Chef sends the real text.</div>
+        <div class="placeholder" style="--i:3;margin-top:14px"><b>Placeholder</b>Portrait or studio photo, plus a line about the team.</div>
+      </div>
+      <div>
+        <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
+      <ul class="rows reveal">
+        <li style="--i:0"><b>Gyms and studios</b><span>Energy where people train, calm where they recover.</span></li>
+        <li style="--i:1"><b>Shops</b><span>Light on the product, not on the floor.</span></li>
+        <li style="--i:2"><b>Offices</b><span>Bright enough to work, soft enough to stay.</span></li>
+        <li style="--i:3"><b>Restaurants and bars</b><span>A room that changes with the evening.</span></li>
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <figure class="quote reveal">
+    <blockquote style="--i:0">A room is finished when the <em>light</em> is.</blockquote>
+    <figcaption style="--i:1">NAZALUX</figcaption>
+  </figure>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Questions</p>
+        <h2 class="big" style="--i:1">What people ask before they start.</h2>
+      </div>
+      <details><summary>Do I need to replace all my lights?</summary><p>No. Often a few strong lines do more than a whole new ceiling. The visuals show you where light matters and where it does not.</p></details>
+      <details><summary>Can I see it before I pay for hardware?</summary><p>Yes. That is the point of the visuals: your room, with the new light, before anything is ordered.</p></details>
+      <details><summary>Will it be too bright, or glare?</summary><p>We plan the direction of every line, so the light lands on walls, floors and products, not in people's eyes.</p></details>
+      <details><summary>What does a light concept cost?</summary><p>It depends on the size of the space. Send a few photos and the floor area, and we reply with a price for the concept.</p></details>
+      <details><summary>We are already renovating. Is it too late?</summary><p>Light works best when it is planned before the ceiling closes. Write to us early, even if all you have is a floor plan.</p></details>
+    </div>
+  </section>
+
+  <section class="contact living" id="contact">
+    <div class="wrap">
+      <div class="reveal">
+        <svg class="emblem" style="--i:0" viewBox="0 0 160 110" aria-hidden="true"><rect class="glow" pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path class="glow" pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/><rect pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/></svg>
+        <p class="label" style="--i:1">Start</p>
+        <h2 class="big" style="--i:2">Request a <em>light concept.</em></h2>
+        <p class="lede" style="--i:3"><strong>Send a few photos and the size of the space.</strong> We reply with how we would light it, and what the concept costs.</p>
+      </div>
+      <form id="form" class="reveal" novalidate>
+        <div class="fields" style="--i:0">
+          <div class="two">
+            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="f-mail">Email</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <div class="two" style="margin-top:20px">
+            <div class="field"><label for="f-type">Type of space</label>
+              <select id="f-type" name="type"><option>Gym or studio</option><option>Shop</option><option>Office</option><option>Restaurant or bar</option><option>Something else</option></select></div>
+            <div class="field"><label for="f-size">Size in m² (rough)</label><input id="f-size" name="size" inputmode="numeric" placeholder="e.g. 600"></div>
+          </div>
+          <div class="field" style="margin-top:20px"><label for="f-msg">About the room</label><textarea id="f-msg" name="message" placeholder="What bothers you about the light today?"></textarea></div>
+          <p class="formnote" id="f-err" role="alert" style="margin-top:14px"></p>
+          <button class="btn primary" type="submit" style="margin-top:10px">Send request</button>
+        </div>
+        <div class="thanks" tabindex="-1">
+          <h3>Thank you.</h3>
+          <p>This form is a preview and has not sent your message yet. The real version goes live with the site.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="mark" href="#top">NAZALUX</a>
+    <p>Images marked Visualisation are design proposals, rendered into photos of real rooms. © 2026 NAZALUX</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const smoothstep = (p, e0, e1) => { const t = clamp((p - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+  const reducedMQ = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- hero · Variant C: one lit room, hold to see it today, the room list relights the screen ---------- */
+  const hero = $('.c-hero'), layersEl = $('.c-layers'), first = $('.c-first');
+  const dockRoom = $('.c-dock .c-room'), dockState = $('.c-dock .c-state');
+  const cHold = $('#c-hold'), cHoldLabel = $('#c-hold .c-hold-label'), cStatus = $('#c-status');
+  const V = 'assets/var-c/', PORTRAIT = '(max-aspect-ratio: 4/5)';
+  // [portrait crop, landscape]; lit and today of each room are pixel aligned (same camera, same crop)
+  const ROOMS = {
+    hall: { name: 'Main hall', lit: ['hall-lit-p.webp', 'hall-lit-l.webp'], today: ['hall-today-p.webp', 'hall-today-l.webp'] },
+    hex:  { name: 'Free weights', lit: ['hex-lit-p.webp', 'hex-lit-l.webp'], today: ['hex-today-p.webp', 'hex-today-l.webp'] },
+    pace: { name: 'Group fitness', lit: ['pace-lit-p.webp', 'pace-lit-l.webp'], today: ['pace-today-p.webp', 'pace-today-l.webp'] },
+    rgb:  { name: 'Main hall', lit: ['rgb-lit-p.webp', 'rgb-lit-l.webp'], today: ['hall-today-p.webp', 'hall-today-l.webp'] },
+    corr: { name: 'Corridor', lit: ['corr-lit.webp', 'corr-lit-l.webp'], today: ['corr-today.webp', 'corr-today-l.webp'] },
+    yoga: { name: 'Yoga, night', lit: ['yoga-lit-p.webp', 'yoga-lit-l.webp'], today: ['yoga-today-p.webp', 'pace-today-l.webp'] }
+  };
+  const layers = new Map();
+  let zTop = 1;
+  function readyOf(img) {
+    return new Promise(res => {
+      if (img.complete && img.naturalWidth) { res(); return; }
+      img.addEventListener('load', res, { once: true });
+      img.addEventListener('error', res, { once: true });
+    });
+  }
+  function layer(files, today, pos) {
+    const key = files.join('|');
+    let L = layers.get(key);
+    if (L) return L;
+    const pic = document.createElement('picture');
+    pic.className = 'c-layer' + (today ? ' today' : '');
+    const src = document.createElement('source');
+    src.media = PORTRAIT; src.srcset = V + files[0];
+    const img = document.createElement('img');
+    img.alt = ''; img.decoding = 'async';
+    if (pos) img.style.objectPosition = pos;
+    pic.append(src, img);
+    layersEl.appendChild(pic);
+    img.src = V + files[1];                                           // set last, so the portrait source is seen first
+    L = { pic, img, today, ready: readyOf(img) };
+    layers.set(key, L);
+    return L;
+  }
+  { // the first room is already in the markup (the page's first image)
+    const pic = $('.c-layer', layersEl), img = $('img', pic);
+    layers.set(pic.dataset.files, { pic, img, today: false, ready: readyOf(img) });
+  }
+
+  let active = 'hall', cHolding = false, holdToken = 0;
+  function updateDock() {
+    const r = ROOMS[active];
+    dockRoom.textContent = r.name;
+    dockState.textContent = cHolding ? 'Today' : 'Visualisation';
+    cHoldLabel.textContent = cHolding ? 'Release for the light' : 'Hold to see it today';
+    cHold.setAttribute('aria-pressed', String(cHolding));
+    cStatus.textContent = cHolding ? r.name + ' as it is today, before the light concept.' : '';
+  }
+  function setRoom(key) {
+    const r = ROOMS[key];
+    if (!r || key === active) return;
+    active = key;
+    const L = layer(r.lit, false, r.pos);
+    L.ready.then(() => {
+      if (active !== key) return;
+      L.pic.style.zIndex = String(++zTop);                            // the new room fades in on top of the old one
+      layers.forEach(x => { if (!x.today) x.pic.classList.toggle('on', x === L); });
+    });
+    if (cHolding) showToday(true);
+    updateDock();
+  }
+  function showToday(on) {
+    const r = ROOMS[active];
+    const T = on ? layer(r.today, true, r.pos) : null;
+    const tok = ++holdToken;
+    const apply = () => { if (tok === holdToken) layers.forEach(x => { if (x.today) x.pic.classList.toggle('on', x === T); }); };
+    if (T) T.ready.then(apply); else apply();
+    hero.classList.toggle('c-holding', on);
+    updateDock();
+  }
+
+  /* hold to see it today: mouse, touch, or Space / Enter held down */
+  function holdStart(e) {
+    if (e.type === 'pointerdown' && e.button !== 0) return;
+    if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); }
+    if (cHolding) return;
+    cHolding = true;
+    if (e.pointerId !== undefined) { try { cHold.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ } }
+    showToday(true);
+  }
+  function holdEnd(e) {
+    if (e && e.type === 'keyup' && e.key !== ' ' && e.key !== 'Enter') return;
+    if (!cHolding) return;
+    cHolding = false;
+    showToday(false);
+  }
+  cHold.addEventListener('pointerdown', holdStart);
+  ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(t => cHold.addEventListener(t, holdEnd));
+  cHold.addEventListener('keydown', holdStart);
+  cHold.addEventListener('keyup', holdEnd);
+  cHold.addEventListener('click', e => e.preventDefault());
+  cHold.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) holdEnd(); });
+
+  /* the room list: the row in the middle of the screen (or under the pointer) lights the background */
+  const rowEls = $$('.c-list li'), headEl = $('.c-rooms-head');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)');
+  if (!canHover.matches) $('.c-hint').textContent = 'Scroll, and the room in the middle lights the screen.';
+  let centreEl = first, hoverEl = null;
+  function applyFocus() {
+    const el = hoverEl || centreEl;
+    rowEls.forEach(li => li.classList.toggle('on', li === el));
+    hero.classList.toggle('c-listing', el !== first);
+    const key = el === first ? 'hall' : el.dataset.room;
+    if (key) setRoom(key);
+  }
+  // the middle band of the screen; when two rows share it, the one closest to the centre wins
+  const inBand = new Set();
+  function pickCentre() {
+    let best = null, bestD = Infinity;
+    const mid = innerHeight / 2;
+    inBand.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bestD) { bestD = d; best = el; } });
+    if (best && best !== centreEl) { centreEl = best; applyFocus(); }
+  }
+  const centreIO = new IntersectionObserver(es => {
+    for (const e of es) { if (e.isIntersecting) inBand.add(e.target); else inBand.delete(e.target); }
+    pickCentre();
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  [first, headEl, ...rowEls].forEach(el => centreIO.observe(el));
+  let pickRaf = null;
+  addEventListener('scroll', () => { if (inBand.size > 1 && pickRaf === null) pickRaf = requestAnimationFrame(() => { pickRaf = null; pickCentre(); }); }, { passive: true });
+  rowEls.forEach(li => {
+    li.addEventListener('mouseenter', () => { if (canHover.matches) { hoverEl = li; applyFocus(); } });
+    li.addEventListener('focusin', () => { hoverEl = li; applyFocus(); });
+    li.addEventListener('focusout', e => { if (hoverEl === li && !li.contains(e.relatedTarget)) { hoverEl = null; applyFocus(); } });
+  });
+  $('.c-list').addEventListener('mouseleave', () => { if (hoverEl && !hoverEl.contains(document.activeElement)) { hoverEl = null; applyFocus(); } });
+
+  /* loading: only the first room up front; its today frame on idle, the other rooms once the list comes near */
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const idle = cb => ('requestIdleCallback' in window) ? requestIdleCallback(cb, { timeout: 2500 }) : setTimeout(cb, 1200);
+  addEventListener('load', () => idle(() => layer(ROOMS.hall.today, true)), { once: true });
+  const nearIO = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    nearIO.disconnect();
+    if (!saveData) idle(() => ['hex', 'pace', 'rgb', 'corr', 'yoga'].forEach(k => layer(ROOMS[k].lit, false, ROOMS[k].pos)));
+  }, { rootMargin: '0px 0px 20% 0px' });
+  nearIO.observe($('.c-list'));
+
+  /* ---------- nav ---------- */
+  const nav = $('.nav'); let navSolid = null;
+  function navCheck() { const s = scrollY > innerHeight * 0.55; if (s !== navSolid) { nav.classList.toggle('solid', s); navSolid = s; } }
+  addEventListener('scroll', navCheck, { passive: true });
+
+  /* ---------- entrances ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add('in'); io.unobserve(el);
+    const n = el.children.length;
+    setTimeout(() => el.classList.add('done'), 900 + n * 110 + 100);
+  }), { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+  $$('.reveal').forEach(el => io.observe(el));
+
+  /* ---------- living elements: run only on screen ---------- */
+  const liveIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('living', e.isIntersecting)), { rootMargin: '10% 0px' });
+  $$('section.living').forEach(s => { s.classList.remove('living'); liveIO.observe(s); });
+  document.addEventListener('visibilitychange', () => document.body.classList.toggle('paused', document.hidden));
+
+  /* ---------- self-drawing emblems, scrubbed by scroll ---------- */
+  const emblems = $$('.emblem').map(el => ({ el, d: -1 }));
+  let emRaf = null, emPinned = false;
+  function drawEmblems() {
+    emRaf = null;
+    if (emPinned) return;
+    const vh = innerHeight;
+    for (const e of emblems) {
+      const r = e.el.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) continue;
+      const p = clamp((vh - r.top) / (vh * 0.65), 0, 1);
+      const d = Math.round((1 - p * p * (3 - 2 * p)) * 500) / 500;
+      if (d !== e.d) { e.el.style.setProperty('--d', d); e.d = d; }
+    }
+  }
+  addEventListener('scroll', () => { if (emRaf === null) emRaf = requestAnimationFrame(drawEmblems); }, { passive: true });
+  addEventListener('resize', drawEmblems);
+
+  /* ---------- the interactive moment: hold the switch ---------- */
+  const sw = $('#switch'), room = $('#room'), holdBtn = $('#holdbtn'), holdLabel = $('.holdlabel'), prog = $('.holdbtn .prog'), status = $('#switch-status');
+  let hp = 0, holding = false, lit = false, hRaf = null, hLast = 0, lastHp = -1;
+  const HOLD_MS = 1500, RELEASE_MS = 900;
+  function renderHold() {
+    if (Math.abs(hp - lastHp) < 0.002 && hp !== 1 && hp !== 0) return;
+    lastHp = hp;
+    room.style.setProperty('--g', smoothstep(hp, 0, 0.55).toFixed(3));
+    room.style.setProperty('--o', smoothstep(hp, 0.35, 1).toFixed(3));
+    prog.setAttribute('stroke-dashoffset', (126 * (1 - hp)).toFixed(1));
+  }
+  function holdTick(t) {
+    const dt = Math.min(64, t - (hLast || t)); hLast = t;
+    if (holding && !lit) hp = Math.min(1, hp + dt / HOLD_MS);
+    else if (!lit) hp = Math.max(0, hp - dt / RELEASE_MS * (0.4 + hp));
+    renderHold();
+    if (hp >= 1 && !lit) setLit(true);
+    if (lit || (!holding && hp === 0)) { hRaf = null; hLast = 0; return; }
+    hRaf = requestAnimationFrame(holdTick);
+  }
+  function setLit(on) {
+    lit = on; hp = on ? 1 : 0; renderHold();
+    sw.classList.toggle('lit', on);
+    holdLabel.textContent = on ? 'Lights on. Press to reset' : 'Hold to switch on';
+    status.textContent = on ? 'Lights on. The room now shows the new light concept.' : '';
+  }
+  function press(e) {
+    if (e.type === 'keydown') { if (e.key !== ' ' && e.key !== 'Enter') return; if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); }
+    if (e.type === 'pointerdown' && e.button !== 0) return;
+    if (lit) { setLit(false); return; }
+    if (reducedMQ.matches) { setLit(true); return; }
+    holding = true;
+    if (e.pointerId !== undefined) { try { holdBtn.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ } }
+    if (hRaf === null) hRaf = requestAnimationFrame(holdTick);
+  }
+  function release(e) {
+    if (e && e.type === 'keyup' && e.key !== ' ' && e.key !== 'Enter') return;
+    if (!holding) return;
+    holding = false;
+    if (hRaf === null && !lit) hRaf = requestAnimationFrame(holdTick);
+  }
+  holdBtn.addEventListener('pointerdown', press);
+  holdBtn.addEventListener('pointerup', release);
+  holdBtn.addEventListener('pointercancel', release);
+  holdBtn.addEventListener('lostpointercapture', release);
+  holdBtn.addEventListener('keydown', press);
+  holdBtn.addEventListener('keyup', release);
+  holdBtn.addEventListener('blur', release);
+  holdBtn.addEventListener('click', e => e.preventDefault());
+  holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ---------- reduced motion, live in both directions ---------- */
+  function pinToFinalStates() {
+    emPinned = true;
+    emblems.forEach(e => { e.el.style.setProperty('--d', 0); e.d = 0; });
+    $$('.reveal').forEach(el => el.classList.add('in', 'done'));
+    if (holding) holding = false;
+    if (hRaf !== null) { cancelAnimationFrame(hRaf); hRaf = null; }
+    if (!lit && hp > 0) setLit(true);
+  }
+  function unpinFinalStates() {
+    if (!emPinned) return;
+    emPinned = false;
+    emblems.forEach(e => { e.d = -1; });
+    drawEmblems();
+  }
+  reducedMQ.addEventListener('change', e => { if (e.matches) pinToFinalStates(); else unpinFinalStates(); });
+
+  /* ---------- side menu: opens on hover (tap on touch), dot follows the section in view ---------- */
+  const burger = $('.burger'), side = $('#sidemenu');
+  let menuTimer = null;
+  // computers: the list is pinned open by default; the burger folds it and the choice is remembered
+  const deskMQ = matchMedia('(min-width: 1100px) and (hover: hover) and (pointer: fine)');
+  const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
+  const store = { get() { try { return localStorage.getItem('nzx-menu'); } catch (_) { return null; } },
+                  set(v) { try { localStorage.setItem('nzx-menu', v); } catch (_) { /* private mode */ } } };
+  const isPinned = () => document.body.classList.contains('menu-pinned');
+  function setMenu(open) {
+    clearTimeout(menuTimer);
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', isPinned() ? 'Fold the menu away' : (open ? 'Close the menu' : 'Open the menu'));
+  }
+  function applyPin() {
+    const pin = deskMQ.matches && store.get() !== 'folded';
+    document.body.classList.toggle('menu-pinned', pin);
+    setMenu(pin);
+  }
+  deskMQ.addEventListener('change', applyPin);
+  [burger, side].forEach(el => {
+    el.addEventListener('mouseenter', () => { if (hoverable.matches && !isPinned()) setMenu(true); });
+    el.addEventListener('mouseleave', () => { if (hoverable.matches && !isPinned()) menuTimer = setTimeout(() => setMenu(false), 260); });
+  });
+  burger.addEventListener('click', () => {
+    if (deskMQ.matches) {                                             // computers: fold or pin
+      store.set(isPinned() ? 'folded' : 'pinned');
+      applyPin();
+      return;
+    }
+    setMenu(!document.body.classList.contains('menu-open'));
+  });
+  side.addEventListener('click', e => { if (e.target.closest('a') && !isPinned()) setMenu(false); });
+  side.addEventListener('focusin', () => setMenu(true));
+  side.addEventListener('focusout', e => { if (!isPinned() && !side.contains(e.relatedTarget) && e.relatedTarget !== burger) setMenu(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !isPinned() && document.body.classList.contains('menu-open')) { setMenu(false); burger.focus(); } });
+  applyPin();
+  const spyLinks = $$('.sidemenu a[data-spy]');
+  const spyTargets = spyLinks.map(a => document.getElementById(a.dataset.spy)).filter(Boolean);
+  let spyRaf = null;
+  function spy() {
+    spyRaf = null;
+    const mid = innerHeight * 0.4;
+    let cur = spyTargets[0];
+    for (const t of spyTargets) if (t.getBoundingClientRect().top <= mid) cur = t;
+    spyLinks.forEach(a => {
+      const on = a.dataset.spy === cur.id;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', () => { if (spyRaf === null) spyRaf = requestAnimationFrame(spy); }, { passive: true });
+  spy();
+
+  /* ---------- long exposure: the pointer leaves light stripes that fade ---------- */
+  // Each glow layer is painted opaque (overlaps cannot add up into bright beads at the joints),
+  // with the fade baked into the brightness, then softened by drawing it at low resolution and
+  // scaling it up. The canvas blends with "screen", so black adds no light.
+  (() => {
+    const cv = $('#trail');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    const HUES = [44, 188, 318, 146, 266, 24];                         // a new colour on every visit
+    // never close to last visit's colour: at least 90° away on the colour wheel
+    let lastHue = NaN;
+    try { lastHue = parseFloat(localStorage.getItem('nzx-trail-hue')); } catch (_) { /* storage blocked */ }
+    const far = HUES.filter(x => isNaN(lastHue) || Math.min(Math.abs(x - lastHue), 360 - Math.abs(x - lastHue)) >= 90);
+    const hue = far[Math.floor(Math.random() * far.length)];
+    try { localStorage.setItem('nzx-trail-hue', String(hue)); } catch (_) { /* storage blocked */ }
+    const LIFE = 1900;                                                  // ms a stripe stays visible
+    // layers: [width px, lightness, resolution scale]
+    const LAYERS = [[100, 0.25, 0.35, 16], [34, 0.32, 0.6, 7], [5, 0.5, 1, 1.2]];   // quieter: about two thirds of the old glow, same blur
+    function rgb(l) {                                                   // hsl(hue, 100%, l) as 0..255
+      const h = hue / 360, q = l < .5 ? l * 2 : 1, pp = 2 * l - q;
+      const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < .5 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
+      return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+    }
+    const layers = LAYERS.map(([wd, l, sc, bl]) => { const c = document.createElement('canvas'), b = document.createElement('canvas'); return { wd, col: rgb(l), sc, bl, c, x: c.getContext('2d'), b, y: b.getContext('2d') }; });
+    let pts = [], raf = null, dpr = 1, w = 0, h = 0;
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 1.75);
+      w = innerWidth; h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      for (const L of layers) { L.c.width = L.b.width = Math.max(1, Math.round(w * dpr * L.sc)); L.c.height = L.b.height = Math.max(1, Math.round(h * dpr * L.sc)); }
+    }
+    size();
+    addEventListener('resize', size);
+    const active = () => fine.matches && !reducedMQ.matches;
+    addEventListener('pointermove', e => {
+      if (!active() || e.pointerType !== 'mouse') return;
+      const now = performance.now(), last = pts[pts.length - 1];
+      if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 2) return;
+      pts.push({ x: e.clientX, y: e.clientY, t: now });
+      if (pts.length > 300) pts.shift();
+      if (raf === null) raf = requestAnimationFrame(draw);
+    }, { passive: true });
+    function draw(now) {
+      raf = null;
+      while (pts.length && now - pts[0].t > LIFE) pts.shift();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (pts.length < 2) { if (pts.length) raf = requestAnimationFrame(draw); return; }
+      for (const L of layers) {
+        const x = L.x, k = dpr * L.sc;
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.fillStyle = '#000'; x.fillRect(0, 0, L.c.width, L.c.height);
+        x.setTransform(k, 0, 0, k, 0, 0);
+        x.lineCap = 'round'; x.lineJoin = 'round';
+        for (let i = 1; i < pts.length; i++) {                         // oldest first, newest paints on top
+          const a = pts[i - 1], b = pts[i], c0 = pts[i - 2] || a;
+          const life = 1 - (now - b.t) / LIFE;
+          if (life <= 0) continue;
+          const f = Math.pow(life, 1.8);                                // long soft tail
+          x.strokeStyle = `rgb(${L.col[0] * f | 0},${L.col[1] * f | 0},${L.col[2] * f | 0})`;
+          x.lineWidth = L.wd * (0.2 + 0.8 * Math.pow(life, 0.7));       // thins out as it fades
+          x.beginPath();
+          x.moveTo((a.x + c0.x) / 2, (a.y + c0.y) / 2);
+          x.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
+          x.stroke();
+        }
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      for (const L of layers) {
+        // blur each layer at its own small size (cheap), then scale it up: soft, no pixel steps
+        L.y.filter = 'none'; L.y.fillStyle = '#000'; L.y.fillRect(0, 0, L.b.width, L.b.height);
+        L.y.filter = `blur(${(L.bl * dpr * L.sc).toFixed(2)}px)`;
+        L.y.drawImage(L.c, 0, 0);
+        ctx.drawImage(L.b, 0, 0, cv.width, cv.height);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      raf = requestAnimationFrame(draw);
+    }
+    // no trail around the products: it fades out long before the lamp window comes in, and back after it has gone
+    const prod = $('#products');
+    function quiet() {
+      if (!prod) return;
+      const r = prod.getBoundingClientRect(), vh = innerHeight;
+      const before = Math.min(1, Math.max(0, (r.top - vh) / (0.8 * vh)));   // off once the section starts to enter
+      const after = Math.min(1, Math.max(0, -r.bottom / (0.6 * vh)));       // back once it has fully left
+      cv.style.opacity = Math.max(before, after).toFixed(3);
+    }
+    addEventListener('scroll', quiet, { passive: true });
+    addEventListener('resize', quiet);
+    quiet();
+    const wipe = () => { pts = []; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) wipe(); });
+    reducedMQ.addEventListener('change', () => { if (reducedMQ.matches) wipe(); });
+  })();
+
+  /* ---------- more examples: one room, five moods ---------- */
+  const moodImgs = $$('.mood-stage img'), moodBtns = $$('.mood-chips button');
+  moodBtns.forEach(b => b.addEventListener('click', () => {
+    moodBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    moodImgs.forEach(img => img.classList.toggle('on', img.dataset.mood === b.dataset.mood));
+  }));
+
+  /* ---------- form (preview: nothing is sent) ---------- */
+  const form = $('#form'), err = $('#f-err');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#f-name').value.trim(), mail = $('#f-mail').value.trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+      err.textContent = !name ? 'Please add your name.' : 'Please add an email address we can answer to.';
+      (!name ? $('#f-name') : $('#f-mail')).focus();
+      return;
+    }
+    err.textContent = '';
+    form.classList.add('sent');
+    $('.thanks', form).focus();
+  });
+
+  /* ---------- start ---------- */
+  if (reducedMQ.matches) pinToFinalStates();
+  navCheck();
+  drawEmblems();
+})();
+</script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261203r"></script>
+</body>
+</html>
