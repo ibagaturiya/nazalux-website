@@ -21,6 +21,8 @@ const DPR_CAP = 1.75;
 const PIXEL_BUDGET = 2.4e6;
 // adaptive quality: when frames come too slowly, the window draws fewer pixels (steps of this list)
 const QUALITY_STEPS = [1, 0.82, 0.68, 0.55];
+// the opening run through the lamps (landing on ORA)
+const TOUR = [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/];
 const PRESETS = [2700, 3000, 4000];
 const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const prefersReducedMotion = () => !!(reduceMotionQuery && reduceMotionQuery.matches);
@@ -332,13 +334,67 @@ class LampViewer {
     // drag to turn: yaw spins the lamp around the vertical axis, tilt changes the view angle
     this.rot = { yaw: 0, vYaw: 0, tilt: 0, vTilt: 0, drag: null };
     this.patternCache = new Map();
+    this.retired = [];                                 // materials of the last lamp, freed after the next frame
     this.buildDom();
     this.buildScene();
     this.setLamp(0, 0, true);
     this.bindEvents();
     this.syncUi();
-    // compile the materials in the background (parallel shader compile where the GPU driver allows it)
-    if (this.renderer.compileAsync) this.renderer.compileAsync(this.scene, this.camera).then(() => this.kick(true)).catch(() => {});
+    // compile every shader the lamps need in the background, before the opening run (see warmLamps)
+    const warmFirst = [0, ...TOUR.map((re) => this.findLamp(re)), this.findLamp(/^ORA/)].filter((i) => i >= 0);
+    this.ready = this.warmLamps(warmFirst).catch(() => {}).then(() => this.kick(true));
+    // the other lamps' variants: later, when the browser is idle
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    this.ready.then(() => idle(() => this.warmLamps(this.lamps.map((_, i) => i), idle)));
+  }
+
+  findLamp(re) { return this.lamps.findIndex((l) => re.test(l.displayName || '')); }
+
+  /* Each lamp is drawn with a few shader programs (body, steel, emitters, instanced emitters). Compiling one blocks
+     the page for a noticeable moment on laptop graphics, so: build one lamp of every kind once, compile them in
+     parallel off the main thread, and keep those materials alive for good. Switching lamps then only reuses
+     programs that already exist and never compiles again. */
+  async warmLamps(indices, idle) {
+    const THREE = this.THREE, r = this.renderer;
+    if (!this.warmScene) { this.warmScene = new THREE.Scene(); this.warmSigs = new Set(); }
+    const kept = [];
+    let n = 0;
+    for (const i of new Set(indices)) {
+      const l = this.lamps[i];
+      if (!l) continue;
+      // in the background: a few lamps at a time, then give the page back
+      if (idle && ++n % 4 === 0) await new Promise((res) => idle(res));
+      const foot = this.lampFoot;                        // buildLamp sets the current lamp's footprint: keep it
+      let g;
+      try { g = this.buildLamp(l); } catch (e) { this.lampFoot = foot; continue; }
+      this.lampFoot = foot;
+      let fresh = false;
+      g.traverse((o) => {
+        if (!o.material) return;
+        o.material.fog = false;
+        const m = o.material;
+        const sig = `${m.type}|${!!o.isInstancedMesh}|${m.side}|${!!m.map}|${!!m.bumpMap}`;
+        if (!this.warmSigs.has(sig)) { this.warmSigs.add(sig); fresh = true; }
+      });
+      if (fresh) { this.warmScene.add(g); kept.push(g); }
+      else this.disposeGroup(g, true);
+    }
+    if (!kept.length) return;
+    // the lamps are drawn into the composer's target (no tone mapping, linear colour): compile exactly that variant
+    const prev = r.getRenderTarget();
+    r.setRenderTarget(this.composer.renderTarget1);
+    let done;
+    try { done = r.compileAsync ? r.compileAsync(this.warmScene, this.camera, this.scene) : (r.compile(this.warmScene, this.camera, this.scene), null); }
+    catch (e) { done = null; }
+    r.setRenderTarget(prev);
+    if (!this.warmedMain) {
+      this.warmedMain = true;
+      r.setRenderTarget(this.composer.renderTarget1);
+      try { const p2 = r.compileAsync ? r.compileAsync(this.scene, this.camera) : null; r.setRenderTarget(prev); await p2; } catch (e) { r.setRenderTarget(prev); }
+    }
+    try { await done; } catch (e) { /* a failed warm-up only means a compile happens later */ }
+    // the geometry is not needed: only the materials stay, holding their programs
+    for (const g of kept) g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
   }
 
   /* ----- DOM ----- */
@@ -744,11 +800,15 @@ class LampViewer {
     this.introIo = new IntersectionObserver((entries) => {
       if (!entries.some((en) => en.isIntersecting)) return;
       this.introIo.disconnect();
+      // the run starts once its shaders are compiled, so it never stutters
+      (this.ready || Promise.resolve()).then(() => this.startIntro());
+    }, { threshold: 0.45 });
+    this.introIo.observe(this.stage);
+    this.startIntro = () => {
       const at = (ms, fn) => this.introTimers.push(setTimeout(() => { fn(); this.syncUi(); this.kick(); }, ms));
       // a quick run through a few different shapes, so it is clear there are many lamps, landing on ORA
-      const findLamp = (re) => this.lamps.findIndex((l) => re.test(l.displayName || ''));
-      const tour = this.reduced ? [] : [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/]
-        .map(findLamp).filter((i) => i > 0);
+      const findLamp = (re) => this.findLamp(re);
+      const tour = this.reduced ? [] : TOUR.map(findLamp).filter((i) => i > 0);
       const home = Math.max(0, findLamp(/^ORA/));
       // the lamps glide through from left to right in one steady motion, no stops; ORA slows down and lands
       at(120, () => { this.state.on = true; });
@@ -763,8 +823,7 @@ class LampViewer {
           this.setLamp(tour[0], -1);
         });
       } else at(2600, () => { this.state.night = true; });
-    }, { threshold: 0.45 });
-    this.introIo.observe(this.stage);
+    };
     this.onVis = () => {
       this.pageVisible = !document.hidden;
       if (this.pageVisible) { this.lastT = 0; this.kick(); }
@@ -836,7 +895,8 @@ class LampViewer {
   /* ----- three scene ----- */
   buildScene() {
     const THREE = this.THREE;
-    const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance' });
+    renderer.debug.checkShaderErrors = false;          // no blocking error queries after each compile
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -1046,12 +1106,17 @@ class LampViewer {
 
   /* ----- lamp building ----- */
 
-  disposeGroup(g) {
+  // geometry goes at once; materials only after the next lamp has been drawn, so their shader programs pass straight
+  // on to the new lamp instead of being deleted and compiled again (the shared recess material is never thrown away)
+  disposeGroup(g, now) {
     g.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
       if (o.material) {
         const ms = Array.isArray(o.material) ? o.material : [o.material];
-        ms.forEach((m) => m.dispose());
+        for (const m of ms) {
+          if (m === this.recessMat) continue;
+          if (now) m.dispose(); else this.retired.push(m);
+        }
       }
     });
   }
@@ -1356,6 +1421,7 @@ class LampViewer {
 
   kick(forceRender) {
     if (forceRender) this.dirty = true;
+    if (this.idleTimer) { clearTimeout(this.idleTimer); this.idleTimer = 0; }
     if (this.raf || !this.visible || !this.pageVisible) return;
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
@@ -1367,22 +1433,31 @@ class LampViewer {
     const dt = this.lastT ? Math.min(0.05, gap / 1000) : 1 / 60;
     // a slow computer: frames keep coming later than ~30 per second for over a second -> draw fewer pixels
     // (not in the first 2 s on screen, while the page is still busy loading pictures)
-    if (gap > 0 && gap < 250 && this.time > 2 && this.quality < QUALITY_STEPS.length - 1) {
+    if (this.chained && gap > 0 && gap < 250 && this.time > 2 && this.quality < QUALITY_STEPS.length - 1) {
       this.slowMs = gap > 34 ? this.slowMs + gap : Math.max(0, this.slowMs - gap * 2);
-      if (this.slowMs > 1200) { this.quality++; this.slowMs = 0; this.resize(true); }
+      if (this.slowMs > 1200) {
+        this.quality++; this.slowMs = 0; this.resize(true);
+        this.root.classList.add('lv-lowq');               // a slow computer: no glass blurs over the moving picture
+      }
     }
     this.lastT = now;
     this.time += dt;
+    this.slowAnim = false;
     const animating = this.update(dt);
-    const drifting = !this.reduced;
+    const drifting = !this.reduced || this.slowAnim;
     const due = animating || this.dirty || now - this.lastRender > 32;
     if (due) {
       this.composer.render(dt);
       this.lastRender = now;
       this.dirty = false;
+      if (this.retired.length) { for (const m of this.retired) m.dispose(); this.retired.length = 0; }
     }
-    if (animating || drifting) {
+    this.chained = animating;
+    if (animating) {
       this.raf = requestAnimationFrame((t) => this.frame(t));
+    } else if (drifting) {
+      // only slow movement left: about 30 frames a second is enough and leaves the computer free
+      this.idleTimer = setTimeout(() => { this.idleTimer = 0; this.kick(); }, 30);
     } else {
       this.lastT = 0;
     }
@@ -1464,7 +1539,7 @@ class LampViewer {
 
     // colours
     if (s.party) {
-      busy = true;
+      this.slowAnim = true;
       const speed = this.reduced ? 1 / 40 : 1 / 7;
       this.partyT += dt * speed;
       const h = this.partyT % 1;
@@ -1477,7 +1552,7 @@ class LampViewer {
       const pairs = [[this.downCol, this.downTarget]];
       if (s.up.kind === 'rainbow') {
         // up light runs slowly through the colour wheel
-        busy = true;
+        this.slowAnim = true;
         this.rainT = (this.rainT || 0) + dt * (this.reduced ? 1 / 40 : 1 / 9);
         this.upTarget.setHSL(this.rainT % 1, 1, 0.5, THREE.SRGBColorSpace);
         this.upCol.lerp(this.upTarget, 1 - Math.exp(-dt * 6));

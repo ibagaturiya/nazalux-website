@@ -603,3 +603,9 @@
 
 /* opening run: the lamps fly past with a sideways motion blur; it clears as ORA lands */
 .lamp-viewer.lv-blur .lv-stage canvas { filter: url(#lv-mblur); }
+
+/* a slow computer (the viewer stepped its quality down): the glass blurs over the moving picture go, flat panels instead */
+.lamp-viewer.lv-lowq .lv-stage::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lamp-viewer.lv-lowq .lv-bar, .lamp-viewer.lv-lowq .lv-callout, .lamp-viewer.lv-lowq .lv-filters,
+.lamp-viewer.lv-lowq .lv-arrow, .lamp-viewer.lv-lowq .lv-stage-night { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lamp-viewer.lv-lowq.lv-blur .lv-stage canvas { filter: none; }
