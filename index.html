@@ -334,6 +334,17 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 /* ===== Variant B · "Your hand is the light" ===== */
 /* no mouse pointer anywhere: a small glowing dot in the trail's colour (mouse only; touch screens are untouched) */
 /* the pointer itself is a glowing dot: built as a cursor image by the script below, drawn by the system, so it never lags or freezes */
+/* loading screen: one LED strip across the screen, bent into the word NAZALUX. While the page loads a point of light
+   lays the strip out (unlit); when the lamp window is ready a wave runs along it and switches it on, then the page appears */
+.nzx-load{display:none}
+html.nzx-loading .nzx-load,.nzx-load.gone{display:block}
+html.nzx-loading,html.nzx-loading body{overflow:hidden}
+.nzx-load{position:fixed;inset:0;z-index:2147483100;background:#090806;overflow:hidden;transition:opacity .9s var(--ease-out),visibility 0s linear .9s}
+.nzx-load.gone{opacity:0;visibility:hidden;pointer-events:none}
+.nzx-load svg{position:absolute;left:4vw;top:0;width:92vw;height:100%;overflow:visible}
+.nzx-load path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nzx-load-txt{position:absolute;left:0;right:0;bottom:9vh;margin:0;text-align:center;font:400 .64rem/1 var(--body);letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;color:var(--text2);opacity:.6;transition:opacity .5s}
+.nzx-load.lit .nzx-load-txt{opacity:0}
 /* first screen: dark, a soft light follows the pointer and lights the words */
 .hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#090806;display:grid;place-items:center;--mx:50%;--my:55%;--r:clamp(280px,36vw,600px)}
 /* the spot takes the colour of the pointer trail (--hue, set by the trail script, new each visit) */
@@ -531,8 +542,74 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 .motto-h em{font-style:normal;color:#d8c47c}
 .motto .lede{margin:30px auto 0}
 </style>
+<script>document.documentElement.classList.add('nzx-loading');</script>
 </head>
 <body>
+<div class="nzx-load" aria-hidden="true"><svg viewBox="-20 0 880 290" preserveAspectRatio="xMidYMid meet"></svg><p class="nzx-load-txt">Warming up the lights</p></div>
+<script>
+/* loading screen: waits until the lamp window is compiled and drawn once (so it is ready when you reach it),
+   never longer than 7 s. The strip is one path; every look (tube, glow, the running light) is the same path stroked
+   differently and cut with a dash, so it costs nothing and looks the same in every browser. */
+(() => {
+  const el = document.querySelector('.nzx-load'), root = document.documentElement, svg = el.querySelector('svg');
+  // N · Λ · Z · Λ · L · U · X in one line, sweeping in from the left edge and out to the right
+  // "nazalux" written by hand in one line, the way script is written anyway; in from the left edge, out to the right
+  const D = 'M-420 236C-200 236 20 232 50 222C70 214 78 180 82 140' +
+    'C84 170 84 200 84 220C90 165 115 130 140 130C168 130 176 155 176 185C176 205 180 220 200 220' +           // n
+    'C204 160 238 116 272 138C250 124 214 140 210 178C208 212 238 228 258 210C270 198 274 168 275 138' +       // a
+    'C274 175 272 214 296 220C305 200 300 150 312 138C330 128 360 140 375 136' +                                // a -> z top
+    'C360 160 330 200 312 220C335 205 360 228 390 218' +                                                        // z
+    'C394 158 438 116 472 138C450 124 414 140 410 178C408 212 438 228 458 210C470 198 474 168 475 138' +       // a
+    'C474 175 472 214 496 220C520 210 548 140 552 80C555 45 535 35 528 60C518 100 520 180 530 210' +            // l
+    'C536 222 552 222 566 214C575 190 578 150 582 135C580 180 585 220 612 220C640 220 652 190 655 135' +       // u
+    'C652 180 655 218 675 220C700 205 705 140 730 138C750 160 770 200 795 222C820 228 830 150 800 135' +       // x
+    'C780 160 755 200 735 225C760 245 900 240 1000 236C1150 233 1300 234 1400 235';
+  const layer = (w, col, op) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); svg.append(p); return p; };
+  // unlit strip: a dark tube with a faint edge
+  const tube = [layer(6.5, '#1e1b15', 1), layer(4.5, '#2e291f', 1), layer(.8, '#51493a', .9)];
+  // lit strip: halo, glow, body, hot core
+  const lit = [layer(30, '#d9b866', .05), layer(15, '#e4c468', .12), layer(6.5, '#f3dc9c', .5), layer(2.2, '#fff7e4', 1)];
+  // the running light (head of the drawing, then the switch-on wave): a bright point with a fading tail
+  const head = [[120, 20, '#e4c468', .1], [52, 9, '#f3dc9c', .3], [17, 4, '#fff7e4', .95]].map(([len, w, c, o]) => ({ len, p: layer(w, c, o) }));
+  const L = tube[0].getTotalLength();
+  const cut = (p, from, to) => { p.style.strokeDasharray = `${Math.max(0, to - from)} ${L * 2}`; p.style.strokeDashoffset = String(-from); };
+  const t0 = performance.now(), MAX = 7000, LIGHT = 950;
+  let target = 0.05, drawn = 0, ready = false, litStart = 0, finished = false;
+  const aim = v => { target = Math.max(target, v); };
+  // real steps move it; in between it creeps on, so it never looks stuck (never past 90 % before the lamps are ready)
+  addEventListener('DOMContentLoaded', () => aim(0.25));
+  addEventListener('load', () => aim(0.45));
+  document.addEventListener('lv:three', () => aim(0.7));
+  const done = () => { ready = true; aim(1); };
+  document.addEventListener('lv:ready', done);
+  setTimeout(done, MAX);
+  addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) done(); });
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  function frame(now) {
+    if (!ready) target = Math.min(0.9, Math.max(target, target + (0.9 - target) * 0.004));
+    drawn += (target - drawn) * (ready ? 0.12 : 0.05);
+    if (ready && target - drawn < 0.002) drawn = 1;
+    const tip = drawn * L;
+    tube.forEach(p => cut(p, 0, tip));
+    let front = tip;
+    if (drawn >= 1) {
+      if (!litStart) { litStart = now; el.classList.add('lit'); }
+      const k = Math.min(1, (now - litStart) / LIGHT);
+      front = ease(k) * L;
+      lit.forEach(p => cut(p, 0, front));
+      if (k >= 1 && !finished) {
+        finished = true;
+        head.forEach(h => h.p.style.opacity = '0');
+        setTimeout(() => { el.classList.add('gone'); root.classList.remove('nzx-loading'); setTimeout(() => el.remove(), 1000); }, 450);
+      }
+    } else lit.forEach(p => cut(p, 0, 0));
+    if (!finished) head.forEach(h => cut(h.p, Math.max(0, front - h.len), front));
+    if (!finished) requestAnimationFrame(frame);
+  }
+  lit.forEach(p => cut(p, 0, 0));
+  requestAnimationFrame(frame);
+})();
+</script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="env" aria-hidden="true"></div>
 <canvas id="trail" aria-hidden="true"></canvas>
@@ -1631,6 +1708,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   });
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261204k"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261204l"></script>
 </body>
 </html>

@@ -234,8 +234,12 @@ function lampForModel(m) {
 
 /* ---------- fallback (no WebGL / no CDN) ---------- */
 
+// tells the page's loading screen how far the lamp window is: 'three' (3D library in), 'ready' (lamps compiled and drawn once)
+function signal(stage) { document.dispatchEvent(new CustomEvent('lv:' + stage)); }
+
 function renderFallback(root, lamps, message) {
   root.classList.add('lv-is-fallback');
+  signal('ready');                                     // no 3D here: the loading screen need not wait
   root.replaceChildren();
   const wrap = el('div', 'lv-fallback');
   wrap.append(el('p', 'lv-label', { text: lamps && lamps.length ? `Catalogue · ${lamps.length} models` : 'Catalogue' }));
@@ -287,6 +291,7 @@ export async function mountLampViewer(root) {
   let lib;
   try {
     lib = await loadThree();
+    signal('three');
   } catch (e) {
     console.error('lamp viewer: 3D library did not load', e);
     renderFallback(root, lamps);
@@ -342,7 +347,12 @@ class LampViewer {
     this.syncUi();
     // compile every shader the lamps need in the background, before the opening run (see warmLamps)
     const warmFirst = [0, ...TOUR.map((re) => this.findLamp(re)), this.findLamp(/^ORA/)].filter((i) => i >= 0);
-    this.ready = this.warmLamps(warmFirst).catch(() => {}).then(() => this.kick(true));
+    this.ready = this.warmLamps(warmFirst).catch(() => {}).then(() => {
+      // draw one frame now, off screen, so the glow passes are compiled too: when the window scrolls in, it is instant
+      try { this.composer.render(1 / 60); } catch (e) { /* the first visible frame does it instead */ }
+      signal('ready');
+      this.kick(true);
+    });
     // the other lamps' variants: later, when the browser is idle
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     this.ready.then(() => idle(() => this.warmLamps(this.lamps.map((_, i) => i), idle)));
