@@ -17,6 +17,10 @@
 */
 
 const DPR_CAP = 1.75;
+// at most this many pixels drawn per frame: a big window on a sharp screen does not multiply the work
+const PIXEL_BUDGET = 2.4e6;
+// adaptive quality: when frames come too slowly, the window draws fewer pixels (steps of this list)
+const QUALITY_STEPS = [1, 0.82, 0.68, 0.55];
 const PRESETS = [2700, 3000, 4000];
 const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const prefersReducedMotion = () => !!(reduceMotionQuery && reduceMotionQuery.matches);
@@ -282,6 +286,7 @@ export async function mountLampViewer(root) {
   try {
     lib = await loadThree();
   } catch (e) {
+    console.error('lamp viewer: 3D library did not load', e);
     renderFallback(root, lamps);
     return;
   }
@@ -290,6 +295,7 @@ export async function mountLampViewer(root) {
     root._lampViewer = v;
     return v;
   } catch (e) {
+    console.error('lamp viewer: could not start', e);
     renderFallback(root, lamps);
   }
 }
@@ -331,6 +337,8 @@ class LampViewer {
     this.setLamp(0, 0, true);
     this.bindEvents();
     this.syncUi();
+    // compile the materials in the background (parallel shader compile where the GPU driver allows it)
+    if (this.renderer.compileAsync) this.renderer.compileAsync(this.scene, this.camera).then(() => this.kick(true)).catch(() => {});
   }
 
   /* ----- DOM ----- */
@@ -649,7 +657,7 @@ class LampViewer {
     this.prevBtn.addEventListener('click', () => this.step(-1));
     this.nextBtn.addEventListener('click', () => this.step(1));
     const stopIntro = () => this.stopIntro();
-    this.stopIntro = () => { this.introTimers.forEach(clearTimeout); this.introTimers = []; this.swapSpeed = 1; this.tourQueue = null; this.tourHome = null; this.glideMode = null; this.afterLand = null; if (this.introIo) this.introIo.disconnect(); if (this.revealData) this.revealData(); };
+    this.stopIntro = () => { this.root.classList.remove('lv-blur'); this.introTimers.forEach(clearTimeout); this.introTimers = []; this.swapSpeed = 1; this.tourQueue = null; this.tourHome = null; this.glideMode = null; this.afterLand = null; if (this.introIo) this.introIo.disconnect(); if (this.revealData) this.revealData(); };
     // touching the viewer ends the opening run through the lamps
     this.root.addEventListener('pointerdown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
     this.root.addEventListener('keydown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
@@ -720,6 +728,12 @@ class LampViewer {
     this.introTimers = [];
     // while the opening run goes through the lamps, only the lamps show: no name, specs, panels or leaders
     if (!this.reduced) this.root.classList.add('lv-touring');
+    if (!document.getElementById('lv-mblur')) {
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+      svg.innerHTML = '<filter id="lv-mblur" x="-10%" y="0" width="120%" height="100%"><feGaussianBlur stdDeviation="16 0"/></filter>';
+      document.body.append(svg);
+    }
     this.revealData = () => {
       if (!this.root.classList.contains('lv-touring')) return;
       this.root.classList.remove('lv-touring');
@@ -737,9 +751,10 @@ class LampViewer {
         .map(findLamp).filter((i) => i > 0);
       const home = Math.max(0, findLamp(/^ORA/));
       // the lamps glide through from left to right in one steady motion, no stops; ORA slows down and lands
-      at(250, () => { this.state.on = true; });
+      at(120, () => { this.state.on = true; });
       if (tour.length) {
-        at(600, () => {
+        at(250, () => {
+          this.root.classList.add('lv-blur');                       // sideways motion blur while the lamps fly past
           this.tourQueue = tour.slice(1); this.tourHome = home; this.glideMode = 'glide';
           this.afterLand = () => {
             this.revealData();                                       // the data comes in step by step
@@ -825,7 +840,9 @@ class LampViewer {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    this.quality = 0;                                  // index into QUALITY_STEPS, only ever goes down a step
+    this.slowMs = 0;                                   // how long frames have been too slow in a row
+    renderer.setPixelRatio(1);
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
@@ -1006,15 +1023,21 @@ class LampViewer {
     return tex;
   }
 
-  resize() {
+  pixelRatio(w, h) {
+    const budget = Math.sqrt(PIXEL_BUDGET / Math.max(1, w * h));
+    return Math.max(0.5, Math.min(window.devicePixelRatio || 1, DPR_CAP, budget) * QUALITY_STEPS[this.quality]);
+  }
+
+  resize(force) {
     if (!this.renderer) return;
     const w = Math.max(1, this.stage.clientWidth);
     const h = Math.max(1, this.stage.clientHeight);
-    if (w === this.w && h === this.h) return;
+    if (!force && w === this.w && h === this.h) return;
     this.w = w; this.h = h;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    const pr = this.pixelRatio(w, h);
+    this.renderer.setPixelRatio(pr);
     this.renderer.setSize(w, h, false);
-    this.composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP));
+    this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -1340,7 +1363,14 @@ class LampViewer {
   frame(now) {
     this.raf = 0;
     if (!this.visible || !this.pageVisible || this.lost) return;
-    const dt = this.lastT ? Math.min(0.05, (now - this.lastT) / 1000) : 1 / 60;
+    const gap = this.lastT ? now - this.lastT : 0;
+    const dt = this.lastT ? Math.min(0.05, gap / 1000) : 1 / 60;
+    // a slow computer: frames keep coming later than ~30 per second for over a second -> draw fewer pixels
+    // (not in the first 2 s on screen, while the page is still busy loading pictures)
+    if (gap > 0 && gap < 250 && this.time > 2 && this.quality < QUALITY_STEPS.length - 1) {
+      this.slowMs = gap > 34 ? this.slowMs + gap : Math.max(0, this.slowMs - gap * 2);
+      if (this.slowMs > 1200) { this.quality++; this.slowMs = 0; this.resize(true); }
+    }
     this.lastT = now;
     this.time += dt;
     const animating = this.update(dt);
@@ -1377,9 +1407,9 @@ class LampViewer {
       const sw = this.swap;
       const sp = this.swapSpeed || 1;
       // gliding: same time out and in, straight-line motion, so the lamps pass without stopping
-      const G = 0.36, far = sw.glide ? 1.7 : 0.9;
+      const G = 0.1, far = sw.glide ? 1.7 : 0.9;           // opening run: 0.1 s out + 0.1 s in per lamp, the whole run under 2 s
       const outDur = sw.glide ? G : (this.reduced ? 0.16 : 0.3) * sp;
-      const inDur = sw.glide === 'glide' ? G : sw.glide === 'land' ? 0.9 : (this.reduced ? 0.22 : 0.5) * sp;
+      const inDur = sw.glide === 'glide' ? G : sw.glide === 'land' ? 0.45 : (this.reduced ? 0.22 : 0.5) * sp;
       sw.t += dt;
       if (sw.phase === 'out') {
         const k = Math.min(1, sw.t / outDur);
@@ -1406,7 +1436,7 @@ class LampViewer {
           // the opening glide: the next lamp follows at once; ORA comes last and lands
           if (sw.glide === 'glide' && this.tourQueue) {
             if (this.tourQueue.length) this.setLamp(this.tourQueue.shift(), -1);
-            else { const h = this.tourHome; this.tourQueue = null; this.tourHome = null; this.glideMode = 'land'; this.setLamp(h, -1); }
+            else { const h = this.tourHome; this.tourQueue = null; this.tourHome = null; this.glideMode = 'land'; this.root.classList.remove('lv-blur'); this.setLamp(h, -1); }
           } else if (sw.glide === 'land') {
             this.glideMode = null;
             const f = this.afterLand; this.afterLand = null; if (f) f();
@@ -1510,8 +1540,9 @@ class LampViewer {
       const bm = this.group.userData.bodyMat;
       bm.emissive.copy(bm.color).multiplyScalar(night * (0.05 + 0.16 * c.light));
     }
-    // faint moonlight when the lamp is off at night, so the room never goes fully black
-    this.hemi.intensity = 0.85 * day + 0.035 * night + 0.06 * night * (1 - c.light);
+    // a little ambient light at night, so the ceiling and the lamp body still read in the dark;
+    // a touch more when the lamp is off, so the room never goes fully black
+    this.hemi.intensity = 0.85 * day + 0.14 * night + 0.08 * night * (1 - c.light);
     this.hemi.color.setRGB(1, 1, 1);
     this.windowLight.intensity = 4.2 * day;
     const g = this.group;
@@ -1551,7 +1582,7 @@ class LampViewer {
     const wide = this.w >= 720;
     this.root.classList.toggle('lv-callouts-static', !wide);
     if (!wide) {
-      for (const co of [this.downCallout, this.upCallout]) { co.box.style.transform = ''; co.x = null; }
+      for (const co of [this.downCallout, this.upCallout]) { co.box.style.transform = ''; co.x = null; co.ax = null; }
       return;
     }
     if (!this.group || !this.anchorPts) return;
@@ -1619,15 +1650,19 @@ class LampViewer {
     for (const co of [this.upCallout, this.downCallout]) {
       const ld = this.leaders[co.key], P = place[co.key];
       ld.line.style.display = ld.dot.style.display = P ? '' : 'none';
-      if (!P) { co.x = null; continue; }
+      if (!P) { co.x = null; co.ax = null; continue; }
       const bw = co.box.offsetWidth, bh = co.box.offsetHeight;
       // follow softly, so the panels do not jitter with the camera drift
-      if (co.x === null) { co.x = P.x; co.y = P.y; }
-      co.x += (P.x - co.x) * 0.2; co.y += (P.y - co.y) * 0.2;
+      // the panel and the leader's end on the light both glide: the end slides along the light instead of
+      // hopping from point to point as the lamp turns
+      if (co.x == null) { co.x = P.x; co.y = P.y; }
+      if (co.ax == null) { co.ax = P.a[0]; co.ay = P.a[1]; }
+      co.x += (P.x - co.x) * 0.08; co.y += (P.y - co.y) * 0.08;
+      co.ax += (P.a[0] - co.ax) * 0.14; co.ay += (P.a[1] - co.ay) * 0.14;
       co.box.style.transform = `translate(${co.x.toFixed(1)}px, ${co.y.toFixed(1)}px)`;
       co.box.style.opacity = String(this.cur.fade);
       // leader ends on the panel's nearest edge
-      const [sx, sy] = P.a;
+      const sx = co.ax, sy = co.ay;
       const ex = clamp(sx, co.x + 12, co.x + bw - 12), ey = clamp(sy, co.y, co.y + bh);
       ld.line.setAttribute('x1', sx.toFixed(1)); ld.line.setAttribute('y1', sy.toFixed(1));
       ld.line.setAttribute('x2', ex.toFixed(1)); ld.line.setAttribute('y2', ey.toFixed(1));

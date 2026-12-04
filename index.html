@@ -22,8 +22,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261204b">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- the lamp viewer's 3D modules: fetched all at once, early, instead of one after the other -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261204g">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -204,13 +219,16 @@ strong{font-weight:600;color:var(--text)}
 .sidemenu .menu-foot a::before{display:none}
 /* pinned rail (computers): the list stays open in a left column, the page moves over */
 body.menu-pinned{--rail:230px}
-body.menu-pinned .burger{top:calc(50% - 190px)}
+/* the arrow stays in the middle, open or folded */
 .sidemenu a{white-space:nowrap}
 main,footer{margin-left:var(--rail);transition:margin-left .5s var(--ease-out)}
 .band,.hud{transition:left .5s var(--ease-out)}
-body.menu-pinned .sidemenu{width:var(--rail);padding-left:clamp(44px,3.6vw,56px);background:none}
-body.menu-pinned .sidemenu a{text-shadow:0 1px 6px rgba(8,6,4,.9)}
-body.menu-pinned .sidemenu .menu-foot{display:none}
+/* .menu-folding: while the pinned list fades out it keeps its own look (no flash of the hover menu) */
+body.menu-pinned .sidemenu,body.menu-folding .sidemenu{width:var(--rail);padding-left:clamp(44px,3.6vw,56px);background:none}
+body.menu-pinned .sidemenu a,body.menu-folding .sidemenu a{text-shadow:0 1px 6px rgba(8,6,4,.9)}
+body.menu-pinned .sidemenu .menu-foot,body.menu-folding .sidemenu .menu-foot{display:none}
+body.menu-folding .sidemenu{width:230px}
+body.menu-folding .scrim::after{opacity:0}
 /* hero behind the open menu: a soft dark fade so lit parts of the render (the concrete pillar) don't read as a glitch behind the list */
 .scrim::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease-out);
   background:linear-gradient(90deg,rgba(10,8,5,.62) 0,rgba(10,8,5,.5) 180px,rgba(10,8,5,.22) 330px,rgba(10,8,5,0) 480px)}
@@ -222,7 +240,7 @@ body.menu-open .scrim::after{opacity:1}
   .burger span,.menu-open .burger span{width:8px;height:8px;background:none;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateX(-2px) rotate(225deg);transition:transform .45s var(--ease-out)}
   .burger span::before,.burger span::after{display:none}
   body.menu-pinned .burger span{transform:translateX(2px) rotate(45deg)}
-  body.menu-pinned .burger{top:calc(50% - 170px)}
+
   .menu-open .burger{border-color:transparent}
 }
 @media (max-width:720px){.burger{top:auto;bottom:18px;margin-top:0}.sidemenu{width:100vw;padding-left:56px;background:rgba(10,8,5,.97)}}
@@ -279,6 +297,27 @@ body.menu-open .scrim::after{opacity:1}
 .placeholder{border:1px dashed var(--line-strong);border-radius:14px;padding:22px 24px;color:var(--text2)}
 .placeholder b{display:block;font:600 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 @media (max-width:900px){.about .wrap{grid-template-columns:1fr}}
+/* team: two portraits side by side in the middle, a free column on each outer side. Hover (or tab to) a portrait and
+   the person's name and story fade in on its outer side: a left portrait further left, a right one further right.
+   No portrait is ever covered */
+.about .wrap.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1fr);column-gap:clamp(14px,1.6vw,22px);row-gap:clamp(14px,1.6vw,22px);margin-top:clamp(70px,9vw,130px)}
+.tm{position:relative;margin:0;outline:none;display:grid;grid-template-columns:subgrid;align-items:end}
+.tm:nth-child(odd){grid-column:1/3}
+.tm:nth-child(even){grid-column:3/5}
+.tm:nth-child(odd) .tm-bio{order:-1;text-align:right;align-items:flex-end;transform:translateX(18px)}
+.tm:nth-child(even) .tm-bio{transform:translateX(-18px)}
+.tm-img{overflow:hidden;background:#151413}
+.tm img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1);transition:transform 1.2s var(--ease-out)}
+.tm:hover img,.tm:focus-visible img{transform:scale(1.025)}
+.tm-bio{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:0 clamp(4px,1vw,14px) clamp(6px,1vw,14px);opacity:0;transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
+.tm:hover .tm-bio,.tm:focus-visible .tm-bio{opacity:1;transform:none}
+.tm-bio .ph{font:500 .6rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.tm-bio h3{margin:0;font:400 clamp(1.3rem,2vw,2rem)/1.05 var(--display);letter-spacing:-.02em;color:var(--text)}
+.tm-bio p{margin:0;max-width:30ch;font:400 clamp(.8rem,.95vw,.92rem)/1.55 var(--body);color:var(--text2)}
+/* touch screens and narrow windows: no hover and no room at the sides, so the story sits below its portrait */
+@media (hover:none),(max-width:900px){.about .wrap.team{grid-template-columns:repeat(2,minmax(0,1fr))}.tm:nth-child(n){grid-column:auto;display:flex;flex-direction:column;align-items:stretch;gap:14px}.tm:nth-child(n) .tm-bio{order:0;opacity:1;transform:none;text-align:left;align-items:flex-start;padding:0}}
+@media (max-width:560px){.about .wrap.team{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.tm-bio{transition:opacity .2s;transform:none!important}}
 
 /* long exposure light trail behind the pointer */
 #trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:45;pointer-events:none;mix-blend-mode:screen;transition:opacity .25s linear}
@@ -293,17 +332,29 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
   .gallery img{transform:none}
 }
 /* ===== Variant B · "Your hand is the light" ===== */
+/* no mouse pointer anywhere: a small glowing dot in the trail's colour (mouse only; touch screens are untouched) */
+@media (hover:hover) and (pointer:fine){html.glow-cursor,html.glow-cursor *{cursor:none!important}}
+.glow-dot{position:fixed;left:0;top:0;z-index:2147483000;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;
+  background:hsl(var(--hue,44) 100% 92%);box-shadow:0 0 6px 2px hsl(var(--hue,44) 100% 70% / .9),0 0 22px 6px hsl(var(--hue,44) 100% 60% / .45);
+  opacity:0;transition:opacity .25s linear,width .3s var(--ease-out),height .3s var(--ease-out),margin .3s var(--ease-out),background .3s}
+.glow-dot.on{opacity:1}
+/* over anything you can click or type in: the dot opens into a soft ring of light */
+.glow-dot.hot{width:30px;height:30px;margin:-15px 0 0 -15px;background:hsl(var(--hue,44) 100% 80% / .18);box-shadow:0 0 0 1.5px hsl(var(--hue,44) 100% 80% / .9),0 0 24px 6px hsl(var(--hue,44) 100% 60% / .4)}
+.glow-dot.down{width:8px;height:8px;margin:-4px 0 0 -4px}
 /* first screen: dark, a soft light follows the pointer and lights the words */
-.hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#090806;display:grid;place-items:center;--mx:50%;--my:55%;--r:clamp(200px,26vw,420px)}
-.hd-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle calc(var(--r)*.42) at var(--mx) var(--my),rgba(255,226,170,.22) 0%,rgba(255,226,170,0) 100%),radial-gradient(circle var(--r) at var(--mx) var(--my),rgba(240,206,140,.34) 0%,rgba(236,200,130,.16) 34%,rgba(236,200,130,.05) 62%,rgba(0,0,0,0) 82%)}
+.hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#090806;display:grid;place-items:center;--mx:50%;--my:55%;--r:clamp(280px,36vw,600px)}
+/* the spot takes the colour of the pointer trail (--hue, set by the trail script, new each visit) */
+.hd-light{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle calc(var(--r)*.16) at var(--mx) var(--my),hsl(var(--hue,44) 100% 92% / .9) 0%,hsl(var(--hue,44) 100% 80% / .5) 45%,hsl(var(--hue,44) 100% 70% / 0) 100%),radial-gradient(circle calc(var(--r)*.45) at var(--mx) var(--my),hsl(var(--hue,44) 100% 66% / .55) 0%,hsl(var(--hue,44) 100% 58% / .22) 50%,hsl(var(--hue,44) 100% 50% / 0) 100%),radial-gradient(circle var(--r) at var(--mx) var(--my),hsl(var(--hue,44) 100% 50% / .2) 0%,hsl(var(--hue,44) 100% 45% / .08) 50%,hsl(var(--hue,44) 100% 40% / 0) 85%)}
 .hd-copy{position:relative;z-index:2;text-align:center;padding:0 clamp(22px,6vw,104px);max-width:1100px}
 .hd-copy .kick{margin:0 0 30px;color:rgba(196,175,101,.7)}
 .hd-h{display:grid;margin:0;font:400 clamp(2.7rem,7.4vw,6.6rem)/1.03 var(--display);letter-spacing:-.035em}
+/* computers: the words always end before the request pill on the right */
+@media (min-width:1100px){.hd-copy{max-width:1360px}.hd-h{font-size:clamp(2.2rem,calc((50vw - 330px) / 4.5),6.6rem)}}
 .hd-h>span{grid-area:1/1}
 .hd-base{color:#6f6656}
 .hd-base em{font-style:normal;color:#7d6f45}
-.hd-lit{color:#fff6e4;text-shadow:0 0 28px rgba(255,214,140,.35);-webkit-mask-image:radial-gradient(circle calc(var(--r)*.95) at var(--lx,50%) var(--ly,50%),#000 0%,rgba(0,0,0,.8) 40%,rgba(0,0,0,0) 85%);mask-image:radial-gradient(circle calc(var(--r)*.95) at var(--lx,50%) var(--ly,50%),#000 0%,rgba(0,0,0,.8) 40%,rgba(0,0,0,0) 85%)}
-.hd-lit em{font-style:normal;color:#e3cc82}
+.hd-lit{color:#fff;text-shadow:0 0 28px hsl(var(--hue,44) 100% 65% / .6);-webkit-mask-image:radial-gradient(circle calc(var(--r)*.95) at var(--lx,50%) var(--ly,50%),#000 0%,rgba(0,0,0,.8) 40%,rgba(0,0,0,0) 85%);mask-image:radial-gradient(circle calc(var(--r)*.95) at var(--lx,50%) var(--ly,50%),#000 0%,rgba(0,0,0,.8) 40%,rgba(0,0,0,0) 85%)}
+.hd-lit em{font-style:normal;color:hsl(var(--hue,44) 100% 82%)}
 .hd-cue{position:absolute;z-index:2;left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;font:400 .7rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);text-decoration:none}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
@@ -459,6 +510,21 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 }
 @media (max-width:350px){.mark{display:none}}
 
+/* request button: a pill at the middle of the right edge, always there in full; slides in once after load */
+.side-cta{position:fixed;right:clamp(14px,2vw,28px);top:50%;z-index:52;display:flex;align-items:center;gap:9px;padding:10px 14px 10px 18px;background:var(--accent);color:#14110b;text-decoration:none;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.4);transform:translate(0,-50%);transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .35s var(--ease-out);animation:sidein .9s var(--ease-out) .8s backwards}
+.side-cta span{font:500 .72rem/1 var(--body);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;max-width:260px;overflow:hidden;transition:max-width .5s var(--ease-out),opacity .35s var(--ease-out),margin .5s var(--ease-out)}
+.side-cta{transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .45s var(--ease-out)}
+.side-cta svg{width:14px;height:10px;flex:none;transition:transform .35s var(--ease-out)}
+.side-cta:hover,.side-cta:focus-visible{background:#f0dc94;transform:translate(-4px,-50%);box-shadow:0 0 0 1px rgba(255,236,170,.9),0 0 18px 4px rgba(240,214,130,.6),0 0 54px 14px rgba(228,196,104,.32),0 10px 34px rgba(0,0,0,.4)}
+.side-cta:hover svg,.side-cta:focus-visible svg{transform:translateX(4px)}
+.side-cta.off{transform:translate(calc(100% + 40px),-50%)}
+@keyframes sidein{from{transform:translate(calc(100% + 40px),-50%)}}
+@keyframes sideinPhone{from{transform:translateX(calc(100% + 40px))}}
+/* below 1100px the middle of the right edge is needed by the words: the pill sits bottom right */
+@media (max-width:1099px){.side-cta{right:clamp(10px,2vw,28px);top:auto;bottom:16px;transform:none;animation-name:sideinPhone}.side-cta:hover,.side-cta:focus-visible{transform:none}.side-cta.off{transform:translateX(calc(100% + 40px))}}
+@media (max-width:720px){.side-cta{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.side-cta svg{width:14px}}
+@media (prefers-reduced-motion:reduce){.side-cta{animation:none;transition:background .35s}}
+
 @media (prefers-reduced-motion: reduce){
   .ch.on .l-lit{animation:none;opacity:1}
 }
@@ -498,14 +564,14 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     <li><a href="#try">Examples</a></li>
     <li><a href="#team">Team</a></li>
   </ul>
-  <a class="btn primary" href="#contact">Request a light concept</a>
 </nav>
+<a class="side-cta" href="#contact"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-light" aria-hidden="true"></div>
   <div class="hd-copy">
     <p class="kick">NAZALUX · Light design</p>
-    <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your space its <em>character.</em></span><span class="hd-lit" aria-hidden="true">We give your space its <em>character.</em></span></h1>
+    <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your space its<br> <em>character.</em></span><span class="hd-lit" aria-hidden="true">We give your space its<br> <em>character.</em></span></h1>
   </div>
   <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </header>
@@ -538,8 +604,8 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
       <img class="pb" src="assets/landing/lp-before.webp?v=2" width="1200" height="896" alt="The free weight area today, in plain daylight" loading="lazy" decoding="async" draggable="false">
     </picture>
     <picture>
-      <source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=2" width="760" height="896">
-      <img class="pa" src="assets/landing/lp-after.webp?v=2" width="1200" height="896" alt="" decoding="async" draggable="false">
+      <source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=3" width="760" height="896">
+      <img class="pa" src="assets/landing/lp-after.webp?v=3" width="1200" height="896" alt="" decoding="async" draggable="false">
     </picture>
     <canvas aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
@@ -570,13 +636,12 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
       <a href="#ch-1"><span>Main hall</span><b>01</b></a>
       <a href="#ch-2"><span>Group fitness</span><b>02</b></a>
       <a href="#ch-3"><span>Corridor</span><b>03</b></a>
-      <a href="#ch-4"><span>Second mood</span><b>04</b></a>
     </nav>
 
     <article class="ch" id="ch-1" data-base="Today" data-lit="Visualisation">
       <figure class="ch-fig">
         <picture><source media="(max-width: 720px)" srcset="assets/landing/ch1-today-p.webp?v=2" width="640" height="896"><img class="l-base" src="assets/landing/ch1-today.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The main training hall today"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch1-lit-p.webp?v=2" width="640" height="896"><img class="l-lit" src="assets/landing/ch1-lit.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The same hall with crosses of light lines around rings and a square, and a soft green glow on the ceiling"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch1-lit-p.webp?v=3" width="640" height="896"><img class="l-lit" src="assets/landing/ch1-lit.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt="The same hall with crosses of light lines around rings and a square, and a soft green glow on the ceiling"></picture>
       </figure>
       <div class="ch-shade" aria-hidden="true"></div>
       <div class="ch-copy">
@@ -590,7 +655,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     <article class="ch" id="ch-2" data-base="Today" data-lit="Visualisation">
       <figure class="ch-fig">
         <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-today-p.webp?v=2" width="640" height="896"><img class="l-base" src="assets/landing/ch2-today.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The group fitness room today"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp?v=2" width="640" height="896"><img class="l-lit" src="assets/landing/ch2-lit.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The same room in Pace mode: a green cross of light lines on the ceiling and lines around the walls"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp?v=3" width="640" height="896"><img class="l-lit" src="assets/landing/ch2-lit.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt="The same room in Pace mode: a green cross of light lines on the ceiling and lines around the walls"></picture>
       </figure>
       <div class="ch-shade" aria-hidden="true"></div>
       <div class="ch-copy">
@@ -604,7 +669,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     <article class="ch" id="ch-3" data-base="Today" data-lit="Visualisation">
       <figure class="ch-fig">
         <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-today-p.webp?v=2" width="640" height="896"><img class="l-base" src="assets/landing/ch3-today.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The corridor today"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-lit-p.webp?v=2" width="640" height="896"><img class="l-lit" src="assets/landing/ch3-lit.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The same corridor with flowing light lines along the pipes"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch3-lit-p.webp?v=3" width="640" height="896"><img class="l-lit" src="assets/landing/ch3-lit.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt="The same corridor with flowing light lines along the pipes"></picture>
       </figure>
       <div class="ch-shade" aria-hidden="true"></div>
       <div class="ch-copy">
@@ -615,20 +680,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
       </div>
     </article>
 
-    <article class="ch" id="ch-4" data-base="Visualisation · Pace" data-lit="Visualisation · Yoga">
-      <figure class="ch-fig">
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-today-p.webp?v=2" width="640" height="896"><img class="l-today" src="assets/landing/ch2-today.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp?v=2" width="640" height="896"><img class="l-base" src="assets/landing/ch2-lit.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The group fitness room in Pace mode, bright and green"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch4-lit-p.webp?v=2" width="640" height="896"><img class="l-lit" src="assets/landing/ch4-lit.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The same room in Yoga mode, a warm dimmed glow around the walls"></picture>
-      </figure>
-      <div class="ch-shade" aria-hidden="true"></div>
-      <div class="ch-copy">
-        <div class="ch-top"><span class="ch-num">04 · Second mood</span><span class="tag lit-tag" aria-live="polite">Visualisation · Pace</span></div>
-        <h2>One room. More than <em>one mood.</em></h2>
-        <p class="ch-sub">Bright and green for Pace classes, warm and dim for yoga.</p>
-        <button class="ch-hold" type="button"><i aria-hidden="true"></i>Hold to see it today</button>
-      </div>
-    </article>
   </section>
 
   <section class="keypad" id="moods" aria-labelledby="kp-h">
@@ -668,10 +719,10 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
         <div style="--i:3"><a class="btn ghost" href="#contact">Start with your room</a></div>
       </div>
       <div class="gallery reveal">
-        <figure class="g1" style="--i:0"><img src="assets/proj-freeweights.jpg" alt="Free weight area under a hexagon grid of light, with a green line along the mirror" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Free weights</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g2" style="--i:1"><img src="assets/proj-boxing.jpg" alt="A wood panelled boxing room with a single black ring light over the bag" width="896" height="1200" loading="lazy" decoding="async"><figcaption><span>Boxing room</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g3" style="--i:2"><img src="assets/proj-hall.jpg" alt="The main hall with crosses of light lines around rings and a square, and a soft green ceiling glow" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Main hall</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g4" style="--i:3"><img src="assets/proj-yoga.jpg" alt="The group fitness room in yoga mode with a warm dimmed glow around the walls" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Yoga mode</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g1" style="--i:0"><img src="assets/proj-freeweights.jpg?v=3" alt="Free weight area under a hexagon grid of light, with a green line along the mirror" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Free weights</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g2" style="--i:1"><img src="assets/proj-boxing.jpg?v=3" alt="A wood panelled boxing room with a single black ring light over the bag" width="896" height="1200" loading="lazy" decoding="async"><figcaption><span>Boxing room</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g3" style="--i:2"><img src="assets/proj-hall.jpg?v=3" alt="The main hall with crosses of light lines around rings and a square, and a soft green ceiling glow" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Main hall</span><span>Visualisation</span></figcaption></figure>
+        <figure class="g4" style="--i:3"><img src="assets/proj-yoga.jpg?v=3" alt="The group fitness room in yoga mode with a warm dimmed glow around the walls" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Yoga mode</span><span>Visualisation</span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -698,7 +749,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
         <p class="label" style="--i:0">Team</p>
         <h2 class="big" style="--i:1">A studio for <em>light</em>, nothing else.</h2>
         <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light. Chef sends the real text.</div>
-        <div class="placeholder" style="--i:3;margin-top:14px"><b>Placeholder</b>Portrait or studio photo, plus a line about the team.</div>
       </div>
       <div>
         <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
@@ -710,11 +760,18 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
       </ul>
       </div>
     </div>
+    <!-- team: black and white portraits (like flos.com designers); two in the middle; name and story open on the outer side on hover, placeholders until chef sends them -->
+    <div class="wrap team reveal">
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
+      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
+      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
+      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them. Chef sends the real text.</p></figcaption></figure>
+    </div>
   </section>
 
   <section class="offer-card" id="next" aria-labelledby="next-h">
     <figure class="oc-bg" aria-hidden="true">
-      <picture><source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=2" width="760" height="896"><img src="assets/landing/lp-after.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
+      <picture><source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=3" width="760" height="896"><img src="assets/landing/lp-after.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
       <span class="tag">Visualisation</span>
     </figure>
     <div class="oc reveal">
@@ -782,7 +839,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 
   /* ---------- first screen: the light follows the pointer, and drifts when nobody moves it ---------- */
   (() => {
-    const hd = $('#top'), h = $('#hd-h');
+    const hd = $('#top'), h = $('#hd-h'), copy = $('#top .hd-copy');
     if (!hd || !h) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const b = { x: 0, y: 0, tx: 0, ty: 0, at: -1e9, init: false };
@@ -790,18 +847,23 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     function tick(now) {
       const r = hd.getBoundingClientRect();
       if (!b.init) { b.x = b.tx = r.width * 0.5; b.y = b.ty = r.height * 0.52; b.init = true; }
+      // the words' own box (untransformed), inside the first screen
+      const cr = copy.getBoundingClientRect();
+      const hx = cr.left - r.left + h.offsetLeft, hy = cr.top - r.top + h.offsetTop, hw = h.offsetWidth, hh = h.offsetHeight;
+      const cx = hx + hw / 2, cy = hy + hh / 2;
       if (now - b.at > 2600 && !reduce.matches) {
+        // nobody moves it: the light circles round the words
         const t = now / 1000;
-        b.tx = r.width * (0.5 + 0.26 * Math.sin(t * 0.38));
-        b.ty = r.height * (0.52 + 0.1 * Math.sin(t * 0.29 + 1.3));
+        const w = 0.42;
+        b.tx = cx + Math.min(r.width * 0.42, hw * 0.62) * Math.cos(t * w);
+        b.ty = cy + Math.min(r.height * 0.3, hh * 0.95) * Math.sin(t * w);
       }
       const k = now - b.at > 2600 ? 0.03 : 0.14;
       b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k;
       hd.style.setProperty('--mx', b.x.toFixed(1) + 'px');
       hd.style.setProperty('--my', b.y.toFixed(1) + 'px');
-      const hr = h.getBoundingClientRect();
-      h.style.setProperty('--lx', (b.x - (hr.left - r.left)).toFixed(1) + 'px');
-      h.style.setProperty('--ly', (b.y - (hr.top - r.top)).toFixed(1) + 'px');
+      h.style.setProperty('--lx', (b.x - hx).toFixed(1) + 'px');
+      h.style.setProperty('--ly', (b.y - hy).toFixed(1) + 'px');
       raf = onScreen && !document.hidden ? requestAnimationFrame(tick) : null;
     }
     const go = () => { if (raf === null && onScreen && !document.hidden) raf = requestAnimationFrame(tick); };
@@ -1176,10 +1238,61 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     kpTimer = setTimeout(kpDone, aligned ? 1020 : 820);
   }));
 
+  /* ---------- request pill: slides away where the right edge has its own controls ---------- */
+  // (the room numbers beside the chapters and the lamp picker in the lamp window); everywhere else it is there in full
+  (() => {
+    const tab = $('.side-cta'); if (!tab) return;
+    const wideMQ = matchMedia('(min-width: 1100px)');
+    function check() {
+      const mid = innerHeight / 2;
+      const stage = $('#products .lv-stage');                          // built later by the lamp viewer
+      let off = document.body.classList.contains('in-ch');              // the room numbers are showing
+      // the pill's own band: the middle on computers, the bottom edge on smaller screens
+      const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 60 : innerHeight;
+      // away over the lamp window and over the team (the right-hand stories open where the pill sits)
+      for (const z of [stage, $('#team .team')]) {
+        if (off || !z) continue;
+        const r = z.getBoundingClientRect();
+        off = r.top < hi && r.bottom > lo;
+      }
+      tab.classList.toggle('off', off);
+    }
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('resize', check);
+    new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    check();
+  })();
+
+  /* ---------- the pointer is a glowing dot (mouse only) ---------- */
+  (() => {
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    if (!fine.matches) return;
+    document.documentElement.classList.add('glow-cursor');
+    const dot = document.createElement('div');
+    dot.className = 'glow-dot'; dot.setAttribute('aria-hidden', 'true');
+    document.body.append(dot);
+    const HOT = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), .lv-stage';
+    let x = -100, y = -100, raf = null;
+    const place = () => { raf = null; dot.style.transform = `translate3d(${x}px, ${y}px, 0)`; };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      dot.classList.add('on');
+      const t = e.target instanceof Element ? e.target.closest(HOT) : null;
+      dot.classList.toggle('hot', !!t);
+      if (raf === null) raf = requestAnimationFrame(place);
+    }, { passive: true });
+    addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') dot.classList.add('down'); }, { passive: true });
+    addEventListener('pointerup', () => dot.classList.remove('down'), { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => dot.classList.remove('on'));
+    addEventListener('blur', () => dot.classList.remove('on'));
+  })();
+
   /* ---------- nav ---------- */
   const nav = $('.nav'); let navSolid = null;
   function navCheck() { const s = scrollY > innerHeight * 0.6; if (s !== navSolid) { nav.classList.toggle('solid', s); navSolid = s; } }
   addEventListener('scroll', navCheck, { passive: true });
+
 
   /* ---------- entrances ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -1229,7 +1342,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 
   /* ---------- side menu: opens on hover (tap on touch), dot follows the section in view ---------- */
   const burger = $('.burger'), side = $('#sidemenu');
-  let menuTimer = null;
+  let menuTimer = null, foldTimer = null;
   // computers: the list is pinned open by default; the burger folds it and the choice is remembered
   const deskMQ = matchMedia('(min-width: 1100px) and (hover: hover) and (pointer: fine)');
   const hoverable = matchMedia('(hover: hover) and (pointer: fine)');
@@ -1249,12 +1362,14 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   }
   deskMQ.addEventListener('change', applyPin);
   [burger, side].forEach(el => {
-    el.addEventListener('mouseenter', () => { if (hoverable.matches && !isPinned()) setMenu(true); });
+    el.addEventListener('mouseenter', () => { if (hoverable.matches && !isPinned() && !document.body.classList.contains('menu-folding')) setMenu(true); });
     el.addEventListener('mouseleave', () => { if (hoverable.matches && !isPinned()) menuTimer = setTimeout(() => setMenu(false), 260); });
   });
   burger.addEventListener('click', () => {
     if (deskMQ.matches) {                                             // computers: fold or pin
-      store.set(isPinned() ? 'folded' : 'pinned');
+      const folding = isPinned();
+      store.set(folding ? 'folded' : 'pinned');
+      if (folding) { document.body.classList.add('menu-folding'); clearTimeout(foldTimer); foldTimer = setTimeout(() => document.body.classList.remove('menu-folding'), 520); }
       applyPin();
       return;
     }
@@ -1298,6 +1413,7 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     const far = HUES.filter(x => isNaN(lastHue) || Math.min(Math.abs(x - lastHue), 360 - Math.abs(x - lastHue)) >= 90);
     const hue = far[Math.floor(Math.random() * far.length)];
     try { localStorage.setItem('nzx-trail-hue', String(hue)); } catch (_) { /* storage blocked */ }
+    document.documentElement.style.setProperty('--hue', String(hue));   // the landing spot takes the same colour
     const LIFE = 1900;                                                  // ms a stripe stays visible
     // layers: [width px, lightness, resolution scale]
     const LAYERS = [[100, 0.25, 0.35, 16], [34, 0.32, 0.6, 7], [5, 0.5, 1, 1.2]];   // quieter: about two thirds of the old glow, same blur
@@ -1364,8 +1480,8 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
     }
     // no trail around the products: it fades out long before the lamp window comes in, and back after it has gone
     const prod = $('#products');
-    // and none over the first screen, where the pointer already paints the light
-    const lp = $('#try'), hd = $('#top');
+    // the first screen keeps the trail: it is the tail of the spot
+    const lp = $('#try');
     function quiet() {
       const vh = innerHeight;
       let op = 1;
@@ -1375,8 +1491,8 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
         const after = Math.min(1, Math.max(0, -r.bottom / (0.6 * vh)));       // back once it has fully left
         op = Math.max(before, after);
       }
-      // none where a light already follows the pointer: the dark first screen and the room you light yourself
-      for (const z of [lp, hd]) {
+      // none where the room you light yourself already follows the pointer
+      for (const z of [lp]) {
         if (!z) continue;
         const r = z.getBoundingClientRect();
         const seen = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / vh;
@@ -1470,6 +1586,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   });
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261204c"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261204j"></script>
 </body>
 </html>

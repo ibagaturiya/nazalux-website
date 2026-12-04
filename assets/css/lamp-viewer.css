@@ -600,3 +600,6 @@
 .lamp-viewer.lv-revealing .lv-filters { transition-delay: 1.7s; }
 .lamp-viewer.lv-revealing .lv-stage-night, .lamp-viewer.lv-revealing .lv-hint, .lamp-viewer.lv-revealing .lv-party { transition-delay: 2s; }
 @media (prefers-reduced-motion: reduce) { .lamp-viewer.lv-touring * { transition: none !important; } }
+
+/* opening run: the lamps fly past with a sideways motion blur; it clears as ORA lands */
+.lamp-viewer.lv-blur .lv-stage canvas { filter: url(#lv-mblur); }
