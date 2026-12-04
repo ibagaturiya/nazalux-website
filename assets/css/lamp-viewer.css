@@ -575,3 +575,28 @@
 /* daylight: counter and drag hint readable on the grey */
 .lv-is-day .lamp-viewer .lv-nav .lv-counter { color: #15120d; background: rgba(236, 232, 224, .55); }
 .lv-is-day .lamp-viewer .lv-hint { color: #4a443a; }
+
+/* opening run through the lamps: only the lamps show; then the data comes in step by step */
+.lamp-viewer .lv-info > *, .lamp-viewer .lv-callouts, .lamp-viewer .lv-filters, .lamp-viewer .lv-hint,
+.lamp-viewer .lv-stage-night, .lamp-viewer .lv-party, .lamp-viewer .lv-specs > div {
+  transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.lamp-viewer.lv-touring .lv-info > *, .lamp-viewer.lv-touring .lv-callouts, .lamp-viewer.lv-touring .lv-filters,
+.lamp-viewer.lv-touring .lv-hint, .lamp-viewer.lv-touring .lv-stage-night, .lamp-viewer.lv-touring .lv-party {
+  opacity: 0 !important; transform: translateY(8px); pointer-events: none;
+}
+.lamp-viewer.lv-touring .lv-specs > div { opacity: 0; transform: translateY(6px); }
+.lamp-viewer.lv-revealing .lv-info > .lv-label { transition-delay: 0s; }
+.lamp-viewer.lv-revealing .lv-info > .lv-name { transition-delay: .15s; }
+.lamp-viewer.lv-revealing .lv-info > .lv-nav { transition-delay: .3s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(1) { transition-delay: .45s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(2) { transition-delay: .55s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(3) { transition-delay: .65s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(4) { transition-delay: .75s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(5) { transition-delay: .85s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(6) { transition-delay: .95s; }
+.lamp-viewer.lv-revealing .lv-specs > div:nth-child(n+7) { transition-delay: 1.05s; }
+.lamp-viewer.lv-revealing .lv-callouts { transition-delay: 1.3s; }
+.lamp-viewer.lv-revealing .lv-filters { transition-delay: 1.7s; }
+.lamp-viewer.lv-revealing .lv-stage-night, .lamp-viewer.lv-revealing .lv-hint, .lamp-viewer.lv-revealing .lv-party { transition-delay: 2s; }
+@media (prefers-reduced-motion: reduce) { .lamp-viewer.lv-touring * { transition: none !important; } }

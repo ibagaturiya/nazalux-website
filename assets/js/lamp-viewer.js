@@ -649,7 +649,10 @@ class LampViewer {
     this.prevBtn.addEventListener('click', () => this.step(-1));
     this.nextBtn.addEventListener('click', () => this.step(1));
     const stopIntro = () => this.stopIntro();
-    this.stopIntro = () => { this.introTimers.forEach(clearTimeout); this.introTimers = []; if (this.introIo) this.introIo.disconnect(); };
+    this.stopIntro = () => { this.introTimers.forEach(clearTimeout); this.introTimers = []; this.swapSpeed = 1; this.tourQueue = null; this.tourHome = null; this.glideMode = null; this.afterLand = null; if (this.introIo) this.introIo.disconnect(); if (this.revealData) this.revealData(); };
+    // touching the viewer ends the opening run through the lamps
+    this.root.addEventListener('pointerdown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
+    this.root.addEventListener('keydown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
     this.lightBtn.addEventListener('click', () => { stopIntro(); this.state.on = !this.state.on; this.syncUi(); this.kick(); });
     this.nightBtn.addEventListener('click', () => { stopIntro(); this.state.night = !this.state.night; this.syncUi(); this.kick(); });
     this.upBtn.addEventListener('click', () => {
@@ -715,12 +718,36 @@ class LampViewer {
     this.io.observe(this.root);
     // first look: day with the lamp off, then the lamp switches on, then night comes
     this.introTimers = [];
+    // while the opening run goes through the lamps, only the lamps show: no name, specs, panels or leaders
+    if (!this.reduced) this.root.classList.add('lv-touring');
+    this.revealData = () => {
+      if (!this.root.classList.contains('lv-touring')) return;
+      this.root.classList.remove('lv-touring');
+      this.root.classList.add('lv-revealing');
+      setTimeout(() => this.root.classList.remove('lv-revealing'), 3200);
+      this.kick();
+    };
     this.introIo = new IntersectionObserver((entries) => {
       if (!entries.some((en) => en.isIntersecting)) return;
       this.introIo.disconnect();
       const at = (ms, fn) => this.introTimers.push(setTimeout(() => { fn(); this.syncUi(); this.kick(); }, ms));
-      at(1100, () => { this.state.on = true; });
-      at(2600, () => { this.state.night = true; });
+      // a quick run through a few different shapes, so it is clear there are many lamps, landing on ORA
+      const findLamp = (re) => this.lamps.findIndex((l) => re.test(l.displayName || ''));
+      const tour = this.reduced ? [] : [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/]
+        .map(findLamp).filter((i) => i > 0);
+      const home = Math.max(0, findLamp(/^ORA/));
+      // the lamps glide through from left to right in one steady motion, no stops; ORA slows down and lands
+      at(250, () => { this.state.on = true; });
+      if (tour.length) {
+        at(600, () => {
+          this.tourQueue = tour.slice(1); this.tourHome = home; this.glideMode = 'glide';
+          this.afterLand = () => {
+            this.revealData();                                       // the data comes in step by step
+            at(1300, () => { this.state.night = true; });
+          };
+          this.setLamp(tour[0], -1);
+        });
+      } else at(2600, () => { this.state.night = true; });
     }, { threshold: 0.45 });
     this.introIo.observe(this.stage);
     this.onVis = () => {
@@ -1232,9 +1259,9 @@ class LampViewer {
       this.swap.dir = dd;
     } else {
       // out phase then in phase, starting from the current brightness so nothing flashes
-      const outDur = this.reduced ? 0.16 : 0.3;
+      const outDur = (this.reduced ? 0.16 : 0.3) * (this.swapSpeed || 1);
       const t0 = outDur * Math.sqrt(Math.max(0, 1 - this.cur.fade));
-      this.swap = { phase: 'out', t: t0, dir: dd };
+      this.swap = { phase: 'out', t: t0, dir: dd, glide: this.glideMode || null };
     }
     this.updateInfo();
     this.kick();
@@ -1348,13 +1375,17 @@ class LampViewer {
     if (this.swap) {
       busy = true;
       const sw = this.swap;
-      const outDur = this.reduced ? 0.16 : 0.3, inDur = this.reduced ? 0.22 : 0.5;
+      const sp = this.swapSpeed || 1;
+      // gliding: same time out and in, straight-line motion, so the lamps pass without stopping
+      const G = 0.36, far = sw.glide ? 1.7 : 0.9;
+      const outDur = sw.glide ? G : (this.reduced ? 0.16 : 0.3) * sp;
+      const inDur = sw.glide === 'glide' ? G : sw.glide === 'land' ? 0.9 : (this.reduced ? 0.22 : 0.5) * sp;
       sw.t += dt;
       if (sw.phase === 'out') {
         const k = Math.min(1, sw.t / outDur);
-        const e = k * k;
-        c.fade = 1 - e;
-        this.pivot.position.x = this.reduced ? 0 : -sw.dir * 0.9 * e * (this.fitTarget.dist / 3);
+        const e = sw.glide ? k : k * k;
+        c.fade = sw.glide ? 1 - k * k * k : 1 - e;
+        this.pivot.position.x = this.reduced ? 0 : -sw.dir * far * e * (this.fitTarget.dist / 3);
         if (k >= 1) {
           this.swapNow();
           sw.phase = 'in'; sw.t = 0;
@@ -1362,14 +1393,25 @@ class LampViewer {
         }
       } else {
         const k = Math.min(1, sw.t / inDur);
-        const e = 1 - Math.pow(1 - k, 3);
-        c.fade = e;
-        this.pivot.position.x = this.reduced ? 0 : sw.dir * 0.9 * (1 - e) * (this.fitTarget.dist / 3);
+        // landing: starts at the gliding speed and slows to a stop
+        const e = sw.glide === 'glide' ? k : sw.glide === 'land' ? 1 - Math.pow(1 - k, 2) : 1 - Math.pow(1 - k, 3);
+        c.fade = sw.glide === 'glide' ? 1 - Math.pow(1 - k, 3) : sw.glide === 'land' ? Math.min(1, k * 2.2) : e;
+        this.pivot.position.x = this.reduced ? 0 : sw.dir * far * (1 - e) * (this.fitTarget.dist / 3);
         // a little pendulum swing as the lamp arrives
-        if (!this.reduced && l.mounting === 'pendant') {
+        if (!this.reduced && sw.glide !== 'glide' && l.mounting === 'pendant') {
           this.pivot.rotation.z = -sw.dir * 0.05 * Math.sin(k * Math.PI * 2.2) * (1 - k);
         }
-        if (k >= 1) { this.swap = null; this.pivot.position.x = 0; this.pivot.rotation.z = 0; }
+        if (k >= 1) {
+          this.swap = null; this.pivot.position.x = 0; this.pivot.rotation.z = 0;
+          // the opening glide: the next lamp follows at once; ORA comes last and lands
+          if (sw.glide === 'glide' && this.tourQueue) {
+            if (this.tourQueue.length) this.setLamp(this.tourQueue.shift(), -1);
+            else { const h = this.tourHome; this.tourQueue = null; this.tourHome = null; this.glideMode = 'land'; this.setLamp(h, -1); }
+          } else if (sw.glide === 'land') {
+            this.glideMode = null;
+            const f = this.afterLand; this.afterLand = null; if (f) f();
+          }
+        }
       }
     }
 
