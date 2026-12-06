@@ -347,7 +347,12 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .nzx-load .nz-floor{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(5,4,3,0),rgba(5,4,3,.55) 45%,rgba(4,3,2,.9))}
 .nzx-load .nz-wash{position:absolute;left:4%;right:4%;top:4%;height:78%;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,140,60,.42),rgba(255,120,50,.14) 40%,rgba(255,110,40,.04) 65%,rgba(255,110,40,0) 85%);opacity:0;will-change:opacity}
 .nzx-load .nz-pool{position:absolute;left:8%;right:8%;top:56%;bottom:-10%;background:radial-gradient(ellipse 50% 42% at 50% 30%,rgba(255,140,60,.24),rgba(255,130,55,.07) 50%,rgba(255,130,55,0) 100%);opacity:0;will-change:opacity}
-.nzx-load svg{position:absolute;left:4vw;top:0;width:92vw;height:76vh;overflow:visible}
+/* the sign's box, shared by the loader and the first screen: centred, clear of the side menu and the button */
+:root{--lw:64vw;--lt:6vh;--lh:64vh}
+@media (max-width:1099px){:root{--lw:80vw;--lt:3vh;--lh:70vh}}
+@media (max-width:720px){:root{--lw:92vw;--lt:0vh;--lh:76vh}}
+@media (max-height:500px) and (orientation:landscape){:root{--lw:62vw;--lt:2vh;--lh:52vh}}
+.nzx-load svg{position:absolute;left:calc(50vw - var(--lw) / 2);top:var(--lt);width:var(--lw);height:var(--lh);overflow:visible}
 .nzx-load path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .nzx-load .lyr{will-change:opacity;opacity:0}
 .nzx-load .room{filter:blur(80px);transition:opacity 90ms linear}
@@ -355,7 +360,7 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .nzx-load .halo{filter:blur(6px);transition:opacity 45ms linear}
 .nzx-load .body{filter:blur(.6px)}
 .nzx-load .nz-reflwrap{position:absolute;left:0;right:0;top:66%;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%);mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%)}
-.nzx-load .refl{top:-66vh;transform-origin:50% 66vh;transform:scaleY(-1.35);filter:blur(13px)}
+.nzx-load .refl{top:calc(var(--lt) - 66vh);transform-origin:50% calc(66vh - var(--lt));transform:scaleY(-1.35);filter:blur(13px)}
 .nzx-load .refl.wide{filter:blur(28px)}
 .nzx-load .nz-grain{position:absolute;inset:-50%;background:url(assets/grain.png);background-size:256px;pointer-events:none;animation:nz-grain .25s steps(6) infinite}
 .nzx-load .nz-grain.g1{mix-blend-mode:screen;opacity:.07}
@@ -363,76 +368,90 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 @keyframes nz-grain{0%{transform:translate(0,0)}17%{transform:translate(-7%,4%)}33%{transform:translate(5%,-6%)}50%{transform:translate(-3%,8%)}67%{transform:translate(8%,2%)}83%{transform:translate(-5%,-3%)}100%{transform:translate(0,0)}}
 .nzx-load .nz-vig{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.78) 100%);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nzx-load .nz-grain{animation:none}}
-/* first screen: dark, a soft light follows the pointer and lights the words */
-/* first screen: the loader's room after it opens. The lit neon sign stays on the wall, higher and smaller,
-   and is the only light: its wash falls on the words below, a pool and a soft reflection on the floor */
-.hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#0e0b09;--sw:min(46vw,91vh);--u:calc(var(--sw) / 880);--sy:27%;--fl:84%;--cy:50%}
+/* first screen: the loader's room, unchanged after it opens. The neon sign stays where it hung, in the middle of the wall;
+   the words below are in the dark: the pointer is a soft light that finds them, and "character" is a second, unlit
+   neon that strikes (blink, blink, on) when the pointer reaches it */
+.hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#0e0b09;
+  --sw:min(var(--lw),var(--lh) * 880 / 290);--sb:calc(var(--lt) + var(--lh) / 2 + var(--sw) * 112 / 880)}
 .hd>div,.hd-sign svg,.hd-rsign svg{position:absolute}
-.hd-wall{inset:0;background:radial-gradient(ellipse 120% 95% at 50% 30%,#1a130d 0%,#0d0a07 58%,#050403 100%)}
-.hd-floor{left:0;right:0;top:calc(var(--fl) - 26%);bottom:0;background:linear-gradient(rgba(5,4,3,0),rgba(5,4,3,.35) 50%,rgba(4,3,2,.82) 82%,rgba(4,3,2,.92))}
-.hd-wash{left:-10%;right:-10%;top:-12%;height:100%;background:radial-gradient(ellipse 44% 46% at 50% 42%,rgba(255,140,60,.38),rgba(255,120,50,.14) 38%,rgba(255,110,40,.045) 64%,rgba(255,110,40,0) 86%)}
-.hd-pool{left:10%;right:10%;top:calc(var(--fl) - 14%);bottom:-24%;background:radial-gradient(ellipse 46% 40% at 50% 38%,rgba(255,140,60,.22),rgba(255,130,55,.07) 52%,rgba(255,130,55,0) 100%)}
-/* the loader's own wash and pool, seen only during the hand-off */
-.hd-wash0{left:4%;right:4%;top:4%;height:78%;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,140,60,.42),rgba(255,120,50,.14) 40%,rgba(255,110,40,.04) 65%,rgba(255,110,40,0) 85%);opacity:0}
-.hd-pool0{left:8%;right:8%;top:56%;bottom:-10%;background:radial-gradient(ellipse 50% 42% at 50% 30%,rgba(255,140,60,.24),rgba(255,130,55,.07) 50%,rgba(255,130,55,0) 100%);opacity:0}
-.hd-sign{left:50%;top:var(--sy);width:var(--sw);height:calc(var(--sw) * 290 / 880);margin:calc(var(--sw) * -145 / 880) 0 0 calc(var(--sw) / -2);transform-origin:50% 50%;pointer-events:none}
+.hd-wall{inset:0;background:radial-gradient(ellipse 120% 90% at 50% 40%,#1a130d 0%,#0d0a07 58%,#050403 100%)}
+.hd-floor{left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(5,4,3,0),rgba(5,4,3,.55) 45%,rgba(4,3,2,.9))}
+.hd-wash{left:4%;right:4%;top:4%;height:78%;background:radial-gradient(ellipse 60% 55% at 50% 58%,rgba(255,140,60,.42),rgba(255,120,50,.14) 40%,rgba(255,110,40,.04) 65%,rgba(255,110,40,0) 85%)}
+.hd-pool{left:8%;right:8%;top:56%;bottom:-10%;background:radial-gradient(ellipse 50% 42% at 50% 30%,rgba(255,140,60,.24),rgba(255,130,55,.07) 50%,rgba(255,130,55,0) 100%)}
+/* the sign's box is the loader's box (same drawing, same units), so it hangs exactly where the loader showed it */
+.hd-sign{left:50%;top:var(--lt);width:var(--lw);height:var(--lh);margin-left:calc(var(--lw) / -2);transform-origin:50% 50%;pointer-events:none}
 .hd-sign svg,.hd-rsign svg{inset:0;width:100%;height:100%;overflow:visible}
 .hd path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.hd .room{filter:blur(calc(var(--u) * 40))}
-.hd .spill{filter:blur(calc(var(--u) * 12))}
-.hd .halo{filter:blur(calc(var(--u) * 3))}
-.hd .body{filter:blur(calc(var(--u) * .3))}
-.hd-rwrap{left:0;right:0;top:var(--fl);bottom:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85) 14%,rgba(0,0,0,.35) 40%,rgba(0,0,0,0) 85%);mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85) 14%,rgba(0,0,0,.35) 40%,rgba(0,0,0,0) 85%)}
-.hd-rsign{left:50%;top:2%;width:var(--sw);height:calc(var(--sw) * 290 / 880);margin-left:calc(var(--sw) / -2);transform-origin:50% 0;transform:scaleY(-.75) translateY(-100%)}
-.hd .refl{filter:blur(calc(var(--u) * 14));opacity:.16}
-.hd .refl.wide{filter:blur(calc(var(--u) * 28));opacity:.11}
-.hd-vig{inset:0;z-index:2;background:radial-gradient(ellipse 75% 70% at 50% 45%,rgba(0,0,0,0) 46%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.hd .room{filter:blur(80px)}
+.hd .spill{filter:blur(24px)}
+.hd .halo{filter:blur(6px)}
+.hd .body{filter:blur(.6px)}
+.hd-rwrap{left:0;right:0;top:66vh;bottom:0;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%);mask-image:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.9) 10%,rgba(0,0,0,.35) 24%,rgba(0,0,0,0) 55%)}
+.hd-rsign{left:50%;width:var(--lw);margin-left:calc(var(--lw) / -2);top:calc(var(--lt) - 66vh);height:var(--lh);transform-origin:50% calc(66vh - var(--lt));transform:scaleY(-1.35)}
+.hd .refl{filter:blur(13px);opacity:.15}
+.hd .refl.wide{filter:blur(28px);opacity:.1}
+/* the pointer's light on the wall: a soft warm round, moved by transform only */
+.hd-torch{left:0;top:0;--tr:clamp(380px,40vw,720px);width:var(--tr);height:var(--tr);margin:calc(var(--tr) / -2) 0 0 calc(var(--tr) / -2);background:radial-gradient(closest-side,rgba(255,214,168,.11),rgba(255,196,140,.05) 45%,rgba(255,190,130,0));opacity:0;transition:opacity .9s var(--ease-out);pointer-events:none;will-change:transform}
+.hd-torch.on{opacity:1}
+.hd-vig{inset:0;z-index:2;background:radial-gradient(ellipse 70% 65% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.78) 100%);pointer-events:none}
 .hd-grain{inset:-50%;z-index:8;background:url(assets/grain.png);background-size:256px;pointer-events:none;animation:nz-grain .25s steps(6) infinite}
 .hd-grain.g1{mix-blend-mode:screen;opacity:.07}
 .hd-grain.g2{mix-blend-mode:soft-light;opacity:.38;background-position:37px 61px;animation-delay:-.12s}
 /* the room runs into the page without a line: its lower edge, grain and all, fades out onto the page's own background */
 .hd{--fade:linear-gradient(#000 calc(100% - clamp(26px,5vh,48px)),rgba(0,0,0,0));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .hd.paused .hd-grain,.hd.paused .hd-cue svg{animation-play-state:paused}
-/* the words, under the sign, lit by it */
-.hd-copy{position:absolute;z-index:3;left:0;right:0;top:var(--cy);text-align:center;padding:0 clamp(22px,6vw,104px)}
-.hd-copy .kick{margin:0 0 clamp(18px,2.6vh,30px);color:rgba(214,190,120,.82);text-shadow:0 1px 8px rgba(8,6,4,.8)}
-.hd-h{position:relative;display:grid;margin:0 auto;max-width:1200px;font:400 clamp(2.2rem,calc((50vw - 330px) / 5),5.6rem)/1.04 var(--display);letter-spacing:-.03em}
+/* the words, under the sign, in the dark */
+.hd-copy{position:absolute;z-index:3;left:0;right:0;top:calc(var(--sb) + clamp(14px,3.4vh,40px));text-align:center;padding:0 clamp(22px,6vw,104px)}
+.hd-copy .kick{margin:0 0 clamp(12px,2vh,22px);color:rgba(214,190,120,.34)}
+.hd-h{position:relative;display:grid;justify-items:center;margin:0 auto;max-width:1200px;font:400 clamp(1.7rem,3.3vw,3.6rem)/1.08 var(--display);letter-spacing:-.025em}
 .hd-h>span{grid-area:1/1}
-.hd-h em{font-style:normal}
 .hd-h .ph{display:none}
-.hd-base{color:#e9dfcd;text-shadow:0 1px 2px rgba(8,6,4,.9),0 6px 26px rgba(8,6,4,.7)}
-/* the upper edge of every line catches the sign's light */
-.hd-warm{color:#ffd2a0;opacity:.75;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.45) 30%,rgba(0,0,0,0) 62%);mask-image:linear-gradient(#000,rgba(0,0,0,.45) 30%,rgba(0,0,0,0) 62%);-webkit-mask-size:100% 1.04em;mask-size:100% 1.04em;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;pointer-events:none}
-/* the pointer's sheen: a soft round window moved by transform, the words in it counter-moved so they stay put */
-.hd-shwin{position:absolute;left:0;top:0;--sr2:clamp(320px,34vw,560px);width:var(--sr2);height:var(--sr2);margin:calc(var(--sr2) / -2) 0 0 calc(var(--sr2) / -2);-webkit-mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.5) 45%,rgba(0,0,0,0));mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.5) 45%,rgba(0,0,0,0));opacity:0;transition:opacity .8s var(--ease-out);pointer-events:none;overflow:hidden}
-.hd-shwin.on{opacity:.5}
-.hd-shtxt{position:absolute;left:calc(var(--sr2) / 2);top:calc(var(--sr2) / 2);color:#fff3e2;text-shadow:0 0 22px rgba(255,170,90,.55)}
+.hd-h>.hd-neo{grid-area:2/1}
+.hd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hd-base{color:#2b211a;transition:color 1.2s var(--ease-out)}
+/* the sign's light catches the top edge of the line, just enough to say there are words */
+.hd-warm{color:#c89466;opacity:.2;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.4) 26%,rgba(0,0,0,0) 55%);mask-image:linear-gradient(#000,rgba(0,0,0,.4) 26%,rgba(0,0,0,0) 55%);pointer-events:none}
+/* "character" lit: its glow reaches up to the words above */
+.hd.neo-on .hd-base{color:#7a5d45}
+.hd.kb .hd-base{color:#e9dfcd}
+/* the pointer's light on the words: a soft round window moved by transform, the words in it counter-moved so they stay put */
+.hd-shwin{position:absolute;left:0;top:0;--sr2:clamp(300px,30vw,520px);width:var(--sr2);height:var(--sr2);margin:calc(var(--sr2) / -2) 0 0 calc(var(--sr2) / -2);-webkit-mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.62) 40%,rgba(0,0,0,0));mask-image:radial-gradient(closest-side,#000,rgba(0,0,0,.62) 40%,rgba(0,0,0,0));opacity:0;transition:opacity .9s var(--ease-out);pointer-events:none;overflow:hidden}
+.hd-shwin.on{opacity:1}
+.hd-shtxt{position:absolute;left:calc(var(--sr2) / 2);top:calc(var(--sr2) / 2);color:#f3e8d6;text-shadow:0 0 24px rgba(255,180,110,.4)}
+/* the second neon: a glass tube written "character", dark until the pointer reaches it */
+.hd-neo{position:relative;display:block;width:min(8.6em,84vw);aspect-ratio:var(--neo-ar,3.4);margin:.06em auto 0;padding:0;cursor:default;-webkit-tap-highlight-color:transparent}
+.hd-neo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hd-neo .lit{opacity:0;will-change:opacity}
+.hd-neo .room{filter:blur(46px)}
+.hd-neo .spill{filter:blur(14px)}
+.hd-neo .halo{filter:blur(3.5px)}
+.hd-neo .body{filter:blur(.4px)}
 .hd-cue{position:absolute;z-index:10;left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;font:400 .7rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);text-decoration:none}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
-/* the hand-off from the loader: the sign big where the loader had it, then up; words and the page's chrome fade in */
+/* the hand-off from the loader: nothing moves; the loader fades off the same room, then the words and the page's chrome fade in */
 html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){opacity:0}
-html.hd-intro .hd-copy{transform:translateY(22px)}
-html.hd-intro :is(.hd-wash,.hd-pool,.hd-rwrap){opacity:0}
-html.hd-intro :is(.hd-wash0,.hd-pool0){opacity:1}
-/* the sign gets its own layer already while it stands still, so the glide starts without a stall */
+html.hd-intro .hd-copy{transform:translateY(14px)}
 html:is(.hd-intro,.hd-go) .hd-sign{will-change:transform}
-html.hd-go .hd-sign{transition:transform 1.5s var(--ease-io)}
-html.hd-go .hd-copy{transition:opacity 1.2s var(--ease-out) .6s,transform 1.4s var(--ease-out) .6s}
-html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){transition:opacity 1s var(--ease-out) 1.1s}
-html.hd-go :is(.hd-wash,.hd-pool,.hd-rwrap,.hd-wash0,.hd-pool0){transition:opacity 1.5s var(--ease-io)}
+html.hd-go .hd-sign{transition:transform .8s var(--ease-io)}
+html.hd-go .hd-copy{transition:opacity 1.4s var(--ease-out) .2s,transform 1.6s var(--ease-out) .2s}
+html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){transition:opacity 1s var(--ease-out) .9s}
 @media (max-width:1099px){.hd-cue{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
-@media (max-height:500px) and (orientation:landscape){.hd{min-height:0;--sw:min(46vw,70vh);--sy:25%;--cy:50%}.hd-cue{display:none}}
+/* touch screens have no pointer to carry the light: the words sit a little lighter, a finger still lights them */
+@media (hover:none),(pointer:coarse){.hd-base{color:#5b4838}.hd.neo-on .hd-base{color:#8e6d52}}
 @media (max-width:720px){
-  .hd{--sw:min(98vw,91vh);--sy:24%;--cy:45%;--fl:86%}
   .hd-h .ph{display:inline}
-  .hd-h{font-size:clamp(2.3rem,11vw,3.4rem);line-height:1.06}
-  .hd-warm{-webkit-mask-size:100% 1.06em;mask-size:100% 1.06em}
+  .hd-h{font-size:clamp(1.6rem,7.4vw,2.3rem);line-height:1.1}
+  .hd-neo{width:min(8.4em,86vw)}
   .hd-copy .kick{font-size:.68rem;letter-spacing:.26em}
-  .hd-shwin{display:none}
-  /* a narrow screen would squeeze the wash into a tall beam: keep it wider than tall, like light off a sign */
-  .hd-wash{left:-45%;right:-45%;top:-4%;height:70%}
-  .hd-pool{left:-30%;right:-30%}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .hd{min-height:0}
+  .hd-cue,.hd-copy .kick{display:none}
+  .hd-copy{top:calc(var(--sb) + 10px)}
+  .hd-h{font-size:clamp(1.2rem,6.4vh,1.8rem)}
+  .hd-neo{width:min(7.4em,40vw)}
+  .hd-h .ph{display:none}
 }
 @media (prefers-reduced-motion:reduce){.hd-cue svg,.hd-grain{animation:none}}
 /* the room you light yourself (examples): the room today; the pointer or a sideways finger paints the light in */
@@ -785,13 +804,14 @@ requestAnimationFrame(frame);
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-wall"></div><div class="hd-floor"></div>
-  <div class="hd-wash"></div><div class="hd-pool"></div><div class="hd-wash0"></div><div class="hd-pool0"></div>
+  <div class="hd-wash"></div><div class="hd-pool"></div>
   <div class="hd-rwrap" aria-hidden="true"><div class="hd-rsign"></div></div>
+  <div class="hd-torch" aria-hidden="true"></div>
   <div class="hd-sign" role="img" aria-label="nazalux, a handwritten neon sign on the wall"></div>
   <div class="hd-vig"></div>
   <div class="hd-copy">
     <p class="kick">NAZALUX · Light design</p>
-    <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its<br> <em>character.</em></span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its<br> <em>character.</em></span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its<br> <em>character.</em></span></span></h1>
+    <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its</span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its</span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its</span></span><span class="hd-sr"> character.</span><span class="hd-neo" aria-hidden="true"></span></h1>
   </div>
   <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="hd-grain g1"></div><div class="hd-grain g2"></div>
@@ -1058,23 +1078,27 @@ requestAnimationFrame(frame);
   const coarseMQ = matchMedia('(pointer: coarse)');
 
 
-  /* ---------- first screen: the loader's neon sign on the wall, lighting the words ---------- */
+  /* ---------- first screen: the loader's neon sign stays on the wall; the words wait in the dark ---------- */
   (() => {
     const hd = $('#top'), N = window.nzNeon, sign = $('#top .hd-sign'), rsign = $('#top .hd-rsign');
     if (!hd || !N || !sign) return;
     const root = document.documentElement, reduce = reducedMQ.matches;
-    const NS = 'http://www.w3.org/2000/svg', VB = '16 0 880 290';
-    // the loader's line with short cables that fade into the wall; leaves the cap at the loader's angle, so no loop forms in the cable
-    const T = N.loopCusps(N.BODY.replace('M-420 236C-200 236', 'M-140 238C-60 237') + 'C760 245 860 240 960 238'), D = T.d;
+    const NS = 'http://www.w3.org/2000/svg', VB = '-20 0 880 290';
+    // "character" in the sign's hand, one line, same units (baseline 220); the first and last stroke are its cables
+    const CHAR = 'M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C150 218 178 170 184 110C187 70 168 50 160 70C154 100 156 180 158 220C162 165 182 137 205 137C228 137 236 160 236 185C236 212 248 234 254 220C258 160 292 116 326 138C304 124 268 140 264 178C262 212 292 228 312 210C324 198 328 168 329 138C328 175 326 214 350 220C362 218 373 188 380 158C383 146 388 140 397 133C394 142 394 152 394 166C394 194 408 234 420 220C424 160 458 116 492 138C470 124 434 140 430 178C428 212 458 228 478 210C490 198 494 168 495 138C494 175 492 214 516 220C528 220 534 205 538 188C546 158 568 134 598 142C580 130 550 138 546 176C544 208 568 222 594 220C610 218 622 196 636 172C644 158 650 150 662 150C678 150 696 150 708 150C720 150 718 142 710 136C700 130 693 130 692 118C689 140 688 180 691 200C694 216 706 220 718 214C734 204 756 190 758 166C760 148 748 137 738 137C724 138 716 158 718 180C720 206 736 220 756 220C768 218 779 188 786 158C789 146 794 140 803 133C800 142 800 152 800 166C800 196 804 222 822 227C847 231 887 232 924 232', CHAR_LEAD = 1, CHAR_TAIL = 1;
+    // the loader's line with short cables that fade into the wall before the side menu and the button; leaves the cap at the loader's angle, so no loop forms in the cable
+    const T = N.loopCusps(N.BODY.replace('M-420 236C-200 236', 'M-20 238C10 237') + 'C760 245 790 240 812 238'), D = T.d;
     const upTo = (x, y) => { const i = T.segs.findIndex(s => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = v => v.join(' '); return N.len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
     const L = N.len(D), S0 = upTo(82, 140) - 4, S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14, C = N.COL;
-    const svg = (cls, parent) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', VB); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); parent.append(s); return s; };
-    const path = (s, w, col, op, a = 0, b = L, tf) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${Math.max(0, b - a)} ${L * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; };
+    const svg = (cls, parent, vb = VB) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); parent.append(s); return s; };
+    const mk = (d, len) => (s, w, col, op, a = 0, b = len, tf) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${Math.max(0, b - a)} ${len * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; };
+    const path = mk(D, L);
+    const cap = (s, probe, at, len, k = 1) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(len, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7 * k], ['y', -3.5 * k], ['width', 14 * k], ['height', 7 * k], ['rx', 3.5 * k], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5 * k], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([n, v]) => c.setAttribute(n, v)); s.append(c); };
+    const cables = (s, id, x0, x1, draw) => { s.innerHTML = '<defs>' + [['0', '#020202'], ['1', '#2c2723']].map(([j, c]) => `<linearGradient id="${id}${j}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".1" stop-color="${c}"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>'; [[3, `url(#${id}0)`], [.7, `url(#${id}1)`]].forEach(([w, c]) => draw(w, c)); };
     const SEC = [[S0 + DARK, S1], [S1, S2 - DARK]];
     // behind: cables fading into the wall, the tube's soft shadow
     const under = svg('under', sign);
-    under.innerHTML = '<defs>' + [['hdcg0', '#020202'], ['hdcg1', '#2c2723']].map(([id, c]) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="960" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".1" stop-color="${c}"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>';
-    [[3, 'url(#hdcg0)'], [.7, 'url(#hdcg1)']].forEach(([w, c]) => { path(under, w, c, 1, 0, S0); path(under, w, c, 1, S2, L); });
+    cables(under, 'hdcg', -20, 812, (w, c) => { path(under, w, c, 1, 0, S0); path(under, w, c, 1, S2, L); });
     path(under, 5, 'rgba(0,0,0,.5)', 1, S0, S2, 'translate(2.5 5)').style.filter = 'blur(2px)';
     path(under, 7.6, 'rgba(0,0,0,.4)', 1, S0, S2, 'translate(.9 1.5)');
     // lit: one room glow for both words, then per word ("naza", "lux") spill, halo and the gas column
@@ -1088,8 +1112,8 @@ requestAnimationFrame(frame);
     // the glass on top: faint tube, an off-centre highlight, caps at both ends
     const glass = svg('glass', sign);
     const probe = path(glass, 7.2, 'rgba(255,236,214,.07)', 1, S0, S2); path(glass, .6, 'rgba(255,245,230,.33)', 1, S0, S2, 'translate(-.8 -1.4)');
-    [S0, S2].forEach(at => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(L, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7], ['y', -3.5], ['width', 14], ['height', 7], ['rx', 3.5], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([k, v]) => c.setAttribute(k, v)); glass.append(c); });
-    // the floor reflection: two soft copies
+    [S0, S2].forEach(at => cap(glass, probe, at, L));
+    // the floor reflection, as the loader draws it
     const rN = svg('refl', rsign), rW = svg('refl wide', rsign);
     SEC.forEach(([a, b]) => { path(rN, 10, C.body, .9, a, b); path(rW, 16, C.halo, .5, a, b); });
 
@@ -1110,31 +1134,92 @@ requestAnimationFrame(frame);
     new IntersectionObserver(es => { onScreen = es[0].isIntersecting; pause(); }).observe(hd);
     document.addEventListener('visibilitychange', pause);
 
-    // the pointer's sheen on the words: transform only, eased, stops when it settles
-    const h1 = $('#hd-h'), win = $('#top .hd-shwin'), txt = $('#top .hd-shtxt');
-    let box = null, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    const measure = () => { box = h1.getBoundingClientRect(); txt.style.width = h1.clientWidth + 'px'; };
-    const place = () => { win.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; txt.style.transform = `translate3d(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px,0)`; };
-    const step = () => { cx += (tx - cx) * .14; cy += (ty - cy) * .14; place(); raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .3 ? requestAnimationFrame(step) : 0; };
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      addEventListener('resize', () => { box = null; });
-      hd.addEventListener('pointermove', e => {
-        if (!box) measure();
-        const r = h1.getBoundingClientRect();
-        tx = e.clientX - r.left; ty = e.clientY - r.top;
-        win.classList.toggle('on', tx > -r.width * .25 && tx < r.width * 1.25 && ty > -r.height * .8 && ty < r.height * 1.8);
-        if (reduce) { cx = tx; cy = ty; place(); } else if (!raf) raf = requestAnimationFrame(step);
-      });
-      hd.addEventListener('pointerleave', () => win.classList.remove('on'));
+    // the second neon, "character": the same glass, unlit until the pointer reaches it; then it strikes like the sign
+    // did in the loader (blink, blink, on), stays on while the pointer is near, and goes out a moment after it leaves
+    const neo = $('#top .hd-neo');
+    let strike = null, wake = () => {};
+    if (neo && CHAR) {
+      const U = N.loopCusps(CHAR), DU = U.d, LU = N.len(DU), pu = mk(DU, LU);
+      // the first and the last stroke are the cables in and out; the glass runs between them
+      const f = v => v.join(' '), part = n => N.len(`M${f(U.start)}` + U.segs.slice(0, n).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''));
+      const G0 = part(CHAR_LEAD), G1 = part(U.segs.length - CHAR_TAIL);
+      const m = document.createElementNS(NS, 'svg'), mp = document.createElementNS(NS, 'path'); mp.setAttribute('d', DU); m.style.cssText = 'position:absolute;visibility:hidden'; m.append(mp); document.body.append(m); const bb = mp.getBBox(); m.remove();
+      const P = 24, vb = `${(bb.x - P).toFixed(1)} ${(bb.y - P).toFixed(1)} ${(bb.width + 2 * P).toFixed(1)} ${(bb.height + 2 * P).toFixed(1)}`;
+      neo.style.setProperty('--neo-ar', ((bb.width + 2 * P) / (bb.height + 2 * P)).toFixed(4));
+      const W = 1.25;   // drawn smaller than the sign, so the tube is a little thicker in its own units
+      const un = svg('under', neo, vb);
+      cables(un, 'hdnc', bb.x, bb.x + bb.width, (w, c) => { pu(un, w * W, c, 1, 0, G0); pu(un, w * W, c, 1, G1, LU); });
+      pu(un, 5 * W, 'rgba(0,0,0,.5)', 1, G0, G1, 'translate(2.5 5)').style.filter = 'blur(1.5px)';
+      pu(un, 7.6 * W, 'rgba(0,0,0,.4)', 1, G0, G1, 'translate(.9 1.5)');
+      const a = G0 + DARK, b = G1 - DARK;
+      const lit = [['room', 60, C.room, .18], ['spill', 18, C.spill, .32], ['halo', 9, C.halo, .5]].map(([cls, w, c, o]) => { const s = svg(cls + ' lit', neo, vb); pu(s, w * W, c, o, a, b); return s; });
+      const nb = svg('body lit', neo, vb); pu(nb, 7.4 * W, C.rim, 1, a, b); pu(nb, 6.4 * W, C.body, .95, a, b); pu(nb, 3.4 * W, C.core, 1, a, b); lit.push(nb);
+      const ng = svg('glass', neo, vb);
+      const pr = pu(ng, 7.2 * W, 'rgba(255,236,214,.09)', 1, G0, G1); pu(ng, .6 * W, 'rgba(255,245,230,.42)', 1, G0, G1, 'translate(-.8 -1.4)');
+      [G0, G1].forEach(at => cap(ng, pr, at, LU, W));
+
+      let on = false, tm = [], offT = 0;
+      const set = (v, fade) => lit.forEach(el => { el.style.transition = fade ? `opacity ${fade}ms ease-out` : ''; el.style.opacity = v; });
+      const clear = () => { tm.forEach(clearTimeout); tm = []; };
+      // a cold strike: two short blinks, a flutter, then it catches
+      const STRIKE = [[0, .85], [70, 0], [250, .95], [320, .04], [470, .5], [520, .25], [580, 1]];
+      strike = (hold) => {
+        clearTimeout(offT);
+        if (hold) offT = setTimeout(out, hold);
+        if (on) return;
+        on = true; clear();
+        if (reduce) { set(1, 500); hd.classList.add('neo-on'); return; }
+        STRIKE.forEach(([at, v]) => tm.push(setTimeout(() => set(v), at)));
+        tm.push(setTimeout(() => hd.classList.add('neo-on'), 600));
+      };
+      const out = () => { clearTimeout(offT); if (!on) return; on = false; clear(); hd.classList.remove('neo-on'); set(0, reduce ? 500 : 420); };
+      // the pointer reaching it (a mouse), or a tap on it (a finger)
+      const reach = e => { if (e.pointerType === 'mouse' && !on && !root.classList.contains('hd-intro')) strike(); };
+      neo.addEventListener('pointerenter', reach); neo.addEventListener('pointermove', reach);
+      neo.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { clearTimeout(offT); offT = setTimeout(out, 1400); } });
+      neo.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') strike(5000); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) out(); else if (neo.matches(':hover')) strike(); });
+      // the page opens with the mouse already resting on the word: no new pointerenter comes, so look once
+      wake = () => { if (neo.matches(':hover')) strike(); };
+      // keyboard visitors cannot carry the light: the first Tab lights the words and the word
+      addEventListener('keydown', e => { if (e.key === 'Tab') { hd.classList.add('kb'); strike(); } }, { once: true });
     }
 
-    // the hand-off: the loader's sign is drawn in the same units, so the hero's sign is put exactly over it,
-    // the loader fades, and the sign glides up and shrinks while the words fade up
-    if (!root.classList.contains('nzx-loading') || reduce) return;
+    // the pointer is a soft light: a warm round on the wall, and inside it the words show in full; transform only, eased
+    const h1 = $('#hd-h'), win = $('#top .hd-shwin'), txt = $('#top .hd-shtxt'), torch = $('#top .hd-torch');
+    let box = null, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, lightT = 0;
+    const measure = () => { const r = h1.getBoundingClientRect(), R = hd.getBoundingClientRect(); box = { x: r.left - R.left, y: r.top - R.top }; txt.style.width = h1.clientWidth + 'px'; };
+    const place = () => {
+      if (!box) measure();
+      win.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; txt.style.transform = `translate3d(${(-cx).toFixed(1)}px,${(-cy).toFixed(1)}px,0)`;
+      torch.style.transform = `translate3d(${(cx + box.x).toFixed(1)}px,${(cy + box.y).toFixed(1)}px,0)`;
+    };
+    const step = () => { cx += (tx - cx) * .14; cy += (ty - cy) * .14; place(); raf = Math.abs(tx - cx) + Math.abs(ty - cy) > .3 ? requestAnimationFrame(step) : 0; };
+    const light = (on) => { win.classList.toggle('on', on); torch.classList.toggle('on', on); };
+    const aim = (e, jump) => {
+      if (root.classList.contains('hd-intro')) return;
+      if (!box) measure();
+      const r = h1.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      clearTimeout(lightT); light(true);
+      if (reduce || jump) { cx = tx; cy = ty; place(); } else if (!raf) raf = requestAnimationFrame(step);
+    };
+    addEventListener('resize', () => { box = null; });
+    hd.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); });
+    hd.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') light(false); });
+    // a finger: the light appears where it touches and fades a little after it lifts
+    hd.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { aim(e, !win.classList.contains('on')); clearTimeout(lightT); lightT = setTimeout(() => light(false), 2600); } });
+
+    // touch screens cannot hover: once the page is open, "character" strikes by itself once, then waits for a tap
+    const touchOnly = matchMedia('(hover: none)').matches;
+    const greet = () => { wake(); if (touchOnly && strike) setTimeout(() => strike(4200), 1600); };
+
+    // the hand-off: the hero is drawn in the loader's own box and units, so the room is the same room; the hero's sign
+    // is put exactly over the loader's (scrollbars aside), the loader fades, then the words and the page's chrome fade in
+    if (!root.classList.contains('nzx-loading')) { greet(); return; }
+    if (reduce) { document.addEventListener('nz:open', () => setTimeout(greet, 900), { once: true }); return; }
     root.classList.add('hd-intro');
     let handed = false;
-    // put the hero's sign exactly over the loader's: drawing point 0,0 sits at H.e,H.f and must land at M.e,M.f,
-    // scaled about the sign's middle (measured untransformed; set in the same task, so nothing is drawn in between)
     const over = M => {
       sign.style.transform = '';
       const H = glass.getScreenCTM(), r = sign.getBoundingClientRect();
@@ -1143,20 +1228,20 @@ requestAnimationFrame(frame);
       sign.style.transform = `translate(${(M.e - ox - k * (H.e - ox)).toFixed(1)}px,${(M.f - oy - k * (H.f - oy)).toFixed(1)}px) scale(${k.toFixed(4)})`;
       return true;
     };
-    // at the strike the hero is drawn under the loader, already at the loader's size
     document.addEventListener('nz:lit', e => { if (root.classList.contains('hd-intro')) over(e.detail); }, { once: true });
     document.addEventListener('nz:open', e => {
       if (!root.classList.contains('hd-intro')) return;
       handed = true;
-      if (!over(e.detail)) { sign.style.transform = ''; root.classList.remove('hd-intro'); return; }
+      if (!over(e.detail)) { sign.style.transform = ''; root.classList.remove('hd-intro'); greet(); return; }
       setTimeout(() => {
         root.classList.add('hd-go'); root.classList.remove('hd-intro');
         sign.style.transform = '';
-        setTimeout(() => { root.classList.remove('hd-go'); box = null; }, 2700);
-      }, 800);
+        setTimeout(() => { root.classList.remove('hd-go'); box = null; }, 2600);
+        greet();
+      }, 700);
     }, { once: true });
     // the words are never left hidden: once the loader has gone (or a tab sat in the background), show them
-    const safe = () => { if (handed) return; if (root.classList.contains('nzx-loading')) setTimeout(safe, 15000); else { sign.style.transform = ''; root.classList.remove('hd-intro'); } };
+    const safe = () => { if (handed) return; if (root.classList.contains('nzx-loading')) setTimeout(safe, 15000); else { sign.style.transform = ''; root.classList.remove('hd-intro'); greet(); } };
     setTimeout(safe, 15000);
   })();
 
