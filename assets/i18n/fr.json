@@ -301,5 +301,20 @@
 "Pick a lamp to see it up close": "Choisissez un luminaire pour le voir de près",
 "Lines": "Lignes",
 "Rings": "Anneaux",
-"Frames": "Cadres"
+"Frames": "Cadres",
+"Round line": "Ligne ronde",
+"Square": "Carré",
+"Rectangle": "Rectangle",
+"Oval": "Ovale",
+"Hexagon": "Hexagone",
+"Grid": "Grille",
+"Matt": "Mat",
+"Open": "Ouvert",
+"# shapes": "# formes",
+"asymmetric": "asymétrique",
+"or tunable": "ou réglable",
+"corner to corner": "d'angle à angle",
+"down": "direct",
+"up": "indirect",
+"Matt Black": "Noir mat"
 }

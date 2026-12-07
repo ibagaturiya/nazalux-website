@@ -301,5 +301,20 @@
 "Pick a lamp to see it up close": "Leuchte wählen und aus der Nähe ansehen",
 "Lines": "Linien",
 "Rings": "Ringe",
-"Frames": "Rahmen"
+"Frames": "Rahmen",
+"Round line": "Runde Linie",
+"Square": "Quadrat",
+"Rectangle": "Rechteck",
+"Oval": "Oval",
+"Hexagon": "Sechseck",
+"Grid": "Raster",
+"Matt": "Matt",
+"Open": "Offen",
+"# shapes": "# Formen",
+"asymmetric": "asymmetrisch",
+"or tunable": "oder einstellbar",
+"corner to corner": "Ecke zu Ecke",
+"down": "unten",
+"up": "oben",
+"Matt Black": "Mattschwarz"
 }

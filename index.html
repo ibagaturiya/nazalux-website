@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261207a">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261207b">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -1274,7 +1274,7 @@ requestAnimationFrame(frame);
     <a class="mark" href="#top">NAZALUX</a>
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
   </div>
-  <p class="build">v42 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v44 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -2384,7 +2384,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=2`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=3`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -2416,6 +2416,6 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261207a"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261207b"></script>
 </body>
 </html>

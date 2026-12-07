@@ -22,7 +22,7 @@ const PIXEL_BUDGET = 2.4e6;
 // adaptive quality: when frames come too slowly, the window draws fewer pixels (steps of this list)
 const QUALITY_STEPS = [1, 0.82, 0.68, 0.55, 0.42];   // the last step also drops the glow pass
 // the opening run through the lamps (landing on ORA)
-const TOUR = [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/];
+const TOUR = ['hexagon', 'free', 'line', 'oval', 'round', 'square'];   // looks, landing on the ring
 const PRESETS = [2700, 3000, 4000];
 // overview pictures: drawn at this size (about twice their size on screen, so they stay sharp)
 const THUMB_W = 480, THUMB_H = 300;
@@ -234,6 +234,146 @@ function lampForModel(m) {
   return l;
 }
 
+/* ---------- looks: what a client tells apart on the ceiling ----------
+   The catalogue has many versions that look the same (lines that differ by a few millimetres). The page shows
+   eight looks instead; per look you choose how it is fixed, the light, the body and the LED cover. Series names
+   and sizes stay off the page: the exact product is chosen with the offer. */
+
+const LOOKS = [
+  ['line', 'Line'], ['round', 'Round line'], ['ring', 'Ring'], ['square', 'Square'],
+  ['rect', 'Rectangle'], ['oval', 'Oval'], ['hexagon', 'Hexagon'], ['free', 'Free form'],
+];
+// which version stands for a look first (the ones picked for the website first)
+const SERIES_ORDER = ['SLIM', 'HONG', 'LUZX', 'OLI', 'ORA', 'OLA', 'LUZ', 'ZOLI', 'HAO', 'FIREFLY', 'LINK', 'BVG', 'SLX2613', 'SLX1517', 'CLOUD'];
+const KIND_NAMES = { grid: 'Grid', matt: 'Matt', open: 'Open' };
+const KIND_ORDER = ['grid', 'matt', 'open'];
+const MOUNT_NAMES = { pendant: 'Pendant', surface: 'Surface', recessed: 'Recessed' };
+const MOUNT_ORDER = ['pendant', 'surface', 'recessed'];
+
+function lookOf(l) {
+  if (l.shape === 'linear') return l.profile === 'round' ? 'round' : 'line';
+  if (l.shape === 'ring') return 'ring';
+  if (l.shape === 'freeform') return 'free';
+  if (l.shape === 'hexagon') return 'hexagon';
+  return { roundedSquare: 'square', roundedRect: 'rect', track: 'oval' }[l.outline] || 'rect';
+}
+// the cover as a client sees it, read from the cover the catalogue prints. Wall washers and bare asymmetric
+// optics are not a cover look (they throw the light sideways), so they are not offered
+function coverKindOf(c) {
+  const t = (c || '').toLowerCase();
+  if (/wall washer/.test(t) || /^(double )?asy\d+$/.test(t.trim())) return null;
+  if (/louver|reflector|5-in-1|crystal|cone|nickel/.test(t)) return 'grid';   // : 'silicone' is not a cone
+  if (/diffuser|silicone|prismatic|anti-glare/.test(t)) return 'matt';
+  if (/tir|lens|pmma|extruded/.test(t)) return 'open';
+  return 'matt';
+}
+const seriesRank = (m) => { const i = SERIES_ORDER.indexOf(m.variants[0].series); return i < 0 ? 99 : i; };
+const kindsOf = (m) => [...new Set(m.covers.map(coverKindOf).filter(Boolean))];
+
+function buildLooks(models) {
+  const looks = [];
+  for (const [id, name] of LOOKS) {
+    const ms = models.map((m, i) => (lookOf(m.variants[0]) === id && kindsOf(m).length ? i : -1)).filter((i) => i >= 0);
+    if (!ms.length) continue;
+    const rep = models[[...ms].sort((a, b) => seriesRank(models[a]) - seriesRank(models[b]) || a - b)[0]];
+    const firstKind = rep.covers.map(coverKindOf).find(Boolean);
+    looks.push({
+      id, name, models: ms,
+      state: { mount: rep.variants[0].mounting, kind: firstKind, up: rep.canUp, body: rep.body },
+    });
+  }
+  return looks;
+}
+
+// what the look offers: overall, or for one mounting
+function lookOptions(look, models, mount) {
+  const ms = look.models.map((i) => models[i]);
+  const inMount = mount ? ms.filter((m) => m.variants[0].mounting === mount) : ms;
+  const mounts = MOUNT_ORDER.filter((x) => ms.some((m) => m.variants[0].mounting === x));
+  const kinds = KIND_ORDER.filter((k) => inMount.some((m) => kindsOf(m).includes(k)));
+  return { mounts, kinds, canUp: inMount.some((m) => m.canUp), is360: ms.some((m) => m.is360) };
+}
+
+// the version that shows the look as chosen: right mounting first, then the cover, the up light and the body;
+// the version on screen now stays if it fits, so a change does not jump to another lamp without need
+// `prefer` is the choice just made (kind, up or body): it wins over the others, so a click always shows
+function resolveLook(look, models, current, prefer) {
+  const s = look.state;
+  const cands = look.models.filter((i) => models[i].variants[0].mounting === s.mount);
+  if (!cands.length) s.mount = models[look.models[0]].variants[0].mounting;
+  const pool = cands.length ? cands : look.models.filter((i) => models[i].variants[0].mounting === s.mount);
+  const w = { kind: 8, up: 4, body: 2 };
+  if (prefer && w[prefer]) w[prefer] = 16;
+  const score = (i) => {
+    const m = models[i];
+    return (kindsOf(m).includes(s.kind) ? w.kind : 0) + (s.up && m.canUp ? w.up : 0) + (m.bodies.includes(s.body) ? w.body : 0) + (i === current ? 1 : 0);
+  };
+  const best = [...pool].sort((a, b) => score(b) - score(a) || seriesRank(models[a]) - seriesRank(models[b]) || a - b)[0];
+  const m = models[best];
+  // the state is what is drawn: a choice this version cannot show falls back to what it has
+  if (!kindsOf(m).includes(s.kind)) s.kind = m.covers.map(coverKindOf).find(Boolean);
+  if (coverKindOf(m.covers[m.cover]) !== s.kind) m.cover = m.covers.findIndex((c) => coverKindOf(c) === s.kind);
+  m.up = !!(s.up && m.canUp);
+  s.up = m.up;
+  if (m.bodies.includes(s.body)) m.body = s.body;
+  s.body = m.body;
+  return best;
+}
+
+// a spec value is text, or a list of parts: plain text (numbers, punctuation) and { w } words, each its own
+// piece on the page so the translation finds it ("1,500–4,860 lm" + "down")
+const specText = (v) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : x.w)).join('') : v);
+const wordList = (words, sep = ', ') => words.flatMap((w, i) => (i ? [sep, { w }] : [{ w }]));
+
+// the specs of a look as chosen, over every catalogue version that fits: ranges, no product names
+function lookSpecs(look, models) {
+  const s = look.state;
+  const ms = look.models.map((i) => models[i]).filter((m) => m.variants[0].mounting === s.mount);
+  const hasKind = (v) => downCoverOf(v).split(' / ').some((c) => coverKindOf(c.trim()) === s.kind);
+  let vs = ms.flatMap((m) => m.variants).filter(hasKind);
+  const withUp = vs.filter((v) => !!v.up === !!s.up);
+  if (withUp.length) vs = withUp;
+  if (!vs.length) return [];
+  const span = (nums, unit = '') => {
+    const u = [...new Set(nums.filter((n) => n != null && !Number.isNaN(n)))].sort((a, b) => a - b);
+    if (!u.length) return '';
+    return (u.length === 1 ? fmt(u[0]) : `${fmt(u[0])}–${fmt(u[u.length - 1])}`) + unit;
+  };
+  const rows = [];
+  const v0 = vs[0];
+  if (v0.shape === 'ring') rows.push(['Diameter', 'Ø ' + span(vs.map((v) => v.ringDiameterMm), ' mm')]);
+  else if (v0.hexDiaMm) rows.push(['Outline', [`Ø ${span(vs.map((v) => v.hexDiaMm), ' mm')} `, { w: 'corner to corner' }]]);
+  else if (v0.outlineMm) rows.push(['Outline', `${span(vs.map((v) => v.outlineMm[0]))} × ${span(vs.map((v) => v.outlineMm[1]), ' mm')}`]);
+  else if (v0.shape === 'freeform') rows.push(['Length', 'Free length, bends to Ø ' + (v0.minBendDiaMm || 450) + ' mm']);
+  else rows.push(['Length', span(vs.map((v) => v.lengthMm), ' mm')]);
+  rows.push(['Section', `${span(vs.map((v) => v.wMm))} × ${span(vs.map((v) => v.hMm), ' mm')}`]);
+  const covers = [...new Set(vs.flatMap((v) => downCoverOf(v).split(' / ').map((c) => c.trim())).filter((c) => coverKindOf(c) === s.kind))];
+  rows.push(['Cover', [{ w: KIND_NAMES[s.kind] }, ' (', ...wordList(covers.map(coverLabel)), ')']]);
+  const is360 = vs.some((v) => /360/.test(v.diffuser || ''));
+  rows.push(['Light', is360 ? 'All round (360°)' : s.up ? 'Down and up' : 'Down']);
+  const dLm = span(vs.map((v) => v.down && v.down.lm), ' lm') || span(vs.map((v) => v.down && v.down.lmPerM), ' lm per m');
+  const uLm = s.up ? span(vs.map((v) => v.up && v.up.lm), ' lm') : '';
+  if (dLm) rows.push(['Lumen', s.up ? (uLm ? [`${dLm} `, { w: 'down' }, `, ${uLm} `, { w: 'up' }] : [`${dLm} `, { w: 'down' }]) : dLm]);
+  const beams = new Set(), asym = new Set();
+  for (const v of vs) {
+    const d = v.down || {};
+    if (d.asym) asym.add('asymmetric');
+    (d.beamOptions || (d.beamDeg ? [d.beamDeg] : [])).forEach((b) => {
+      const t = String(b).trim();
+      if (/^\d+(\.\d+)?°?$/.test(t)) beams.add(parseFloat(t));      // 75 and "75°" are the same angle
+      else if (/asy/i.test(t)) asym.add('asymmetric');
+      else if (/\d/.test(t)) beams.add(t);
+    });
+  }
+  const angles = [...beams].sort((a, b) => parseFloat(a) - parseFloat(b)).map((b) => (typeof b === 'number' ? `${b}°` : b)).join(', ');
+  if (angles || asym.size) rows.push(['Beam', asym.size ? [angles ? angles + ', ' : '', { w: 'asymmetric' }] : angles]);
+  const ccts = [...new Set(vs.flatMap((v) => v.cctOptions || [v.down && v.down.cct].filter(Boolean)))].sort((a, b) => a - b);
+  const tun = [...new Set(vs.map((v) => v.cctTunable).filter(Boolean))];
+  const fixed = ccts.length > 4 && tun.length ? `${ccts[0]}–${ccts[ccts.length - 1]} K` : ccts.length ? ccts.join(', ') + ' K' : '';
+  if (fixed || tun.length) rows.push(['Colour temp.', tun.length ? [fixed ? fixed + ', ' : '', { w: 'or tunable' }, ' ' + tun.join(' / ')] : fixed]);
+  return rows;
+}
+
 /* ---------- fallback (no WebGL / no CDN) ---------- */
 
 // tells the page's loading screen how far the lamp window is: 'three' (3D library in), 'ready' (lamps compiled and drawn once)
@@ -244,15 +384,20 @@ function renderFallback(root, lamps, message) {
   signal('ready');                                     // no 3D here: the loading screen need not wait
   root.replaceChildren();
   const wrap = el('div', 'lv-fallback');
-  wrap.append(el('p', 'lv-label', { text: lamps && lamps.length ? `Catalogue · ${lamps.length} models` : 'Catalogue' }));
+  const models = lamps && lamps.length ? buildModels(lamps) : [];
+  const looks = buildLooks(models);
+  wrap.append(el('p', 'lv-label', { text: looks.length ? `Catalogue · ${looks.length} shapes` : 'Catalogue' }));
   if (message) wrap.append(el('p', 'lv-fallback-note', { text: message }));
-  if (lamps && lamps.length) {
+  if (looks.length) {
     const list = el('ul', 'lv-fallback-list');
-    for (const l of lamps) {
+    for (const look of looks) {
       const li = el('li');
-      li.append(el('h3', 'lv-fallback-name', { text: l.displayName }));
+      li.append(el('h3', 'lv-fallback-name', { text: look.name }));
+      const o = lookOptions(look, models);
+      li.append(el('p', 'lv-fallback-note', { text: [...o.mounts.map((x) => MOUNT_NAMES[x]), ...o.kinds.map((k) => KIND_NAMES[k])].join(' · ') }));
       const dl = el('dl', 'lv-specs');
-      for (const [k, v] of lampSpecs(l)) {
+      for (const [k, v0] of lookSpecs(look, models)) {
+        const v = specText(v0);
         if (!v) continue;
         const row = el('div');
         row.append(el('dt', '', { text: k }), el('dd', '', { text: v }));
@@ -317,6 +462,11 @@ class LampViewer {
     this.catalogue = lamps;
     this.models = buildModels(lamps);
     this.lamps = this.models.map(lampForModel);
+    // what the page shows: eight looks, each drawn by one catalogue version that fits the choices
+    this.looks = buildLooks(this.models);
+    this.modelLook = [];
+    this.looks.forEach((lk, li) => lk.models.forEach((mi) => { this.modelLook[mi] = li; }));
+    this.lookIdx = Math.max(0, this.lookIndexById('ring'));
     this.lib = lib;
     this.THREE = lib.THREE;
     this.index = 0;
@@ -344,11 +494,11 @@ class LampViewer {
     this.retired = [];                                 // materials of the last lamp, freed after the next frame
     this.buildDom();
     this.buildScene();
-    this.setLamp(0, 0, true);
+    this.setLamp(this.lookModel(this.lookIdx), 0, true);
     this.bindEvents();
     this.syncUi();
     // compile every shader the lamps need in the background, before the opening run (see warmLamps)
-    const warmFirst = [0, ...TOUR.map((re) => this.findLamp(re)), this.findLamp(/^ORA/)].filter((i) => i >= 0);
+    const warmFirst = this.looks.map((_, li) => this.lookModel(li));
     this.ready = this.warmLamps(warmFirst).catch(() => {}).then(() => {
       // draw one frame now, off screen, so the glow passes are compiled too: when the window scrolls in, it is instant;
       // then time a second one and pick the quality this computer can carry before anyone sees a frame
@@ -386,6 +536,24 @@ class LampViewer {
   }
 
   findLamp(re) { return this.lamps.findIndex((l) => re.test(l.displayName || '')); }
+  lookIndexById(id) { return this.looks.findIndex((lk) => lk.id === id); }
+
+  // the catalogue version that shows look li as chosen; its lamp is rebuilt from the choices
+  lookModel(li, prefer) {
+    const look = this.looks[li];
+    const mi = resolveLook(look, this.models, this.index, prefer);
+    this.lamps[mi] = lampForModel(this.models[mi]);
+    (this.lookCur || (this.lookCur = []))[li] = mi;
+    return mi;
+  }
+
+  // a choice in the picker: the look's state changes, the version that fits is drawn (soft fade, no slide)
+  chooseLook(patch, prefer) {
+    if (this.introTimers && this.introTimers.length) this.stopIntro();
+    const look = this.looks[this.lookIdx];
+    Object.assign(look.state, patch);
+    this.setLamp(this.lookModel(this.lookIdx, prefer), 0);
+  }
 
   /* Each lamp is drawn with a few shader programs (body, steel, emitters, instanced emitters). Compiling one blocks
      the page for a noticeable moment on laptop graphics, so: build one lamp of every kind once, compile them in
@@ -503,31 +671,18 @@ class LampViewer {
     this.calloutsEl = el('div', 'lv-callouts');
     this.calloutsEl.append(this.leaderSvg, this.downCallout.box, this.upCallout.box);
 
-    // filters: shape and light direction
-    this.filter = { shape: 'all', mount: 'all' };
-    this.order = this.lamps.map((_, i) => i);
-    // groups by what the lamp looks like on the ceiling, then by how it is fixed
-    this.shapeGroup = this.makeFilterGroup('shape', '01 · Shape', [['all', 'All'], ['line', 'Line'], ['ring', 'Ring'], ['frame', 'Frame'], ['free', 'Free form']]);
-    this.mountGroup = this.makeFilterGroup('mount', '02 · Mounting', [['all', 'All'], ['pendant', 'Pendant'], ['recessed', 'Recessed'], ['surface', 'Surface']]);
-    // the picker, step by step: shape, light direction, body colour, LED cover
-    this.dirGroup = this.makeChoiceGroup('03 · Light', [['down', 'Down'], ['both', 'Up + down']], (v) => {
-      const m = this.models[this.index];
-      if (m.up === (v === 'both')) return;
-      m.up = v === 'both';
-      this.refreshModel();
-    });
-    this.bodyGroup = this.makeChoiceGroup('04 · Body', [['white', 'White'], ['silver', 'Silver'], ['black', 'Black']], (v) => {
-      const m = this.models[this.index];
-      if (m.body === v) return;
-      m.body = v;
-      this.refreshModel();
-    });
+    // the picker for the look on screen, step by step: mounting, light, body colour, LED cover
+    // (the shape is the look itself: the arrows and the overview change it)
+    const pick = (key, v, prefer) => { if (this.looks[this.lookIdx].state[key] !== v) this.chooseLook({ [key]: v }, prefer); };
+    this.mountGroup = this.makeChoiceGroup('01 · Mounting', [['pendant', 'Pendant'], ['surface', 'Surface'], ['recessed', 'Recessed']], (v) => pick('mount', v, 'mount'));
+    this.dirGroup = this.makeChoiceGroup('02 · Light', [['down', 'Down'], ['both', 'Up + down']], (v) => pick('up', v === 'both', 'up'));
+    this.bodyGroup = this.makeChoiceGroup('03 · Body', [['white', 'White'], ['silver', 'Silver'], ['black', 'Black']], (v) => pick('body', v, 'body'));
     // covers this model comes with (grid, lens dots, diffuser...): rebuilt per model
     this.coverWrap = el('div', 'lv-group lv-filter lv-covers', { role: 'group', 'aria-label': 'Cover' });
     const filters = el('div', 'lv-filters');
     g1.classList.add('lv-filter', 'lv-room');
-    g1.prepend(el('span', 'lv-label', { text: '06 · Room', 'aria-hidden': 'true' }));
-    filters.append(el('p', 'lv-picker-title', { text: 'Configure the lamp' }), this.shapeGroup.wrap, this.mountGroup.wrap, this.dirGroup.wrap, this.bodyGroup.wrap, this.coverWrap, g1);
+    g1.prepend(el('span', 'lv-label', { text: '05 · Room', 'aria-hidden': 'true' }));
+    filters.append(el('p', 'lv-picker-title', { text: 'Configure the lamp' }), this.mountGroup.wrap, this.dirGroup.wrap, this.bodyGroup.wrap, this.coverWrap, g1);
 
     this.filtersEl = filters;
     this.buildOverview();
@@ -556,57 +711,37 @@ class LampViewer {
     return b;
   }
 
-  makeFilterGroup(key, title, opts) {
-    const wrap = el('div', 'lv-group lv-filter', { role: 'group', 'aria-label': title });
-    wrap.append(el('span', 'lv-label', { text: title, 'aria-hidden': 'true' }));
-    const buttons = opts.map(([v, t]) => {
-      const b = el('button', 'lv-pill', { type: 'button', 'aria-pressed': v === 'all' ? 'true' : 'false', text: t });
-      b.dataset.v = v;
-      b.addEventListener('click', () => this.setFilter(key, v));
-      return b;
-    });
-    wrap.append(...buttons);
-    return { wrap, buttons, key };
-  }
 
-  matches(l, f) {
-    return (f.shape === 'all' || shapeKind(l) === f.shape) && (f.mount === 'all' || l.mounting === f.mount);
-  }
 
   syncCovers() {
-    const m = this.models[this.index];
-    this.coverWrap.replaceChildren(el('span', 'lv-label', { text: '05 · LED cover', 'aria-hidden': 'true' }));
-    m.covers.forEach((c, i) => {
-      const b = el('button', 'lv-pill' + (i >= m.own ? ' lv-pill-req' : ''), { type: 'button', 'aria-pressed': i === m.cover ? 'true' : 'false', text: coverLabel(c), title: i >= m.own ? 'On request' : 'In the catalogue' });
-      b.addEventListener('click', () => {
-        if (m.cover === i) return;
-        m.cover = i;
-        this.refreshModel();
-      });
-      this.coverWrap.append(b);
+    const look = this.looks[this.lookIdx], st = look.state;
+    const all = lookOptions(look, this.models), here = lookOptions(look, this.models, st.mount);
+    const inMount = look.models.map((i) => this.models[i]).filter((m) => m.variants[0].mounting === st.mount);
+    this.mountGroup.buttons.forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.v === st.mount ? 'true' : 'false');
+      b.hidden = !all.mounts.includes(b.dataset.v);
     });
-    this.coverWrap.hidden = false;                       // one cover still shows what the lamp has
-    this.dirGroup.buttons.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === 'both') === !!m.up ? 'true' : 'false'));
-    this.dirGroup.buttons[0].textContent = m.is360 ? 'All round (360°)' : 'Down';
-    this.dirGroup.buttons[1].hidden = !m.canUp;
+    // LED cover: grid, matt or open, as the look comes with it here; the covers behind each in its tooltip
+    this.coverWrap.replaceChildren(el('span', 'lv-label', { text: '04 · LED cover', 'aria-hidden': 'true' }));
+    for (const k of here.kinds) {
+      const names = [...new Set(inMount.flatMap((m) => m.covers).filter((c) => coverKindOf(c) === k).map(coverLabel))];
+      const b = el('button', 'lv-pill', { type: 'button', 'aria-pressed': k === st.kind ? 'true' : 'false', text: KIND_NAMES[k], title: names.join(', ') });
+      b.addEventListener('click', () => { if (st.kind !== k) this.chooseLook({ kind: k }, 'kind'); });
+      this.coverWrap.append(b);
+    }
+    this.coverWrap.hidden = false;
+    this.dirGroup.buttons.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === 'both') === !!st.up ? 'true' : 'false'));
+    this.dirGroup.buttons[0].textContent = here.is360 ? 'All round (360°)' : 'Down';
+    this.dirGroup.buttons[1].hidden = !here.canUp;
+    const bodies = new Set(inMount.flatMap((m) => m.bodies));
     this.bodyGroup.buttons.forEach((b) => {
-      b.setAttribute('aria-pressed', b.dataset.v === m.body ? 'true' : 'false');
-      b.hidden = !m.bodies.includes(b.dataset.v);         // only the finishes the catalogue offers
+      b.setAttribute('aria-pressed', b.dataset.v === st.body ? 'true' : 'false');
+      b.hidden = !bodies.has(b.dataset.v);               // only the finishes the catalogue offers
     });
   }
 
   // the same model with another cover or up light: rebuild it in place with a soft fade, no slide
-  refreshModel() {
-    this.lamps[this.index] = lampForModel(this.models[this.index]);
-    this.setLamp(this.index, 0);
-  }
 
-  setFilter(key, v) {
-    this.filter[key] = v;
-    this.order = this.lamps.map((_, i) => i).filter((i) => this.matches(this.lamps[i], this.filter));
-    if (!this.order.includes(this.index)) this.setLamp(this.order[0], 1);
-    else this.updateInfo();
-  }
 
   makeChoiceGroup(title, opts, onPick) {
     const wrap = el('div', 'lv-group lv-filter', { role: 'group', 'aria-label': title.replace(/^\d+ · /, '') });
@@ -621,17 +756,6 @@ class LampViewer {
     return { wrap, buttons };
   }
 
-  syncFilters() {
-    for (const g of [this.shapeGroup, this.mountGroup]) {
-      g.buttons.forEach((b) => {
-        const f = { ...this.filter, [g.key]: b.dataset.v };
-        const n = this.lamps.filter((l) => this.matches(l, f)).length;
-        b.setAttribute('aria-pressed', this.filter[g.key] === b.dataset.v ? 'true' : 'false');
-        b.disabled = n === 0;
-        b.title = `${n} model${n === 1 ? '' : 's'}`;
-      });
-    }
-  }
 
   makeCallout(key, title, colourGroup) {
     const box = el('div', `lv-callout lv-callout-${key}`, { role: 'group', 'aria-label': title });
@@ -725,27 +849,26 @@ class LampViewer {
 
   updateInfo() {
     const l = this.lamps[this.index];
-    const total = this.order.length;
-    const pos = Math.max(0, this.order.indexOf(this.index));
-    const mount = { pendant: 'Pendant', surface: 'Surface', recessed: 'Recessed' }[l.mounting] || l.mounting;
-    const kind = { line: 'Line', ring: 'Ring', frame: 'Frame', free: 'Free form' }[shapeKind(l)];
+    const look = this.looks[this.lookIdx];
+    const total = this.looks.length, pos = this.lookIdx;
     const lightKind = this.models[this.index].is360 ? 'All-round light' : l.up ? 'Up + down light' : 'Down light';
-    this.kicker.textContent = `${kind} · ${mount} · ${lightKind}`;
-    this.nameEl.textContent = l.displayName;
+    this.kicker.textContent = `${MOUNT_NAMES[l.mounting] || l.mounting} · ${lightKind}`;
+    this.nameEl.textContent = look.name;
     this.specsEl.replaceChildren();
-    for (const [k, v] of lampSpecs(l)) {
-      if (!v || k === 'Mounting' || k === 'Diffuser' || k === 'Finish') continue;
+    for (const [k, v] of lookSpecs(look, this.models)) {
+      if (!v) continue;
       const row = el('div');
-      const dd = el('dd', k === 'Lumen' || k === 'Section' ? 'lv-key' : '', { text: v });
+      const dd = el('dd', k === 'Lumen' ? 'lv-key' : '');
+      if (Array.isArray(v)) for (const x of v) dd.append(typeof x === 'string' ? document.createTextNode(x) : el('span', '', { text: x.w }));
+      else dd.textContent = v;
       row.append(el('dt', '', { text: k }), dd);
       this.specsEl.append(row);
     }
     const extra = el('div', 'lv-row-finish');
-    extra.append(el('dt', '', { text: 'Finish' }), el('dd', '', { text: `${l.finish}, ${l.diffuser}` }));
+    extra.append(el('dt', '', { text: 'Finish' }), el('dd', '', { text: (BODY_FINISH[look.state.body] || {}).name || l.finish }));
     this.specsEl.append(extra);
     this.counter.textContent = `${pos + 1} / ${total}`;
-    this.live.textContent = `${l.displayName}, ${pos + 1} of ${total}`;
-    this.syncFilters();
+    this.live.textContent = `${look.name}, ${pos + 1} of ${total}`;
     this.syncCovers();
     this.syncUi();
   }
@@ -756,7 +879,7 @@ class LampViewer {
     this.ov.hidden = true;
     const head = el('div', 'lv-ov-head');
     const titles = el('div', 'lv-ov-titles');
-    titles.append(el('p', 'lv-label', { text: `${this.lamps.length} models` }), el('h3', 'lv-ov-title', { text: 'All lamps' }),
+    titles.append(el('p', 'lv-label', { text: `${this.looks.length} shapes` }), el('h3', 'lv-ov-title', { text: 'All lamps' }),
       el('p', 'lv-ov-lede', { text: 'Pick a lamp to see it up close' }));
     this.ovClose = el('button', 'lv-ov-close', { type: 'button', 'aria-label': 'Close the overview' });
     this.ovClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -765,47 +888,40 @@ class LampViewer {
     this.ovInner = el('div', 'lv-ov-inner');          // what zooms out when the overview opens
     this.ovBody.append(this.ovInner);
     this.ovCards = [];
-    this.ovThumbs = [];                                  // per lamp: what its picture shows now (cover, light, body)
-    const KINDS = [['line', 'Lines'], ['ring', 'Rings'], ['frame', 'Frames'], ['free', 'Free form']];
-    for (const [kind, title] of KINDS) {
-      const idx = this.lamps.map((l, i) => (shapeKind(l) === kind ? i : -1)).filter((i) => i >= 0);
-      if (!idx.length) continue;
-      const sec = el('div', 'lv-ov-sec', { role: 'group', 'aria-label': title });
-      const h = el('h4', 'lv-ov-kind');
-      h.append(el('span', '', { text: title }), el('span', 'lv-ov-n', { text: String(idx.length), 'aria-hidden': 'true' }));
-      const list = el('ul', 'lv-ov-grid');
-      for (const i of idx) {
-        const li = el('li');
-        const b = el('button', 'lv-ov-card', { type: 'button' });
-        const pic = el('canvas', 'lv-ov-pic', { width: String(THUMB_W), height: String(THUMB_H), 'aria-hidden': 'true' });
-        const name = el('span', 'lv-ov-name');
-        const meta = el('span', 'lv-ov-meta');
-        b.append(pic, name, meta);
-        b.addEventListener('click', () => this.pickFromOverview(i));
-        li.append(b);
-        list.append(li);
-        this.ovCards[i] = { b, pic, name, meta };
-      }
-      sec.append(h, list);
-      this.ovInner.append(sec);
-    }
+    this.ovThumbs = [];                                  // per look: what its picture shows now (version and choices)
+    const list = el('ul', 'lv-ov-grid');
+    this.looks.forEach((look, li) => {
+      const item = el('li');
+      const b = el('button', 'lv-ov-card', { type: 'button' });
+      const pic = el('canvas', 'lv-ov-pic', { width: String(THUMB_W), height: String(THUMB_H), 'aria-hidden': 'true' });
+      const name = el('span', 'lv-ov-name', { text: look.name });
+      const meta = el('span', 'lv-ov-meta');
+      const meta2 = el('span', 'lv-ov-meta');
+      b.append(pic, name, meta, meta2);
+      b.addEventListener('click', () => this.pickFromOverview(li));
+      item.append(b);
+      list.append(item);
+      this.ovCards[li] = { b, pic, name, meta, meta2 };
+    });
+    this.ovInner.append(list);
     this.ov.append(head, this.ovBody);
     this.ovClose.addEventListener('click', () => this.closeOverview(true));
     this.ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.closeOverview(true); } });
   }
 
   // names and lines as the lamps stand now (a cover or the up light may have changed since)
+  // per look: how it can be fixed, its covers and whether it has an up light; the one on screen marked
   syncOverview() {
-    this.lamps.forEach((l, i) => {
-      const c = this.ovCards[i];
+    this.looks.forEach((look, li) => {
+      const c = this.ovCards[li];
       if (!c) return;
-      const mount = { pendant: 'Pendant', surface: 'Surface', recessed: 'Recessed' }[l.mounting] || l.mounting;
-      const light = this.models[i].is360 ? 'All-round light' : l.up ? 'Up + down light' : 'Down light';
-      if (c.name.textContent !== l.displayName) c.name.textContent = l.displayName;
-      const m = `${mount} · ${light}`;
-      if (c.meta.textContent !== m) c.meta.textContent = m;
-      if (i === this.index) c.b.setAttribute('aria-current', 'true'); else c.b.removeAttribute('aria-current');
-      c.b.setAttribute('aria-label', `${l.displayName}, ${m}`);
+      const o = lookOptions(look, this.models);
+      const m1 = o.mounts.map((x) => MOUNT_NAMES[x]).join(' · ');
+      const m2 = [...o.kinds.map((k) => KIND_NAMES[k]), ...(o.is360 ? ['All-round light'] : o.canUp ? ['Up light'] : [])].join(' · ');
+      if (c.meta.textContent !== m1) c.meta.textContent = m1;
+      if (c.meta2.textContent !== m2) c.meta2.textContent = m2;
+      if (li === this.lookIdx) c.b.setAttribute('aria-current', 'true'); else c.b.removeAttribute('aria-current');
+      c.b.setAttribute('aria-label', `${look.name}, ${m1}, ${m2}`);
     });
   }
 
@@ -821,7 +937,7 @@ class LampViewer {
     this.root.classList.add('lv-ov-open');
     // phones: the viewer is a long column, so bring its top (where the overview starts) on screen
     if (this.w < 720) this.root.scrollIntoView({ block: 'start', behavior: this.reduced ? 'auto' : 'smooth' });
-    const cur = this.ovCards[this.index];
+    const cur = this.ovCards[this.lookIdx];
     if (cur) {
       cur.b.focus({ preventScroll: true });
       const br = cur.b.getBoundingClientRect(), vr = this.ovBody.getBoundingClientRect();
@@ -831,8 +947,8 @@ class LampViewer {
     // big in the middle of the window and shrinks into its place, the other lamps come in around it
     if (this.ovZoom) this.ovZoom.cancel();
     if (!this.reduced && cur) {
-      const key = `${this.models[this.index].cover}|${this.models[this.index].up}|${this.models[this.index].body}`;
-      if (this.ovThumbs[this.index] !== key) { this.drawThumb(this.index); this.ovThumbs[this.index] = key; }
+      const key = this.thumbKey(this.lookIdx);
+      if (this.ovThumbs[this.lookIdx] !== key) { this.drawThumb(this.index, cur); this.ovThumbs[this.lookIdx] = key; }
       const pr = cur.pic.getBoundingClientRect(), ir = this.ovInner.getBoundingClientRect(), st = this.stage.getBoundingClientRect();
       const ox = pr.left + pr.width / 2 - ir.left, oy = pr.top + pr.height / 2 - ir.top;
       const s = Math.max(1.6, Math.min((st.width * 0.62) / pr.width, (st.height * 0.62) / pr.height));
@@ -864,13 +980,9 @@ class LampViewer {
     this.kick(true);
   }
 
-  pickFromOverview(i) {
-    const card = this.ovCards[i];
-    // a lamp outside the current shape / mounting filter: the filters open up again
-    if (!this.order.includes(i)) {
-      this.filter = { shape: 'all', mount: 'all' };
-      this.order = this.lamps.map((_, k) => k);
-    }
+  pickFromOverview(li) {
+    const card = this.ovCards[li];
+    const i = this.lookModel(li);
     // the picture grows from its place in the grid into the lamp window while the overview fades
     if (!this.reduced && card && card.pic.classList.contains('is-done')) {
       const from = card.pic.getBoundingClientRect(), st = this.stage.getBoundingClientRect(), rr = this.root.getBoundingClientRect();
@@ -901,27 +1013,26 @@ class LampViewer {
   }
 
   // pictures for the overview: drawn by this viewer, a few per frame, while the overview is open
+  // what a look's picture shows: the version drawing it and the choices
+  thumbKey(li) {
+    const mi = this.lookCur && this.lookCur[li] != null ? this.lookCur[li] : this.lookModel(li);
+    return `${mi}|${JSON.stringify(this.looks[li].state)}`;
+  }
+
+  // pictures for the overview: drawn by this viewer, a few per frame, while the overview is open
   queueThumbs() {
     if (this.thumbRaf) return;
-    const keyOf = (i) => { const m = this.models[i]; return `${m.cover}|${m.up}|${m.body}`; };
     const run = () => {
       this.thumbRaf = 0;
       if (!this.ovOpen || this.destroyed || this.lost) return;
       const t0 = performance.now();
       let any = false;
-      // the cards in view first, then the rest
-      const vr = this.ovBody.getBoundingClientRect();
-      const todo = this.lamps.map((_, i) => i).filter((i) => this.ovCards[i] && this.ovThumbs[i] !== keyOf(i));
-      todo.sort((a, b) => {
-        const ra = this.ovCards[a].b.getBoundingClientRect(), rb = this.ovCards[b].b.getBoundingClientRect();
-        const va = ra.bottom > vr.top && ra.top < vr.bottom ? 0 : 1, vb = rb.bottom > vr.top && rb.top < vr.bottom ? 0 : 1;
-        return va - vb || ra.top - rb.top || ra.left - rb.left;
-      });
-      for (const i of todo) {
+      const todo = this.looks.map((_, li) => li).filter((li) => this.ovCards[li] && this.ovThumbs[li] !== this.thumbKey(li));
+      for (const li of todo) {
         if (any && performance.now() - t0 > 12) break;      // keep each frame short: the page stays smooth
         any = true;
-        if (this.drawThumb(i)) this.ovThumbs[i] = keyOf(i);
-        else this.ovThumbs[i] = keyOf(i);                    // could not draw: keep the soft empty tile, do not retry each frame
+        this.drawThumb(this.lookCur[li], this.ovCards[li]);
+        this.ovThumbs[li] = this.thumbKey(li);               // drawn, or the soft empty tile stays: no retry each frame
       }
       if (todo.length > 1 || (todo.length === 1 && !any)) this.thumbRaf = requestAnimationFrame(run);
     };
@@ -929,8 +1040,8 @@ class LampViewer {
   }
 
   // one lamp, at night with its light on, drawn into a small picture with the same shaders as the window
-  drawThumb(i) {
-    const THREE = this.THREE, r = this.renderer, l = this.lamps[i], card = this.ovCards[i];
+  drawThumb(i, card) {
+    const THREE = this.THREE, r = this.renderer, l = this.lamps[i];
     if (!card) return false;
     if (!this.thumbHalf) {
       // the lamp is drawn like the window draws it (linear, into a float target), then the same output step
@@ -1067,7 +1178,7 @@ class LampViewer {
       const m = this.models[this.index];
       if (!m.canUp) return;
       m.up = !m.up;
-      this.refreshModel();
+      this.chooseLook({ up: !this.looks[this.lookIdx].state.up }, 'up');
     });
     this.partyBtn.addEventListener('click', () => this.toggleParty());
     this.allBtn.addEventListener('click', () => (this.ovOpen ? this.closeOverview(true) : this.openOverview()));
@@ -1153,10 +1264,10 @@ class LampViewer {
     this.startIntro = () => {
       const at = (ms, fn) => this.introTimers.push(setTimeout(() => { fn(); this.syncUi(); this.kick(); }, ms));
       // a quick run through a few different shapes, so it is clear there are many lamps, landing on ORA
-      const findLamp = (re) => this.findLamp(re);
-      // a computer that can only draw a few frames a second gets ORA straight away, without the run through the lamps
-      const tour = this.reduced || this.quality >= 3 ? [] : TOUR.map(findLamp).filter((i) => i > 0);
-      const home = Math.max(0, findLamp(/^ORA/));
+      const homeLook = Math.max(0, this.lookIndexById('ring'));
+      // a computer that can only draw a few frames a second gets the ring straight away, without the run through the lamps
+      const tour = this.reduced || this.quality >= 3 ? [] : TOUR.map((id) => this.lookIndexById(id)).filter((li) => li >= 0 && li !== homeLook).map((li) => this.lookModel(li));
+      const home = this.lookModel(homeLook);
       // the lamps glide through from left to right in one steady motion, no stops; ORA slows down and lands
       at(120, () => { this.state.on = true; });
       if (tour.length) {
@@ -1191,10 +1302,9 @@ class LampViewer {
   }
 
   step(dir) {
-    const o = this.order, n = o.length;
+    const n = this.looks.length;
     if (!n) return;
-    const pos = o.indexOf(this.index);
-    this.setLamp(pos < 0 ? o[0] : o[(pos + dir + n) % n], dir);
+    this.setLamp(this.lookModel((this.lookIdx + dir + n) % n), dir);
   }
 
   setColour(key, c) {
@@ -1689,6 +1799,7 @@ class LampViewer {
   setLamp(i, dir, instant) {
     const l = this.lamps[i];
     this.index = i;
+    if (this.modelLook && this.modelLook[i] != null) this.lookIdx = this.modelLook[i];
     const dd = dir === 0 ? 0 : (dir || 1);
     this.pending = { lamp: l, dir: dd };
     if (instant || !this.group) {

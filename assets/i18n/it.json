@@ -301,5 +301,20 @@
 "Pick a lamp to see it up close": "Scegliete una lampada per vederla da vicino",
 "Lines": "Linee",
 "Rings": "Anelli",
-"Frames": "Cornici"
+"Frames": "Cornici",
+"Round line": "Linea tonda",
+"Square": "Quadrato",
+"Rectangle": "Rettangolo",
+"Oval": "Ovale",
+"Hexagon": "Esagono",
+"Grid": "Griglia",
+"Matt": "Opaco",
+"Open": "Aperto",
+"# shapes": "# forme",
+"asymmetric": "asimmetrico",
+"or tunable": "o regolabile",
+"corner to corner": "da angolo ad angolo",
+"down": "verso il basso",
+"up": "verso l'alto",
+"Matt Black": "Nero opaco"
 }
