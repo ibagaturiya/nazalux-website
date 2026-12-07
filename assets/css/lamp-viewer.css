@@ -609,3 +609,120 @@
 .lamp-viewer.lv-lowq .lv-bar, .lamp-viewer.lv-lowq .lv-callout, .lamp-viewer.lv-lowq .lv-filters,
 .lamp-viewer.lv-lowq .lv-arrow, .lamp-viewer.lv-lowq .lv-stage-night { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lamp-viewer.lv-lowq.lv-blur .lv-stage canvas { filter: none; }
+
+/* ---------- all lamps: the button by the arrows, the overview, the zoom in ---------- */
+.lamp-viewer .lv-all {
+  display: inline-flex; align-items: center; gap: .45rem;
+  height: 30px; margin-left: .35rem; padding: 0 .85rem 0 .6rem;
+  border: 1px solid rgba(239, 232, 218, .28); border-radius: 999px;
+  background: rgba(15, 13, 10, .42);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--lv-text);
+  font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .25s, color .25s, box-shadow .35s;
+}
+.lamp-viewer .lv-all svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.lamp-viewer .lv-all:hover,
+.lamp-viewer .lv-all[aria-expanded="true"] { border-color: var(--lv-accent); color: var(--lv-accent); box-shadow: 0 0 18px rgba(196, 175, 101, .18); }
+.lamp-viewer .lv-all:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 3px; }
+.lv-is-day .lamp-viewer .lv-all { color: #15120d; border-color: rgba(21, 18, 13, .35); background: rgba(236, 232, 224, .55); }
+.lv-is-day .lamp-viewer .lv-all:hover { color: #6b5512; border-color: #6b5512; }
+
+/* the overview: a dark glass over the whole viewer, its edges dissolve into the page */
+.lamp-viewer .lv-ov {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; flex-direction: column;
+  padding: clamp(22px, 4vh, 48px) clamp(20px, 5vw, 88px) 0;
+  background: rgba(13, 11, 8, .95);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1); backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%),
+                      linear-gradient(to right, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%),
+                      linear-gradient(to right, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
+          mask-composite: intersect;
+  color: var(--lv-text);
+  opacity: 0; pointer-events: none;
+  transition: opacity .45s cubic-bezier(.2,.7,.2,1);
+}
+.lamp-viewer .lv-ov[hidden] { display: none; }
+.lamp-viewer.lv-ov-open .lv-ov { opacity: 1; pointer-events: auto; }
+/* the page lays its section heading one layer above the lamp window: while open, the overview covers it */
+.lamp-viewer.lv-ov-open { z-index: 48 !important; }
+.lamp-viewer.lv-lowq .lv-ov { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(13, 11, 8, .96); }
+.lamp-viewer .lv-ov-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; }
+.lamp-viewer .lv-ov-titles .lv-label { color: var(--lv-accent); }
+.lamp-viewer .lv-ov-title { margin: .35rem 0 .2rem; font-family: var(--lv-display); font-weight: 400; font-size: clamp(1.6rem, 2.6vw, 2.3rem); letter-spacing: -.01em; line-height: 1.05; }
+.lamp-viewer .lv-ov-lede { margin: 0; font-size: .82rem; color: var(--lv-text2); }
+.lamp-viewer .lv-ov-close {
+  flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid rgba(239, 232, 218, .28); border-radius: 50%;
+  background: transparent; color: var(--lv-text); cursor: pointer;
+  transition: border-color .25s, color .25s;
+}
+.lamp-viewer .lv-ov-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.lamp-viewer .lv-ov-close:hover { border-color: var(--lv-accent); color: var(--lv-accent); }
+.lamp-viewer .lv-ov-close:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 3px; }
+.lamp-viewer .lv-ov-body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: .6rem 0 3rem;
+  scrollbar-width: thin; scrollbar-color: rgba(196, 175, 101, .35) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 40px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 40px), transparent 100%);
+}
+.lamp-viewer .lv-ov-sec + .lv-ov-sec { margin-top: 1.6rem; }
+.lamp-viewer .lv-ov-kind {
+  display: flex; align-items: baseline; gap: .6rem; margin: 0 0 .8rem;
+  font: 500 .7rem/1 var(--lv-body); letter-spacing: .2em; text-transform: uppercase; color: var(--lv-accent);
+}
+.lamp-viewer .lv-ov-n { color: var(--lv-text2); letter-spacing: .1em; }
+.lamp-viewer .lv-ov-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.1rem 1.2rem;
+}
+.lamp-viewer .lv-ov-card {
+  display: flex; flex-direction: column; gap: .2rem; width: 100%;
+  padding: 0 0 .3rem; border: 0; border-radius: 14px;
+  background: transparent; color: var(--lv-text); text-align: left; cursor: pointer;
+}
+/* each picture floats on the glass: no frame, its edges fade out */
+.lamp-viewer .lv-ov-pic {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; margin-bottom: .35rem;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(40, 34, 24, .45), rgba(15, 13, 10, 0) 100%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,.55) 68%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,.55) 68%, transparent 100%);
+  opacity: .35;
+  transition: opacity .6s, transform .45s cubic-bezier(.2,.7,.2,1), filter .35s;
+}
+.lamp-viewer .lv-ov-pic.is-done { opacity: 1; }
+.lamp-viewer .lv-ov-card:hover .lv-ov-pic,
+.lamp-viewer .lv-ov-card:focus-visible .lv-ov-pic { transform: scale(1.05); filter: brightness(1.18); }
+.lamp-viewer .lv-ov-name { font-size: .88rem; font-weight: 500; line-height: 1.25; transition: color .25s; }
+.lamp-viewer .lv-ov-meta { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--lv-text2); }
+.lamp-viewer .lv-ov-card:hover .lv-ov-name,
+.lamp-viewer .lv-ov-card:focus-visible .lv-ov-name { color: var(--lv-accent); }
+.lamp-viewer .lv-ov-card:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 4px; }
+/* the lamp in the window now */
+.lamp-viewer .lv-ov-card[aria-current="true"] .lv-ov-name { color: var(--lv-accent); }
+.lamp-viewer .lv-ov-card[aria-current="true"] .lv-ov-name::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 .45rem .12em 0; border-radius: 50%;
+  background: var(--lv-accent); box-shadow: 0 0 8px rgba(196, 175, 101, .8);
+}
+/* the picked picture on its way into the window */
+.lamp-viewer .lv-ov-fly {
+  position: absolute; z-index: 9; pointer-events: none; transform-origin: 50% 50%;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,.55) 68%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,.55) 68%, transparent 100%);
+  will-change: transform, opacity;
+}
+@media (max-width: 719px) {
+  /* phones: no glass over the long column (the text behind would show), and clear of the page's top bar */
+  .lamp-viewer .lv-ov { padding: 76px 14px 0; background: rgba(13, 11, 8, .985); }
+  .lamp-viewer .lv-ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem .8rem; }
+  .lamp-viewer .lv-ov-name { font-size: .8rem; }
+  .lamp-viewer .lv-all { height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lamp-viewer .lv-ov-card:hover .lv-ov-pic { transform: none; }
+}

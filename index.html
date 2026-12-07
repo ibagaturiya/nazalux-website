@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261204h">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261207a">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -51,7 +51,7 @@
   --tshadow:0 1px 2px rgba(8,6,4,.95),0 3px 12px rgba(8,6,4,.78),0 10px 44px rgba(8,6,4,.8);
 }
 *{box-sizing:border-box}
-html{overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth}
+html{overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable}   /* the scrollbar's room is kept while the loader locks scrolling, so nothing shifts when it comes back */
 body{margin:0;overflow-x:hidden;overflow-x:clip;background:var(--canvas);color:var(--text);font:400 1.0625rem/1.7 var(--body);-webkit-font-smoothing:antialiased;animation:pagein 1.1s var(--ease-out) both}
 @keyframes pagein{from{opacity:0}to{opacity:1}}
 img{display:block;max-width:100%}
@@ -185,6 +185,10 @@ footer{padding:60px clamp(22px,6vw,104px) 50px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:30px;flex-wrap:wrap}
 footer p{margin:0;color:var(--text2);font-size:.9rem;max-width:62ch}
 footer .mark{font-size:1rem}
+/* the site's own small print: version, last update, copyright, designer; tiny, in the bottom right corner */
+footer{position:relative}
+footer .build{position:absolute;right:clamp(12px,1.6vw,24px);bottom:10px;margin:0;max-width:none;font:400 .56rem/1 var(--mono);letter-spacing:.08em;color:var(--text2);opacity:.45;white-space:nowrap}
+@media (max-width:560px){footer .build{left:clamp(12px,4vw,22px);white-space:normal;line-height:1.5;text-align:right}footer{padding-bottom:64px}}
 
 /* bold lead words in body copy */
 strong{font-weight:600;color:var(--text)}
@@ -214,6 +218,17 @@ strong{font-weight:600;color:var(--text)}
 .sidemenu a:hover,.sidemenu a:focus-visible{opacity:1;transform:translateX(10px)}
 .sidemenu a.on{opacity:1}
 .sidemenu a.on::before{transform:scale(1)}
+/* the rooms of Examples: a second level that opens under it while the rooms are on screen; the list is
+   centred, so it moves down by half the new height and the items above Examples stay exactly where they were */
+.sidemenu > ol{transition:transform .5s var(--ease-out)}
+.sidemenu .sub{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:24px;height:0;overflow:hidden;opacity:0;transition:height .5s var(--ease-out),opacity .35s var(--ease-out)}
+body.in-ch .sidemenu .sub{height:72px;overflow:visible;opacity:1;transition:height .5s var(--ease-out),opacity .45s var(--ease-out) .1s}
+body.in-ch .sidemenu > ol{transform:translateY(36px)}
+.sidemenu .sub a{display:flex;align-items:center;gap:10px;height:24px;padding:0 0 0 18px;font:400 .62rem/1 var(--mono);letter-spacing:.16em;opacity:.4}
+.sidemenu .sub a b{font-weight:400;color:var(--text2)}
+.sidemenu .sub a::before{left:4px;width:4px;height:4px;margin-top:-2px}
+.sidemenu .sub a.on{opacity:1}
+.sidemenu .sub a.on b{color:var(--accent)}
 .sidemenu .menu-foot{margin-top:40px;font:400 .82rem/1.5 var(--body);color:var(--text2);max-width:22ch}
 .sidemenu .menu-foot a{opacity:1;padding:0;font:inherit;letter-spacing:0;text-transform:none;color:var(--accent)}
 .sidemenu .menu-foot a::before{display:none}
@@ -224,7 +239,7 @@ body.menu-pinned{--rail:230px}
 main,footer{margin-left:var(--rail);transition:margin-left .5s var(--ease-out)}
 .band,.hud{transition:left .5s var(--ease-out)}
 /* .menu-folding: while the pinned list fades out it keeps its own look (no flash of the hover menu) */
-body.menu-pinned .sidemenu,body.menu-folding .sidemenu{width:var(--rail);padding-left:clamp(44px,3.6vw,56px);background:none}
+body.menu-pinned .sidemenu,body.menu-folding .sidemenu{width:var(--rail);padding-left:clamp(54px,4.4vw,68px);background:none}
 body.menu-pinned .sidemenu a,body.menu-folding .sidemenu a{text-shadow:0 1px 6px rgba(8,6,4,.9)}
 body.menu-pinned .sidemenu .menu-foot,body.menu-folding .sidemenu .menu-foot{display:none}
 body.menu-folding .sidemenu{width:230px}
@@ -235,13 +250,17 @@ body.menu-folding .scrim::after{opacity:0}
 body.menu-open .scrim::after{opacity:1}
 /* computers: a small quiet arrow instead of the burger; it folds (‹) and unfolds (›) the menu */
 @media (min-width:1100px) and (hover:hover) and (pointer:fine){
-  .burger{width:30px;height:30px;margin-top:-15px;border:0;border-radius:6px;background:none;backdrop-filter:none;color:var(--text2);opacity:.6;transition:opacity .3s var(--ease-out),color .3s var(--ease-out),top .5s var(--ease-out)}
+  .burger{left:clamp(2px,.5vw,10px);width:30px;height:30px;margin-top:-15px;border:0;border-radius:6px;background:none;backdrop-filter:none;color:var(--text2);opacity:.6;transition:opacity .3s var(--ease-out),color .3s var(--ease-out),top .5s var(--ease-out)}
   .burger:hover,.burger:focus-visible{opacity:1;color:var(--accent)}
   .burger span,.menu-open .burger span{width:8px;height:8px;background:none;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateX(-2px) rotate(225deg);transition:transform .45s var(--ease-out)}
   .burger span::before,.burger span::after{display:none}
   body.menu-pinned .burger span{transform:translateX(2px) rotate(45deg)}
 
   .menu-open .burger{border-color:transparent}
+  /* opened from the folded arrow it looks just like the pinned menu: no panel, no text underneath */
+  .sidemenu{width:230px;padding-left:clamp(54px,4.4vw,68px);background:none}
+  .sidemenu a{text-shadow:0 1px 6px rgba(8,6,4,.9)}
+  .sidemenu .menu-foot{display:none}
 }
 @media (max-width:720px){.burger{top:auto;bottom:18px;margin-top:0}.sidemenu{width:100vw;padding-left:56px;background:rgba(10,8,5,.97)}}
 
@@ -292,30 +311,45 @@ body.menu-open .scrim::after{opacity:1}
 }
 @media (max-width:719px){.products .lamp-viewer{margin-top:28px}}
 
-/* about (placeholder content until chef sends the real text) */
-.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,100px);align-items:start}
+/* "Spaces we light" sits with the examples: a label on the left, the list on the right */
+.ex-spaces{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start;margin-top:clamp(70px,9vw,130px)}
+@media (max-width:900px){.ex-spaces{grid-template-columns:1fr;gap:24px}}
 .placeholder{border:1px dashed var(--line-strong);border-radius:14px;padding:22px 24px;color:var(--text2)}
 .placeholder b{display:block;font:600 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
-@media (max-width:900px){.about .wrap{grid-template-columns:1fr}}
-/* team: two portraits side by side in the middle, a free column on each outer side. Hover (or tab to) a portrait and
-   the person's name and story fade in on its outer side: a left portrait further left, a right one further right.
-   No portrait is ever covered */
-.about .wrap.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1.6fr) minmax(0,1fr);column-gap:clamp(14px,1.6vw,22px);row-gap:clamp(14px,1.6vw,22px);margin-top:clamp(70px,9vw,130px)}
-.tm{position:relative;margin:0;outline:none;display:grid;grid-template-columns:subgrid;align-items:end}
-.tm:nth-child(odd){grid-column:1/3}
-.tm:nth-child(even){grid-column:3/5}
-.tm:nth-child(odd) .tm-bio{order:-1;text-align:right;align-items:flex-end;transform:translateX(18px)}
-.tm:nth-child(even) .tm-bio{transform:translateX(-18px)}
+/* team: the text on the left, four black and white portraits on the right (two by two). Hover (or tab to) a portrait and
+   the left column changes from the team text to that person's name and story. No portrait is ever covered */
+/* the team has a screen of its own: the menu's "Team" lands on it and nothing of the next section shows */
+.about{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.about .wrap.team{width:100%}
+.about .wrap.team{--g:clamp(14px,1.6vw,22px);position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:var(--g);align-items:start}
+.tm-intro{grid-column:1;grid-row:1/3;padding-right:clamp(6px,1.6vw,30px);transition:opacity .45s var(--ease-out)}
+.tm-intro .big{font-size:clamp(1.9rem,3.2vw,3.3rem)}
+.tm-intro .placeholder{margin-top:clamp(20px,3vw,34px)}
+.tm{margin:0;outline:none}
 .tm-img{overflow:hidden;background:#151413}
 .tm img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1);transition:transform 1.2s var(--ease-out)}
 .tm:hover img,.tm:focus-visible img{transform:scale(1.025)}
-.tm-bio{display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:0 clamp(4px,1vw,14px) clamp(6px,1vw,14px);opacity:0;transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
+/* one portrait in focus: the others step back into the dark */
+.tm-img{transition:opacity .5s var(--ease-out)}
+.wrap.team:has(.tm:hover,.tm:focus-visible) .tm:not(:hover):not(:focus-visible) .tm-img{opacity:.28}
+.tm:focus-visible .tm-img{outline:2px solid var(--accent);outline-offset:3px}
+/* the story takes the left column's place: same spot as the team text */
+.tm-bio{position:absolute;left:0;top:0;width:calc((100% - 2 * var(--g)) / 3.6);display:flex;flex-direction:column;gap:12px;padding-right:clamp(6px,1.6vw,30px);opacity:0;transform:translateX(-14px);pointer-events:none;transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
 .tm:hover .tm-bio,.tm:focus-visible .tm-bio{opacity:1;transform:none}
+.wrap.team:has(.tm:hover,.tm:focus-visible) .tm-intro{opacity:0}
 .tm-bio .ph{font:500 .6rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
-.tm-bio h3{margin:0;font:400 clamp(1.3rem,2vw,2rem)/1.05 var(--display);letter-spacing:-.02em;color:var(--text)}
+.tm-bio h3{margin:0;font:400 clamp(1.9rem,3.2vw,3.3rem)/1.02 var(--display);letter-spacing:-.025em;color:var(--text)}
 .tm-bio p{margin:0;max-width:30ch;font:400 clamp(.8rem,.95vw,.92rem)/1.55 var(--body);color:var(--text2)}
-/* touch screens and narrow windows: no hover and no room at the sides, so the story sits below its portrait */
-@media (hover:none),(max-width:900px){.about .wrap.team{grid-template-columns:repeat(2,minmax(0,1fr))}.tm:nth-child(n){grid-column:auto;display:flex;flex-direction:column;align-items:stretch;gap:14px}.tm:nth-child(n) .tm-bio{order:0;opacity:1;transform:none;text-align:left;align-items:flex-start;padding:0}}
+/* touch screens and narrow windows: the team text above, each story under its portrait */
+@media (hover:none),(max-width:900px){
+  .about .wrap.team{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tm-intro{grid-column:1/-1;grid-row:auto;padding:0;margin-bottom:clamp(14px,3vw,30px)}
+  .wrap.team:has(.tm:hover,.tm:focus-visible) .tm-intro{opacity:1}
+  .tm{display:flex;flex-direction:column;gap:14px}
+  .tm-bio{position:static;width:auto;opacity:1;transform:none;padding:0;pointer-events:auto}
+  .tm-bio h3{font-size:clamp(1.6rem,6vw,2.2rem)}
+  .wrap.team:has(.tm:hover,.tm:focus-visible) .tm:not(:hover):not(:focus-visible) .tm-img{opacity:1}
+}
 @media (max-width:560px){.about .wrap.team{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.tm-bio{transition:opacity .2s;transform:none!important}}
 
@@ -352,7 +386,7 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 @media (max-width:1099px){:root{--lw:80vw;--lt:3vh;--lh:70vh}}
 @media (max-width:720px){:root{--lw:92vw;--lt:0vh;--lh:76vh}}
 @media (max-height:500px) and (orientation:landscape){:root{--lw:62vw;--lt:2vh;--lh:52vh}}
-.nzx-load svg{position:absolute;left:calc(50vw - var(--lw) / 2);top:var(--lt);width:var(--lw);height:var(--lh);overflow:visible}
+.nzx-load svg{position:absolute;left:calc(50% - var(--lw) / 2);top:var(--lt);width:var(--lw);height:var(--lh);overflow:visible}
 .nzx-load path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .nzx-load .lyr{will-change:opacity;opacity:0}
 .nzx-load .room{filter:blur(80px);transition:opacity 90ms linear}
@@ -368,6 +402,34 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 @keyframes nz-grain{0%{transform:translate(0,0)}17%{transform:translate(-7%,4%)}33%{transform:translate(5%,-6%)}50%{transform:translate(-3%,8%)}67%{transform:translate(8%,2%)}83%{transform:translate(-5%,-3%)}100%{transform:translate(0,0)}}
 .nzx-load .nz-vig{position:absolute;inset:0;background:radial-gradient(ellipse 70% 65% at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.35) 75%,rgba(0,0,0,.78) 100%);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nzx-load .nz-grain{animation:none}}
+/* first visit: after the sign has lit and gone out, four small glass rings ask for the language. They are made like
+   the sign (glass, caps, cables): unlit they are pale glass on the dark wall; the pointer near one brightens the glass
+   close to it, a hover strikes it orange, and the one you click stays on and glows up while the others fade */
+.nz-pick{position:absolute;left:0;right:0;top:calc(var(--lt) + var(--lh) / 2 + min(var(--lw),var(--lh) * 880 / 290) * 112 / 880 + clamp(22px,4vh,52px));display:flex;justify-content:center;gap:clamp(8px,2.2vw,34px);pointer-events:none}
+.nz-pick button{appearance:none;background:none;border:0;margin:0;padding:0;display:grid;justify-items:center;gap:10px;cursor:pointer;opacity:0;transition:opacity .9s var(--ease-out);transition-delay:calc(var(--k) * 130ms);-webkit-tap-highlight-color:transparent}
+.nz-pick button:focus-visible{outline:none}
+.nz-pick .tb{position:relative;display:block;width:clamp(78px,7.4vw,104px);aspect-ratio:1}
+.nz-pick svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.nz-pick path{fill:none;stroke-linecap:round}
+.nz-pick .litw,.nz-pick .near{position:absolute;inset:0;opacity:0;will-change:opacity}
+.nz-pick .near{transition:opacity .25s ease-out}
+.nz-pick .room{filter:blur(18px)}
+.nz-pick .spill{filter:blur(6px)}
+.nz-pick .halo{filter:blur(2.2px)}
+.nz-pick .body{filter:blur(.35px)}
+.nz-pick i{position:absolute;inset:0;display:grid;place-items:center;padding-left:.16em;font:500 clamp(.7rem,.9vw,.84rem)/1 var(--mono);font-style:normal;letter-spacing:.16em;color:rgba(236,228,218,.5);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.nz-pick small{font:400 .6rem/1 var(--mono);letter-spacing:.14em;color:rgba(236,228,218,.32);transition:color .35s var(--ease-out)}
+.nz-pick button.hot i{color:#ffe2c4;text-shadow:0 0 6px rgba(255,170,90,.9),0 0 16px rgba(255,120,40,.55)}
+.nz-pick button.hot small{color:rgba(255,226,196,.8)}
+.nzx-load.picking .nz-pick{pointer-events:auto}
+.nzx-load.picking .nz-pick button,.nzx-load.picked .nz-pick button{opacity:1}
+/* picked: it glows up, the others fade back into the wall */
+.nzx-load.picked .nz-pick{pointer-events:none}
+.nzx-load.picked .nz-pick button{transition:opacity .6s var(--ease-out)}
+.nzx-load.picked .nz-pick button:not(.on){opacity:.22}
+.nz-pick button.on .litw{filter:brightness(1.3) saturate(1.1);transition:filter .5s var(--ease-out)}
+.nz-pick button.on i{color:#fff1df}
+@media (prefers-reduced-motion:reduce){.nz-pick button{transition:opacity .4s}}
 /* first screen: the loader's room, unchanged after it opens. The neon sign stays where it hung, in the middle of the wall;
    the words below are in the dark: the pointer is a soft light that finds them, and "character" is a second, unlit
    neon that strikes (blink, blink, on) when the pointer reaches it */
@@ -419,7 +481,7 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .hd-shwin.on{opacity:1}
 .hd-shtxt{position:absolute;left:calc(var(--sr2) / 2);top:calc(var(--sr2) / 2);color:#f3e8d6;text-shadow:0 0 24px rgba(255,180,110,.4)}
 /* the second neon: a glass tube written "character", dark until the pointer reaches it */
-.hd-neo{position:relative;display:block;width:min(8.6em,84vw);aspect-ratio:var(--neo-ar,3.4);margin:.06em auto 0;padding:0;cursor:default;-webkit-tap-highlight-color:transparent}
+.hd-neo{position:relative;display:block;width:min(calc(8.6em * var(--neo-k,1)),84vw);aspect-ratio:var(--neo-ar,3.4);margin:.06em auto 0;padding:0;cursor:default;-webkit-tap-highlight-color:transparent}
 .hd-neo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .hd-neo .lit{opacity:0;will-change:opacity}
 .hd-neo .room{filter:blur(46px)}
@@ -430,19 +492,19 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
 /* the hand-off from the loader: nothing moves; the loader fades off the same room, then the words and the page's chrome fade in */
-html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){opacity:0}
+html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){opacity:0}
 html.hd-intro .hd-copy{transform:translateY(14px)}
 html:is(.hd-intro,.hd-go) .hd-sign{will-change:transform}
 html.hd-go .hd-sign{transition:transform .8s var(--ease-io)}
 html.hd-go .hd-copy{transition:opacity 1.4s var(--ease-out) .2s,transform 1.6s var(--ease-out) .2s}
-html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){transition:opacity 1s var(--ease-out) .9s}
+html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
 @media (max-width:1099px){.hd-cue{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 /* touch screens have no pointer to carry the light: the words sit a little lighter, a finger still lights them */
 @media (hover:none),(pointer:coarse){.hd-base{color:#5b4838}.hd.neo-on .hd-base{color:#8e6d52}}
 @media (max-width:720px){
   .hd-h .ph{display:inline}
   .hd-h{font-size:clamp(1.6rem,7.4vw,2.3rem);line-height:1.1}
-  .hd-neo{width:min(8.4em,86vw)}
+  .hd-neo{width:min(calc(8.4em * var(--neo-k,1)),86vw)}
   .hd-copy .kick{font-size:.68rem;letter-spacing:.26em}
 }
 @media (max-height:500px) and (orientation:landscape){
@@ -450,7 +512,7 @@ html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue){transition:opacity 1s v
   .hd-cue,.hd-copy .kick{display:none}
   .hd-copy{top:calc(var(--sb) + 10px)}
   .hd-h{font-size:clamp(1.2rem,6.4vh,1.8rem)}
-  .hd-neo{width:min(7.4em,40vw)}
+  .hd-neo{width:min(calc(7.4em * var(--neo-k,1)),calc(40vw * var(--neo-k,1)))}
   .hd-h .ph{display:none}
 }
 @media (prefers-reduced-motion:reduce){.hd-cue svg,.hd-grain{animation:none}}
@@ -536,15 +598,6 @@ body.menu-open .shade::after{opacity:1}
 .ch.hold .ch-hold{border-color:var(--accent)}
 .ch.hold .ch-hold i::after{transform:scale(0)}
 /* numbered rail, right side, only while the chapters are on screen */
-.ch-rail{position:fixed;z-index:40;right:clamp(14px,2.2vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:6px;opacity:0;visibility:hidden;transition:opacity .45s var(--ease-out),visibility 0s linear .45s}
-body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--ease-out),visibility 0s}
-.ch-rail a{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:36px;text-decoration:none;font:400 .68rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);text-shadow:0 1px 3px rgba(8,6,4,.9),0 2px 12px rgba(8,6,4,.7)}
-.ch-rail a span{opacity:0;transform:translateX(6px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out)}
-.ch-rail a b{font-weight:400;width:28px;text-align:right;position:relative}
-.ch-rail a b::after{content:"";position:absolute;right:-10px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:var(--line-strong);transition:background .3s,transform .3s}
-.ch-rail a.on{color:var(--text)}
-.ch-rail a.on b::after{background:var(--accent);transform:scale(1.6)}
-.ch-rail a.on span,.ch-rail a:hover span{opacity:1;transform:none}
 @media (max-width:720px){
   .ch{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
   .ch-fig{position:relative;inset:auto;flex:1 1 auto;min-height:56svh}
@@ -553,9 +606,6 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
   .ch-copy h2{font-size:clamp(1.8rem,7.6vw,2.3rem);margin-top:14px}
   .ch-sub{font-size:.98rem}
   .ch-hold{margin-top:18px}
-  .ch-rail{top:84px;transform:none;right:10px;gap:0}
-  .ch-rail a{min-height:30px;font-size:.62rem}
-  .ch-rail a span{display:none}
 }
 
 /* keypad: one fixed view, five moods */
@@ -604,18 +654,28 @@ body.in-ch .ch-rail{opacity:1;visibility:visible;transition:opacity .45s var(--e
 }
 @media (max-width:350px){.mark{display:none}}
 
-/* request button: a pill at the middle of the right edge, always there in full; slides in once after load */
+/* language picker: four quiet letters in the top left corner of the page, the one in use lit */
+.lang{position:absolute;top:13px;left:clamp(12px,1.5vw,24px);z-index:60;display:grid;gap:1px}
+.lang button{appearance:none;border:0;background:none;margin:0;padding:3px 3px;font:400 .56rem/1 var(--mono);letter-spacing:.16em;color:var(--text);opacity:.3;cursor:pointer;transition:opacity .3s var(--ease-out),color .3s var(--ease-out);text-shadow:0 1px 4px rgba(8,6,4,.8)}
+.lang button:hover,.lang button:focus-visible{opacity:.85}
+.lang button:focus-visible{outline:1px solid var(--accent);outline-offset:1px;border-radius:3px}
+.lang button[aria-pressed="true"]{opacity:.9;color:var(--accent)}
+/* phones: the menu button has the top left corner; the four letters sit in one row at the top right */
+@media (max-width:1099px) and (hover:none),(max-width:720px){.lang{left:auto;right:12px;top:16px;display:flex;gap:2px}.lang button{padding:6px 4px;font-size:.6rem}}
+/* request button: a pill at the middle of the right edge, always there; slides in once after load */
 .side-cta{position:fixed;right:clamp(14px,2vw,28px);top:50%;z-index:52;display:flex;align-items:center;gap:9px;padding:10px 14px 10px 18px;background:var(--accent);color:#14110b;text-decoration:none;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.4);transform:translate(0,-50%);transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .35s var(--ease-out);animation:sidein .9s var(--ease-out) .8s backwards}
 .side-cta span{font:500 .72rem/1 var(--body);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;max-width:260px;overflow:hidden;transition:max-width .5s var(--ease-out),opacity .35s var(--ease-out),margin .5s var(--ease-out)}
-.side-cta{transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .45s var(--ease-out)}
+.side-cta{transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .45s var(--ease-out),padding .5s var(--ease-out),gap .5s var(--ease-out)}
 .side-cta svg{width:14px;height:10px;flex:none;transition:transform .35s var(--ease-out)}
-.side-cta:hover,.side-cta:focus-visible{background:#f0dc94;transform:translate(-4px,-50%);box-shadow:0 0 0 1px rgba(255,236,170,.9),0 0 18px 4px rgba(240,214,130,.6),0 0 54px 14px rgba(228,196,104,.32),0 10px 34px rgba(0,0,0,.4)}
+.side-cta:hover,.side-cta:focus-visible{background:#fbe8a6;transform:translate(-4px,-50%);box-shadow:0 0 0 1px rgba(255,242,190,.95),0 0 14px 3px rgba(255,230,150,.85),0 0 40px 12px rgba(244,208,120,.55),0 0 110px 40px rgba(232,190,96,.3),0 10px 34px rgba(0,0,0,.4)}
 .side-cta:hover svg,.side-cta:focus-visible svg{transform:translateX(4px)}
-.side-cta.off{transform:translate(calc(100% + 40px),-50%)}
+/* where big pictures need the edge it folds into a small round with the arrow (never gone); a hover opens it again */
+.side-cta.off:not(:hover):not(:focus-visible){padding:12px 11px;gap:0}
+.side-cta.off:not(:hover):not(:focus-visible) span{max-width:0;opacity:0}
 @keyframes sidein{from{transform:translate(calc(100% + 40px),-50%)}}
 @keyframes sideinPhone{from{transform:translateX(calc(100% + 40px))}}
 /* below 1100px the middle of the right edge is needed by the words: the pill sits bottom right */
-@media (max-width:1099px){.side-cta{right:clamp(10px,2vw,28px);top:auto;bottom:16px;transform:none;animation-name:sideinPhone}.side-cta:hover,.side-cta:focus-visible{transform:none}.side-cta.off{transform:translateX(calc(100% + 40px))}}
+@media (max-width:1099px){.side-cta{right:clamp(10px,2vw,28px);top:auto;bottom:16px;transform:none;animation-name:sideinPhone}.side-cta:hover,.side-cta:focus-visible{transform:none}}
 @media (max-width:720px){.side-cta{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.side-cta svg{width:14px}}
 @media (prefers-reduced-motion:reduce){.side-cta{animation:none;transition:background .35s}}
 
@@ -686,7 +746,77 @@ function loopCusps(d, h = 26, w = 24) {
   const f = (v) => v.map((x) => +x.toFixed(2)).join(' ');
   return { d: `M${f(start)}` + out.map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''), segs: out, start };
 }
-window.nzNeon = { BODY, loopCusps, len, COL: { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' } };
+/* easter egg, for every neon sign on the page: click the glass and a pulse of light runs from there through the whole
+   tube to both ends, in the tube's own colours with a soft tail. Quick clicks on the same spot charge it: each pulse
+   brighter, the glow round the sign growing; the fifth overloads the sign, it blinks out and strikes back on.
+   Over the glass the cursor shows its "hot" ring. No filter is busy except in the second after a click.
+   o: layer() a new svg above the lit tube, path(svg, w, col, op, a, b), probe (a path of the same drawing), glass (svg for
+   the screen position), GA..GB (where the glass is lit), room (glow paths), setAll(v) (whole sign brightness), el (gets
+   the clicks), allow(), reduce */
+function makePulse(o) {
+  const C = { spill: '#ff6a20', halo: '#ff7f30' };
+  const hotG = o.layer(), hot = o.layer();
+  hotG.style.cssText = 'mix-blend-mode:screen;filter:blur(7px);transition:opacity .2s;pointer-events:none';
+  hot.style.cssText = 'mix-blend-mode:screen;transition:opacity .2s;pointer-events:none';     // only adds light, never darkens
+  const PULSE = [[190, 30, C.spill, .22, 1], [120, 16, C.halo, .3, 1], [110, 3.6, '#ffe3c2', .2], [70, 3.6, '#ffe9d2', .25], [40, 3.6, '#fff4e6', .35], [20, 3.6, '#ffffff', .45]];
+  let pts = null, mvRaf = 0, mvE = null, charge = 0, lastAt = -1e9, lastT = 0, decayT = 0, dist = 1e9;
+  const sample = () => { pts = []; for (let s = o.GA; s <= o.GB; s += 3) { const p = o.probe.getPointAtLength(s); pts.push([s, p.x, p.y]); } };
+  const nearest = e => {
+    const M = o.glass.getScreenCTM(); if (!M) return -1;
+    if (!pts) sample();
+    const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M.inverse());
+    let best = 1e9, at = 0;
+    for (const [s, x, y] of pts) { const d = (x - q.x) ** 2 + (y - q.y) ** 2; if (d < best) { best = d; at = s; } }
+    dist = Math.sqrt(best);
+    return best < 14 * 14 ? at : -1;     // the glass is 7 units wide: a little grace around it
+  };
+  // the closer the pointer comes to the glass, the brighter the glass right there: a copy of the sign's soft glow, seen
+  // only through a soft round window that follows the pointer (the blur is drawn once; only the window moves)
+  const nearG = o.layer();
+  nearG.style.cssText = 'mix-blend-mode:screen;filter:blur(9px);opacity:0;transition:opacity .3s ease-out;pointer-events:none;will-change:opacity;' +
+    '--nx:-999px;--ny:-999px;-webkit-mask-image:radial-gradient(circle 190px at var(--nx) var(--ny),#000,rgba(0,0,0,.6) 40%,rgba(0,0,0,0));mask-image:radial-gradient(circle 190px at var(--nx) var(--ny),#000,rgba(0,0,0,.6) 40%,rgba(0,0,0,0))';
+  o.path(nearG, 44, C.spill, .55, o.GA, o.GB); o.path(nearG, 22, C.halo, .8, o.GA, o.GB); o.path(nearG, 10, '#ffc58a', .8, o.GA, o.GB); o.path(nearG, 5, '#fff1df', .9, o.GA, o.GB);
+  const REACH = 140;                     // units (about px) from the glass where it starts to brighten
+  const brighten = e => {
+    const k = Math.max(0, 1 - dist / REACH), r = nearG.getBoundingClientRect();
+    nearG.style.setProperty('--nx', (e.clientX - r.left).toFixed(0) + 'px'); nearG.style.setProperty('--ny', (e.clientY - r.top).toFixed(0) + 'px');
+    nearG.style.opacity = (Math.pow(k, 1.4) * (o.reduce ? .6 : 1)).toFixed(3);
+  };
+  const glow = k => o.room.forEach(p => { p.style.transition = 'opacity 1.6s ease-out'; p.style.opacity = (.16 * (1 + k * .55)).toFixed(3); });
+  const pulse = (at, k) => {
+    const speed = 1.7, gain = 1 + k * .45;          // units per ms; each charge level brighter
+    [-1, 1].forEach(dir => {
+      const end = dir < 0 ? o.GA : o.GB, dur = Math.max(260, Math.abs(end - at) / speed);
+      PULSE.forEach(([len, w, col, op, wide]) => {
+        const p = o.path(wide ? hotG : hot, w, col, Math.min(1, op * gain), 0, len);
+        const from = at - len / 2, to = end - len / 2 + dir * len * .5;
+        p.animate([{ strokeDashoffset: -from, opacity: 0 }, { strokeDashoffset: -(from + (to - from) * .08), opacity: 1, offset: .08 }, { strokeDashoffset: -to, opacity: .15 }], { duration: dur, easing: 'cubic-bezier(.25,.6,.45,1)' }).onfinish = () => p.remove();
+      });
+    });
+  };
+  const overload = () => {
+    setTimeout(() => { hot.style.opacity = hotG.style.opacity = '0'; nearG.style.visibility = 'hidden'; }, 120); setTimeout(() => { hot.style.opacity = hotG.style.opacity = ''; nearG.style.visibility = ''; }, 900);
+    [[0, 1], [60, .05], [200, .9], [260, .05], [420, .55], [470, .2], [540, 1]].forEach(([t, v]) => setTimeout(() => o.setAll(v), 120 + t));
+  };
+  o.el.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !o.allow()) { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; return; }
+    mvE = e; if (!mvRaf) mvRaf = requestAnimationFrame(() => { mvRaf = 0; o.el.classList.toggle('tube-hot', nearest(mvE) >= 0); brighten(mvE); });
+  });
+  o.el.addEventListener('pointerleave', () => { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; });
+  o.el.addEventListener('click', e => {
+    if (!o.allow() || e.target.closest('a,button,.hd-neo')) return;
+    const at = nearest(e); if (at < 0) return;
+    const now = performance.now();
+    charge = (Math.abs(at - lastAt) < 60 && now - lastT < 1400) ? charge + 1 : 0;
+    lastAt = at; lastT = now;
+    clearTimeout(decayT);
+    if (o.reduce) { glow(Math.min(charge, 3)); decayT = setTimeout(() => glow(0), 900); return; }
+    pulse(at, Math.min(charge, 4)); glow(Math.min(charge + 1, 4));
+    decayT = setTimeout(() => glow(0), 1100);
+    if (charge >= 4) { charge = -1; overload(); }
+  });
+}
+window.nzNeon = { BODY, loopCusps, len, makePulse, COL: { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' } };
 const T = loopCusps(RAW), D = T.d;
 // lengths up to a point of the original line (where the glass starts, where "naza" ends, where the glass ends)
 const upTo = (x, y) => { const i = T.segs.findIndex((s) => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = (v) => v.join(' '); return len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
@@ -732,10 +862,86 @@ const firstFull = FLICK.map((f) => f.find(([, l]) => l === 1)[0]);
 // everything on the clock: the tube is laid out in DRAW ms; the sign strikes when the lamp window is ready, at WAIT ms
 // at the latest; the page opens OPEN ms after the strike (when both sections run steady)
 const DRAW = 1700, WAIT = 3000, OPEN = 2300;
-let t0 = performance.now(), litAt = 0, ready = false, nextBlink = 0, blink = null, opened = false;
+let t0 = performance.now(), litAt = 0, ready = false, nextBlink = 0, blink = null, opened = false, egg = 1;
+// first visit (no language kept yet), or ?pick in the address: once the sign has run, it goes out and four rings ask
+// for the language; the one you click glows up, the sign strikes again and the page opens in that language
+const ASK = (() => { if (/[?&]pick\b/.test(location.search)) return true; try { return !localStorage.getItem('nzx-lang'); } catch (_) { return false; } })();
+const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['it', 'Italiano']];
+let outAt = 0, relitAt = 0, langOk = !ASK, pick = null;
+const OUT = [[0, 1], [90, .25], [150, .8], [230, .1], [300, 0]], RELIT = [[0, .9], [60, 0], [200, .6], [250, .2], [330, 1]];
+// one ring: a round tube with a small gap at the bottom, where the caps sit and the cables drop down the wall
+const RING = 'M41.72 80.91A32 32 0 1 1 58.28 80.91', RL = 184.3;
+const rsvg = (cls, inner) => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+const rp = (w, col, op, tf) => `<path d="${RING}" stroke="${col}" stroke-width="${w}" opacity="${op}"${tf ? ` transform="${tf}"` : ''}/>`;
+const ringHTML = (l, name) => '<span class="tb">' +
+  rsvg('under', '<defs><linearGradient id="nzc' + l + '" x1="0" y1="82" x2="0" y2="99" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#050404" stop-opacity="0"/></linearGradient></defs>' +
+    `<path d="M41.72 80.91C41.4 88 40.6 94 39.8 100M58.28 80.91C58.6 88 59.4 94 60.2 100" stroke="url(#nzc${l})" stroke-width="2.2"/>` +
+    rp(4.4, 'rgba(0,0,0,.55)', 1, 'translate(1.8 3.4)').replace('/>', ' style="filter:blur(1.5px)"/>')) +
+  '<span class="near">' + rsvg('spill', rp(12, COL.spill, .4)) + rsvg('halo', rp(7, COL.halo, .6)) + '</span>' +
+  '<span class="litw">' + rsvg('room', rp(34, COL.room, .26)) + rsvg('spill', rp(12, COL.spill, .38)) + rsvg('halo', rp(7, COL.halo, .55)) +
+    rsvg('body', rp(5.8, COL.rim, 1) + rp(5, COL.body, .95) + rp(2.6, COL.core, 1)) + '</span>' +
+  rsvg('glass', rp(5.8, 'rgba(255,246,236,.2)', 1) + rp(.7, 'rgba(255,250,244,.5)', 1, 'translate(-.6 -1)') +
+    [[41.72, 80.91, 105 + 90], [58.28, 80.91, 75 + 90]].map(([x, y, r]) => `<rect x="-4.2" y="-2.4" width="8.4" height="4.8" rx="2.4" fill="#141210" stroke="#3a332c" stroke-width=".4" transform="translate(${x} ${y}) rotate(${r})"/>`).join('')) +
+  `<i>${l.toUpperCase()}</i></span><small>${name}</small>`;
+// a cold strike when it is reached, out again when it is left; the clicked one stays on
+const RSTRIKE = [[0, .85], [70, 0], [250, .95], [320, .04], [470, .5], [520, .25], [580, 1]];
+function ringOn(b) {
+  if (b._on) return; b._on = true; b.classList.add('hot');
+  const w = b.querySelector('.litw'); (b._tm || []).forEach(clearTimeout); w.style.transition = '';
+  b._tm = RM ? [setTimeout(() => { w.style.transition = 'opacity .3s'; w.style.opacity = 1; })] : RSTRIKE.map(([at, v]) => setTimeout(() => { w.style.opacity = v; }, at));
+}
+function ringOff(b) {
+  if (!b._on || b.classList.contains('on')) return; b._on = false; b.classList.remove('hot');
+  const w = b.querySelector('.litw'); (b._tm || []).forEach(clearTimeout); w.style.transition = 'opacity .42s ease-out'; w.style.opacity = 0;
+}
+function askLang() {
+  pick = document.createElement('div'); pick.className = 'nz-pick'; pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Language · Sprache · Langue · Lingua');
+  LANGS.forEach(([l, name], k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.lang = l; b.style.setProperty('--k', k);
+    b.innerHTML = ringHTML(l, name);
+    b.addEventListener('click', () => choose(l, b));
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') ringOn(b); });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ringOff(b); });
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) ringOn(b); });
+    b.addEventListener('blur', () => ringOff(b));
+    pick.append(b);
+  });
+  nz.append(pick); nz.removeAttribute('aria-hidden');
+  requestAnimationFrame(() => nz.classList.add('picking'));
+  // the pointer is a light: the glass of a ring brightens as it comes near (from ~90 px), like the sign's
+  const rings = [...pick.querySelectorAll('button')];
+  let mv = null, raf = 0;
+  const near = () => {
+    raf = 0;
+    rings.forEach((b) => {
+      const r = b.querySelector('.tb').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const d = mv ? Math.abs(Math.hypot(mv.clientX - cx, mv.clientY - cy) - r.width * .32) : 1e9;
+      const k = Math.max(0, 1 - d / 90);
+      b.querySelector('.near').style.opacity = (Math.pow(k, 1.4) * (b._on ? 0 : .9)).toFixed(3);
+    });
+  };
+  nz.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || relitAt) return; mv = e; if (!raf) raf = requestAnimationFrame(near); });
+  nz.addEventListener('pointerleave', () => { mv = null; if (!raf) raf = requestAnimationFrame(near); });
+}
+function choose(l, b) {
+  if (relitAt) return;
+  const was = b._on; ringOn(b); b.classList.add("on"); nz.classList.remove("picking"); nz.classList.add("picked");
+  pick.querySelectorAll('.near').forEach((n) => { n.style.opacity = 0; });
+  pick.querySelectorAll('button').forEach((x) => { if (x !== b) ringOff(x); });
+  relitAt = performance.now() + (was || RM ? 600 : 900);                  // it strikes (if it was not on yet) and glows up, then the sign
+  const done = () => { langOk = true; };
+  try { const pr = window.nzI18n && window.nzI18n.set(l); if (pr && pr.then) pr.then(done, done); else done(); } catch (_) { done(); }
+  setTimeout(done, 1800);                                              // never wait long for the words
+}
 document.addEventListener('lv:ready', () => { ready = true; });
 addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) ready = true; });
 const ease = (t) => 1 - Math.pow(1 - t, 3), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+makePulse({
+  layer: () => { const s = svg('hot'); nz.insertBefore(s, glass); return s; }, path, probe, glass,
+  GA: S0 + DARK, GB: S2 - DARK, room: sections.map((s) => s.glow[0].querySelector('path')),
+  setAll: (v) => { egg = v; }, el: nz, reduce: RM,
+  allow: () => performance.now() - t0 > DRAW * .9 && !opened,        // as soon as the glass is laid out, lit or not
+});
 function frame(now) {
   const e = now - t0;
   const tip = ease(Math.min(1, e / DRAW)) * L;
@@ -755,13 +961,16 @@ function frame(now) {
     let v = t < 0 ? 0 : RM ? ease(Math.min(1, t / 700)) : level(FLICK[i], t);
     if (v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 1600));   // warming up
     if (blink && blink.i === i) v *= level(blink.steps, now - blink.at);
+    v *= egg;                                                       // the easter egg's overload
+    if (outAt) v *= relitAt && now >= relitAt ? level(RELIT, now - relitAt) : level(OUT, now - outAt);   // out for the language, then on again
     const o = v.toFixed(3);
     s.body.style.opacity = o; s.glow.forEach((el) => el.style.opacity = o);
     s.refl.style.opacity = (v * .15).toFixed(3); s.reflW.style.opacity = (v * .1).toFixed(3);
     total += v / 2;
   });
   wash.style.opacity = total.toFixed(3); pool.style.opacity = total.toFixed(3);
-  if (t >= OPEN && !opened) {
+  if (ASK && t >= OPEN && !outAt) { outAt = now; setTimeout(askLang, 650); }
+  if (t >= OPEN && !opened && (!ASK || (relitAt && now >= relitAt + 700 && langOk))) {
     opened = true;
     // the loader fades; the hero takes the sign over where it hangs (glass svg: same drawing units), measured after
     // the page's scrollbar is back, so the two signs line up on every system
@@ -782,10 +991,16 @@ requestAnimationFrame(frame);
 <button class="burger" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="sidemenu"><span></span></button>
 <nav class="sidemenu" id="sidemenu" aria-label="Sections">
   <ol>
-    <li><a href="#top" data-spy="top">Landing</a></li>
+    <li><a href="#top" data-spy="top">Welcome</a></li>
     <li><a href="#character" data-spy="character">Upgrade</a></li>
     <li><a href="#products" data-spy="products">Products</a></li>
-    <li><a href="#try" data-spy="try">Examples</a></li>
+    <li><a href="#try" data-spy="try">Examples</a>
+      <ol class="sub" aria-label="Rooms">
+        <li><a href="#ch-1"><b>01</b>Main hall</a></li>
+        <li><a href="#ch-2"><b>02</b>Group fitness</a></li>
+        <li><a href="#ch-3"><b>03</b>Corridor</a></li>
+      </ol>
+    </li>
     <li><a href="#team" data-spy="team">Team</a></li>
     <li><a href="#contact" data-spy="contact">Contact</a></li>
   </ol>
@@ -800,6 +1015,7 @@ requestAnimationFrame(frame);
     <li><a href="#team">Team</a></li>
   </ul>
 </nav>
+<div class="lang" role="group" aria-label="Language" data-noi18n><button type="button" data-l="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-l="de" lang="de" aria-pressed="false" title="Deutsch">DE</button><button type="button" data-l="fr" lang="fr" aria-pressed="false" title="Français">FR</button><button type="button" data-l="it" lang="it" aria-pressed="false" title="Italiano">IT</button></div>
 <a class="side-cta" href="#contact"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
@@ -873,11 +1089,6 @@ requestAnimationFrame(frame);
         <p class="lede" style="--i:2"><strong>Each room starts as a photo of the real space.</strong> Scroll and it switches on with the light we designed for it. Hold the button to see it today.</p>
       </div>
     </div>
-    <nav class="ch-rail" aria-label="Rooms">
-      <a href="#ch-1"><span>Main hall</span><b>01</b></a>
-      <a href="#ch-2"><span>Group fitness</span><b>02</b></a>
-      <a href="#ch-3"><span>Corridor</span><b>03</b></a>
-    </nav>
 
     <article class="ch" id="ch-1" data-base="Today" data-lit="Visualisation">
       <figure class="ch-fig">
@@ -981,28 +1192,26 @@ requestAnimationFrame(frame);
         <figure style="--i:2"><img src="assets/ex-corridor-rainbow.jpg" alt="The same corridor in violet and blue light" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · after hours</span><span>Visualisation</span></figcaption></figure>
         <figure style="--i:3"><img src="assets/ex-yoga-night.jpg" alt="A studio at night with floating ring lights" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Studio · rings at night</span><span>Visualisation</span></figcaption></figure>
       </div>
+      <div class="ex-spaces">
+        <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
+        <ul class="rows reveal">
+          <li style="--i:0"><b>Gyms and studios</b><span>Energy where people train, calm where they recover.</span></li>
+          <li style="--i:1"><b>Shops</b><span>Light on the product, not on the floor.</span></li>
+          <li style="--i:2"><b>Offices</b><span>Bright enough to work, soft enough to stay.</span></li>
+          <li style="--i:3"><b>Restaurants and bars</b><span>A room that changes with the evening.</span></li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="about" id="team">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">Team</p>
-        <h2 class="big" style="--i:1">A studio for <em>light</em>, nothing else.</h2>
-        <div class="placeholder" style="--i:2;margin-top:30px"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
-      </div>
-      <div>
-        <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
-      <ul class="rows reveal">
-        <li style="--i:0"><b>Gyms and studios</b><span>Energy where people train, calm where they recover.</span></li>
-        <li style="--i:1"><b>Shops</b><span>Light on the product, not on the floor.</span></li>
-        <li style="--i:2"><b>Offices</b><span>Bright enough to work, soft enough to stay.</span></li>
-        <li style="--i:3"><b>Restaurants and bars</b><span>A room that changes with the evening.</span></li>
-      </ul>
-      </div>
-    </div>
+  <section class="about" id="team" aria-labelledby="team-h">
     <!-- team: black and white portraits (like flos.com designers); two in the middle; name and story open on the outer side on hover, placeholders until chef sends them -->
     <div class="wrap team reveal">
+      <div class="tm-intro">
+        <p class="label">Team</p>
+        <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
+        <div class="placeholder"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
+      </div>
       <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
       <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
       <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
@@ -1034,7 +1243,7 @@ requestAnimationFrame(frame);
         <svg class="emblem" style="--i:0" viewBox="0 0 160 110" aria-hidden="true"><rect class="glow" pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path class="glow" pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/><rect pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/></svg>
         <p class="label" style="--i:1">Start</p>
         <h2 class="big" style="--i:2">Request a <em>light concept.</em></h2>
-        <p class="lede" style="--i:3"><strong>Send a few photos and the size of the space.</strong> We reply with how we would light it, and what the concept costs.</p>
+        <p class="lede" style="--i:3"><strong>Send a few photos and the size of the space.</strong> We reply with how we would light it, and what the concept costs. We are based in Zurich, Switzerland.</p>
       </div>
       <form id="form" class="reveal" novalidate>
         <div class="fields" style="--i:0">
@@ -1063,8 +1272,9 @@ requestAnimationFrame(frame);
 <footer>
   <div class="wrap">
     <a class="mark" href="#top">NAZALUX</a>
-    <p>Images marked Visualisation are design proposals, rendered into photos of real rooms. © 2026 NAZALUX</p>
+    <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
   </div>
+  <p class="build">v42 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -1078,6 +1288,15 @@ requestAnimationFrame(frame);
   const coarseMQ = matchMedia('(pointer: coarse)');
 
 
+  /* ---------- small print: the update date is the page file's own last-modified time ---------- */
+  (() => {
+    const t = $('#upd'), d = new Date(document.lastModified);
+    if (!t || isNaN(d) || d.getFullYear() < 2026) return;
+    const p = n => String(n).padStart(2, '0');
+    t.textContent = `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()}`;
+    t.setAttribute('datetime', `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+  })();
+
   /* ---------- first screen: the loader's neon sign stays on the wall; the words wait in the dark ---------- */
   (() => {
     const hd = $('#top'), N = window.nzNeon, sign = $('#top .hd-sign'), rsign = $('#top .hd-rsign');
@@ -1085,7 +1304,13 @@ requestAnimationFrame(frame);
     const root = document.documentElement, reduce = reducedMQ.matches;
     const NS = 'http://www.w3.org/2000/svg', VB = '-20 0 880 290';
     // "character" in the sign's hand, one line, same units (baseline 220); the first and last stroke are its cables
-    const CHAR = 'M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C150 218 178 170 184 110C187 70 168 50 160 70C154 100 156 180 158 220C162 165 182 137 205 137C228 137 236 160 236 185C236 212 248 234 254 220C258 160 292 116 326 138C304 124 268 140 264 178C262 212 292 228 312 210C324 198 328 168 329 138C328 175 326 214 350 220C362 218 373 188 380 158C383 146 388 140 397 133C394 142 394 152 394 166C394 194 408 234 420 220C424 160 458 116 492 138C470 124 434 140 430 178C428 212 458 228 478 210C490 198 494 168 495 138C494 175 492 214 516 220C528 220 534 205 538 188C546 158 568 134 598 142C580 130 550 138 546 176C544 208 568 222 594 220C610 218 622 196 636 172C644 158 650 150 662 150C678 150 696 150 708 150C720 150 718 142 710 136C700 130 693 130 692 118C689 140 688 180 691 200C694 216 706 220 718 214C734 204 756 190 758 166C760 148 748 137 738 137C724 138 716 158 718 180C720 206 736 220 756 220C768 218 779 188 786 158C789 146 794 140 803 133C800 142 800 152 800 166C800 196 804 222 822 227C847 231 887 232 924 232', CHAR_LEAD = 1, CHAR_TAIL = 1;
+    // "Charakter", "caractère" and "carattere" are put together from the same letters (a new k; the accent is a short tube of its own)
+    const CHARS = {
+      en: {"d": "M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C150 218 178 170 184 110C187 70 168 50 160 70C154 100 156 180 158 220C162 165 182 137 205 137C228 137 236 160 236 185C236 212 248 234 254 220C258 160 292 116 326 138C304 124 268 140 264 178C262 212 292 228 312 210C324 198 328 168 329 138C328 175 326 214 350 220C362 218 373 188 380 158C383 146 388 140 397 133C394 142 394 152 394 166C394 194 408 234 420 220C424 160 458 116 492 138C470 124 434 140 430 178C428 212 458 228 478 210C490 198 494 168 495 138C494 175 492 214 516 220C528 220 534 205 538 188C546 158 568 134 598 142C580 130 550 138 546 176C544 208 568 222 594 220C610 218 622 196 636 172C644 158 650 150 662 150C678 150 696 150 708 150C720 150 718 142 710 136C700 130 693 130 692 118C689 140 688 180 691 200C694 216 706 220 718 214C734 204 756 190 758 166C760 148 748 137 738 137C724 138 716 158 718 180C720 206 736 220 756 220C768 218 779 188 786 158C789 146 794 140 803 133C800 142 800 152 800 166C800 196 804 222 822 227C847 231 887 232 924 232"},
+      de: {"d": "M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C150 218.2 178 170 184 110C187 70 168 50 160 70C154 100 156 180 158 220C162 165 182 137 205 137C228 137 236 160 236 185C236 212 248 234 254 220C277.7 164.7 292 116 326 138C304 124 268 140 264 178C262 212 292 228 312 210C324 198 328 168 329 138C328 175 326 214 350 220C361.8 223 373 188 380 158C383 146 388 140 397 133C394 142 394 152 394 166C394 194 408 234 420 220C459.1 174.3 458 116 492 138C470 124 434 140 430 178C428 212 458 228 478 210C490 198 494 168 495 138C494 175 492 214 516 220C539.4 225.8 568 170 574 110C577 70 558 50 550 70C544 100 546 180 548 220C550 180 568 140 592 140C610 140 614 164 596 172C586 176 574 178 560 178C576 182 586 198 594 212C599 219 608 222 618 216C631.8 207.7 646 192 660 168C668 154 674 146 686 146C702 146 720 146 732 146C744 146 742 138 734 132C724 126 717 126 716 114C713 136 712 176 715 196C718 212 730 216 742 210C758.9 201.6 780 186 782 162C784 144 772 133 762 133C748 134 740 154 742 176C744 202 760 216 780 216C792.2 216 803 184 810 154C813 142 818 136 827 129C824 138 824 148 824 162C824 192 828 218 846 223C871 227 911 228 948 228"},
+      fr: {"d": "M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C186 215.4 164 116 198 138C176 124 140 140 136 178C134 212 164 228 184 210C196 198 200 168 201 138C200 175 198 214 222 220C233.8 223 245 188 252 158C255 146 260 140 269 133C266 142 266 152 266 166C266 194 280 234 292 220C331.1 174.3 330 116 364 138C342 124 306 140 302 178C300 212 330 228 350 210C362 198 366 168 367 138C366 175 364 214 388 220C399.6 222.9 406 205 410 188C418 158 440 134 470 142C452 130 422 138 418 176C416 208 440 222 466 220C482.1 218.8 494 196 508 172C516 158 522 150 534 150C550 150 568 150 580 150C592 150 590 142 582 136C572 130 565 130 564 118C561 140 560 180 563 200C566 216 578 220 590 214C606.9 205.6 628 190 630 166C632 148 620 137 610 137C596 138 588 158 590 180C592 206 608 220 628 220C640.2 220 651 188 658 158C661 146 666 140 675 133C672 142 672 152 672 166C672 194 686 234 698 220C710.3 205.7 736 196 738 172C740 154 728 143 718 143C704 144 696 164 698 186C700 212 716 226 736 226C761 232 801 238 838 238", "marks": ["M596 90C604 98 615 109 626 120"]},
+      it: {"d": "M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C186 215.4 164 116 198 138C176 124 140 140 136 178C134 212 164 228 184 210C196 198 200 168 201 138C200 175 198 214 222 220C233.8 223 245 188 252 158C255 146 260 140 269 133C266 142 266 152 266 166C266 194 280 234 292 220C331.1 174.3 330 116 364 138C342 124 306 140 302 178C300 212 330 228 350 210C362 198 366 168 367 138C366 175 364 214 388 220C403.6 223.9 416 196 430 172C438 158 444 150 456 150C472 150 490 150 502 150C514 150 512 142 504 136C494 130 487 130 486 118C483 140 482 180 485 200C488 216 500 220 512 214C520.1 210 527.4 190 535.1 166C539.5 152 542.8 144 549.4 144C565.4 144 583.4 144 595.4 144C607.4 144 605.4 136 597.4 130C587.4 124 580.4 124 579.4 112C576.4 134 575.4 174 578.4 194C581.4 210 593.4 214 605.4 208C622.3 199.6 643.4 184 645.4 160C647.4 142 635.4 131 625.4 131C611.4 132 603.4 152 605.4 174C607.4 200 623.4 214 643.4 214C655.6 214 666.4 182 673.4 152C676.4 140 681.4 134 690.4 127C687.4 136 687.4 146 687.4 160C687.4 188 701.4 228 713.4 214C725.7 199.7 751.4 190 753.4 166C755.4 148 743.4 137 733.4 137C719.4 138 711.4 158 713.4 180C715.4 206 731.4 220 751.4 220C776.4 226 816.4 232 853.4 232"}
+    }, CHAR_LEAD = 1, CHAR_TAIL = 1;
     // the loader's line with short cables that fade into the wall before the side menu and the button; leaves the cap at the loader's angle, so no loop forms in the cable
     const T = N.loopCusps(N.BODY.replace('M-420 236C-200 236', 'M-20 238C10 237') + 'C760 245 790 240 812 238'), D = T.d;
     const upTo = (x, y) => { const i = T.segs.findIndex(s => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = v => v.join(' '); return N.len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
@@ -1134,31 +1359,54 @@ requestAnimationFrame(frame);
     new IntersectionObserver(es => { onScreen = es[0].isIntersecting; pause(); }).observe(hd);
     document.addEventListener('visibilitychange', pause);
 
+    // easter egg: click the glass (the shared pulse, as in the loader)
+    N.makePulse({
+      layer: () => { const s = svg('hot', sign); sign.insertBefore(s, glass); return s; }, path, probe, glass,
+      GA: S0 + DARK, GB: S2 - DARK, room: [...room.querySelectorAll('path')],
+      setAll: (v) => { setWord(0, v); setWord(1, v); }, el: hd, reduce,
+      allow: () => !root.classList.contains('hd-intro'),
+    });
+
     // the second neon, "character": the same glass, unlit until the pointer reaches it; then it strikes like the sign
     // did in the loader (blink, blink, on), stays on while the pointer is near, and goes out a moment after it leaves
     const neo = $('#top .hd-neo');
     let strike = null, wake = () => {};
-    if (neo && CHAR) {
-      const U = N.loopCusps(CHAR), DU = U.d, LU = N.len(DU), pu = mk(DU, LU);
-      // the first and the last stroke are the cables in and out; the glass runs between them
-      const f = v => v.join(' '), part = n => N.len(`M${f(U.start)}` + U.segs.slice(0, n).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''));
-      const G0 = part(CHAR_LEAD), G1 = part(U.segs.length - CHAR_TAIL);
-      const m = document.createElementNS(NS, 'svg'), mp = document.createElementNS(NS, 'path'); mp.setAttribute('d', DU); m.style.cssText = 'position:absolute;visibility:hidden'; m.append(mp); document.body.append(m); const bb = mp.getBBox(); m.remove();
-      const P = 24, vb = `${(bb.x - P).toFixed(1)} ${(bb.y - P).toFixed(1)} ${(bb.width + 2 * P).toFixed(1)} ${(bb.height + 2 * P).toFixed(1)}`;
-      neo.style.setProperty('--neo-ar', ((bb.width + 2 * P) / (bb.height + 2 * P)).toFixed(4));
-      const W = 1.25;   // drawn smaller than the sign, so the tube is a little thicker in its own units
-      const un = svg('under', neo, vb);
-      cables(un, 'hdnc', bb.x, bb.x + bb.width, (w, c) => { pu(un, w * W, c, 1, 0, G0); pu(un, w * W, c, 1, G1, LU); });
-      pu(un, 5 * W, 'rgba(0,0,0,.5)', 1, G0, G1, 'translate(2.5 5)').style.filter = 'blur(1.5px)';
-      pu(un, 7.6 * W, 'rgba(0,0,0,.4)', 1, G0, G1, 'translate(.9 1.5)');
-      const a = G0 + DARK, b = G1 - DARK;
-      const lit = [['room', 60, C.room, .18], ['spill', 18, C.spill, .32], ['halo', 9, C.halo, .5]].map(([cls, w, c, o]) => { const s = svg(cls + ' lit', neo, vb); pu(s, w * W, c, o, a, b); return s; });
-      const nb = svg('body lit', neo, vb); pu(nb, 7.4 * W, C.rim, 1, a, b); pu(nb, 6.4 * W, C.body, .95, a, b); pu(nb, 3.4 * W, C.core, 1, a, b); lit.push(nb);
-      const ng = svg('glass', neo, vb);
-      const pr = pu(ng, 7.2 * W, 'rgba(255,236,214,.09)', 1, G0, G1); pu(ng, .6 * W, 'rgba(255,245,230,.42)', 1, G0, G1, 'translate(-.8 -1.4)');
-      [G0, G1].forEach(at => cap(ng, pr, at, LU, W));
-
-      let on = false, tm = [], offT = 0;
+    if (neo) {
+      let on = false, tm = [], offT = 0, lit = [], enW = 0;
+      // the word in the page's language; drawn again when the language changes, in the state it was in
+      const build = (lg) => {
+        const word = CHARS[lg] || CHARS.en, marks = word.marks || [];
+        neo.querySelectorAll(':scope > svg').forEach(el => el.remove());
+        const U = N.loopCusps(word.d), DU = U.d, LU = N.len(DU), pu = mk(DU, LU);
+        const pm = marks.map(md => { const ml = N.len(md); return { ml, p: mk(md, ml) }; });
+        // the first and the last stroke are the cables in and out; the glass runs between them
+        const f = v => v.join(' '), part = n => N.len(`M${f(U.start)}` + U.segs.slice(0, n).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''));
+        const G0 = part(CHAR_LEAD), G1 = part(U.segs.length - CHAR_TAIL);
+        const m = document.createElementNS(NS, 'svg'); m.style.cssText = 'position:absolute;visibility:hidden';
+        [DU, ...marks].forEach(x => { const mp = document.createElementNS(NS, 'path'); mp.setAttribute('d', x); m.append(mp); });
+        document.body.append(m); const bb = m.getBBox(); m.remove();
+        const P = 24, vb = `${(bb.x - P).toFixed(1)} ${(bb.y - P).toFixed(1)} ${(bb.width + 2 * P).toFixed(1)} ${(bb.height + 2 * P).toFixed(1)}`;
+        neo.style.setProperty('--neo-ar', ((bb.width + 2 * P) / (bb.height + 2 * P)).toFixed(4));
+        // the same letter size in every language: a longer word gets a wider box
+        if (!enW && word === CHARS.en) enW = bb.width + 2 * P;
+        neo.style.setProperty('--neo-k', ((bb.width + 2 * P) / (enW || bb.width + 2 * P)).toFixed(4));
+        const W = 1.25;   // drawn smaller than the sign, so the tube is a little thicker in its own units
+        // every glass part: the word between its cables, and each accent whole
+        const glass = (fn) => { fn(pu, G0, G1); pm.forEach(x => fn(x.p, 0, x.ml)); };
+        const un = svg('under', neo, vb);
+        cables(un, 'hdnc', bb.x, bb.x + bb.width, (w, c) => { pu(un, w * W, c, 1, 0, G0); pu(un, w * W, c, 1, G1, LU); });
+        glass((q, g0, g1) => { q(un, 5 * W, 'rgba(0,0,0,.5)', 1, g0, g1, 'translate(2.5 5)').style.filter = 'blur(1.5px)'; q(un, 7.6 * W, 'rgba(0,0,0,.4)', 1, g0, g1, 'translate(.9 1.5)'); });
+        const litRange = (fn) => { fn(pu, G0 + DARK, G1 - DARK); pm.forEach(x => fn(x.p, 1.5, x.ml - 1.5)); };
+        lit = [['room', 60, C.room, .18], ['spill', 18, C.spill, .32], ['halo', 9, C.halo, .5]].map(([cls, w, c, o]) => { const s = svg(cls + ' lit', neo, vb); litRange((q, a, b) => q(s, w * W, c, o, a, b)); return s; });
+        const nb = svg('body lit', neo, vb); litRange((q, a, b) => { q(nb, 7.4 * W, C.rim, 1, a, b); q(nb, 6.4 * W, C.body, .95, a, b); q(nb, 3.4 * W, C.core, 1, a, b); }); lit.push(nb);
+        const ng = svg('glass', neo, vb);
+        const pr = pu(ng, 7.2 * W, 'rgba(255,236,214,.09)', 1, G0, G1); pu(ng, .6 * W, 'rgba(255,245,230,.42)', 1, G0, G1, 'translate(-.8 -1.4)');
+        pm.forEach(x => { x.p(ng, 7.2 * W, 'rgba(255,236,214,.09)', 1, 0, x.ml); x.p(ng, .6 * W, 'rgba(255,245,230,.42)', 1, 0, x.ml, 'translate(-.8 -1.4)'); });
+        [G0, G1].forEach(at => cap(ng, pr, at, LU, W));
+        if (on) lit.forEach(el => { el.style.opacity = 1; });
+      };
+      build('en');
+      addEventListener('nz-lang', e => build(e.detail));
       const set = (v, fade) => lit.forEach(el => { el.style.transition = fade ? `opacity ${fade}ms ease-out` : ''; el.style.opacity = v; });
       const clear = () => { tm.forEach(clearTimeout); tm = []; };
       // a cold strike: two short blinks, a flutter, then it catches
@@ -1569,7 +1817,7 @@ requestAnimationFrame(frame);
   });
 
   // numbered rail: shown while the chapters are on screen, the dot follows the room in view
-  const chapters = $('#project'), railLinks = $$('.ch-rail a');
+  const chapters = $('#project'), railLinks = $$('.sidemenu .sub a');
   let railRaf = null, inCh = null, railOn = -1;
   function rail() {
     railRaf = null;
@@ -1608,15 +1856,15 @@ requestAnimationFrame(frame);
     kpTimer = setTimeout(kpDone, aligned ? 1020 : 820);
   }));
 
-  /* ---------- request pill: slides away where the right edge has its own controls ---------- */
-  // (the room numbers beside the chapters and the lamp picker in the lamp window); everywhere else it is there in full
+  /* ---------- request pill: folds into a round where the right edge has its own controls ---------- */
+  // (the lamp picker in the lamp window, the team stories); everywhere else it is there in full
   (() => {
     const tab = $('.side-cta'); if (!tab) return;
     const wideMQ = matchMedia('(min-width: 1100px)');
     function check() {
       const mid = innerHeight / 2;
       const stage = $('#products .lv-stage');                          // built later by the lamp viewer
-      let off = document.body.classList.contains('in-ch');              // the room numbers are showing
+      let off = false;
       // the pill's own band: the middle on computers, the bottom edge on smaller screens
       const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 60 : innerHeight;
       // away over the lamp window and over the team (the right-hand stories open where the pill sits)
@@ -1639,7 +1887,7 @@ requestAnimationFrame(frame);
      (the 3D lamp window loading), and Safari shows it as cleanly as any other cursor. */
   (() => {
     if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const HOT = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), .lv-stage';
+    const HOT = 'a, button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"]), .lv-stage, .tube-hot';
     const S = 32, C = 16;                                    // 32 px: the largest size every browser accepts everywhere
     const style = document.createElement('style');
     document.head.append(style);
@@ -1648,7 +1896,9 @@ requestAnimationFrame(frame);
       cv.width = cv.height = S * k;
       const g = cv.getContext('2d');
       g.scale(k, k);
-      const c = (l, a) => `hsla(${hue}, 100%, ${l}%, ${a})`;
+      // this visit's lamp colour (set by the trail script), at a brightness that follows the old lightness steps
+      const kr = (getComputedStyle(document.documentElement).getPropertyValue('--krgb').trim() || '255,200,150').split(',').map(Number);
+      const c = (l, a) => { const f = Math.min(1, l / 62); return `rgba(${kr.map(v => Math.round(v * f)).join(',')}, ${a})`; };
       if (!ring) {
         // soft halo, then a bright core
         const halo = g.createRadialGradient(C, C, 0, C, C, 14);
@@ -1810,21 +2060,37 @@ requestAnimationFrame(frame);
     const fine = matchMedia('(hover: hover) and (pointer: fine)');
     if (!cv || !cv.getContext) return;
     const ctx = cv.getContext('2d');
-    const HUES = [44, 188, 318, 146, 266, 24];                         // a new colour on every visit
-    // never close to last visit's colour: at least 90° away on the colour wheel
-    let lastHue = NaN;
-    try { lastHue = parseFloat(localStorage.getItem('nzx-trail-hue')); } catch (_) { /* storage blocked */ }
-    const far = HUES.filter(x => isNaN(lastHue) || Math.min(Math.abs(x - lastHue), 360 - Math.abs(x - lastHue)) >= 90);
-    const hue = far[Math.floor(Math.random() * far.length)];
-    try { localStorage.setItem('nzx-trail-hue', String(hue)); } catch (_) { /* storage blocked */ }
-    document.documentElement.style.setProperty('--hue', String(hue));   // the landing spot takes the same colour
+    // the colour of a real lamp, new on every visit: a white between warm 3000 K and cool 8000 K, never RGB colours
+    const KELVINS = [3000, 4000, 5000, 6500, 8000];
+    // never next to last visit's: at least two steps apart
+    let lastK = NaN;
+    try { lastK = parseFloat(localStorage.getItem('nzx-trail-k')); } catch (_) { /* storage blocked */ }
+    const li = KELVINS.indexOf(lastK), far = KELVINS.filter((_, i) => li < 0 || Math.abs(i - li) >= 2);
+    const K = far[Math.floor(Math.random() * far.length)];
+    try { localStorage.setItem('nzx-trail-k', String(K)); } catch (_) { /* storage blocked */ }
+    // black-body colour of K (Tanner Helland's fit), 0..1
+    const KRGB = (() => {
+      const t = K / 100; let r, g, b;
+      if (t <= 66) { r = 255; g = 99.4708025861 * Math.log(t) - 161.1195681661; b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307; }
+      else { r = 329.698727446 * Math.pow(t - 60, -0.1332047592); g = 288.1221695283 * Math.pow(t - 60, -0.0755148492); b = 255; }
+      return [r, g, b].map(v => Math.max(0, Math.min(255, v)) / 255);
+    })();
+    // the same colour as hue and saturation, for the cursor dot (drawn in hsla)
+    const [hue, sat] = (() => {
+      const [r, g, b] = KRGB, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+      if (!d) return [0, 0];
+      const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return [Math.round((h * 60 + 360) % 360), Math.round(d / (1 - Math.abs(2 * l - 1)) * 100)];
+    })();
+    document.documentElement.style.setProperty('--hue', String(hue));   // the cursor dot takes the same colour
+    document.documentElement.style.setProperty('--sat', String(sat));
+    document.documentElement.style.setProperty('--krgb', KRGB.map(v => Math.round(v * 255)).join(','));
     const LIFE = 1900;                                                  // ms a stripe stays visible
     // layers: [width px, lightness, resolution scale]
     const LAYERS = [[100, 0.25, 0.35, 16], [34, 0.32, 0.6, 7], [5, 0.5, 1, 1.2]];   // quieter: about two thirds of the old glow, same blur
-    function rgb(l) {                                                   // hsl(hue, 100%, l) as 0..255
-      const h = hue / 360, q = l < .5 ? l * 2 : 1, pp = 2 * l - q;
-      const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < .5 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
-      return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+    function rgb(l) {                                                   // the lamp colour at brightness l (0..0.5), as 0..255
+      const k = Math.min(1, l * 2);
+      return KRGB.map(v => v * 255 * k);
     }
     const layers = LAYERS.map(([wd, l, sc, bl]) => { const c = document.createElement('canvas'), b = document.createElement('canvas'); return { wd, col: rgb(l), sc, bl, c, x: c.getContext('2d'), b, y: b.getContext('2d') }; });
     let pts = [], raf = null, dpr = 1, w = 0, h = 0, op = 1;
@@ -1899,8 +2165,8 @@ requestAnimationFrame(frame);
       ctx.globalCompositeOperation = 'source-over';
       raf = requestAnimationFrame(draw);
     }
-    // no trail around the products: it fades out long before the lamp window comes in, and back after it has gone
-    const prod = $('#products');
+    // no trail over the lamp window: it fades out as the window comes in (Upgrade above keeps it), and back after it has gone
+    const prod = $('.lamp-viewer') || $('#products');
     // the first screen keeps the trail: it is the tail of the spot
     const lp = $('#try');
     function quiet() {
@@ -1908,7 +2174,7 @@ requestAnimationFrame(frame);
       op = 1;
       if (prod) {
         const r = prod.getBoundingClientRect();
-        const before = Math.min(1, Math.max(0, (r.top - vh) / (0.8 * vh)));   // off once the section starts to enter
+        const before = Math.min(1, Math.max(0, (r.top - 0.55 * vh) / (0.4 * vh)));   // off by the time the window fills the lower half
         const after = Math.min(1, Math.max(0, -r.bottom / (0.6 * vh)));       // back once it has fully left
         op = Math.max(before, after);
       }
@@ -2008,6 +2274,148 @@ requestAnimationFrame(frame);
   });
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261205a"></script>
+<script>
+/* ---------- languages: English is written in the page; German, French and Italian come from a dictionary ----------
+   The dictionary is keyed by the English text. A block whose content is only text and plain inline tags
+   (strong, em, br) is one entry with its markup, so a sentence is translated whole; anything else is
+   translated text by text. Text that scripts write later (the switch label, the room tags, the lamp viewer)
+   is caught as it appears, but only while a language other than English is on: English costs nothing. */
+(() => {
+  const LANGS = ['en', 'de', 'fr', 'it'], KEY = 'nzx-lang';
+  const INLINE = new Set(['STRONG', 'EM', 'B', 'I', 'BR', 'SMALL']);
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'CANVAS', 'svg', 'SVG', 'TIME']);
+  const ATTRS = ['alt', 'placeholder', 'aria-label', 'title'];
+  const norm = h => h.replace(/\s+/g, ' ').trim();
+  const ORIG = new WeakMap(), MADE = new WeakMap(), AORIG = new WeakMap();
+  const dicts = {};
+  let lang = 'en', D = null, mo = null;
+
+  // only text and plain inline tags (a <br> may carry a class): one entry
+  const plain = el => {
+    let txt = false;
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { if (n.data.trim()) txt = true; continue; }
+      if (n.nodeType !== 1) continue;
+      if (!INLINE.has(n.tagName)) return false;
+      if (n.tagName !== 'BR' && (n.attributes.length || n.children.length)) return false;
+      txt = true;
+    }
+    return txt;
+  };
+  // text with numbers is kept as a pattern ("# models", "Down light #K"): the numbers go back in as they were
+  const NUM = /\d[\d,.']*/g;
+  const one = k => {
+    if (D[k] != null) return D[k];
+    const n = k.match(NUM);
+    if (n) { const t = D[k.replace(NUM, '#')]; if (t != null) { let i = 0; return t.replace(/#/g, () => n[i++] ?? ''); } }
+    return null;
+  };
+  // a line built from parts ("Ring · Pendant · Down light", "…, 3 of 36") is translated part by part
+  const look = k => {
+    if (lang === 'en') return k;
+    const t = one(k); if (t != null) return t;
+    const m = k.match(/^(.*), (\d+ of \d+)$/);
+    if (m) { const a = look(m[1]), b = one(m[2]); if (a != null || b != null) return (a ?? m[1]) + ', ' + (b ?? m[2]); }
+    if (k.includes(' · ')) { const p = k.split(' · '), q = p.map(one); if (q.some(x => x != null)) return p.map((x, i) => q[i] ?? x).join(' · '); }
+    return null;
+  };
+  const skip = el => SKIP.has(el.tagName) || el.hasAttribute('data-noi18n');
+
+  function attrs(el) {
+    for (const a of ATTRS) {
+      if (!el.hasAttribute(a)) continue;
+      let m = AORIG.get(el); if (!m) AORIG.set(el, m = {});
+      const cur = el.getAttribute(a);
+      if (!(a in m) || m[a].made !== cur) m[a] = { src: cur, made: null };       // new English from a script
+      const t = look(norm(m[a].src));
+      const out = t == null ? m[a].src : t;
+      m[a].made = out;
+      if (cur !== out) el.setAttribute(a, out);
+    }
+  }
+  function unit(el) {
+    const cur = norm(el.innerHTML);
+    let src = MADE.get(el) === cur ? ORIG.get(el) : cur;
+    const t = look(src);
+    if (t == null) return false;
+    ORIG.set(el, src);
+    if (cur !== norm(t)) el.innerHTML = t;
+    MADE.set(el, norm(el.innerHTML));                                  // as the page reads it back (no-break spaces, &amp;)
+    return true;
+  }
+  function text(n) {
+    const raw = n.data, k = norm(raw);
+    if (!k) return;
+    const src = MADE.get(n) === k ? ORIG.get(n) : k;
+    const t = look(src);
+    if (t == null) return;
+    ORIG.set(n, src);
+    if (k !== t) n.data = raw.match(/^\s*/)[0] + t + raw.match(/\s*$/)[0];
+    MADE.set(n, norm(n.data));
+  }
+  function walk(node) {
+    if (node.nodeType === 3) { if (node.parentElement && !node.parentElement.closest('[data-noi18n],svg,script,style')) text(node); return; }
+    if (node.nodeType !== 1 || skip(node)) return;
+    attrs(node);
+    if ((MADE.has(node) || plain(node)) && unit(node)) return;
+    for (const c of [...node.childNodes]) walk(c);
+  }
+  function apply() {
+    if (mo) mo.disconnect();
+    walk(document.body);
+    if (!ORIG.has(document)) ORIG.set(document, document.title);
+    document.title = look(ORIG.get(document)) ?? ORIG.get(document);
+    document.documentElement.lang = lang;
+    if (lang === 'en') { mo = null; return; }
+    // text that appears later is translated as it appears
+    mo = mo || new MutationObserver(recs => {
+      mo.disconnect();
+      for (const r of recs) {
+        if (r.type === 'characterData') walk(r.target.parentElement && plain(r.target.parentElement) ? r.target.parentElement : r.target);
+        else if (r.type === 'attributes') { if (r.target.nodeType === 1 && !skip(r.target)) attrs(r.target); }
+        else { const t = r.target; if (t.nodeType === 1 && !t.closest('[data-noi18n],svg') && (MADE.has(t) || plain(t))) walk(t); else r.addedNodes.forEach(walk); }
+      }
+      observe();
+    });
+    observe();
+  }
+  const observe = () => mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+
+  async function set(l, save = true) {
+    if (!LANGS.includes(l)) l = 'en';
+    if (l !== 'en' && !dicts[l]) {
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=2`)).json(); } catch (_) { return; }
+    }
+    lang = l; D = dicts[l] || null;
+    if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
+    apply();
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+    dispatchEvent(new CustomEvent('nz-lang', { detail: l }));
+  }
+  // the picker
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.l)));
+  // for the text harvest (development): every key this walker would look up, as it stands now
+  window.nzI18n = {
+    set, look: k => look(norm(k)), get lang() { return lang; },
+    collect() {
+      const out = new Set(), add = k => { k = norm(k); if (k && /[A-Za-z]/.test(k)) out.add(k); };
+      const go = node => {
+        if (node.nodeType === 3) { if (node.parentElement && !node.parentElement.closest('[data-noi18n],svg,script,style')) { add(node.data); node.data.split(' · ').forEach(add); } return; }
+        if (node.nodeType !== 1 || skip(node)) return;
+        for (const a of ATTRS) if (node.hasAttribute(a)) add(node.getAttribute(a));
+        for (const a of ['data-tag', 'data-base', 'data-lit']) if (node.hasAttribute(a)) add(node.getAttribute(a));
+        if (plain(node)) { add(node.innerHTML); return; }
+        node.childNodes.forEach(go);
+      };
+      go(document.body); add(document.title);
+      return [...out];
+    }
+  };
+  let saved = 'en';
+  try { saved = localStorage.getItem(KEY) || 'en'; } catch (_) { /* storage blocked */ }
+  if (saved !== 'en') set(saved, false);
+})();
+</script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261207a"></script>
 </body>
 </html>

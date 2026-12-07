@@ -24,6 +24,8 @@ const QUALITY_STEPS = [1, 0.82, 0.68, 0.55, 0.42];   // the last step also drops
 // the opening run through the lamps (landing on ORA)
 const TOUR = [/^OLA .*hexagon/, /^CLOUD/, /^LINK/, /^OLA .*track/, /^HONG/, /^OLA .*square/];
 const PRESETS = [2700, 3000, 4000];
+// overview pictures: drawn at this size (about twice their size on screen, so they stay sharp)
+const THUMB_W = 480, THUMB_H = 300;
 const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 const prefersReducedMotion = () => !!(reduceMotionQuery && reduceMotionQuery.matches);
 
@@ -462,7 +464,11 @@ class LampViewer {
     this.nameEl = el('h3', 'lv-name');
     this.specsEl = el('dl', 'lv-specs');
     this.navEl = el('div', 'lv-nav');
-    this.navEl.append(this.prevBtn, this.counter, this.nextBtn);
+    // all lamps at a glance: opens the overview, a click on one zooms in to it
+    this.allBtn = el('button', 'lv-all', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Show all lamps' });
+    this.allBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>';
+    this.allBtn.append(el('span', '', { text: 'All lamps' }));
+    this.navEl.append(this.prevBtn, this.counter, this.nextBtn, this.allBtn);
     this.info.append(this.kicker, this.nameEl, this.navEl, this.specsEl);
 
     // control bar
@@ -524,7 +530,8 @@ class LampViewer {
     filters.append(el('p', 'lv-picker-title', { text: 'Configure the lamp' }), this.shapeGroup.wrap, this.mountGroup.wrap, this.dirGroup.wrap, this.bodyGroup.wrap, this.coverWrap, g1);
 
     this.filtersEl = filters;
-    r.append(this.stage, this.info, this.filtersEl, this.calloutsEl, this.bar);
+    this.buildOverview();
+    r.append(this.stage, this.info, this.filtersEl, this.calloutsEl, this.bar, this.ov);
 
     // phones: the day / night switch sits in the lamp window, not at the end of the picker
     const phoneMQ = matchMedia('(max-width: 719px)');
@@ -743,6 +750,308 @@ class LampViewer {
     this.syncUi();
   }
 
+  /* ----- all lamps: overview, then zoom in to the one picked ----- */
+  buildOverview() {
+    this.ov = el('div', 'lv-ov', { role: 'dialog', 'aria-modal': 'false', 'aria-label': 'All lamps' });
+    this.ov.hidden = true;
+    const head = el('div', 'lv-ov-head');
+    const titles = el('div', 'lv-ov-titles');
+    titles.append(el('p', 'lv-label', { text: `${this.lamps.length} models` }), el('h3', 'lv-ov-title', { text: 'All lamps' }),
+      el('p', 'lv-ov-lede', { text: 'Pick a lamp to see it up close' }));
+    this.ovClose = el('button', 'lv-ov-close', { type: 'button', 'aria-label': 'Close the overview' });
+    this.ovClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    head.append(titles, this.ovClose);
+    this.ovBody = el('div', 'lv-ov-body');
+    this.ovInner = el('div', 'lv-ov-inner');          // what zooms out when the overview opens
+    this.ovBody.append(this.ovInner);
+    this.ovCards = [];
+    this.ovThumbs = [];                                  // per lamp: what its picture shows now (cover, light, body)
+    const KINDS = [['line', 'Lines'], ['ring', 'Rings'], ['frame', 'Frames'], ['free', 'Free form']];
+    for (const [kind, title] of KINDS) {
+      const idx = this.lamps.map((l, i) => (shapeKind(l) === kind ? i : -1)).filter((i) => i >= 0);
+      if (!idx.length) continue;
+      const sec = el('div', 'lv-ov-sec', { role: 'group', 'aria-label': title });
+      const h = el('h4', 'lv-ov-kind');
+      h.append(el('span', '', { text: title }), el('span', 'lv-ov-n', { text: String(idx.length), 'aria-hidden': 'true' }));
+      const list = el('ul', 'lv-ov-grid');
+      for (const i of idx) {
+        const li = el('li');
+        const b = el('button', 'lv-ov-card', { type: 'button' });
+        const pic = el('canvas', 'lv-ov-pic', { width: String(THUMB_W), height: String(THUMB_H), 'aria-hidden': 'true' });
+        const name = el('span', 'lv-ov-name');
+        const meta = el('span', 'lv-ov-meta');
+        b.append(pic, name, meta);
+        b.addEventListener('click', () => this.pickFromOverview(i));
+        li.append(b);
+        list.append(li);
+        this.ovCards[i] = { b, pic, name, meta };
+      }
+      sec.append(h, list);
+      this.ovInner.append(sec);
+    }
+    this.ov.append(head, this.ovBody);
+    this.ovClose.addEventListener('click', () => this.closeOverview(true));
+    this.ov.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.closeOverview(true); } });
+  }
+
+  // names and lines as the lamps stand now (a cover or the up light may have changed since)
+  syncOverview() {
+    this.lamps.forEach((l, i) => {
+      const c = this.ovCards[i];
+      if (!c) return;
+      const mount = { pendant: 'Pendant', surface: 'Surface', recessed: 'Recessed' }[l.mounting] || l.mounting;
+      const light = this.models[i].is360 ? 'All-round light' : l.up ? 'Up + down light' : 'Down light';
+      if (c.name.textContent !== l.displayName) c.name.textContent = l.displayName;
+      const m = `${mount} · ${light}`;
+      if (c.meta.textContent !== m) c.meta.textContent = m;
+      if (i === this.index) c.b.setAttribute('aria-current', 'true'); else c.b.removeAttribute('aria-current');
+      c.b.setAttribute('aria-label', `${l.displayName}, ${m}`);
+    });
+  }
+
+  openOverview() {
+    if (this.ovOpen) return;
+    if (this.introTimers && this.introTimers.length) this.stopIntro();
+    this.ovOpen = true;
+    clearTimeout(this.ovHideT);
+    this.syncOverview();
+    this.ov.hidden = false;
+    this.allBtn.setAttribute('aria-expanded', 'true');
+    void this.ov.offsetWidth;                              // start the fade from the hidden state
+    this.root.classList.add('lv-ov-open');
+    // phones: the viewer is a long column, so bring its top (where the overview starts) on screen
+    if (this.w < 720) this.root.scrollIntoView({ block: 'start', behavior: this.reduced ? 'auto' : 'smooth' });
+    const cur = this.ovCards[this.index];
+    if (cur) {
+      cur.b.focus({ preventScroll: true });
+      const br = cur.b.getBoundingClientRect(), vr = this.ovBody.getBoundingClientRect();
+      if (br.top < vr.top || br.bottom > vr.bottom) this.ovBody.scrollTop += br.top - vr.top - vr.height / 2 + br.height / 2;
+    }
+    // zoom out: the camera pulls back from the lamp while the overview opens from it. The lamp's picture starts
+    // big in the middle of the window and shrinks into its place, the other lamps come in around it
+    if (this.ovZoom) this.ovZoom.cancel();
+    if (!this.reduced && cur) {
+      const key = `${this.models[this.index].cover}|${this.models[this.index].up}|${this.models[this.index].body}`;
+      if (this.ovThumbs[this.index] !== key) { this.drawThumb(this.index); this.ovThumbs[this.index] = key; }
+      const pr = cur.pic.getBoundingClientRect(), ir = this.ovInner.getBoundingClientRect(), st = this.stage.getBoundingClientRect();
+      const ox = pr.left + pr.width / 2 - ir.left, oy = pr.top + pr.height / 2 - ir.top;
+      const s = Math.max(1.6, Math.min((st.width * 0.62) / pr.width, (st.height * 0.62) / pr.height));
+      const dx = st.left + st.width / 2 - (pr.left + pr.width / 2);
+      const dy = st.top + st.height * (this.w >= 720 ? 0.53 : 0.5) - (pr.top + pr.height / 2);
+      this.ovInner.style.transformOrigin = `${ox}px ${oy}px`;
+      this.ovZoom = this.ovInner.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0 },
+        { transform: `translate(${dx * 0.35}px, ${dy * 0.35}px) scale(${1 + (s - 1) * 0.3})`, opacity: 1, offset: 0.45 },
+        { transform: 'none', opacity: 1 },
+      ], { duration: 1000, easing: 'cubic-bezier(.25,.6,.2,1)' });
+      this.ovZoom.onfinish = this.ovZoom.oncancel = () => { this.ovZoom = null; };
+      this.ovAnimUntil = performance.now() + 1000;       // the window keeps drawing while the camera pulls back
+      this.kick(true);
+    }
+    this.queueThumbs();
+  }
+
+  closeOverview(focusBack) {
+    if (!this.ovOpen) return;
+    this.ovOpen = false;
+    if (this.ovZoom) this.ovZoom.cancel();
+    this.root.classList.remove('lv-ov-open');
+    this.allBtn.setAttribute('aria-expanded', 'false');
+    clearTimeout(this.ovHideT);
+    this.ovHideT = setTimeout(() => { if (!this.ovOpen) this.ov.hidden = true; }, 520);
+    if (focusBack) this.allBtn.focus({ preventScroll: true });
+    this.lastT = 0;
+    this.kick(true);
+  }
+
+  pickFromOverview(i) {
+    const card = this.ovCards[i];
+    // a lamp outside the current shape / mounting filter: the filters open up again
+    if (!this.order.includes(i)) {
+      this.filter = { shape: 'all', mount: 'all' };
+      this.order = this.lamps.map((_, k) => k);
+    }
+    // the picture grows from its place in the grid into the lamp window while the overview fades
+    if (!this.reduced && card && card.pic.classList.contains('is-done')) {
+      const from = card.pic.getBoundingClientRect(), st = this.stage.getBoundingClientRect(), rr = this.root.getBoundingClientRect();
+      const fly = el('canvas', 'lv-ov-fly', { width: String(THUMB_W), height: String(THUMB_H), 'aria-hidden': 'true' });
+      fly.getContext('2d').drawImage(card.pic, 0, 0);
+      Object.assign(fly.style, { left: `${from.left - rr.left}px`, top: `${from.top - rr.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+      this.root.append(fly);
+      const s = Math.min((st.width * 0.7) / from.width, (st.height * 0.7) / from.height);
+      const dx = st.left + st.width / 2 - (from.left + from.width / 2);
+      const dy = st.top + st.height * (this.w >= 720 ? 0.53 : 0.5) - (from.top + from.height / 2);
+      const anim = fly.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx * 0.8}px, ${dy * 0.8}px) scale(${1 + (s - 1) * 0.7})`, opacity: 0.9, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0 },
+      ], { duration: 820, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards' });
+      anim.onfinish = anim.oncancel = () => fly.remove();
+    }
+    this.closeOverview(false);
+    this.rot.yaw = 0; this.rot.vYaw = 0; this.rot.tilt = 0;
+    this.setLamp(i, 0, true);
+    // the camera starts far back over the ceiling and flies in onto the lamp
+    if (!this.reduced) {
+      this.cur.dist = Math.min(14, this.fitTarget.dist * 3.2 + 1.5);
+      this.zoomRate = 2.4;
+    }
+    this.stage.focus({ preventScroll: true });
+    this.kick(true);
+  }
+
+  // pictures for the overview: drawn by this viewer, a few per frame, while the overview is open
+  queueThumbs() {
+    if (this.thumbRaf) return;
+    const keyOf = (i) => { const m = this.models[i]; return `${m.cover}|${m.up}|${m.body}`; };
+    const run = () => {
+      this.thumbRaf = 0;
+      if (!this.ovOpen || this.destroyed || this.lost) return;
+      const t0 = performance.now();
+      let any = false;
+      // the cards in view first, then the rest
+      const vr = this.ovBody.getBoundingClientRect();
+      const todo = this.lamps.map((_, i) => i).filter((i) => this.ovCards[i] && this.ovThumbs[i] !== keyOf(i));
+      todo.sort((a, b) => {
+        const ra = this.ovCards[a].b.getBoundingClientRect(), rb = this.ovCards[b].b.getBoundingClientRect();
+        const va = ra.bottom > vr.top && ra.top < vr.bottom ? 0 : 1, vb = rb.bottom > vr.top && rb.top < vr.bottom ? 0 : 1;
+        return va - vb || ra.top - rb.top || ra.left - rb.left;
+      });
+      for (const i of todo) {
+        if (any && performance.now() - t0 > 12) break;      // keep each frame short: the page stays smooth
+        any = true;
+        if (this.drawThumb(i)) this.ovThumbs[i] = keyOf(i);
+        else this.ovThumbs[i] = keyOf(i);                    // could not draw: keep the soft empty tile, do not retry each frame
+      }
+      if (todo.length > 1 || (todo.length === 1 && !any)) this.thumbRaf = requestAnimationFrame(run);
+    };
+    this.thumbRaf = requestAnimationFrame(run);
+  }
+
+  // one lamp, at night with its light on, drawn into a small picture with the same shaders as the window
+  drawThumb(i) {
+    const THREE = this.THREE, r = this.renderer, l = this.lamps[i], card = this.ovCards[i];
+    if (!card) return false;
+    if (!this.thumbHalf) {
+      // the lamp is drawn like the window draws it (linear, into a float target), then the same output step
+      // (tone mapping, sRGB) turns it into an ordinary picture: no new shader programs are needed
+      this.thumbHalf = new THREE.WebGLRenderTarget(THUMB_W, THUMB_H, { type: THREE.HalfFloatType, samples: 4 });
+      this.thumbByte = new THREE.WebGLRenderTarget(THUMB_W, THUMB_H, { type: THREE.UnsignedByteType });
+      this.thumbOut = new this.lib.OutputPass();
+      this.thumbCam = new THREE.PerspectiveCamera(34, THUMB_W / THUMB_H, 0.05, 80);
+      this.thumbBuf = new Uint8Array(THUMB_W * THUMB_H * 4);
+      this.thumbImg = new ImageData(THUMB_W, THUMB_H);
+      this.thumbTmp = el('canvas', '', { width: String(THUMB_W), height: String(THUMB_H) });
+    }
+    const keepFoot = this.lampFoot;
+    let g;
+    try { g = this.buildLamp(l); } catch (e) { this.lampFoot = keepFoot; return false; }
+    const f = this.lampFoot;
+    this.lampFoot = keepFoot;
+    g.traverse((o) => { if (o.material) o.material.fog = false; });
+
+    // everything this picture changes in the scene, put back afterwards
+    const sc = this.scene, pv = this.pivot;
+    const keep = {
+      bg: sc.background.clone(), near: sc.fog.near, far: sc.fog.far, fogCol: sc.fog.color.clone(),
+      hemi: this.hemi.intensity, win: this.windowLight.intensity,
+      px: pv.position.x, ry: pv.rotation.y, rz: pv.rotation.z,
+      up: [this.upWash.width, this.upWash.height, this.upWash.position.clone(), this.upWash.intensity, this.upWash.color.clone()],
+      bo: [this.bounce.width, this.bounce.height, this.bounce.position.clone(), this.bounce.intensity, this.bounce.color.clone()],
+      fill: [this.fill.intensity, this.fill.color.clone()],
+      target: r.getRenderTarget(),
+    };
+    try {
+      if (this.group) this.group.visible = false;
+      pv.add(g);
+      pv.position.x = 0; pv.rotation.y = 0; pv.rotation.z = 0;
+      // night, light on at 3000 K
+      const warm = new THREE.Color(srgbToHex(kelvinToSRGB(3000)));
+      const em = (mat, lm) => {
+        if (!mat) return;
+        mat.emissive.copy(warm);
+        mat.emissiveIntensity = 5.8 * (mat.userData.gain || 1) * (0.8 + Math.min(1, (lm || 1500) / 4000) * 0.6);
+      };
+      em(g.userData.emitDown, l.down && l.down.lm);
+      em(g.userData.emitUp, l.up && (l.up.lm || l.up.estLm));
+      const bm = g.userData.bodyMat;
+      if (bm) bm.emissive.copy(bm.color).multiplyScalar(0.21);
+      sc.background.copy(this.bgNight);
+      sc.fog.color.copy(this.bgNight);
+      this.hemi.intensity = 0.14;
+      this.windowLight.intensity = 0;
+      const downLm = l.down ? (l.down.lm || (l.down.lmPerM || 800) * 2.5) : 0;
+      const upLm = l.up ? (l.up.lm || l.up.estLm || 1000) : 0;
+      if (f.top < -0.02) { this.upWash.width = Math.max(0.05, f.x * 0.92); this.upWash.height = Math.max(0.03, f.z * 0.9); this.upWash.position.set(0, f.top + 0.004, 0); }
+      else { this.upWash.width = Math.max(0.05, f.x) + 0.32; this.upWash.height = Math.max(0.03, f.z) + 0.32; this.upWash.position.set(0, -0.012, 0); }
+      this.upWash.color.copy(warm);
+      this.upWash.intensity = l.up ? upLm * 0.00045 / Math.max(0.02, this.upWash.width * this.upWash.height) : 0;
+      this.bounce.width = f.x + 1.8; this.bounce.height = f.z + 1.6; this.bounce.position.set(0, -2.9, 0);
+      this.bounce.color.copy(warm);
+      this.bounce.intensity = downLm * 0.00012 / Math.max(1, this.bounce.width * this.bounce.height);
+      this.fill.color.copy(warm);
+      this.fill.intensity = 0.4 * Math.min(1.5, downLm / 2500);
+
+      // camera: the window's view (from below, at an angle), framed to fill the picture
+      const cam = this.thumbCam;
+      const vf = THREE_DEG(cam.fov) / 2, hf = Math.atan(Math.tan(vf) * cam.aspect);
+      const elev = THREE_DEG(60), az = THREE_DEG(-14);
+      const X = Math.max(f.x, 0.3), Z = Math.max(f.z, 0.05);
+      const H = f.top > 0 ? 0.01 : Math.max(0.02, f.top - f.bottom);
+      const across = X * Math.abs(Math.cos(az)) + Z * Math.abs(Math.sin(az));
+      const deep = X * Math.abs(Math.sin(az)) + Z * Math.abs(Math.cos(az));
+      const upDown = deep * Math.sin(elev) + H * Math.cos(elev);
+      const dist = Math.min(9, Math.max(0.7, across / (2 * 0.78 * Math.tan(hf)), upDown / (2 * 0.66 * Math.tan(vf))) + 0.3 * deep * Math.cos(elev));
+      const ty = f.top < 0 ? (f.top + f.bottom) / 2 : -0.02;
+      cam.position.set(dist * Math.sin(az) * Math.cos(elev), ty - dist * Math.sin(elev), dist * Math.cos(az) * Math.cos(elev));
+      cam.lookAt(0, ty, 0);
+      // a small picture: the ceiling dissolves into the dark close round the lamp, the lamp stays the subject
+      sc.fog.near = dist + 0.05;
+      sc.fog.far = dist + 2.4;
+
+      r.setRenderTarget(this.thumbHalf);
+      r.clear();
+      r.render(sc, cam);
+      this.thumbOut.render(r, this.thumbByte, this.thumbHalf);
+      r.readRenderTargetPixels(this.thumbByte, 0, 0, THUMB_W, THUMB_H, this.thumbBuf);
+    } catch (e) {
+      return false;
+    } finally {
+      r.setRenderTarget(keep.target);
+      pv.remove(g);
+      this.disposeGroup(g, true);
+      if (this.group) this.group.visible = true;
+      sc.background.copy(keep.bg); sc.fog.near = keep.near; sc.fog.far = keep.far; sc.fog.color.copy(keep.fogCol);
+      this.hemi.intensity = keep.hemi; this.windowLight.intensity = keep.win;
+      pv.position.x = keep.px; pv.rotation.y = keep.ry; pv.rotation.z = keep.rz;
+      [this.upWash.width, this.upWash.height] = keep.up; this.upWash.position.copy(keep.up[2]); this.upWash.intensity = keep.up[3]; this.upWash.color.copy(keep.up[4]);
+      [this.bounce.width, this.bounce.height] = keep.bo; this.bounce.position.copy(keep.bo[2]); this.bounce.intensity = keep.bo[3]; this.bounce.color.copy(keep.bo[4]);
+      this.fill.intensity = keep.fill[0]; this.fill.color.copy(keep.fill[1]);
+    }
+    // the target is upside down for a picture: flip the rows
+    const src = this.thumbBuf, dst = this.thumbImg.data, row = THUMB_W * 4;
+    for (let y = 0; y < THUMB_H; y++) dst.set(src.subarray((THUMB_H - 1 - y) * row, (THUMB_H - y) * row), y * row);
+    const tctx = this.thumbTmp.getContext('2d');
+    tctx.putImageData(this.thumbImg, 0, 0);
+    const ctx = card.pic.getContext('2d');
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'none';
+    ctx.clearRect(0, 0, THUMB_W, THUMB_H);
+    ctx.drawImage(this.thumbTmp, 0, 0);
+    // a soft halo round the light, like the glow in the window (where the browser can blur a canvas)
+    ctx.filter = 'blur(7px)';
+    if (ctx.filter === 'blur(7px)') {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(this.thumbTmp, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.filter = 'none';
+    card.pic.classList.add('is-done');
+    return true;
+  }
+
   /* ----- events ----- */
   bindEvents() {
     this.prevBtn.addEventListener('click', () => this.step(-1));
@@ -761,7 +1070,9 @@ class LampViewer {
       this.refreshModel();
     });
     this.partyBtn.addEventListener('click', () => this.toggleParty());
+    this.allBtn.addEventListener('click', () => (this.ovOpen ? this.closeOverview(true) : this.openOverview()));
     this.root.addEventListener('keydown', (e) => {
+      if (this.ovOpen) return;                         // arrows move between the cards, not the lamps
       const t = e.target;
       if (t && (t.tagName === 'SELECT' || t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); this.step(-1); }
@@ -912,6 +1223,10 @@ class LampViewer {
     if (this.introIo) this.introIo.disconnect();
     (this.introTimers || []).forEach(clearTimeout);
     if (this.ro) this.ro.disconnect();
+    if (this.thumbRaf) cancelAnimationFrame(this.thumbRaf);
+    clearTimeout(this.ovHideT);
+    for (const t of [this.thumbHalf, this.thumbByte]) if (t) t.dispose();
+    if (this.thumbOut && this.thumbOut.dispose) this.thumbOut.dispose();
     if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
     if (this.onMotion && reduceMotionQuery && reduceMotionQuery.removeEventListener) reduceMotionQuery.removeEventListener('change', this.onMotion);
     if (this.group) { this.pivot.remove(this.group); this.disposeGroup(this.group); this.group = null; }
@@ -1469,6 +1784,8 @@ class LampViewer {
   frame(now) {
     this.raf = 0;
     if (!this.visible || !this.pageVisible || this.lost) return;
+    // the overview covers the window: nothing to draw behind it, the computer is free for the pictures
+    if (this.ovOpen && !(performance.now() < (this.ovAnimUntil || 0))) { this.lastT = 0; return; }
     const gap = this.lastT ? now - this.lastT : 0;
     const dt = this.lastT ? Math.min(0.05, gap / 1000) : 1 / 60;
     // a slow computer: frames keep coming later than ~30 per second for over a second -> draw fewer pixels
@@ -1565,7 +1882,11 @@ class LampViewer {
     // camera fit, following the turn so the lamp never leaves the clear middle
     if (this.lampFoot && !(this.swap && this.swap.phase === 'out')) this.fitTarget = this.computeFit();
     const fit = this.fitTarget || { dist: 3, ty: -0.7 };
-    ease('dist', fit.dist, 5);
+    // after a pick in the overview the camera flies in from far back, a little slower than a normal fit
+    // the overview open: the camera pulls far back (zoom out); closed again without a pick, it comes back in
+    if (this.ovOpen) ease('dist', Math.min(14, fit.dist * 3.2 + 1.5), 3.2);
+    else ease('dist', fit.dist, this.zoomRate || 5);
+    if (this.zoomRate && Math.abs(c.dist - fit.dist) < 0.02) this.zoomRate = 0;
     ease('ty', fit.ty, 5);
     ease('light', s.on ? 1 : 0, 7);
     ease('downOn', this.lightOn.down ? 1 : 0, 7);
