@@ -92,6 +92,7 @@ export async function start(opts) {
     // ---- draw only while the scene is on screen, and only while something changes
     const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     let on = false, shown = false, last = 0, splatSeen = false, bench = strict ? 0 : 60;
+    let pv = 0, pt = 0;                                                 // the scroll position as drawn: it follows the real one softly (the page starts above)
     let times = [];
     const judge = () => {                                               // too slow for this device? -> pictures
       if (strict || times.length < 6) return false;
@@ -108,7 +109,12 @@ export async function start(opts) {
         if (need) {
           need = false; settle = 40;
           const r = pin.getBoundingClientRect(), span = r.height - innerHeight;
-          const p = Math.min(1, Math.max(0, -r.top / (span || 1)));
+          const target = Math.min(1, Math.max(0, -r.top / (span || 1)));
+          // a fast scroll still passes through the points: the drawn position catches up in about half a second
+          const dt = pt ? Math.min(.1, (now - pt) / 1000) : 0; pt = now;
+          pv += (target - pv) * (1 - Math.exp(-dt / .22));
+          if (Math.abs(target - pv) > .002) need = true; else pv = target;
+          const p = pv;
           const x = ss(.35, .7, p);                                      // points -> scan
           uni.uKeep.value = 1 - x; points.visible = x < 1;
           if (splat) { splat.opacity = x; splat.visible = x > 0; }
@@ -127,15 +133,19 @@ export async function start(opts) {
           if (splat && splat.visible && splat.opacity > .3 && !splatSeen) { splatSeen = true; times = []; last = 0; if (!strict) bench = 60; }
           if (!strict && last && document.visibilityState === 'visible') { times.push(now - last); if (times.length % 6 === 0 && judge()) { die('slow'); return; } }
           last = now;
-        } else last = 0;
+        } else { last = 0; pt = 0; }
         if (draw || need) raf = requestAnimationFrame(frame);
       } catch (e) { die(e && e.message || 'render'); }
     };
     const kick = () => { if (!raf && on && !dead) raf = requestAnimationFrame(frame); };
-    io = new IntersectionObserver(es => { on = es[0].isIntersecting; if (on) { size(); need = true; kick(); } });
+    // coming back, it starts from the side it was left on: from above with the points, from below with the scan
+    io = new IntersectionObserver(es => { on = es[0].isIntersecting; pt = 0; if (on) { size(); need = true; kick(); } else pv = pin.getBoundingClientRect().top > 0 ? 0 : 1; });
     io.observe(pin);
     on_(window, 'scroll', () => { need = true; kick(); }, { passive: true });
     on_(window, 'resize', () => { if (on) { size(); kick(); } });
     size();
+    // loaded while the page's loading screen is still up: compile the shaders now, so the first look is not a stall
+    try { ren.compile(scene, cam); } catch (e) {}
+    if (!shown) { shown = true; ready(); }
   } catch (e) { die(e && e.message || 'error'); }
 }

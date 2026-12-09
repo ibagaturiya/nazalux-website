@@ -533,11 +533,11 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 /* the scroll button: fixed at the bottom; "Scroll" only at the start, then a small round arrow that takes you on */
 .hd-cue{position:fixed;z-index:58;left:50%;bottom:clamp(20px,4vh,40px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font:400 .7rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:999px;border:1px solid transparent;transition:color .35s,border-color .45s,background .45s,box-shadow .45s,gap .45s var(--ease-out)}
 .hd-cue span{max-height:1.2em;overflow:hidden;transition:opacity .4s,max-height .45s var(--ease-out)}
-.hd-cue.moved{gap:0;width:44px;height:44px;border-color:rgba(255,236,214,.24);background:rgba(15,13,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hd-cue.moved{gap:0;width:44px;height:44px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}   /* no circle (chef): just the arrow, a soft shadow keeps it readable over pictures */
 .hd-cue.moved span{opacity:0;max-height:0}
 .hd-cue.moved svg{height:20px}
 .hd-cue:hover,.hd-cue:focus-visible{outline:none;color:#ffe2c4}
-.hd-cue.moved:hover,.hd-cue.moved:focus-visible{border-color:#ffc58a;box-shadow:0 0 5px 1px rgba(255,170,90,.6),0 0 16px 3px rgba(255,122,48,.3)}
+.hd-cue.moved:hover,.hd-cue.moved:focus-visible{filter:drop-shadow(0 0 4px rgba(255,170,90,.7))}
 .hd-cue.end svg{transform:rotate(180deg);animation:none}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
@@ -1044,8 +1044,12 @@ function choose(l, b) {
   try { const pr = window.nzI18n && window.nzI18n.set(l); if (pr && pr.then) pr.then(done, done); else done(); } catch (_) { done(); }
   setTimeout(done, 1800);                                              // never wait long for the words
 }
-document.addEventListener('lv:ready', () => { ready = true; });
-addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) ready = true; });
+// the loading screen waits for the lamp viewer and the scan's points (both capped by WAIT), so neither pops in later
+let lvOk = false, scanOk = !document.getElementById('process');
+const both = () => { ready = lvOk && scanOk; };
+document.addEventListener('lv:ready', () => { lvOk = true; both(); });
+document.addEventListener('nz:scan-ready', () => { scanOk = true; both(); });
+addEventListener('load', () => { if (!document.querySelector('.lamp-viewer')) { lvOk = true; both(); } });
 const ease = (t) => 1 - Math.pow(1 - t, 3), RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 makePulse({
   layer: () => { const s = svg('hot'); nz.insertBefore(s, glass); return s; }, path, probe, glass,
@@ -1370,7 +1374,7 @@ requestAnimationFrame(frame);
     <a class="mark" href="#top">NAZALUX</a>
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
   </div>
-  <p class="build">v68 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v70 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -2381,7 +2385,8 @@ requestAnimationFrame(frame);
       } catch (e) { return false; }
       return true;
     };
-    if (!able()) { pictures(); return; }
+    const told = () => document.dispatchEvent(new CustomEvent('nz:scan-ready'));
+    if (!able()) { pictures(); told(); return; }
     box.classList.add('live');
     const pin = $('.pr-pin', box);
     let begun = false;
@@ -2389,22 +2394,22 @@ requestAnimationFrame(frame);
     // hand over to the pictures softly: they start loading at once, the live canvas fades, then steps aside
     const fallback = () => {
       if (gone) return; gone = true; clearTimeout(stall);
-      pictures(); box.classList.remove('ready');
+      pictures(); told(); box.classList.remove('ready');
       setTimeout(() => box.classList.remove('live'), 1200);
     };
     let stall = 0;
-    new IntersectionObserver((es, io) => {
-      if (!es[0].isIntersecting || begun) return;
-      begun = true; io.disconnect();
+    // loaded at once, behind the loading screen: by the time anyone scrolls here the points are on the card
+    (() => {
+      if (begun) return; begun = true;
       // phones and tablets get the lighter scan file
       const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 1100;
-      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 9000);   // a stalled download: pictures
-      import('./assets/js/scan-live.js?v=261209g').then(m => m.start({
+      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 15000);   // a stalled download: pictures (counted from page load, beside the lamps)
+      import('./assets/js/scan-live.js?v=261209j').then(m => m.start({
         pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps span', box),
         phone: small, strict: ask === 'live', base: 'assets/process/live/', alive: () => !gone,
-        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); } }, fail: fallback
+        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); told(); } }, fail: fallback
       })).catch(fallback);
-    }, { rootMargin: '120% 0px' }).observe(pin);
+    })();
   })();
 
   /* ---------- the scroll button: always there; each tap goes one step on, at the end back to the top ---------- */
