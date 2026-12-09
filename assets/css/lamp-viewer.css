@@ -700,6 +700,7 @@
 .lamp-viewer .lv-ov-card:focus-visible .lv-ov-pic { transform: scale(1.05); filter: brightness(1.18); }
 .lamp-viewer .lv-ov-name { font-size: .88rem; font-weight: 500; line-height: 1.25; transition: color .25s; }
 .lamp-viewer .lv-ov-meta { font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: var(--lv-text2); }
+.lamp-viewer .lv-ov-count { color: var(--lv-accent); }   /* how many catalogue lamps the shape stands for */
 .lamp-viewer .lv-ov-card:hover .lv-ov-name,
 .lamp-viewer .lv-ov-card:focus-visible .lv-ov-name { color: var(--lv-accent); }
 .lamp-viewer .lv-ov-card:focus-visible { outline: 1px solid var(--lv-accent); outline-offset: 4px; }
@@ -726,3 +727,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lamp-viewer .lv-ov-card:hover .lv-ov-pic { transform: none; }
 }
+
+/* dimension lines on the lamp, labelled with the catalogue sizes (switch in the picker) */
+.lamp-viewer .lv-dims path { stroke: rgba(196, 175, 101, .75); stroke-width: 1; fill: none; }
+.lamp-viewer .lv-dims text { fill: var(--lv-text); font: 500 11px/1 var(--lv-body); letter-spacing: .03em; text-anchor: middle; opacity: .88; font-variant-numeric: tabular-nums; }
+.lv-is-day .lamp-viewer .lv-dims path { stroke: rgba(107, 85, 18, .7); }
+.lv-is-day .lamp-viewer .lv-dims text { fill: #15120d; }

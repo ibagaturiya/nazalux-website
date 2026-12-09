@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.2.0/dist/spark.module.js"},"scopes":{"https://cdn.jsdelivr.net/npm/@sparkjsdev/":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"},"https://cdn.jsdelivr.net/npm/three@0.180.0/":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}}</script>
 <!-- the lamp viewer's 3D modules: fetched all at once, early, instead of one after the other -->
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
@@ -38,15 +38,15 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261207b">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261209h">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
   --rail:0px;
   --canvas:#0f0d0a;--panel:#17140f;--line:#3a3326;--line-strong:#6d6145;
   --accent:#c4af65;--accent-hover:#d8c47c;--accent-muted:rgba(196,175,101,.28);
   --text:#efe8da;--text2:#aaa192;
-  --display:'Newsreader',Georgia,serif;--body:'Geist',system-ui,sans-serif;--mono:'Geist',system-ui,sans-serif;--quote:'Cormorant Garamond',Georgia,serif;--mark:'Cinzel',Georgia,serif;
+  --display:'Newsreader',Georgia,serif;--body:'Geist',system-ui,sans-serif;--mono:'Geist',system-ui,sans-serif;--code:'Geist Mono',ui-monospace,Consolas,monospace;--quote:'Cormorant Garamond',Georgia,serif;--mark:'Cinzel',Georgia,serif;
   --ease-out:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);
   --tshadow:0 1px 2px rgba(8,6,4,.95),0 3px 12px rgba(8,6,4,.78),0 10px 44px rgba(8,6,4,.8);
 }
@@ -162,7 +162,29 @@ h2.big em{font-style:normal;color:#d8c47c}
 @keyframes fadeup{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 
 /* contact */
-.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(40px,6vw,100px);align-items:end}
+.ct-addr{display:block;color:inherit;text-decoration:none;border-radius:14px}
+.ct-addr h2.big{font-size:clamp(2.4rem,4.6vw,4.4rem);line-height:1.02;max-width:none;transition:color .35s var(--ease-out)}
+.ct-map{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font:400 .7rem/1 var(--code);letter-spacing:.14em;text-transform:uppercase;color:var(--text2);transition:color .35s var(--ease-out)}
+.ct-map::after{content:"\2197";letter-spacing:0;transition:transform .35s var(--ease-out)}
+.ct-addr:hover .ct-map,.ct-addr:focus-visible .ct-map{color:var(--accent)}
+.ct-addr:hover .ct-map::after{transform:translate(2px,-2px)}
+.ct-tel{display:block;width:max-content;margin-top:clamp(30px,4.4vw,52px);font:400 clamp(1.8rem,3.4vw,2.8rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--text);text-decoration:none;transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.ct-mail{display:block;width:max-content;margin-top:10px;font:400 clamp(1.15rem,1.9vw,1.55rem)/1.2 var(--display);color:var(--text2);text-decoration:none;transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.ct-tel:hover,.ct-mail:hover,.ct-tel:focus-visible,.ct-mail:focus-visible{color:var(--accent-hover);text-shadow:0 0 24px rgba(216,196,124,.35)}
+.ct-lead{font:400 clamp(1.35rem,2.1vw,1.75rem)/1.3 var(--display);letter-spacing:-.01em;margin:0 0 24px;max-width:22ch}
+.ct-acts{display:grid;gap:12px}
+.ct-act{display:grid;grid-template-columns:46px 1fr auto;column-gap:16px;row-gap:7px;align-items:center;padding:16px 22px 16px 16px;border-radius:20px;border:1px solid var(--line-strong);background:rgba(15,13,10,.55);color:var(--text);text-decoration:none;transition:border-color .35s var(--ease-out),background .35s var(--ease-out),box-shadow .45s var(--ease-out),transform .35s var(--ease-out)}
+.ct-ic{grid-row:1/3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(196,175,101,.35);color:var(--accent);transition:box-shadow .45s var(--ease-out),border-color .35s var(--ease-out)}
+.ct-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ct-t{grid-column:2;align-self:end;font:500 .78rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase}
+.ct-d{grid-column:2;align-self:start;font:400 .78rem/1.3 var(--code);color:var(--text2)}
+.ct-go{grid-column:3;grid-row:1/3;color:var(--accent);font-size:1.1rem;transition:transform .35s var(--ease-out)}
+.ct-act:hover,.ct-act:focus-visible{border-color:var(--accent);background:rgba(196,175,101,.07);box-shadow:0 0 38px rgba(216,196,124,.16);transform:translateY(-1px);outline:none}
+.ct-act:hover .ct-ic,.ct-act:focus-visible .ct-ic{border-color:var(--accent);box-shadow:0 0 22px rgba(216,196,124,.3)}
+.ct-act:hover .ct-go,.ct-act:focus-visible .ct-go{transform:translateX(4px)}
+.ct-note{color:var(--text2);margin:24px 0 0;max-width:48ch;font-size:1rem}
+@media (pointer:coarse){.ct-act{min-height:72px}}
 form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3.4vw,44px);display:grid;gap:20px}
 .field{display:grid;gap:8px}
 .field label{font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2)}
@@ -417,8 +439,20 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .nz-pick .spill{filter:blur(6px)}
 .nz-pick .halo{filter:blur(2.2px)}
 .nz-pick .body{filter:blur(.35px)}
-.nz-pick i{position:absolute;inset:0;display:grid;place-items:center;padding-left:.16em;font:500 clamp(.7rem,.9vw,.84rem)/1 var(--mono);font-style:normal;letter-spacing:.16em;color:rgba(236,228,218,.5);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.nz-pick .tb i{position:absolute;inset:0;display:grid;place-items:center;padding-left:.16em;font:500 clamp(.7rem,.9vw,.84rem)/1 var(--mono);font-style:normal;letter-spacing:.16em;color:rgba(236,228,218,.5);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
 .nz-pick small{font:400 .6rem/1 var(--mono);letter-spacing:.14em;color:rgba(236,228,218,.32);transition:color .35s var(--ease-out)}
+/* the word itself, explained in the language of the ring under the pointer: a dictionary entry under the rings */
+.nz-pick{flex-wrap:wrap;row-gap:clamp(16px,2.8vh,30px)}
+.nz-def{flex:0 0 100%;box-sizing:border-box;padding:0 6vw;text-align:center;color:rgba(236,228,218,.64);opacity:0;transform:translateY(4px);transition:opacity .35s var(--ease-out),transform .35s var(--ease-out);pointer-events:none}
+.nz-def.show{opacity:1;transform:none}
+.nz-def p{max-width:600px;margin:0 auto}
+.nz-def .hw:only-child,.nz-def .hw:first-child:nth-last-child(2){letter-spacing:.1em}
+.nz-def .hw{font:500 clamp(1.05rem,1.5vw,1.35rem)/1.1 var(--code);letter-spacing:.06em;color:#ffe2c4;letter-spacing:.01em;text-shadow:0 0 14px rgba(255,140,60,.25)}
+.nz-def .hw span{margin-left:.7em;font:400 .68rem/1 var(--code);letter-spacing:.06em;color:rgba(236,228,218,.5);text-shadow:none}
+.nz-def .hw em{margin-left:.6em;font:italic 400 .72rem/1 var(--code);color:rgba(236,228,218,.55);text-shadow:none}
+.nz-def .et{margin-top:8px;font:400 .68rem/1.55 var(--code);letter-spacing:.03em;color:rgba(236,228,218,.46)}
+.nz-def .et i{font-style:italic;color:rgba(255,226,196,.8)}
+.nz-def .df{margin-top:8px;font:400 .76rem/1.6 var(--code)}
 .nz-pick button.hot i{color:#ffe2c4;text-shadow:0 0 6px rgba(255,170,90,.9),0 0 16px rgba(255,120,40,.55)}
 .nz-pick button.hot small{color:rgba(255,226,196,.8)}
 .nzx-load.picking .nz-pick{pointer-events:auto}
@@ -437,7 +471,7 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
   --sw:min(var(--lw),var(--lh) * 880 / 290);--sb:calc(var(--lt) + var(--lh) / 2 + var(--sw) * 112 / 880)}
 .hd>div,.hd-sign svg,.hd-rsign svg{position:absolute}
 .hd-wall{inset:0;background:radial-gradient(ellipse 120% 90% at 50% 40%,#1a130d 0%,#0d0a07 58%,#050403 100%)}
-.hd-floor{left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(5,4,3,0),rgba(5,4,3,.55) 45%,rgba(4,3,2,.9))}
+.hd-floor{left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(15,13,10,0),rgba(15,13,10,.5) 40%,rgba(15,13,10,.88) 75%,#0f0d0a)}   /* ends exactly on the page colour: no step into Upgrade */
 .hd-wash{left:2%;right:2%;top:4%;height:84%;background:radial-gradient(ellipse 57.5% 51.07% at 50% 53.86%,rgba(255,140,60,.42),rgba(255,120,50,.14) 40%,rgba(255,110,40,.04) 65%,rgba(255,110,40,0) 85%)}
 .hd-pool{left:8%;right:8%;top:46%;bottom:-10%;background:radial-gradient(ellipse 50% 40.5% at 50% 46.79%,rgba(255,140,60,.24),rgba(255,130,55,.07) 50%,rgba(255,130,55,0) 100%)}
 /* the sign's box is the loader's box (same drawing, same units), so it hangs exactly where the loader showed it */
@@ -460,11 +494,19 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .hd-grain.g1{mix-blend-mode:screen;opacity:.07}
 .hd-grain.g2{mix-blend-mode:soft-light;opacity:.38;background-position:37px 61px;animation-delay:-.12s}
 /* the room runs into the page without a line: its lower edge, grain and all, fades out onto the page's own background */
-.hd{--fade:linear-gradient(#000 calc(100% - clamp(26px,5vh,48px)),rgba(0,0,0,0));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.hd{--fade:linear-gradient(#000 calc(100% - clamp(120px,22vh,240px)),rgba(0,0,0,.55) calc(100% - clamp(60px,11vh,120px)),rgba(0,0,0,0));-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .hd.paused .hd-grain,.hd.paused .hd-cue svg{animation-play-state:paused}
 /* the words, under the sign, in the dark */
 .hd-copy{position:absolute;z-index:3;left:0;right:0;top:calc(var(--sb) + clamp(14px,3.4vh,40px));text-align:center;padding:0 clamp(22px,6vw,104px)}
-.hd-copy .kick{margin:0 0 clamp(12px,2vh,22px);color:rgba(214,190,120,.34)}
+.hd-copy .kick{margin:0 0 clamp(12px,2vh,22px);color:rgba(214,190,120,.34);transition:opacity .25s ease-out}
+/* the note for the part of the sign under the pointer, where the small line was */
+.hd-copy .hd-note{position:absolute;left:0;right:0;top:0;margin:0 auto;max-width:min(760px,92vw);text-align:center;font:400 .74rem/1.5 var(--code);letter-spacing:.02em;color:rgba(236,228,218,.82);text-shadow:0 1px 6px rgba(8,6,4,.9);opacity:0;transition:opacity .25s ease-out;pointer-events:none}
+.hd-copy .hd-note b{margin-right:.9em;font-weight:500;letter-spacing:.08em;color:#ffe2c4;text-shadow:0 0 12px rgba(255,140,60,.5)}
+.hd.part-on .hd-copy .kick{opacity:0}
+.hd.part-on .hd-copy .hd-note{opacity:1}
+/* the part in the spotlight burns a little whiter */
+.hd-sign svg.pk.body{filter:blur(.6px) brightness(1.22) saturate(.85)}
+.hd-sign svg.pk.halo{filter:blur(6px) brightness(1.15)}
 .hd-h{position:relative;display:grid;justify-items:center;margin:0 auto;max-width:1200px;font:400 clamp(1.7rem,3.3vw,3.6rem)/1.08 var(--display);letter-spacing:-.025em}
 .hd-h>span{grid-area:1/1}
 .hd-h .ph{display:none}
@@ -488,7 +530,15 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .hd-neo .spill{filter:blur(14px)}
 .hd-neo .halo{filter:blur(3.5px)}
 .hd-neo .body{filter:blur(.4px)}
-.hd-cue{position:absolute;z-index:10;left:50%;bottom:clamp(26px,5vh,48px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:44px;font:400 .7rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);text-decoration:none}
+/* the scroll button: fixed at the bottom; "Scroll" only at the start, then a small round arrow that takes you on */
+.hd-cue{position:fixed;z-index:58;left:50%;bottom:clamp(20px,4vh,40px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;font:400 .7rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);text-decoration:none;border-radius:999px;border:1px solid transparent;transition:color .35s,border-color .45s,background .45s,box-shadow .45s,gap .45s var(--ease-out)}
+.hd-cue span{max-height:1.2em;overflow:hidden;transition:opacity .4s,max-height .45s var(--ease-out)}
+.hd-cue.moved{gap:0;width:44px;height:44px;border-color:rgba(255,236,214,.24);background:rgba(15,13,10,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hd-cue.moved span{opacity:0;max-height:0}
+.hd-cue.moved svg{height:20px}
+.hd-cue:hover,.hd-cue:focus-visible{outline:none;color:#ffe2c4}
+.hd-cue.moved:hover,.hd-cue.moved:focus-visible{border-color:#ffc58a;box-shadow:0 0 5px 1px rgba(255,170,90,.6),0 0 16px 3px rgba(255,122,48,.3)}
+.hd-cue.end svg{transform:rotate(180deg);animation:none}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
 /* the hand-off from the loader: nothing moves; the loader fades off the same room, then the words and the page's chrome fade in */
@@ -498,7 +548,7 @@ html:is(.hd-intro,.hd-go) .hd-sign{will-change:transform}
 html.hd-go .hd-sign{transition:transform .8s var(--ease-io)}
 html.hd-go .hd-copy{transition:opacity 1.4s var(--ease-out) .2s,transform 1.6s var(--ease-out) .2s}
 html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
-@media (max-width:1099px){.hd-cue{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:1099px){.hd-cue{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* touch screens have no pointer to carry the light: the words sit a little lighter, a finger still lights them */
 @media (hover:none),(pointer:coarse){.hd-base{color:#5b4838}.hd.neo-on .hd-base{color:#8e6d52}}
 @media (max-width:720px){
@@ -655,13 +705,13 @@ body.menu-open .shade::after{opacity:1}
 @media (max-width:350px){.mark{display:none}}
 
 /* language picker: four quiet letters in the top left corner of the page, the one in use lit */
-.lang{position:absolute;top:13px;left:clamp(12px,1.5vw,24px);z-index:60;display:grid;gap:1px}
-.lang button{appearance:none;border:0;background:none;margin:0;padding:3px 3px;font:400 .56rem/1 var(--mono);letter-spacing:.16em;color:var(--text);opacity:.3;cursor:pointer;transition:opacity .3s var(--ease-out),color .3s var(--ease-out);text-shadow:0 1px 4px rgba(8,6,4,.8)}
-.lang button:hover,.lang button:focus-visible{opacity:.85}
-.lang button:focus-visible{outline:1px solid var(--accent);outline-offset:1px;border-radius:3px}
-.lang button[aria-pressed="true"]{opacity:.9;color:var(--accent)}
-/* phones: the menu button has the top left corner; the four letters sit in one row at the top right */
-@media (max-width:1099px) and (hover:none),(max-width:720px){.lang{left:auto;right:12px;top:16px;display:flex;gap:2px}.lang button{padding:6px 4px;font-size:.6rem}}
+.lang{position:fixed;top:12px;left:clamp(10px,1.4vw,22px);z-index:60;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid rgba(255,236,214,.28);color:rgba(236,228,218,.7);text-decoration:none;
+  font:500 .56rem/1 var(--mono);letter-spacing:.12em;box-shadow:inset 0 0 6px rgba(255,236,214,.06);transition:border-color .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
+.lang span{padding-left:.12em}
+/* like the rings in the loader: on hover the glass lights up orange */
+.lang:hover,.lang:focus-visible{outline:none;border-color:#ffc58a;color:#ffe2c4;box-shadow:0 0 5px 1px rgba(255,170,90,.8),0 0 16px 3px rgba(255,122,48,.4),inset 0 0 6px 1px rgba(255,170,90,.6)}
+/* phones: the menu button has the top left corner */
+@media (max-width:1099px) and (hover:none),(max-width:720px){.lang{left:auto;right:12px;top:12px}}
 /* request button: a pill at the middle of the right edge, always there; slides in once after load */
 .side-cta{position:fixed;right:clamp(14px,2vw,28px);top:50%;z-index:52;display:flex;align-items:center;gap:9px;padding:10px 14px 10px 18px;background:var(--accent);color:#14110b;text-decoration:none;border-radius:999px;box-shadow:0 10px 34px rgba(0,0,0,.4);transform:translate(0,-50%);transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .35s var(--ease-out);animation:sidein .9s var(--ease-out) .8s backwards}
 .side-cta span{font:500 .72rem/1 var(--body);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;max-width:260px;overflow:hidden;transition:max-width .5s var(--ease-out),opacity .35s var(--ease-out),margin .5s var(--ease-out)}
@@ -691,6 +741,42 @@ body.menu-open .shade::after{opacity:1}
 .motto-h{font:400 clamp(2.6rem,7vw,5.6rem)/1.04 var(--display);letter-spacing:-.035em;margin:0}
 .motto-h em{font-style:normal;color:#d8c47c}
 .motto .lede{margin:30px auto 0}
+/* How we work: the scan stays on screen while you scroll; the scroll turns it and takes it from nothing to points to the full scan */
+.motto:has(.pr){flex-direction:column;justify-content:center;overflow-x:clip}
+.pr{width:100%;max-width:1180px;margin:clamp(40px,8vh,100px) auto 0;padding:0 clamp(20px,4vw,48px);text-align:left}
+.pr-pin{height:320vh;position:relative}
+.pr-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(24px,4vw,64px);width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;padding:clamp(64px,9vh,90px) max(clamp(20px,4vw,48px),calc((100vw - 1180px) / 2 + clamp(20px,4vw,48px))) clamp(20px,4vh,40px)}
+.pr-head{position:relative;z-index:3;pointer-events:none}
+/* live: the scan fills the screen behind the text; drag turns it, vertical moves still scroll */
+.pr-live{position:absolute;inset:0;width:100%;height:100%;display:none;cursor:grab;touch-action:pan-y;opacity:0;transition:opacity 1.2s var(--ease-out)}
+.pr-live.grab{cursor:grabbing}
+.pr.live .pr-live{display:block}.pr.live.ready .pr-live{opacity:1}
+.pr.live .pr-stage{visibility:hidden}
+/* the scan fades out by transparency, not by a veil in the page colour: whatever glow lies behind shows through, no edges */
+.pr-live{-webkit-mask-image:linear-gradient(transparent,#000 16%,#000 72%,transparent),linear-gradient(90deg,rgba(0,0,0,.06),rgba(0,0,0,.3) 26%,#000 48%);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 16%,#000 72%,transparent),linear-gradient(90deg,rgba(0,0,0,.06),rgba(0,0,0,.3) 26%,#000 48%);mask-composite:intersect}
+.pr-hint{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);margin:0;font:400 .66rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2);opacity:0;pointer-events:none;transition:opacity .6s}
+.pr.live:not(.ready) .pr-hint{opacity:1}
+.pr-steps{position:absolute;z-index:3;right:max(clamp(20px,4vw,48px),calc((100vw - 1180px) / 2 + clamp(20px,4vw,48px)));bottom:clamp(28px,10vh,90px);display:flex;gap:18px;pointer-events:none;font:500 .62rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase}
+.pr-steps span{color:var(--text2);opacity:.45;transition:opacity .5s,color .5s}
+.pr-steps span.on{opacity:1;color:var(--accent)}
+.pr-label{font:400 .76rem/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0}
+.pr-h{font:400 clamp(2rem,3.6vw,3.1rem)/1.08 var(--display);letter-spacing:-.025em;margin:14px 0 0;max-width:14ch}
+.pr-h em{font-style:normal;color:#d8c47c}
+/* no window: the scan's ground is the page colour and its edges fade into the page */
+.pr-stage{position:relative;height:100%;min-height:0;display:grid;place-items:center}
+.pr-cv{display:block;width:min(100%,calc(78svh * 1200 / 940));height:auto;aspect-ratio:1200/940;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
+@media (max-aspect-ratio:1/1){
+  .pr{padding:0}
+  .pr-pin{height:260vh}
+  .pr-sticky{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;gap:0;padding-top:clamp(84px,12vh,110px);padding-left:0;padding-right:0}
+  .pr-live{-webkit-mask-image:linear-gradient(transparent,rgba(0,0,0,.15) 22%,#000 40%,#000 76%,transparent);mask-image:linear-gradient(transparent,rgba(0,0,0,.15) 22%,#000 40%,#000 76%,transparent)}
+  .pr-steps{left:clamp(20px,6vw,28px);right:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .pr-head{padding:0 clamp(20px,6vw,28px)}
+  .pr-h{font-size:clamp(1.7rem,7vw,2.3rem)}
+  .pr-stage{align-self:stretch}
+  .pr-cv{width:min(122%,calc(58svh * 1200 / 940))}
+}
+
 </style>
 <script>document.documentElement.classList.add('nzx-loading');</script>
 </head>
@@ -748,7 +834,7 @@ function loopCusps(d, h = 26, w = 24) {
 }
 /* easter egg, for every neon sign on the page: click the glass and a pulse of light runs from there through the whole
    tube to both ends, in the tube's own colours with a soft tail. Quick clicks on the same spot charge it: each pulse
-   brighter, the glow round the sign growing; the fifth overloads the sign, it blinks out and strikes back on.
+   brighter, the glow round the sign growing; after that it stays at its brightest.
    Over the glass the cursor shows its "hot" ring. No filter is busy except in the second after a click.
    o: layer() a new svg above the lit tube, path(svg, w, col, op, a, b), probe (a path of the same drawing), glass (svg for
    the screen position), GA..GB (where the glass is lit), room (glow paths), setAll(v) (whole sign brightness), el (gets
@@ -759,7 +845,7 @@ function makePulse(o) {
   hotG.style.cssText = 'mix-blend-mode:screen;filter:blur(7px);transition:opacity .2s;pointer-events:none';
   hot.style.cssText = 'mix-blend-mode:screen;transition:opacity .2s;pointer-events:none';     // only adds light, never darkens
   const PULSE = [[190, 30, C.spill, .22, 1], [120, 16, C.halo, .3, 1], [110, 3.6, '#ffe3c2', .2], [70, 3.6, '#ffe9d2', .25], [40, 3.6, '#fff4e6', .35], [20, 3.6, '#ffffff', .45]];
-  let pts = null, mvRaf = 0, mvE = null, charge = 0, lastAt = -1e9, lastT = 0, decayT = 0, dist = 1e9;
+  let pts = null, mvRaf = 0, mvE = null, charge = 0, lastAt = -1e9, lastT = 0, decayT = 0, dist = 1e9, nearAt = -1;
   const sample = () => { pts = []; for (let s = o.GA; s <= o.GB; s += 3) { const p = o.probe.getPointAtLength(s); pts.push([s, p.x, p.y]); } };
   const nearest = e => {
     const M = o.glass.getScreenCTM(); if (!M) return -1;
@@ -767,7 +853,7 @@ function makePulse(o) {
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M.inverse());
     let best = 1e9, at = 0;
     for (const [s, x, y] of pts) { const d = (x - q.x) ** 2 + (y - q.y) ** 2; if (d < best) { best = d; at = s; } }
-    dist = Math.sqrt(best);
+    dist = Math.sqrt(best); nearAt = at;
     return best < 14 * 14 ? at : -1;     // the glass is 7 units wide: a little grace around it
   };
   // the closer the pointer comes to the glass, the brighter the glass right there: a copy of the sign's soft glow, seen
@@ -790,19 +876,15 @@ function makePulse(o) {
       PULSE.forEach(([len, w, col, op, wide]) => {
         const p = o.path(wide ? hotG : hot, w, col, Math.min(1, op * gain), 0, len);
         const from = at - len / 2, to = end - len / 2 + dir * len * .5;
-        p.animate([{ strokeDashoffset: -from, opacity: 0 }, { strokeDashoffset: -(from + (to - from) * .08), opacity: 1, offset: .08 }, { strokeDashoffset: -to, opacity: .15 }], { duration: dur, easing: 'cubic-bezier(.25,.6,.45,1)' }).onfinish = () => p.remove();
+        p.animate([{ strokeDashoffset: -from, opacity: 0 }, { strokeDashoffset: -(from + (to - from) * .08), opacity: 1, offset: .08 }, { strokeDashoffset: -(from + (to - from) * .85), opacity: .45, offset: .85 }, { strokeDashoffset: -to, opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'forwards' }).onfinish = () => p.remove();
       });
     });
   };
-  const overload = () => {
-    setTimeout(() => { hot.style.opacity = hotG.style.opacity = '0'; nearG.style.visibility = 'hidden'; }, 120); setTimeout(() => { hot.style.opacity = hotG.style.opacity = ''; nearG.style.visibility = ''; }, 900);
-    [[0, 1], [60, .05], [200, .9], [260, .05], [420, .55], [470, .2], [540, 1]].forEach(([t, v]) => setTimeout(() => o.setAll(v), 120 + t));
-  };
   o.el.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || !o.allow()) { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; return; }
-    mvE = e; if (!mvRaf) mvRaf = requestAnimationFrame(() => { mvRaf = 0; o.el.classList.toggle('tube-hot', nearest(mvE) >= 0); brighten(mvE); });
+    if (e.pointerType !== 'mouse' || !o.allow()) { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; if (o.hover) o.hover(-1); return; }
+    mvE = e; if (!mvRaf) mvRaf = requestAnimationFrame(() => { mvRaf = 0; o.el.classList.toggle('tube-hot', nearest(mvE) >= 0); brighten(mvE); if (o.hover) o.hover(dist < 34 ? nearAt : -1); });
   });
-  o.el.addEventListener('pointerleave', () => { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; });
+  o.el.addEventListener('pointerleave', () => { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; if (o.hover) o.hover(-1); });
   o.el.addEventListener('click', e => {
     if (!o.allow() || e.target.closest('a,button,.hd-neo')) return;
     const at = nearest(e); if (at < 0) return;
@@ -813,14 +895,14 @@ function makePulse(o) {
     if (o.reduce) { glow(Math.min(charge, 3)); decayT = setTimeout(() => glow(0), 900); return; }
     pulse(at, Math.min(charge, 4)); glow(Math.min(charge + 1, 4));
     decayT = setTimeout(() => glow(0), 1100);
-    if (charge >= 4) { charge = -1; overload(); }
+    if (charge > 4) charge = 4;                       // fast clicks keep it at its brightest; no blackout (it read as the page restarting)
   });
 }
 window.nzNeon = { BODY, loopCusps, len, makePulse, COL: { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' } };
 const T = loopCusps(RAW), D = T.d;
 // lengths up to a point of the original line (where the glass starts, where "naza" ends, where the glass ends)
 const upTo = (x, y) => { const i = T.segs.findIndex((s) => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = (v) => v.join(' '); return len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
-const L = len(D), S0 = upTo(82, 140) - 4, S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14;
+const L = len(D), S0 = upTo(82, 140) - 4, SN = upTo(296, 220), S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14;
 const COL = { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' };
 function svg(cls, parent) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', VB); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); s.setAttribute('class', cls); (parent || nz).insertBefore(s, parent ? null : nz.querySelector('.nz-vig')); return s; }
 function path(s, w, col, op, a = 0, b = L, tf) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${b - a} ${L * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; }
@@ -831,7 +913,7 @@ const under = svg('under');
 const shade = path(under, 5, 'rgba(0,0,0,.5)', 1, 0, 0, 'translate(2.5 5)'); shade.style.filter = 'blur(2px)';
 const edge = path(under, 7.6, 'rgba(0,0,0,.4)', 1, S0, S0, 'translate(.9 1.5)');
 // lit, per section ("naza", "lux"): each look its own svg, so a blur is drawn once and the flicker only changes opacity
-const sections = [[S0 + DARK, S1], [S1, S2 - DARK]].map(([a, b]) => {
+const sections = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]].map(([a, b]) => {   // na · za · lux
   const room = svg('lyr room'); path(room, 80, COL.room, .16, a, b);
   const spill = svg('lyr spill'); path(spill, 22, COL.spill, .3, a, b);
   const halo = svg('lyr halo'); path(halo, 11, COL.halo, .48, a, b);
@@ -852,22 +934,26 @@ const tangent = (at) => { const p = probe.getPointAtLength(at), q = probe.getPoi
 const caps = [S0, S2].map((at) => { const [p, ang] = tangent(at); const c = document.createElementNS(NS, 'rect'); c.setAttribute('x', -7); c.setAttribute('y', -3.5); c.setAttribute('width', 14); c.setAttribute('height', 7); c.setAttribute('rx', 2.5); c.setAttribute('fill', '#141210'); c.setAttribute('stroke', '#3a332c'); c.setAttribute('stroke-width', .5); c.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`); c.style.opacity = 0; glass.append(c); return { c, at }; });
 const wash = nz.querySelector('.nz-wash'), pool = nz.querySelector('.nz-pool');
 
-// cold start of an old neon: all-or-nothing strike bursts, a flutter, then it catches and warms up over ~1.6 s
+// cold start of an old neon, one part after the other: na, then za, then lux; each with all-or-nothing strike bursts
+// and a flutter before it catches and warms up
 const FLICK = [
   [[0, 0], [180, .9], [215, 0], [300, .25], [340, .5], [370, .3], [410, .6], [450, 1]],
-  [[520, .85], [550, 0], [900, .3], [935, .15], [970, .4], [1010, .2], [1060, .75], [1100, 0], [1650, .9], [1690, 0], [1760, 1]],
+  [[650, .85], [680, 0], [820, .35], [855, .12], [900, .6], [940, .2], [1060, 1]],
+  [[1250, .85], [1280, 0], [1560, .3], [1595, .15], [1630, .4], [1670, .2], [1720, .75], [1760, 0], [2180, .9], [2220, 0], [2290, 1]],
 ];
 const level = (steps, t) => { let v = 0; for (const [at, l] of steps) if (t >= at) v = l; return v; };
 const firstFull = FLICK.map((f) => f.find(([, l]) => l === 1)[0]);
 // everything on the clock: the tube is laid out in DRAW ms; the sign strikes when the lamp window is ready, at WAIT ms
 // at the latest; the page opens OPEN ms after the strike (when both sections run steady)
-const DRAW = 1700, WAIT = 3000, OPEN = 2300;
+const DRAW = 1700, WAIT = 3000, OPEN = 2830;
 let t0 = performance.now(), litAt = 0, ready = false, nextBlink = 0, blink = null, opened = false, egg = 1;
 // first visit (no language kept yet), or ?pick in the address: once the sign has run, it goes out and four rings ask
 // for the language; the one you click glows up, the sign strikes again and the page opens in that language
 const ASK = (() => { if (/[?&]pick\b/.test(location.search)) return true; try { return !localStorage.getItem('nzx-lang'); } catch (_) { return false; } })();
 const LANGS = [['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['it', 'Italiano']];
+const CALM = ASK && (() => { try { return !!localStorage.getItem('nzx-lang'); } catch (_) { return false; } })();
 let outAt = 0, relitAt = 0, langOk = !ASK, pick = null;
+const hv = [0, 0, 0];                                                // the light of a part under the pointer
 const OUT = [[0, 1], [90, .25], [150, .8], [230, .1], [300, 0]], RELIT = [[0, .9], [60, 0], [200, .6], [250, .2], [330, 1]];
 // one ring: a round tube with a small gap at the bottom, where the caps sit and the cables drop down the wall
 const RING = 'M41.72 80.91A32 32 0 1 1 58.28 80.91', RL = 184.3;
@@ -883,19 +969,43 @@ const ringHTML = (l, name) => '<span class="tb">' +
   rsvg('glass', rp(5.8, 'rgba(255,246,236,.2)', 1) + rp(.7, 'rgba(255,250,244,.5)', 1, 'translate(-.6 -1)') +
     [[41.72, 80.91, 105 + 90], [58.28, 80.91, 75 + 90]].map(([x, y, r]) => `<rect x="-4.2" y="-2.4" width="8.4" height="4.8" rx="2.4" fill="#141210" stroke="#3a332c" stroke-width=".4" transform="translate(${x} ${y}) rotate(${r})"/>`).join('')) +
   `<i>${l.toUpperCase()}</i></span><small>${name}</small>`;
-// a cold strike when it is reached, out again when it is left; the clicked one stays on
-const RSTRIKE = [[0, .85], [70, 0], [250, .95], [320, .04], [470, .5], [520, .25], [580, 1]];
+// on when it is reached, out again when it is left; the clicked one stays on
 function ringOn(b) {
-  if (b._on) return; b._on = true; b.classList.add('hot');
+  if (b._on) return; b._on = true; b.classList.add('hot'); lastLang = b.lang; showDef(b.lang);
   const w = b.querySelector('.litw'); (b._tm || []).forEach(clearTimeout); w.style.transition = '';
-  b._tm = RM ? [setTimeout(() => { w.style.transition = 'opacity .3s'; w.style.opacity = 1; })] : RSTRIKE.map(([at, v]) => setTimeout(() => { w.style.opacity = v; }, at));
+  b._tm = [setTimeout(() => { w.style.transition = 'opacity .35s ease-out'; w.style.opacity = 1; })];   // a steady fade on, no flicker
 }
 function ringOff(b) {
-  if (!b._on || b.classList.contains('on')) return; b._on = false; b.classList.remove('hot');
+  if (!b._on || b.classList.contains('on')) return; b._on = false; b.classList.remove('hot'); hideDef();
   const w = b.querySelector('.litw'); (b._tm || []).forEach(clearTimeout); w.style.transition = 'opacity .42s ease-out'; w.style.opacity = 0;
 }
-function askLang() {
+// nazalux, the word: na "onto" + za "behind" + lux "light" (the studio's own coinage), in each ring's language
+const NZDEF = {"en": {"pos": "noun", "parts": "coined from Slavic <i>na</i>, “onto”, <i>za</i>, “behind”, and Latin <i>lux</i>, “light”", "def": "Light that falls onto a surface and light that rises behind it, planned together for one space: direct and indirect light. Measured in lux: 1&nbsp;lx = 1&nbsp;lm/m²."}, "de": {"pos": "Substantiv", "parts": "gebildet aus slaw. <i>na</i>, «auf», <i>za</i>, «hinter», und lat. <i>lux</i>, «Licht»", "def": "Licht, das auf eine Fläche fällt, und Licht, das hinter ihr aufsteigt, für einen Raum gemeinsam geplant: direktes und indirektes Licht. Gemessen in Lux: 1&nbsp;lx = 1&nbsp;lm/m²."}, "fr": {"pos": "nom", "parts": "formé du slave <i>na</i>, «&nbsp;sur&nbsp;», <i>za</i>, «&nbsp;derrière&nbsp;», et du latin <i>lux</i>, «&nbsp;lumière&nbsp;»", "def": "Lumière qui tombe sur une surface et lumière qui s’élève derrière elle, conçues ensemble pour un espace&nbsp;: éclairage direct et indirect. Se mesure en lux&nbsp;: 1&nbsp;lx = 1&nbsp;lm/m²."}, "it": {"pos": "sostantivo", "parts": "coniato dallo slavo <i>na</i>, «su», <i>za</i>, «dietro», e dal latino <i>lux</i>, «luce»", "def": "Luce che cade su una superficie e luce che sale dietro di essa, progettate insieme per uno spazio: luce diretta e indiretta. Si misura in lux: 1&nbsp;lx = 1&nbsp;lm/m²."}};
+let defEl = null, defT = 0, lastLang = null;
+// na, za, lux: the part of the sign under the pointer is explained on one line above the sign
+const PARTS = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]];
+let partI = -1;
+// the part under the pointer (na, za or lux) lights up whole (see the frame); it is explained on the welcome page
+function ensurePick() {
+  if (pick) return pick;
   pick = document.createElement('div'); pick.className = 'nz-pick'; pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Language · Sprache · Langue · Lingua');
+  defEl = document.createElement('div'); defEl.className = 'nz-def'; defEl.setAttribute('aria-live', 'polite'); pick.append(defEl);
+  nz.append(pick);
+  return pick;
+}
+function showPart(at) {
+  partI = at < 0 || relitAt ? -1 : PARTS.findIndex(([, b], k) => at < b || k === PARTS.length - 1);
+}
+function showDef(l) {
+  const d = NZDEF[l]; if (!defEl || !d) return;
+  clearTimeout(defT);
+  defEl.lang = l;
+  defEl.innerHTML = `<p class="hw">na·za·lux<span>/ˈnɑː.zə.lʊks/</span><em>${d.pos}</em></p><p class="et">${d.parts}</p><p class="df">${d.def}</p>`;
+  defEl.classList.add('show');
+}
+function hideDef() { clearTimeout(defT); defT = setTimeout(() => { if (defEl && !(pick && pick.querySelector('button.hot'))) defEl.classList.remove('show'); }, 120); }
+function askLang() {
+  ensurePick();
   LANGS.forEach(([l, name], k) => {
     const b = document.createElement('button'); b.type = 'button'; b.lang = l; b.style.setProperty('--k', k);
     b.innerHTML = ringHTML(l, name);
@@ -904,9 +1014,9 @@ function askLang() {
     b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ringOff(b); });
     b.addEventListener('focus', () => { if (b.matches(':focus-visible')) ringOn(b); });
     b.addEventListener('blur', () => ringOff(b));
-    pick.append(b);
+    pick.insertBefore(b, defEl);
   });
-  nz.append(pick); nz.removeAttribute('aria-hidden');
+  nz.removeAttribute('aria-hidden');
   requestAnimationFrame(() => nz.classList.add('picking'));
   // the pointer is a light: the glass of a ring brightens as it comes near (from ~90 px), like the sign's
   const rings = [...pick.querySelectorAll('button')];
@@ -925,10 +1035,11 @@ function askLang() {
 }
 function choose(l, b) {
   if (relitAt) return;
+  if (/[?&]pick\b/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
   const was = b._on; ringOn(b); b.classList.add("on"); nz.classList.remove("picking"); nz.classList.add("picked");
   pick.querySelectorAll('.near').forEach((n) => { n.style.opacity = 0; });
   pick.querySelectorAll('button').forEach((x) => { if (x !== b) ringOff(x); });
-  relitAt = performance.now() + (was || RM ? 600 : 900);                  // it strikes (if it was not on yet) and glows up, then the sign
+  relitAt = performance.now() + (was ? 600 : 750);                         // it fades on (if it was not on yet) and glows up, then the sign
   const done = () => { langOk = true; };
   try { const pr = window.nzI18n && window.nzI18n.set(l); if (pr && pr.then) pr.then(done, done); else done(); } catch (_) { done(); }
   setTimeout(done, 1800);                                              // never wait long for the words
@@ -939,7 +1050,7 @@ const ease = (t) => 1 - Math.pow(1 - t, 3), RM = matchMedia('(prefers-reduced-mo
 makePulse({
   layer: () => { const s = svg('hot'); nz.insertBefore(s, glass); return s; }, path, probe, glass,
   GA: S0 + DARK, GB: S2 - DARK, room: sections.map((s) => s.glow[0].querySelector('path')),
-  setAll: (v) => { egg = v; }, el: nz, reduce: RM,
+  setAll: (v) => { egg = v; }, el: nz, reduce: RM, hover: showPart,
   allow: () => performance.now() - t0 > DRAW * .9 && !opened,        // as soon as the glass is laid out, lit or not
 });
 function frame(now) {
@@ -952,24 +1063,27 @@ function frame(now) {
   if (!litAt && e >= DRAW && (ready || e >= WAIT)) { litAt = now; document.dispatchEvent(new CustomEvent('nz:lit', { detail: glass.getScreenCTM() })); }
   const t = litAt ? now - litAt : -1;
   // steady once running; now and then one section drops out for a frame or two, like an old transformer
-  if (!RM && t > 2400 && now > nextBlink) {
-    if (nextBlink) blink = { i: Math.random() < .7 ? 1 : 0, at: now, steps: Math.random() < .3 ? [[0, .2], [40, .9], [80, .15], [130, 1]] : [[0, .35], [33, 1]] };
+  if (!RM && !CALM && t > 2900 && now > nextBlink) {
+    if (nextBlink) blink = { i: Math.random() < .5 ? 2 : Math.random() < .5 ? 1 : 0, at: now, steps: Math.random() < .3 ? [[0, .2], [40, .9], [80, .15], [130, 1]] : [[0, .35], [33, 1]] };
     nextBlink = now + 2500 + Math.random() * 3500;
   }
   let total = 0;
   sections.forEach((s, i) => {
-    let v = t < 0 ? 0 : RM ? ease(Math.min(1, t / 700)) : level(FLICK[i], t);
-    if (v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 1600));   // warming up
+    let v = t < 0 ? 0 : RM ? ease(Math.min(1, t / 700)) : CALM ? ease(Math.max(0, Math.min(1, (t - i * 260) / 600))) : level(FLICK[i], t);
+    if (!CALM && v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 1600));   // warming up
     if (blink && blink.i === i) v *= level(blink.steps, now - blink.at);
     v *= egg;                                                       // the easter egg's overload
-    if (outAt) v *= relitAt && now >= relitAt ? level(RELIT, now - relitAt) : level(OUT, now - outAt);   // out for the language, then on again
+    if (outAt) v *= relitAt && now >= relitAt ? (CALM ? ease(Math.min(1, (now - relitAt) / 450)) : level(RELIT, now - relitAt))
+                                              : (CALM ? 1 - ease(Math.min(1, (now - outAt) / 450)) : level(OUT, now - outAt));   // out for the language, then on again
+    hv[i] += ((partI === i && !relitAt ? 1 : 0) - hv[i]) * .18;       // the part under the pointer lights up whole
+    v = Math.max(v, hv[i] * .92);
     const o = v.toFixed(3);
     s.body.style.opacity = o; s.glow.forEach((el) => el.style.opacity = o);
     s.refl.style.opacity = (v * .15).toFixed(3); s.reflW.style.opacity = (v * .1).toFixed(3);
-    total += v / 2;
+    total += v / 3;
   });
   wash.style.opacity = total.toFixed(3); pool.style.opacity = total.toFixed(3);
-  if (ASK && t >= OPEN && !outAt) { outAt = now; setTimeout(askLang, 650); }
+  if (ASK && t >= (CALM ? 1500 : OPEN) && !outAt) { outAt = now; setTimeout(askLang, CALM ? 450 : 650); }
   if (t >= OPEN && !opened && (!ASK || (relitAt && now >= relitAt + 700 && langOk))) {
     opened = true;
     // the loader fades; the hero takes the sign over where it hangs (glass svg: same drawing units), measured after
@@ -1015,7 +1129,7 @@ requestAnimationFrame(frame);
     <li><a href="#team">Team</a></li>
   </ul>
 </nav>
-<div class="lang" role="group" aria-label="Language" data-noi18n><button type="button" data-l="en" lang="en" aria-pressed="true" title="English">EN</button><button type="button" data-l="de" lang="de" aria-pressed="false" title="Deutsch">DE</button><button type="button" data-l="fr" lang="fr" aria-pressed="false" title="Français">FR</button><button type="button" data-l="it" lang="it" aria-pressed="false" title="Italiano">IT</button></div>
+<a class="lang" href="?pick" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
 <a class="side-cta" href="#contact"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
@@ -1026,7 +1140,7 @@ requestAnimationFrame(frame);
   <div class="hd-sign" role="img" aria-label="nazalux, a handwritten neon sign on the wall"></div>
   <div class="hd-vig"></div>
   <div class="hd-copy">
-    <p class="kick">NAZALUX · Light design</p>
+    <p class="kick">NAZALUX · Light design</p><p class="hd-note" data-noi18n aria-hidden="true"></p>
     <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its</span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its</span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its</span></span><span class="hd-sr"> character.</span><span class="hd-neo" aria-hidden="true"></span></h1>
   </div>
   <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -1041,13 +1155,29 @@ requestAnimationFrame(frame);
       <h2 class="motto-h" id="motto-h" style="--i:2">Upgrade your space <em>without rebuilding it.</em></h2>
       <p class="lede" style="--i:3"><strong>Most of our work is in buildings that already stand:</strong> renovations, refits and rooms in daily use. We change the light, not the walls, and you see the result in photos of your own room before anything is bought.</p>
     </div>
+    <div class="pr" id="process">
+      <div class="pr-pin">
+        <div class="pr-sticky">
+          <div class="pr-head reveal">
+            <p class="pr-label" style="--i:0">How we work · Fitness studio, Zurich Oberland</p>
+            <h3 class="pr-h" style="--i:1">First, we create <em>a digital twin</em> of your space.</h3>
+          </div>
+          <div class="pr-stage">
+            <canvas class="pr-cv" role="img" aria-label="The 3D scan of the floor, turning as you scroll: first points, then the full scan in colour"></canvas>
+          </div>
+          <canvas class="pr-live" role="img" aria-label="The 3D scan of the floor, turning as you scroll: first as points, then as the full scan in colour"></canvas>
+          <p class="pr-hint" aria-hidden="true">Loading the scan</p>
+          <div class="pr-steps" aria-hidden="true"><span class="on">Points</span><span>3D scan</span></div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="products" id="products">
     <div class="wrap">
       <div class="reveal">
         <p class="label" style="--i:0">Products</p>
-        <h2 class="big" style="--i:1">Every lamp in our catalogue, <em>on a ceiling.</em></h2>
+        <h2 class="big" style="--i:1">76 lamps, hand-picked <em>from 2,043 catalogue products.</em></h2>
         <p class="lede" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
       </div>
     </div>
@@ -1134,31 +1264,7 @@ requestAnimationFrame(frame);
 
   </section>
 
-  <section class="keypad" id="moods" aria-labelledby="kp-h">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">Gym, Zurich region · one room, five moods</p>
-        <h2 class="big" id="kp-h" style="--i:1">Same room. Five moods. <em>Chosen before anything is drilled.</em></h2>
-      </div>
-      <figure class="kp-stage">
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-today-p.webp" width="720" height="900"><img class="on" data-mood="today" src="assets/landing/kp-today.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor today, from the 3D scan"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-white-p.webp" width="720" height="900"><img data-mood="white" src="assets/landing/kp-white.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor with white light lines"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-turquoise-p.webp" width="720" height="900"><img data-mood="turquoise" src="assets/landing/kp-turquoise.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor in turquoise and green light"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-magenta-p.webp" width="720" height="900"><img data-mood="magenta" src="assets/landing/kp-magenta.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor bathed in magenta light"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/kp-rainbow-p.webp" width="720" height="900"><img data-mood="rainbow" src="assets/landing/kp-rainbow.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The training floor with a rainbow of light colours"></picture>
-        <span class="kp-flash" aria-hidden="true"></span>
-        <span class="tag" id="kp-tag" aria-live="polite">Today · 3D scan</span>
-      </figure>
-      <div class="kp-keys" role="group" aria-label="Choose a mood">
-        <button type="button" data-mood="today" data-tag="Today · 3D scan" aria-pressed="true">Today</button>
-        <button type="button" data-mood="white" data-tag="Visualisation · White" aria-pressed="false">White</button>
-        <button type="button" data-mood="turquoise" data-tag="Visualisation · Turquoise" aria-pressed="false">Turquoise</button>
-        <button type="button" data-mood="magenta" data-tag="Visualisation · Magenta" aria-pressed="false">Magenta</button>
-        <button type="button" data-mood="rainbow" data-tag="Visualisation · Rainbow" aria-pressed="false">Rainbow</button>
-      </div>
-      <p class="kp-note">Today is the 3D scan of the room. The four moods share one camera view.</p>
-    </div>
-  </section>
+  <!-- "Same room. Five moods." (keypad) taken out 09.12.2026, chef: "remove this section for now". Copy: _archiv/261209_1708_nazalux_v67_before-remove-moods_archiv.html -->
 
   <section class="project living" id="projects">
     <div class="wrap">
@@ -1239,32 +1345,22 @@ requestAnimationFrame(frame);
 
   <section class="contact living" id="contact">
     <div class="wrap">
-      <div class="reveal">
+      <div class="reveal ct-where">
         <svg class="emblem" style="--i:0" viewBox="0 0 160 110" aria-hidden="true"><rect class="glow" pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path class="glow" pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/><rect pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/></svg>
-        <p class="label" style="--i:1">Start</p>
-        <h2 class="big" style="--i:2">Request a <em>light concept.</em></h2>
-        <p class="lede" style="--i:3"><strong>Send a few photos and the size of the space.</strong> We reply with how we would light it, and what the concept costs. We are based in Zurich, Switzerland.</p>
+        <p class="label" style="--i:1">Contact</p>
+        <a class="ct-addr" style="--i:2" href="https://www.google.com/maps/search/?api=1&amp;query=Hofstrasse%20106%2C%20Wetzikon%20ZH%2C%20Switzerland" target="_blank" rel="noopener"><h2 class="big">Hofstrasse 106<br><em>Wetzikon ZH,</em> Switzerland</h2><span class="ct-map">View on map</span></a>
+        <a class="ct-tel" style="--i:3" href="tel:+41774381807" data-noi18n>+41 77 438 18 07</a>
+        <a class="ct-mail" style="--i:4" href="mailto:info@nazalux.com" data-ct="mail" data-noi18n>info@nazalux.com</a>
       </div>
-      <form id="form" class="reveal" novalidate>
-        <div class="fields" style="--i:0">
-          <div class="two">
-            <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
-            <div class="field"><label for="f-mail">Email</label><input id="f-mail" name="email" type="email" autocomplete="email" required></div>
-          </div>
-          <div class="two" style="margin-top:20px">
-            <div class="field"><label for="f-type">Type of space</label>
-              <select id="f-type" name="type"><option>Gym or studio</option><option>Shop</option><option>Office</option><option>Restaurant or bar</option><option>Something else</option></select></div>
-            <div class="field"><label for="f-size">Size in m² (rough)</label><input id="f-size" name="size" inputmode="numeric" placeholder="e.g. 600"></div>
-          </div>
-          <div class="field" style="margin-top:20px"><label for="f-msg">About the room</label><textarea id="f-msg" name="message" placeholder="What bothers you about the light today?"></textarea></div>
-          <p class="formnote" id="f-err" role="alert" style="margin-top:14px"></p>
-          <button class="btn primary" type="submit" style="margin-top:10px">Send request</button>
+      <div class="reveal ct-reach">
+        <p class="ct-lead" style="--i:0">Call us, email us or message us on WhatsApp.</p>
+        <div class="ct-acts" style="--i:1">
+          <a class="ct-act" href="tel:+41774381807"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg></span><span class="ct-t">Call us</span><span class="ct-d" data-noi18n>+41 77 438 18 07</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
+          <a class="ct-act" href="https://wa.me/41774381807" data-ct="wa" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span><span class="ct-t" data-noi18n>WhatsApp</span><span class="ct-d">Message already written</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
+          <a class="ct-act" href="mailto:info@nazalux.com" data-ct="mail"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg></span><span class="ct-t">Email</span><span class="ct-d" data-noi18n>info@nazalux.com</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
         </div>
-        <div class="thanks" tabindex="-1">
-          <h3>Thank you.</h3>
-          <p>This form is a preview and has not sent your message yet. The real version goes live with the site.</p>
-        </div>
-      </form>
+        <p class="ct-note" style="--i:2">One tap calls us, or opens WhatsApp or email with a first message already written. Add a few photos and the size of the space, and we reply with how we would light it and what the concept costs.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -1274,7 +1370,7 @@ requestAnimationFrame(frame);
     <a class="mark" href="#top">NAZALUX</a>
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
   </div>
-  <p class="build">v44 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v68 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -1314,13 +1410,13 @@ requestAnimationFrame(frame);
     // the loader's line with short cables that fade into the wall before the side menu and the button; leaves the cap at the loader's angle, so no loop forms in the cable
     const T = N.loopCusps(N.BODY.replace('M-420 236C-200 236', 'M-20 238C10 237') + 'C760 245 790 240 812 238'), D = T.d;
     const upTo = (x, y) => { const i = T.segs.findIndex(s => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = v => v.join(' '); return N.len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
-    const L = N.len(D), S0 = upTo(82, 140) - 4, S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14, C = N.COL;
+    const L = N.len(D), S0 = upTo(82, 140) - 4, SN = upTo(296, 220), S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14, C = N.COL;
     const svg = (cls, parent, vb = VB) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); parent.append(s); return s; };
     const mk = (d, len) => (s, w, col, op, a = 0, b = len, tf) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${Math.max(0, b - a)} ${len * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; };
     const path = mk(D, L);
     const cap = (s, probe, at, len, k = 1) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(len, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7 * k], ['y', -3.5 * k], ['width', 14 * k], ['height', 7 * k], ['rx', 3.5 * k], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5 * k], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([n, v]) => c.setAttribute(n, v)); s.append(c); };
     const cables = (s, id, x0, x1, draw) => { s.innerHTML = '<defs>' + [['0', '#020202'], ['1', '#2c2723']].map(([j, c]) => `<linearGradient id="${id}${j}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".1" stop-color="${c}"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>'; [[3, `url(#${id}0)`], [.7, `url(#${id}1)`]].forEach(([w, c]) => draw(w, c)); };
-    const SEC = [[S0 + DARK, S1], [S1, S2 - DARK]];
+    const SEC = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]];   // na · za · lux
     // behind: cables fading into the wall, the tube's soft shadow
     const under = svg('under', sign);
     cables(under, 'hdcg', -20, 812, (w, c) => { path(under, w, c, 1, 0, S0); path(under, w, c, 1, S2, L); });
@@ -1348,9 +1444,10 @@ requestAnimationFrame(frame);
     const live = () => !reduce && onScreen && !document.hidden;
     function scheduleDrop() {
       clearTimeout(dropT);
-      if (!live()) { setWord(0, 1); setWord(1, 1); return; }
+      if (!live()) { secs.forEach((_, i) => setWord(i, 1)); return; }
       dropT = setTimeout(() => {
-        const i = Math.random() < .7 ? 1 : 0;
+        const i = Math.random() < .5 ? 2 : Math.random() < .5 ? 1 : 0;
+        if (hd.classList.contains('part-on')) { scheduleDrop(); return; }
         (Math.random() < .3 ? [[0, .55], [45, .92], [95, .5], [150, 1]] : [[0, .6], [40, 1]]).forEach(([at, v]) => setTimeout(() => setWord(i, v), at));
         scheduleDrop();
       }, 7000 + Math.random() * 8000);
@@ -1359,11 +1456,29 @@ requestAnimationFrame(frame);
     new IntersectionObserver(es => { onScreen = es[0].isIntersecting; pause(); }).observe(hd);
     document.addEventListener('visibilitychange', pause);
 
+    // na, za, lux: the part under the pointer stays full and a little whiter, the other two dim to a third; its
+    // note, in the page's language, takes the place of the small line under the sign
+    const NZPART = {"en": {"na": "Slavic “onto”. The light that falls onto a surface: direct light.", "za": "Slavic “behind”. The light that rises behind it: indirect light.", "lux": "Latin “light”. The SI unit of illuminance: 1&nbsp;lx = 1&nbsp;lm/m²."}, "de": {"na": "Slaw. «auf». Das Licht, das auf eine Fläche fällt: direktes Licht.", "za": "Slaw. «hinter». Das Licht, das hinter ihr aufsteigt: indirektes Licht.", "lux": "Lat. «Licht». Die SI-Einheit der Beleuchtungsstärke: 1&nbsp;lx = 1&nbsp;lm/m²."}, "fr": {"na": "Slave «&nbsp;sur&nbsp;». La lumière qui tombe sur une surface&nbsp;: l’éclairage direct.", "za": "Slave «&nbsp;derrière&nbsp;». La lumière qui s’élève derrière elle&nbsp;: l’éclairage indirect.", "lux": "Latin «&nbsp;lumière&nbsp;». L’unité SI d’éclairement lumineux&nbsp;: 1&nbsp;lx = 1&nbsp;lm/m²."}, "it": {"na": "Slavo «su». La luce che cade su una superficie: luce diretta.", "za": "Slavo «dietro». La luce che sale dietro di essa: luce indiretta.", "lux": "Latino «luce». L’unità SI dell’illuminamento: 1&nbsp;lx = 1&nbsp;lm/m²."}};
+    const note = $('#top .hd-note');
+    let partI = -1;
+    const spot = (at) => {
+      const i = at < 0 ? -1 : SEC.findIndex(([, b], k) => at < b || k === SEC.length - 1);
+      if (i === partI) return;
+      partI = i;
+      secs.forEach((els, j) => els.forEach(el => { el.style.transition = 'opacity .3s ease-out'; el.style.opacity = i < 0 || j === i ? 1 : .33; el.classList.toggle('pk', j === i); }));
+      hd.classList.toggle('part-on', i >= 0);
+      if (i < 0 || !note) return;
+      const key = ['na', 'za', 'lux'][i], t = (NZPART[root.lang] || NZPART.en)[key];
+      note.innerHTML = `<b>${key}</b>${t}`;
+    };
+    addEventListener('nz-lang', () => { if (partI >= 0) { const i = partI; partI = -2; spot(SEC[i][0] + 1); } });
+
     // easter egg: click the glass (the shared pulse, as in the loader)
     N.makePulse({
+      hover: spot,
       layer: () => { const s = svg('hot', sign); sign.insertBefore(s, glass); return s; }, path, probe, glass,
       GA: S0 + DARK, GB: S2 - DARK, room: [...room.querySelectorAll('path')],
-      setAll: (v) => { setWord(0, v); setWord(1, v); }, el: hd, reduce,
+      setAll: (v) => { secs.forEach((_, i) => setWord(i, v)); }, el: hd, reduce,
       allow: () => !root.classList.contains('hd-intro'),
     });
 
@@ -1867,8 +1982,8 @@ requestAnimationFrame(frame);
       let off = false;
       // the pill's own band: the middle on computers, the bottom edge on smaller screens
       const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 60 : innerHeight;
-      // away over the lamp window and over the team (the right-hand stories open where the pill sits)
-      for (const z of [stage, $('#team .team')]) {
+      // folded over the lamp window, the team (the right-hand stories open where the pill sits) and the contact buttons
+      for (const z of [stage, $('#process .pr-stage'), $('#process .pr-steps'), $('#team .team'), $('#contact .ct-acts')]) {
         if (off || !z) continue;
         const r = z.getBoundingClientRect();
         off = r.top < hi && r.bottom > lo;
@@ -2196,20 +2311,161 @@ requestAnimationFrame(frame);
     reducedMQ.addEventListener('change', () => { if (reducedMQ.matches) wipe(); });
   })();
 
-  /* ---------- form (preview: nothing is sent) ---------- */
-  const form = $('#form'), err = $('#f-err');
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('#f-name').value.trim(), mail = $('#f-mail').value.trim();
-    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
-      err.textContent = !name ? 'Please add your name.' : 'Please add an email address we can answer to.';
-      (!name ? $('#f-name') : $('#f-mail')).focus();
-      return;
-    }
-    err.textContent = '';
-    form.classList.add('sent');
-    $('.thanks', form).focus();
-  });
+  /* ---------- how we work: the scroll turns the scan. 150 pictures, each already mixed for its place
+     (nothing -> points -> full scan), drawn into a canvas; no video, so nothing can drift or stutter ---------- */
+  const pictures = (() => {
+    const box = $('#process'); if (!box) return () => {};
+    const pin = $('.pr-pin', box), cv = $('.pr-cv', box), ctx = cv.getContext('2d');
+    const N = 150, dir = matchMedia('(max-aspect-ratio: 1/1), (max-width: 900px)').matches ? 'm' : 'd';
+    const imgs = new Array(N);
+    let want = 0, shown = -1, started = false, W = 0, H = 0, raf = 0;
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = Math.round(cv.clientWidth * d); H = Math.round(cv.clientHeight * d);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; shown = -1; }
+    };
+    const ok = j => j >= 0 && j < N && imgs[j] && imgs[j].complete && imgs[j].naturalWidth;
+    const nearest = i => { for (let k = 0; k < N; k++) { if (ok(i - k)) return i - k; if (ok(i + k)) return i + k; } return -1; };
+    const draw = () => {
+      const j = nearest(want); if (j < 0 || j === shown || !W) return;
+      ctx.clearRect(0, 0, W, H); ctx.drawImage(imgs[j], 0, 0, W, H); shown = j;
+    };
+    const update = () => {
+      const r = pin.getBoundingClientRect(), span = r.height - innerHeight;
+      want = Math.round(Math.min(1, Math.max(0, -r.top / (span || 1))) * (N - 1)); draw();
+    };
+    // load ahead: every 10th picture first, so any position has one soon; four at a time
+    const load = () => {
+      if (started) return; started = true;
+      const order = [...Array(N).keys()].sort((a, b) => ((a % 10 ? 1 : 0) - (b % 10 ? 1 : 0)) || a - b);
+      let k = 0;
+      const next = () => {
+        if (k >= order.length) return;
+        const i = order[k++], im = new Image();
+        im.decoding = 'async'; im.onload = () => { draw(); next(); }; im.onerror = next;
+        im.src = `assets/process/seq/${dir}/${String(i).padStart(3, '0')}.webp`; imgs[i] = im;
+      };
+      for (let c = 0; c < 4; c++) next();
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
+    const steps = $$('.pr-steps span', box);
+    const stepsOn = () => { const t = want / (N - 1) >= .62; steps[0].classList.toggle('on', !t); steps[1].classList.toggle('on', t); };
+    let go = false;
+    return () => {                                         // the pictures: used where the live scan cannot run
+      if (go) return; go = true;
+      new IntersectionObserver(es => { if (es[0].isIntersecting) load(); }, { rootMargin: '150% 0px' }).observe(pin);
+      new IntersectionObserver(es => {
+        if (es[0].isIntersecting) { size(); update(); stepsOn(); addEventListener('scroll', onScroll, { passive: true }); addEventListener('scroll', stepsOn, { passive: true }); }
+        else { removeEventListener('scroll', onScroll); removeEventListener('scroll', stepsOn); }
+      }).observe(pin);
+      addEventListener('resize', () => { size(); update(); });
+    };
+  })();
+
+
+  /* ---------- how we work: the live scan where the device can take it, else the pictures ---------- */
+  (() => {
+    const box = $('#process'); if (!box) return;
+    const ask = new URLSearchParams(location.search).get('scan');          // ?scan=live / ?scan=pictures for testing
+    const able = () => {
+      if (ask === 'pictures') return false;
+      if (ask === 'live') return true;
+      if (reducedMQ.matches) return false;
+      const c = navigator.connection;
+      if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return false;
+      if (navigator.deviceMemory && (navigator.deviceMemory < 4 || (navigator.hardwareConcurrency || 8) < 4)) return false;   // Chromium tells; Safari does not, the speed check decides there
+      try {
+        const gl = document.createElement('canvas').getContext('webgl2');
+        if (!gl) return false;
+        const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+      } catch (e) { return false; }
+      return true;
+    };
+    if (!able()) { pictures(); return; }
+    box.classList.add('live');
+    const pin = $('.pr-pin', box);
+    let begun = false;
+    let gone = false;
+    // hand over to the pictures softly: they start loading at once, the live canvas fades, then steps aside
+    const fallback = () => {
+      if (gone) return; gone = true; clearTimeout(stall);
+      pictures(); box.classList.remove('ready');
+      setTimeout(() => box.classList.remove('live'), 1200);
+    };
+    let stall = 0;
+    new IntersectionObserver((es, io) => {
+      if (!es[0].isIntersecting || begun) return;
+      begun = true; io.disconnect();
+      // phones and tablets get the lighter scan file
+      const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 1100;
+      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 9000);   // a stalled download: pictures
+      import('./assets/js/scan-live.js?v=261209g').then(m => m.start({
+        pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps span', box),
+        phone: small, strict: ask === 'live', base: 'assets/process/live/', alive: () => !gone,
+        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); } }, fail: fallback
+      })).catch(fallback);
+    }, { rootMargin: '120% 0px' }).observe(pin);
+  })();
+
+  /* ---------- the scroll button: always there; each tap goes one step on, at the end back to the top ---------- */
+  (() => {
+    const cue = $('.hd-cue'); if (!cue) return;
+    document.body.appendChild(cue);                       // out of the hero, whose fading edge would hide it
+    const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
+    const stops = () => {
+      const ys = [];
+      $$('main > section').forEach(sec => { if (sec.offsetHeight) ys.push(sec.getBoundingClientRect().top + scrollY); });
+      const pin = $('#process .pr-pin');                  // the scan scene: points, full scan
+      if (pin) { const t = pin.getBoundingClientRect().top + scrollY, span = pin.offsetHeight - innerHeight; [.4, .9].forEach(k => ys.push(t + span * k)); }
+      ys.sort((a, b) => a - b);
+      return ys.filter((y, i) => i === 0 || y - ys[i - 1] > innerHeight * .33).map(Math.round);   // no near-double stops
+    };
+    const next = () => stops().find(y => y > scrollY + 12);
+    const state = () => {
+      cue.classList.toggle('moved', scrollY > innerHeight * .25);
+      const end = next() === undefined || scrollY + innerHeight >= document.documentElement.scrollHeight - 8;
+      cue.classList.toggle('end', end);
+      cue.setAttribute('aria-label', scrollY > innerHeight * .25 ? tr(end ? 'Back to top' : 'Next section') : tr('Scroll'));
+    };
+    cue.addEventListener('click', e => {
+      e.preventDefault();
+      const y = cue.classList.contains('end') ? 0 : next();
+      scrollTo({ top: y ?? 0, behavior: reducedMQ.matches ? 'auto' : 'smooth' });
+    });
+    let raf = 0;
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; state(); }); }, { passive: true });
+    addEventListener('resize', state); addEventListener('nz-lang', state);
+    state();
+  })();
+
+  /* ---------- contact: one tap, message already written ---------- */
+  (() => {
+    const MSG = {
+      en: { wa: 'Hi NAZALUX, I would like to talk about the light in my space.',
+            subj: 'Lighting concept enquiry',
+            body: 'Hi NAZALUX,\n\nI would like to talk about the light in my space.\n\nType of space:\nSize in m² (rough):\nWhere:\n\nBest regards\n' },
+      de: { wa: 'Hallo NAZALUX, ich möchte gerne über das Licht in meinem Raum sprechen.',
+            subj: 'Anfrage Lichtkonzept',
+            body: 'Hallo NAZALUX\n\nIch möchte gerne über das Licht in meinem Raum sprechen.\n\nArt des Raums:\nGrösse in m² (ungefähr):\nOrt:\n\nFreundliche Grüsse\n' },
+      fr: { wa: 'Bonjour NAZALUX, j’aimerais parler de l’éclairage de mon espace.',
+            subj: 'Demande de concept d’éclairage',
+            body: 'Bonjour NAZALUX,\n\nJ’aimerais parler de l’éclairage de mon espace.\n\nType d’espace :\nSurface en m² (environ) :\nLieu :\n\nMeilleures salutations\n' },
+      it: { wa: 'Buongiorno NAZALUX, vorrei parlare dell’illuminazione del mio spazio.',
+            subj: 'Richiesta concetto di illuminazione',
+            body: 'Buongiorno NAZALUX,\n\nvorrei parlare dell’illuminazione del mio spazio.\n\nTipo di spazio:\nSuperficie in m² (circa):\nLuogo:\n\nCordiali saluti\n' }
+    };
+    const cur = () => { let l = window.nzI18n && nzI18n.lang; if (!l) { try { l = localStorage.getItem('nzx-lang'); } catch (e) {} } return MSG[l] ? l : 'en'; };
+    const enc = encodeURIComponent;
+    const fill = () => {
+      const m = MSG[cur()];
+      $$('[data-ct="wa"]').forEach(a => { a.href = 'https://wa.me/41774381807?text=' + enc(m.wa); });
+      $$('[data-ct="mail"]').forEach(a => { a.href = 'mailto:info@nazalux.com?subject=' + enc(m.subj) + '&body=' + enc(m.body); });
+    };
+    fill();
+    addEventListener('nz-lang', fill);
+    $('#contact').addEventListener('pointerdown', fill, true);
+    $('#contact').addEventListener('focusin', fill);
+  })();
 
   /* ---------- start ---------- */
   if (reducedMQ.matches) pinToFinalStates();
@@ -2317,6 +2573,8 @@ requestAnimationFrame(frame);
     const m = k.match(/^(.*), (\d+ of \d+)$/);
     if (m) { const a = look(m[1]), b = one(m[2]); if (a != null || b != null) return (a ?? m[1]) + ', ' + (b ?? m[2]); }
     if (k.includes(' · ')) { const p = k.split(' · '), q = p.map(one); if (q.some(x => x != null)) return p.map((x, i) => q[i] ?? x).join(' · '); }
+    // "Line, 61 lamps, Pendant · Surface": a list built by a script, translated only when every part is known
+    if (k.includes(', ')) { const q = k.split(', ').map(look); if (q.every(x => x != null)) return q.join(', '); }
     return null;
   };
   const skip = el => SKIP.has(el.tagName) || el.hasAttribute('data-noi18n');
@@ -2384,16 +2642,16 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=3`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=5`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
     apply();
-    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+    const dot = document.querySelector('.lang');
+    if (dot) { dot.querySelector('span').textContent = l.toUpperCase(); dot.setAttribute('aria-label', 'Language · Sprache · Langue · Lingua: ' + ({ en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' })[l]); }
     dispatchEvent(new CustomEvent('nz-lang', { detail: l }));
   }
   // the picker
-  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.l)));
   // for the text harvest (development): every key this walker would look up, as it stands now
   window.nzI18n = {
     set, look: k => look(norm(k)), get lang() { return lang; },
@@ -2416,6 +2674,6 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261207b"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261209h"></script>
 </body>
 </html>

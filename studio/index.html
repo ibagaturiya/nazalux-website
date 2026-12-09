@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio · NAZALUX</title>
+<meta name="description" content="See your logo or name as a neon sign before it is made.">
+<meta name="theme-color" content="#0f0d0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Cinzel:wght@500&family=Tilt+Neon&family=Quicksand:wght@500&family=Neonderthaw&family=Yellowtail&family=Pacifico&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css?v=1">
+</head>
+<body>
+<canvas id="stage" role="img" aria-label="Preview of your neon sign"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<i class="grain g1" aria-hidden="true"></i><i class="grain g2" aria-hidden="true"></i>
+
+<a class="lang" href="#" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
+
+<header class="top">
+  <a class="mark" href="../" data-noi18n aria-label="NAZALUX">NAZALUX</a>
+  <h1>Studio</h1>
+  <p class="intro">See your logo or name as a neon sign before it is made.</p>
+</header>
+
+<aside class="panel" id="panel" aria-label="Controls">
+  <button class="sheet" id="sheet" type="button" aria-expanded="true" aria-controls="pbody"><span>Controls</span><i aria-hidden="true"></i></button>
+  <div class="pbody" id="pbody">
+    <div class="tabs" role="tablist" aria-label="Start from">
+      <button type="button" role="tab" id="tab-text" aria-selected="true" aria-controls="p-text">Your text</button>
+      <button type="button" role="tab" id="tab-svg" aria-selected="false" aria-controls="p-svg" tabindex="-1">Your logo (SVG)</button>
+    </div>
+
+    <section id="p-text" role="tabpanel" aria-labelledby="tab-text">
+      <label class="lbl" for="txt">Text</label>
+      <textarea id="txt" rows="2" maxlength="40" placeholder="Your name" spellcheck="false" autocomplete="off">Hello</textarea>
+      <div class="lbl" id="font-l">Font</div>
+      <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="font-l"></div>
+      <label class="filebtn"><input class="vh" type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><span class="plus" aria-hidden="true">+</span><span>Use your own font</span></label>
+      <div class="lbl" id="style-l">Tube</div>
+      <div class="seg" id="styles" role="radiogroup" aria-labelledby="style-l">
+        <button type="button" role="radio" data-style="solid" aria-checked="true">Along each letter</button>
+        <button type="button" role="radio" data-style="outline" aria-checked="false">Round each letter</button>
+      </div>
+    </section>
+
+    <section id="p-svg" role="tabpanel" aria-labelledby="tab-svg" hidden>
+      <label class="drop" id="drop">
+        <input class="vh" type="file" id="svgfile" accept=".svg,image/svg+xml">
+        <strong>Drop your SVG here</strong>
+        <span>or choose a file</span>
+      </label>
+      <p class="hint">Every line and shape becomes one tube.</p>
+      <p class="hint" id="svginfo"></p>
+    </section>
+
+    <div class="lbl" id="parts-l"><span>Parts</span><small>Tap the sign or pick here</small></div>
+    <div class="chips" id="chips" role="group" aria-labelledby="parts-l"></div>
+
+    <div class="lbl" id="col-l">Colour</div>
+    <div id="swatches" role="group" aria-labelledby="col-l"></div>
+
+    <div class="lbl"><label for="str">Strength</label><output id="strv" for="str" data-noi18n>100%</output></div>
+    <div class="strrow">
+      <input type="range" id="str" min="0" max="100" step="1" value="100">
+      <label class="tog"><input type="checkbox" id="on" checked><span class="knob" aria-hidden="true"></span><span>On</span></label>
+    </div>
+
+    <label class="lbl" for="prof">Neon tube</label>
+    <select id="prof"></select>
+    <p class="hint" id="profinfo"></p>
+
+    <div class="lbl"><label for="wid">Sign width</label><output id="widv" for="wid">100 cm</output></div>
+    <input type="range" id="wid" min="30" max="300" step="5" value="100">
+    <p class="hint" id="size"></p>
+
+    <div class="lbl" id="wall-l">Wall</div>
+    <div class="seg" id="walls" role="radiogroup" aria-labelledby="wall-l">
+      <button type="button" role="radio" data-wall="dark" aria-checked="true">Dark wall</button>
+      <button type="button" role="radio" data-wall="concrete" aria-checked="false">Concrete</button>
+      <button type="button" role="radio" data-wall="day" aria-checked="false">Daylight</button>
+    </div>
+
+    <div class="acts">
+      <button type="button" class="btn" id="strike"><span class="dot" aria-hidden="true"></span>Switch on</button>
+      <button type="button" class="btn" id="dl">Download picture</button>
+    </div>
+
+    <div class="lbl">Send us this design</div>
+    <div class="sends">
+      <a class="ct-act" href="https://wa.me/41774381807" data-ct="wa" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span><span class="ct-t" data-noi18n>WhatsApp</span><span class="ct-d">Message already written</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
+      <a class="ct-act" href="mailto:info@nazalux.com" data-ct="mail"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg></span><span class="ct-t">Email</span><span class="ct-d" data-noi18n>info@nazalux.com</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
+      <button type="button" class="linkbtn" id="copy">Copy link to this design</button>
+    </div>
+    <p class="hint" id="svgsend" hidden>Please attach your SVG file to the message.</p>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Everything stays on your device. Nothing is uploaded.</span></p>
+  </div>
+</aside>
+
+<div id="svghost" aria-hidden="true"></div>
+
+<script>
+/* ---------- languages: the same engine as the main page, with the studio's own dictionaries ----------
+   English is written in the page; German, French and Italian come from i18n/{de,fr,it}.json, keyed by the
+   English text. The choice is shared with the main page through localStorage ('nzx-lang'). */
+(() => {
+  const LANGS = ['en', 'de', 'fr', 'it'], KEY = 'nzx-lang';
+  const INLINE = new Set(['STRONG', 'EM', 'B', 'I', 'BR', 'SMALL']);
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'CANVAS', 'svg', 'SVG', 'TIME']);
+  const ATTRS = ['alt', 'placeholder', 'aria-label', 'title'];
+  const norm = h => h.replace(/\s+/g, ' ').trim();
+  const ORIG = new WeakMap(), MADE = new WeakMap(), AORIG = new WeakMap();
+  const dicts = {};
+  let lang = 'en', D = null, mo = null;
+
+  const plain = el => {
+    let txt = false;
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) { if (n.data.trim()) txt = true; continue; }
+      if (n.nodeType !== 1) continue;
+      if (!INLINE.has(n.tagName)) return false;
+      if (n.tagName !== 'BR' && (n.attributes.length || n.children.length)) return false;
+      txt = true;
+    }
+    return txt;
+  };
+  const NUM = /\d[\d,.']*/g;
+  const one = k => {
+    if (D[k] != null) return D[k];
+    const n = k.match(NUM);
+    if (n) { const t = D[k.replace(NUM, '#')]; if (t != null) { let i = 0; return t.replace(/#/g, () => n[i++] ?? ''); } }
+    return null;
+  };
+  const look = k => {
+    if (lang === 'en') return k;
+    const t = one(k); if (t != null) return t;
+    const m = k.match(/^(.*), (\d+ of \d+)$/);
+    if (m) { const a = look(m[1]), b = one(m[2]); if (a != null || b != null) return (a ?? m[1]) + ', ' + (b ?? m[2]); }
+    if (k.includes(' · ')) { const p = k.split(' · '), q = p.map(one); if (q.some(x => x != null)) return p.map((x, i) => q[i] ?? x).join(' · '); }
+    return null;
+  };
+  const skip = el => SKIP.has(el.tagName) || el.hasAttribute('data-noi18n');
+
+  function attrs(el) {
+    for (const a of ATTRS) {
+      if (!el.hasAttribute(a)) continue;
+      let m = AORIG.get(el); if (!m) AORIG.set(el, m = {});
+      const cur = el.getAttribute(a);
+      if (!(a in m) || m[a].made !== cur) m[a] = { src: cur, made: null };
+      const t = look(norm(m[a].src));
+      const out = t == null ? m[a].src : t;
+      m[a].made = out;
+      if (cur !== out) el.setAttribute(a, out);
+    }
+  }
+  function unit(el) {
+    const cur = norm(el.innerHTML);
+    let src = MADE.get(el) === cur ? ORIG.get(el) : cur;
+    const t = look(src);
+    if (t == null) return false;
+    ORIG.set(el, src);
+    if (cur !== norm(t)) el.innerHTML = t;
+    MADE.set(el, norm(el.innerHTML));
+    return true;
+  }
+  function text(n) {
+    const raw = n.data, k = norm(raw);
+    if (!k) return;
+    const src = MADE.get(n) === k ? ORIG.get(n) : k;
+    const t = look(src);
+    if (t == null) return;
+    ORIG.set(n, src);
+    if (k !== t) n.data = raw.match(/^\s*/)[0] + t + raw.match(/\s*$/)[0];
+    MADE.set(n, norm(n.data));
+  }
+  function walk(node) {
+    if (node.nodeType === 3) { if (node.parentElement && !node.parentElement.closest('[data-noi18n],svg,script,style,textarea')) text(node); return; }
+    if (node.nodeType !== 1 || skip(node) || node.tagName === 'TEXTAREA') { if (node.nodeType === 1 && node.tagName === 'TEXTAREA') attrs(node); return; }
+    attrs(node);
+    if ((MADE.has(node) || plain(node)) && unit(node)) return;
+    for (const c of [...node.childNodes]) walk(c);
+  }
+  function apply() {
+    if (mo) mo.disconnect();
+    walk(document.body);
+    if (!ORIG.has(document)) ORIG.set(document, document.title);
+    document.title = look(ORIG.get(document)) ?? ORIG.get(document);
+    document.documentElement.lang = lang;
+    if (lang === 'en') { mo = null; return; }
+    mo = mo || new MutationObserver(recs => {
+      mo.disconnect();
+      for (const r of recs) {
+        if (r.type === 'characterData') walk(r.target.parentElement && plain(r.target.parentElement) ? r.target.parentElement : r.target);
+        else if (r.type === 'attributes') { if (r.target.nodeType === 1 && !skip(r.target)) attrs(r.target); }
+        else { const t = r.target; if (t.nodeType === 1 && !t.closest('[data-noi18n],svg') && (MADE.has(t) || plain(t))) walk(t); else r.addedNodes.forEach(walk); }
+      }
+      observe();
+    });
+    observe();
+  }
+  const observe = () => mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+
+  async function set(l, save = true) {
+    if (!LANGS.includes(l)) l = 'en';
+    if (l !== 'en' && !dicts[l]) {
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=1`)).json(); } catch (_) { return; }
+    }
+    lang = l; D = dicts[l] || null;
+    if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
+    apply();
+    const dot = document.querySelector('.lang');
+    if (dot) { dot.querySelector('span').textContent = l.toUpperCase(); dot.setAttribute('aria-label', 'Language · Sprache · Langue · Lingua: ' + ({ en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano' })[l]); }
+    dispatchEvent(new CustomEvent('nz-lang', { detail: l }));
+  }
+  window.nzI18n = {
+    set, look: k => look(norm(k)), get lang() { return lang; }, LANGS,
+    collect() {
+      const out = new Set(), add = k => { k = norm(k); if (k && /[A-Za-z]/.test(k)) out.add(k); };
+      const go = node => {
+        if (node.nodeType === 3) { if (node.parentElement && !node.parentElement.closest('[data-noi18n],svg,script,style,textarea')) { add(node.data); node.data.split(' · ').forEach(add); } return; }
+        if (node.nodeType !== 1 || skip(node)) return;
+        for (const a of ATTRS) if (node.hasAttribute(a)) add(node.getAttribute(a));
+        if (node.tagName === 'TEXTAREA') return;
+        if (plain(node)) { add(node.innerHTML); return; }
+        node.childNodes.forEach(go);
+      };
+      go(document.body); add(document.title);
+      return [...out];
+    }
+  };
+  let saved = 'en';
+  try { saved = localStorage.getItem(KEY) || 'en'; } catch (_) { /* storage blocked */ }
+  if (saved !== 'en') set(saved, false);
+})();
+</script>
+<script src="studio.js?v=1"></script>
+</body>
+</html>

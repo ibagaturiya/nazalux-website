@@ -131,6 +131,7 @@ function lampSpecs(l) {
   const ccts = l.cctOptions || [...new Set([d, u].filter(Boolean).map((x) => x.cct))];
   const wide = l.cctTunable && ccts.length > 3;     // a long list inside one tunable range reads as the range
   rows.push(['Colour temp.', wide ? `${l.cctTunable}, tunable white` : ccts.join(', ') + ' K' + (l.cctTunable ? `, or tunable ${l.cctTunable}` : '')]);
+  if (l.cri && l.cri.length) rows.push(['CRI', l.cri.map((c) => c + '+').join(', ')]);   // as the catalogue prints it, none if it prints none
   rows.push(['Mounting', l.mountingOptions || l.mounting]);
   rows.push(['Finish', l.finish]);
   rows.push(['Diffuser', l.diffuser]);
@@ -279,11 +280,15 @@ function buildLooks(models) {
     const firstKind = rep.covers.map(coverKindOf).find(Boolean);
     looks.push({
       id, name, models: ms,
+      count: ms.reduce((n, i) => n + models[i].variants.length, 0),   // catalogue lamps behind this shape
       state: { mount: rep.variants[0].mounting, kind: firstKind, up: rep.canUp, body: rep.body },
     });
   }
   return looks;
 }
+// "61 lamps", "1 lamp": how many catalogue lamps a shape stands for
+const lampsText = (n) => `${n} ${n === 1 ? 'lamp' : 'lamps'}`;
+const allLamps = (looks) => looks.reduce((n, lk) => n + lk.count, 0);
 
 // what the look offers: overall, or for one mounting
 function lookOptions(look, models, mount) {
@@ -371,6 +376,9 @@ function lookSpecs(look, models) {
   const tun = [...new Set(vs.map((v) => v.cctTunable).filter(Boolean))];
   const fixed = ccts.length > 4 && tun.length ? `${ccts[0]}–${ccts[ccts.length - 1]} K` : ccts.length ? ccts.join(', ') + ' K' : '';
   if (fixed || tun.length) rows.push(['Colour temp.', tun.length ? [fixed ? fixed + ', ' : '', { w: 'or tunable' }, ' ' + tun.join(' / ')] : fixed]);
+  // colour rendering as the catalogue prints it (80+, 90+); versions whose catalogue page prints none add nothing
+  const cris = [...new Set(vs.flatMap((v) => v.cri || []))].sort((a, b) => a - b);
+  if (cris.length) rows.push(['CRI', cris.map((c) => c + '+').join(', ')]);
   return rows;
 }
 
@@ -386,13 +394,13 @@ function renderFallback(root, lamps, message) {
   const wrap = el('div', 'lv-fallback');
   const models = lamps && lamps.length ? buildModels(lamps) : [];
   const looks = buildLooks(models);
-  wrap.append(el('p', 'lv-label', { text: looks.length ? `Catalogue · ${looks.length} shapes` : 'Catalogue' }));
+  wrap.append(el('p', 'lv-label', { text: looks.length ? `${lampsText(allLamps(looks))} · ${looks.length} shapes` : 'Catalogue' }));
   if (message) wrap.append(el('p', 'lv-fallback-note', { text: message }));
   if (looks.length) {
     const list = el('ul', 'lv-fallback-list');
     for (const look of looks) {
       const li = el('li');
-      li.append(el('h3', 'lv-fallback-name', { text: look.name }));
+      li.append(el('h3', 'lv-fallback-name', { text: look.name }), el('p', 'lv-fallback-note', { text: lampsText(look.count) }));
       const o = lookOptions(look, models);
       li.append(el('p', 'lv-fallback-note', { text: [...o.mounts.map((x) => MOUNT_NAMES[x]), ...o.kinds.map((k) => KIND_NAMES[k])].join(' · ') }));
       const dl = el('dl', 'lv-specs');
@@ -645,7 +653,13 @@ class LampViewer {
     const g1 = el('div', 'lv-group');
     this.lightBtn = this.makeSwitch('Light', 'On', 'Off');
     this.nightBtn = this.makeSwitch('Night', 'Night', 'Day');
-    g1.append(this.nightBtn);
+    // dimension lines on the lamp: shown or hidden
+    this.showDims = false;                             // off at first: the visitor switches them on
+    this.dimsBtn = this.makeSwitch('Dimensions', 'Dimensions', 'Dimensions');
+    this.dimsBtn.setAttribute('aria-label', 'Show dimensions');
+    this.dimsBtn._set(false);
+    this.dimsBtn.addEventListener('click', () => { this.showDims = !this.showDims; this.dimsBtn._set(this.showDims); this.kick(); });
+    g1.append(this.nightBtn, this.dimsBtn);
 
     // callouts: a thin leader from the light on the lamp to a small panel with its lumen and colour
     this.dim = { down: 1, up: 1 };
@@ -668,6 +682,11 @@ class LampViewer {
       this.leaderSvg.append(line, dot);
       this.leaders[key] = { line, dot };
     }
+    // dimension lines: drawn on the lamp in 3D (they turn with it), labelled with the catalogue size
+    this.dimG = document.createElementNS(NS, 'g');
+    this.dimG.setAttribute('class', 'lv-dims');
+    this.leaderSvg.prepend(this.dimG);
+    this.dimEls = [];
     this.calloutsEl = el('div', 'lv-callouts');
     this.calloutsEl.append(this.leaderSvg, this.downCallout.box, this.upCallout.box);
 
@@ -864,11 +883,14 @@ class LampViewer {
       row.append(el('dt', '', { text: k }), dd);
       this.specsEl.append(row);
     }
+    const cat = el('div');                                // the shape stands for this many catalogue lamps
+    cat.append(el('dt', '', { text: 'Catalogue' }), el('dd', '', { text: lampsText(look.count) }));
+    this.specsEl.prepend(cat);
     const extra = el('div', 'lv-row-finish');
     extra.append(el('dt', '', { text: 'Finish' }), el('dd', '', { text: (BODY_FINISH[look.state.body] || {}).name || l.finish }));
     this.specsEl.append(extra);
     this.counter.textContent = `${pos + 1} / ${total}`;
-    this.live.textContent = `${look.name}, ${pos + 1} of ${total}`;
+    this.live.textContent = `${look.name}, ${lampsText(look.count)}, ${pos + 1} of ${total}`;
     this.syncCovers();
     this.syncUi();
   }
@@ -879,7 +901,7 @@ class LampViewer {
     this.ov.hidden = true;
     const head = el('div', 'lv-ov-head');
     const titles = el('div', 'lv-ov-titles');
-    titles.append(el('p', 'lv-label', { text: `${this.looks.length} shapes` }), el('h3', 'lv-ov-title', { text: 'All lamps' }),
+    titles.append(el('p', 'lv-label', { text: `${lampsText(allLamps(this.looks))} · ${this.looks.length} shapes` }), el('h3', 'lv-ov-title', { text: 'All lamps' }),
       el('p', 'lv-ov-lede', { text: 'Pick a lamp to see it up close' }));
     this.ovClose = el('button', 'lv-ov-close', { type: 'button', 'aria-label': 'Close the overview' });
     this.ovClose.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -895,9 +917,10 @@ class LampViewer {
       const b = el('button', 'lv-ov-card', { type: 'button' });
       const pic = el('canvas', 'lv-ov-pic', { width: String(THUMB_W), height: String(THUMB_H), 'aria-hidden': 'true' });
       const name = el('span', 'lv-ov-name', { text: look.name });
+      const count = el('span', 'lv-ov-meta lv-ov-count', { text: lampsText(look.count) });
       const meta = el('span', 'lv-ov-meta');
       const meta2 = el('span', 'lv-ov-meta');
-      b.append(pic, name, meta, meta2);
+      b.append(pic, name, count, meta, meta2);
       b.addEventListener('click', () => this.pickFromOverview(li));
       item.append(b);
       list.append(item);
@@ -921,7 +944,7 @@ class LampViewer {
       if (c.meta.textContent !== m1) c.meta.textContent = m1;
       if (c.meta2.textContent !== m2) c.meta2.textContent = m2;
       if (li === this.lookIdx) c.b.setAttribute('aria-current', 'true'); else c.b.removeAttribute('aria-current');
-      c.b.setAttribute('aria-label', `${look.name}, ${m1}, ${m2}`);
+      c.b.setAttribute('aria-label', `${look.name}, ${lampsText(look.count)}, ${m1}, ${m2}`);
     });
   }
 
@@ -1168,12 +1191,16 @@ class LampViewer {
     this.prevBtn.addEventListener('click', () => this.step(-1));
     this.nextBtn.addEventListener('click', () => this.step(1));
     const stopIntro = () => this.stopIntro();
-    this.stopIntro = () => { this.root.classList.remove('lv-blur'); this.introTimers.forEach(clearTimeout); this.introTimers = []; this.swapSpeed = 1; this.tourQueue = null; this.tourHome = null; this.glideMode = null; this.afterLand = null; if (this.introIo) this.introIo.disconnect(); if (this.revealData) this.revealData(); };
+    // cutting the opening short still ends where it would have: light on, night (on phones a finger on the window
+    // to scroll is enough to cut it short); the light and night switches set their own state instead
+    this.stopIntro = (finish = true) => {
+      if (finish && this.introTimers.length) { this.state.on = true; this.state.night = true; this.syncUi(); this.kick(); }
+      this.root.classList.remove('lv-blur'); this.introTimers.forEach(clearTimeout); this.introTimers = []; this.swapSpeed = 1; this.tourQueue = null; this.tourHome = null; this.glideMode = null; this.afterLand = null; if (this.introIo) this.introIo.disconnect(); if (this.revealData) this.revealData(); };
     // touching the viewer ends the opening run through the lamps
     this.root.addEventListener('pointerdown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
     this.root.addEventListener('keydown', () => { if (this.introTimers.length) this.stopIntro(); }, true);
-    this.lightBtn.addEventListener('click', () => { stopIntro(); this.state.on = !this.state.on; this.syncUi(); this.kick(); });
-    this.nightBtn.addEventListener('click', () => { stopIntro(); this.state.night = !this.state.night; this.syncUi(); this.kick(); });
+    this.lightBtn.addEventListener('click', () => { this.stopIntro(false); this.state.on = !this.state.on; this.syncUi(); this.kick(); });
+    this.nightBtn.addEventListener('click', () => { this.stopIntro(false); this.state.night = !this.state.night; this.syncUi(); this.kick(); });
     this.upBtn.addEventListener('click', () => {
       const m = this.models[this.index];
       if (!m.canUp) return;
@@ -1428,6 +1455,8 @@ class LampViewer {
     // weight on the fine levels, little on the coarse ones, so the halo is an even band along the strip
     const bf = bloom.compositeMaterial && bloom.compositeMaterial.uniforms.bloomFactors;
     if (bf) bf.value = [1.0, 0.9, 0.55, 0.22, 0.08];
+    // the glow's soft edge (set per frame with the threshold, see the lighting below)
+    this.bloomKnee = bloom.highPassUniforms && bloom.highPassUniforms.smoothWidth;
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     this.composer = composer;
@@ -1503,7 +1532,8 @@ class LampViewer {
       g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#f2f2f2'); g.addColorStop(1, 'rgba(255,255,255,0)');
       x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
     };
-    if (kind === 'lens') {
+    if (kind === 'lens' || kind === 'even') {
+      // 'even': a 360° diffuser tube, the same brightness over its whole surface and its whole length
       x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
     } else if (kind === 'dots') {
       x.fillStyle = '#b4b4b4'; x.fillRect(0, 0, w, h);
@@ -1601,7 +1631,9 @@ class LampViewer {
     const steel = new THREE.MeshStandardMaterial({ color: 0x9a9893, roughness: 0.35, metalness: 0.9 });
     const downDiff = (l.diffuser || '').split(';')[0];
     const pat = patternKind(downDiff);
-    const emitDown = l.down ? this.emitterMaterial(LENS_KINDS.includes(pat.kind) ? 'lens' : pat.kind) : null;
+    // a round tube with a 360° diffuser glows evenly all round and along its whole length
+    const tube360 = l.shape === 'linear' && l.profile === 'round' && /360/.test(l.diffuser || '');
+    const emitDown = l.down ? this.emitterMaterial(tube360 ? 'even' : LENS_KINDS.includes(pat.kind) ? 'lens' : pat.kind) : null;
     const emitUp = l.up ? this.emitterMaterial('soft') : null;
     const mounting = l.mounting;
     const drop = mounting === 'pendant' ? (l.shape === 'linear' ? 0.75 : 0.7) : 0;
@@ -1696,6 +1728,8 @@ class LampViewer {
       });
       this.lampFoot.x = maxX - minX;
       this.lampFoot.z = maxZ - minZ;
+      this.lampFoot.cx = (minX + maxX) / 2;              // the dimension lines measure the outline where it is
+      this.lampFoot.cz = (minZ + maxZ) / 2;
     }
 
     // cables and canopies for pendants
@@ -1767,7 +1801,7 @@ class LampViewer {
       side: THREE.DoubleSide,
     });
     // open diffusers glow over their whole face, so they get less gain than lenses and louvres
-    m.userData.gain = kind === 'soft' || kind === 'prism' || kind === 'washer' ? 0.38 : 1;
+    m.userData.gain = kind === 'soft' || kind === 'prism' || kind === 'washer' || kind === 'even' ? 0.38 : 1;
     return m;
   }
 
@@ -2121,10 +2155,132 @@ class LampViewer {
     const small = this.w < 720;
     this.bloom.strength = (0.22 + 0.3 * night + (this.state.party ? 0.1 : 0)) * (small ? 0.55 : 1);
     this.bloom.radius = small ? 0.18 : 0.35;
-    this.bloom.threshold = 0.8 + 0.13 * day;
+    // the threshold follows the lamp's brightness: a dimmed lamp keeps the same halo, only fainter
+    // (by day the bright ceiling must stay under the threshold, so there it comes down only a little)
+    const lit = Math.max(l.down ? (0.12 + 0.88 * dimD) * c.downOn : 0, l.up ? (0.12 + 0.88 * dimU) * c.upOn : 0);
+    const follow = Math.max(lit, 0.2);
+    const thr = (0.8 + 0.13 * day) * (night * follow + day * Math.max(follow, 0.85));
+    // soft knee at night, ending where the old hard edge was: full brightness glows as before, and light just
+    // under it still glows a little. By day the edge stays hard, so the bright ceiling never starts to glow
+    const knee = 0.25 * night * follow;
+    if (this.bloomKnee) this.bloomKnee.value = Math.max(0.01, knee);
+    this.bloom.threshold = thr - knee;
+    const hpT = this.bloom.highPassUniforms && this.bloom.highPassUniforms.luminosityThreshold;
+    if (hpT) hpT.value = this.bloom.threshold;           // the pass may read the uniform, not the property
+    this.bloom.strength *= 0.45 + 0.55 * lit;
     this.renderer.toneMappingExposure = 1.0;
+    this.placeDims(l);
     this.placeCallouts(l);
     return busy;
+  }
+
+  // the lamp's main sizes as dimension lines on its underside: [from, to, outward direction, distance out, label],
+  // metres, lamp space; from and to sit on the lamp's edge, the line runs parallel at the distance
+  dimSpecs(l) {
+    const f = this.lampFoot;
+    if (!f || l.shape === 'freeform') return [];
+    const cx = f.cx || 0, cz = f.cz || 0, X = f.x, Z = f.z;
+    const y = f.top > 0 ? -0.002 : f.bottom;
+    const len = Math.max(X, Z);
+    const gap = Math.min(0.16, Math.max(0.06, 0.05 + 0.05 * len));
+    const along = (lab) => [[cx - X / 2, y, cz + Z / 2], [cx + X / 2, y, cz + Z / 2], [0, 0, 1], gap, lab];
+    const across = (lab) => [[cx + X / 2, y, cz - Z / 2], [cx + X / 2, y, cz + Z / 2], [1, 0, 0], gap, lab];
+    // round outlines: measured across the middle, the extension lines start on the outline itself
+    const diameter = (lab) => [[cx - X / 2, y, cz], [cx + X / 2, y, cz], [0, 0, 1], Z / 2 + gap, lab];
+    this.dimMirror = { cx, cz };
+    const mm = (v) => `${fmt(v)} mm`;
+    if (l.shape === 'ring' && l.ringDiameterMm) return [diameter('Ø ' + mm(l.ringDiameterMm))];
+    if (l.hexDiaMm) return [diameter('Ø ' + mm(l.hexDiaMm))];
+    if (l.outlineMm) {
+      // the catalogue gives the outline as two numbers: match them to the drawn sides
+      const [a, b] = l.outlineMm;
+      const xa = Math.abs(X * 1000 - a) + Math.abs(Z * 1000 - b) <= Math.abs(X * 1000 - b) + Math.abs(Z * 1000 - a);
+      return [along(mm(xa ? a : b)), across(mm(xa ? b : a))];
+    }
+    if (l.lengthMm) return [along(mm(l.lengthMm))];
+    return [];
+  }
+
+  placeDims(l) {
+    const NS = 'http://www.w3.org/2000/svg';
+    // phones draw no panels or leaders over the lamp, so no dimension lines either
+    let specs = this.group && this.showDims && this.w >= 720 ? this.dimSpecs(l) : [];
+    while (this.dimEls.length < specs.length) {
+      const g = document.createElementNS(NS, 'g');
+      const path = document.createElementNS(NS, 'path');
+      const text = document.createElementNS(NS, 'text');
+      g.append(path, text);
+      this.dimG.append(g);
+      this.dimEls.push({ g, path, text });
+    }
+    this.dimEls.forEach((d, i) => { d.g.style.display = i < specs.length ? '' : 'none'; });
+    if (!specs.length) return;
+    this.group.updateMatrixWorld(true);
+    this.camera.updateMatrixWorld();
+    const w = this.w, h = this.h, cam = this.camera, v = new this.THREE.Vector3();
+    const proj = (q) => { v.set(q[0], q[1], q[2]); this.group.localToWorld(v); v.project(cam); return [((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]; };
+    const add = (q, o, k) => [q[0] + o[0] * k, q[1] + o[1] * k, q[2] + o[2] * k];
+    const f2 = (n) => n.toFixed(1);
+    // the panels on screen: a dimension line goes on whichever side of the lamp keeps clear of them
+    const boxes = [this.info, this.filtersEl, this.upCallout.box, this.downCallout.box]
+      .filter((b) => b && !b.hidden && b.offsetWidth)
+      .map((b) => { const r = b.getBoundingClientRect(), o0 = this.calloutsEl.getBoundingClientRect(); return [r.left - o0.left - 10, r.top - o0.top - 10, r.right - o0.left + 10, r.bottom - o0.top + 10]; });
+    // how badly a dimension line would sit on a panel: its label must be clear, and most of the line
+    const inBox = (x, y) => boxes.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    const hit = ([la, lb]) => {
+      let n = 0;
+      for (let t = 0; t <= 1.0001; t += 0.05) if (inBox(la[0] + (lb[0] - la[0]) * t, la[1] + (lb[1] - la[1]) * t)) n++;
+      const mx = (la[0] + lb[0]) / 2, my = (la[1] + lb[1]) / 2;
+      let label = 0;
+      for (const [dx, dy] of [[-34, -14], [34, -14], [-34, 14], [34, 14], [0, 0]]) if (inBox(mx + dx, my + dy)) label++;
+      const off = mx < 30 || mx > w - 30 || my < 16 || my > h - 40 ? 1 : 0;
+      return n / 21 + label * 0.5 + off;                // 0 = clear
+    };
+    const m = this.dimMirror || { cx: 0, cz: 0 };
+    const mirror = ([a, b, o, dist, label]) => {
+      const fl = (q) => [o[0] ? 2 * m.cx - q[0] : q[0], q[1], o[2] ? 2 * m.cz - q[2] : q[2]];
+      return [fl(a), fl(b), [-o[0], 0, -o[2]], dist, label];
+    };
+    this.dimSide = this.dimSide || [];
+    specs = specs.map((sp, i) => {
+      const alt = mirror(sp);
+      const line = (x) => [proj(add(x[0], x[2], x[3])), proj(add(x[1], x[2], x[3]))];
+      const hA = hit(line(sp)), hB = hit(line(alt));
+      // keep the side it is on unless the other side is clearly better, so it does not flicker with the drift
+      const cur = this.dimSide[i] || 0, other = 1 - cur;
+      const hCur = cur ? hB : hA, hOther = cur ? hA : hB;
+      if (hOther + 0.15 < hCur) this.dimSide[i] = other;
+      const pick = this.dimSide[i] ? alt : sp;
+      pick.blocked = Math.min(hA, hB) > 0.3;           // no clear side: leave this one out rather than draw over a panel
+      return pick;
+    });
+    specs.forEach(([a, b, o, dist, label], i) => {
+      const d = this.dimEls[i];
+      // extension lines from just off the lamp's edge to a little past the dimension line; the line; slashes at the ends
+      const a0 = proj(add(a, o, 0.015)), a1 = proj(add(a, o, dist + 0.025)), b0 = proj(add(b, o, 0.015)), b1 = proj(add(b, o, dist + 0.025));
+      const pa = proj(add(a, o, dist)), pb = proj(add(b, o, dist));
+      const dx = pb[0] - pa[0], dy = pb[1] - pa[1], L = Math.hypot(dx, dy) || 1;
+      const ux = dx / L, uy = dy / L;
+      const t = 5;                                      // slash half length, px, at 45° to the line
+      const sx = (ux - uy) * t * 0.7071, sy = (uy + ux) * t * 0.7071;
+      d.path.setAttribute('d',
+        `M${f2(a0[0])} ${f2(a0[1])}L${f2(a1[0])} ${f2(a1[1])}M${f2(b0[0])} ${f2(b0[1])}L${f2(b1[0])} ${f2(b1[1])}` +
+        `M${f2(pa[0])} ${f2(pa[1])}L${f2(pb[0])} ${f2(pb[1])}` +
+        `M${f2(pa[0] - sx)} ${f2(pa[1] - sy)}L${f2(pa[0] + sx)} ${f2(pa[1] + sy)}M${f2(pb[0] - sx)} ${f2(pb[1] - sy)}L${f2(pb[0] + sx)} ${f2(pb[1] + sy)}`);
+      // label at the middle, upright, on the side away from the lamp
+      let ang = Math.atan2(uy, ux) * 180 / Math.PI;
+      if (ang > 90) ang -= 180; else if (ang < -90) ang += 180;
+      const mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2;
+      const away = proj(add(a, o, dist + 0.1)), ox = away[0] - pa[0], oy = away[1] - pa[1];
+      const nx = -uy, ny = ux, side = (nx * ox + ny * oy) >= 0 ? 1 : -1;
+      const tx = mx + nx * side * 10, ty = my + ny * side * 10;
+      d.text.textContent = label;
+      d.text.setAttribute('x', f2(tx)); d.text.setAttribute('y', f2(ty));
+      d.text.setAttribute('transform', `rotate(${ang.toFixed(1)} ${f2(tx)} ${f2(ty)})`);
+      d.text.setAttribute('dominant-baseline', side * (ux >= 0 ? 1 : -1) > 0 ? 'hanging' : 'auto');
+      d.g.style.opacity = String(this.cur.fade);
+      d.g.style.display = L < 24 || specs[i].blocked ? 'none' : '';   // too short to read, or no clear side: leave it out
+    });
   }
 
   placeCallouts(l) {
