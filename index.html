@@ -736,6 +736,7 @@ body.menu-open .shade::after{opacity:1}
 /* phones: the room fills the top, the offer sits below it on solid ground (nothing covers it) */
 @media (max-width:720px){
   .first{height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+  .first{background:linear-gradient(180deg,rgba(18,15,11,0),#120f0b 160px)}   /* soft top edge: the page glow above runs into it, no hard line */
   .paint{position:relative;inset:auto;flex:1 1 auto;min-height:46svh}
   .shade{background:linear-gradient(0deg,#0f0d0a 0%,rgba(15,13,10,.55) 14%,rgba(15,13,10,0) 34%),linear-gradient(180deg,rgba(10,8,5,.7) 0%,rgba(10,8,5,0) 26%)}
   .lp-meta{top:80px;left:16px;right:16px;flex-direction:column;align-items:flex-start;gap:8px}
