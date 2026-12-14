@@ -1525,10 +1525,10 @@ requestAnimationFrame(frame);
         <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
         <div class="placeholder"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
       </div>
-      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Loris</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Fabio</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Ivan</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Flurin</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">CEO</span><h3 data-noi18n>Loris</h3><p>Your project as a whole, from the first call to the finished room: talk to Loris.</p></figcaption></figure>
+      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">CFO</span><h3 data-noi18n>Fabio</h3><p>Offers, budgets and invoices: Fabio keeps the numbers clear.</p></figcaption></figure>
+      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Head of design</span><h3 data-noi18n>Ivan</h3><p>When it is about design and how your room should feel, ask Ivan.</p></figcaption></figure>
+      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Lamp specialist</span><h3 data-noi18n>Flurin</h3><p>Technical questions about lamps, light and installation go to Flurin.</p></figcaption></figure>
     </div>
   </section>
 
@@ -3085,7 +3085,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=12`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=13`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
