@@ -127,5 +127,20 @@
  "There is no SVG or picture in the clipboard.": "Negli appunti non c’è né un SVG né un’immagine.",
  "This cannot be used here. Drop an SVG, PNG or JPG file.": "Questo non può essere usato qui. Trascinate un file SVG, PNG o JPG.",
  "Choose your logo": "Scegli il tuo logo",
- "This picture has too many pixels. Please use a smaller one.": "Questa immagine ha troppi pixel. Usane una più piccola."
+ "This picture has too many pixels. Please use a smaller one.": "Questa immagine ha troppi pixel. Usane una più piccola.",
+ "Without dots": "Senza punti",
+ "Each word is one strip, in one colour.": "Ogni parola è una striscia, di un solo colore.",
+ "# piece is too small for this tube at # cm": "# pezzo è troppo piccolo per questo tubo a # cm",
+ "# pieces are too small for this tube at # cm": "# pezzi sono troppo piccoli per questo tubo a # cm",
+ "Make the sign bigger or choose a finer tube.": "Ingrandite l’insegna o scegliete un tubo più sottile.",
+ "Not in our handwriting yet, left out:": "Non ancora nella nostra scrittura, tralasciati:",
+ "the dot on": "il punto sulla",
+ "the dots on": "i punti sulla",
+ "the bar on": "il trattino sulla",
+ "the ring of": "l’anello di",
+ "the accent on": "l’accento sulla",
+ "the stroke of": "il tratto della",
+ "a piece of": "un pezzo della",
+ "a dot": "un punto",
+ "part": "parte"
 }

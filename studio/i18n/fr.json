@@ -127,5 +127,20 @@
  "There is no SVG or picture in the clipboard.": "Le presse-papiers ne contient ni SVG ni image.",
  "This cannot be used here. Drop an SVG, PNG or JPG file.": "Ceci ne peut pas être utilisé ici. Déposez un fichier SVG, PNG ou JPG.",
  "Choose your logo": "Choisissez votre logo",
- "This picture has too many pixels. Please use a smaller one.": "Cette image contient trop de pixels. Veuillez en utiliser une plus petite."
+ "This picture has too many pixels. Please use a smaller one.": "Cette image contient trop de pixels. Veuillez en utiliser une plus petite.",
+ "Without dots": "Sans points",
+ "Each word is one strip, in one colour.": "Chaque mot est une seule bande, d’une seule couleur.",
+ "# piece is too small for this tube at # cm": "# pièce est trop petite pour ce tube à # cm",
+ "# pieces are too small for this tube at # cm": "# pièces sont trop petites pour ce tube à # cm",
+ "Make the sign bigger or choose a finer tube.": "Agrandissez l’enseigne ou choisissez un tube plus fin.",
+ "Not in our handwriting yet, left out:": "Pas encore dans notre écriture, omis :",
+ "the dot on": "le point sur",
+ "the dots on": "les points sur",
+ "the bar on": "le trait sur",
+ "the ring of": "l’anneau de",
+ "the accent on": "l’accent sur",
+ "the stroke of": "le trait de",
+ "a piece of": "un morceau de",
+ "a dot": "un point",
+ "part": "partie"
 }

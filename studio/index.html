@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="studio-fonts.css?v=4">
-<link rel="stylesheet" href="studio.css?v=7">
+<link rel="stylesheet" href="studio.css?v=8">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -38,6 +38,9 @@
       <textarea id="txt" rows="2" maxlength="40" placeholder="Your name" spellcheck="false" autocomplete="off">nazalux</textarea>
       <div class="lbl" id="font-l">Font</div>
       <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="font-l"></div>
+      <div class="opts" id="dotsbox" hidden>
+        <label class="tog"><input type="checkbox" id="nodots"><span class="knob" aria-hidden="true"></span><span>Without dots</span></label>
+      </div>
       <label class="filebtn"><input class="vh" type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><span class="plus" aria-hidden="true">+</span><span>Use your own font</span></label>
       <div class="lbl" id="style-l">Tube</div>
       <div class="seg" id="styles" role="radiogroup" aria-labelledby="style-l">
@@ -77,6 +80,7 @@
     <div class="lbl" id="parts-l"><span>Parts</span><small>Tap the sign or pick here</small></div>
     <div class="chips" id="chips" role="group" aria-labelledby="parts-l"></div>
     <p class="hint" id="striphint" hidden>One strip has one colour.</p>
+    <p class="hint" id="wordhint" hidden>Each word is one strip, in one colour.</p>
 
     <div class="lbl" id="col-l">Colour</div>
     <div id="swatches" role="group" aria-labelledby="col-l"></div>
@@ -95,6 +99,7 @@
     <input type="range" id="wid" min="30" max="300" step="5" value="100">
     <div class="stat" id="lenbox" hidden><output class="num" id="lennum" data-noi18n></output><span class="unit">neon</span></div>
     <p class="hint" id="size"></p>
+    <p class="warn" id="shortw" role="note" tabindex="0" data-noi18n hidden></p>
 
     <div class="lbl" id="wall-l">Wall</div>
     <div class="seg" id="walls" role="radiogroup" aria-labelledby="wall-l">
@@ -230,7 +235,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=7`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=8`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -260,7 +265,8 @@
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script src="studio.js?v=8"></script>
+<script src="nzscript.js?v=1"></script>
+<script src="studio.js?v=11"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage

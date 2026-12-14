@@ -127,5 +127,20 @@
  "There is no SVG or picture in the clipboard.": "In der Zwischenablage ist kein SVG und kein Bild.",
  "This cannot be used here. Drop an SVG, PNG or JPG file.": "Das lässt sich hier nicht verwenden. Ziehen Sie eine SVG-, PNG- oder JPG-Datei hierher.",
  "Choose your logo": "Logo auswählen",
- "This picture has too many pixels. Please use a smaller one.": "Dieses Bild hat zu viele Pixel. Bitte verwenden Sie ein kleineres."
+ "This picture has too many pixels. Please use a smaller one.": "Dieses Bild hat zu viele Pixel. Bitte verwenden Sie ein kleineres.",
+ "Without dots": "Ohne Punkte",
+ "Each word is one strip, in one colour.": "Jedes Wort ist ein Streifen, in einer Farbe.",
+ "# piece is too small for this tube at # cm": "# Teil ist für diese Röhre bei # cm zu klein",
+ "# pieces are too small for this tube at # cm": "# Teile sind für diese Röhre bei # cm zu klein",
+ "Make the sign bigger or choose a finer tube.": "Machen Sie das Schild grösser oder wählen Sie eine feinere Röhre.",
+ "Not in our handwriting yet, left out:": "Noch nicht in unserer Handschrift, weggelassen:",
+ "the dot on": "der Punkt auf",
+ "the dots on": "die Punkte auf",
+ "the bar on": "der Strich auf",
+ "the ring of": "der Ring von",
+ "the accent on": "der Akzent auf",
+ "the stroke of": "der Strich von",
+ "a piece of": "ein Stück von",
+ "a dot": "ein Punkt",
+ "part": "Teil"
 }

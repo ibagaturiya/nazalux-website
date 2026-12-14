@@ -105,6 +105,12 @@ body.dragging .dropfx{opacity:1}
 body.dragging .dropfx span{transform:none}
 #imgbox[hidden]{display:none}
 .hint.note{color:#ffd9a8}
+/* the short-piece check: a calm note; hovered or tapped, the pieces it means glow orange on the sign */
+.warn{margin:10px 0 0;padding:9px 12px 9px 26px;position:relative;border-radius:12px;background:rgba(255,150,60,.07);border:1px solid rgba(255,164,92,.2);color:#f3d6b4;font-size:.8rem;line-height:1.45;cursor:pointer;transition:background .2s var(--ease-out),border-color .2s var(--ease-out);-webkit-tap-highlight-color:transparent}
+.warn::before{content:"";position:absolute;left:11px;top:.95em;width:7px;height:7px;border-radius:50%;background:#ffa45c;box-shadow:0 0 8px rgba(255,150,60,.8)}
+.warn[hidden]{display:none}
+.warn:hover,.warn.on{background:rgba(255,150,60,.13);border-color:rgba(255,164,92,.42)}
+.warn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips button{position:relative;min-width:36px;height:36px;padding:0 9px 3px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.22);font:500 .92rem/1 var(--body);cursor:pointer;transition:border-color .25s var(--ease-out),background .25s var(--ease-out)}

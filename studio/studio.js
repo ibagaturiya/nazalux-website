@@ -17,17 +17,19 @@ const fin = v => typeof v === 'number' && isFinite(v);
 const WHITES = [1800, 2100, 2200, 2300, 2400, 2500, 2700, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500];
 const span = (lo, hi) => [...new Set([lo, ...WHITES.filter(k => k > lo && k < hi), hi])];
 const C5 = ['red', 'green', 'blue', 'yellow', 'orange'];
+// bendMm: the tightest bend (across); cutMm: the length the strip can be cut at (its single-colour version), both as
+// printed in the catalogue. A separate lit piece cannot be shorter than one cut length.
 const PROFILES = [
-  { id: 's16', name: 'Standard, bends sideways', size: '16 x 17 mm', w: 16, bend: 'side', bendMm: 120, whites: span(2400, 6500), cols: C5, tunable: true, rgb: true },
-  { id: 's12', name: 'Medium, bends sideways', size: '12 x 12 mm', w: 12, bend: 'side', bendMm: 60, whites: span(2300, 6500), cols: C5, tunable: true, rgb: true },
-  { id: 's10', name: 'Slim, whites only, bends sideways', size: '10 x 10 mm', w: 10, bend: 'side', bendMm: 60, whites: [2700, 3000, 3500, 4000, 5000, 5500, 6000], cols: [] },
-  { id: 's6', name: 'Fine, bends sideways', size: '6 x 12 mm', w: 6, bend: 'side', bendMm: 30, whites: span(2200, 5800), cols: ['red', 'green', 'blue', 'yellow'], tunable: true },
-  { id: 's4', name: 'Extra-fine, bends sideways', size: '4 x 10 mm', w: 4, bend: 'side', bendMm: 25, whites: span(2100, 6000), cols: ['red', 'green', 'blue'] },
-  { id: 's8', name: 'Narrow tall, bends sideways', size: '8 x 17 mm', w: 8, bend: 'side', bendMm: 60, whites: span(2400, 6000), cols: ['red', 'green', 'blue', 'yellow'], tunable: true, rgb: true },
-  { id: 't10', name: 'Slim, bends over the top', size: '10 x 10 mm', w: 10, bend: 'top', bendMm: 60, whites: span(2300, 6000), cols: C5, rgb: true },
-  { id: 't16', name: 'Standard, bends over the top', size: '16 x 17 mm', w: 16, bend: 'top', bendMm: 120, whites: span(2300, 6000), cols: C5, rgb: true },
-  { id: 'd10', name: 'Slim 3D, bends both ways', size: '10 x 10.5 mm', w: 10, bend: '3d', bendMm: 60, whites: span(2300, 6200), cols: C5 },
-  { id: 'r23', name: 'Round, glows all round', size: 'Ø 23 mm', w: 23, bend: '360', bendMm: 120, whites: span(2400, 6500), cols: C5, rgb: true },
+  { id: 's16', name: 'Standard, bends sideways', size: '16 x 17 mm', w: 16, bend: 'side', bendMm: 120, cutMm: 50, whites: span(2400, 6500), cols: C5, tunable: true, rgb: true },
+  { id: 's12', name: 'Medium, bends sideways', size: '12 x 12 mm', w: 12, bend: 'side', bendMm: 60, cutMm: 83.3, whites: span(2300, 6500), cols: C5, tunable: true, rgb: true },
+  { id: 's10', name: 'Slim, whites only, bends sideways', size: '10 x 10 mm', w: 10, bend: 'side', bendMm: 60, cutMm: 50, whites: [2700, 3000, 3500, 4000, 5000, 5500, 6000], cols: [] },
+  { id: 's6', name: 'Fine, bends sideways', size: '6 x 12 mm', w: 6, bend: 'side', bendMm: 30, cutMm: 50, whites: span(2200, 5800), cols: ['red', 'green', 'blue', 'yellow'], tunable: true },
+  { id: 's4', name: 'Extra-fine, bends sideways', size: '4 x 10 mm', w: 4, bend: 'side', bendMm: 25, cutMm: 50, whites: span(2100, 6000), cols: ['red', 'green', 'blue'] },
+  { id: 's8', name: 'Narrow tall, bends sideways', size: '8 x 17 mm', w: 8, bend: 'side', bendMm: 60, cutMm: 50, whites: span(2400, 6000), cols: ['red', 'green', 'blue', 'yellow'], tunable: true, rgb: true },
+  { id: 't10', name: 'Slim, bends over the top', size: '10 x 10 mm', w: 10, bend: 'top', bendMm: 60, cutMm: 50, whites: span(2300, 6000), cols: C5, rgb: true },
+  { id: 't16', name: 'Standard, bends over the top', size: '16 x 17 mm', w: 16, bend: 'top', bendMm: 120, cutMm: 62.5, whites: span(2300, 6000), cols: C5, rgb: true },
+  { id: 'd10', name: 'Slim 3D, bends both ways', size: '10 x 10.5 mm', w: 10, bend: '3d', bendMm: 60, cutMm: 50, whites: span(2300, 6200), cols: C5 },
+  { id: 'r23', name: 'Round, glows all round', size: 'Ø 23 mm', w: 23, bend: '360', bendMm: 120, cutMm: 35.7, whites: span(2400, 6500), cols: C5, rgb: true },
 ];
 const BEND = { side: 'Bends sideways, flat on the wall.', top: 'Bends over the top.', '3d': 'Bends both ways.', 360: 'Glows all the way round, for signs that hang free.' };
 const NAMES = { red: 'Red', green: 'Green', blue: 'Blue', yellow: 'Yellow', orange: 'Orange' };
@@ -37,7 +39,7 @@ const SITE = { room: [255, 122, 48], spill: [255, 106, 32], halo: [255, 127, 48]
 
 /* the NAZALUX logo: the main page's hand-drawn neon line (its BODY, from the first letter on, without the cable),
    with the bender's loops where the line reverses. "nazalux" in the NAZALUX chip shows exactly this line; any other
-   text in that chip falls back to Tilt Neon until the handwriting comes as a font (window.NZSCRIPT, see scriptGeom) */
+   text in that chip is set in the NAZALUX handwriting (window.NZSCRIPT from nzscript.js, see scriptGeom) */
 const LOGO_D = 'M82 140' +
   'C84 170 84 200 84 220C90 165 115 130 140 130C168 130 176 155 176 185C176 205 180 220 200 220' +
   'C204 160 238 116 272 138C250 124 214 140 210 178C208 212 238 228 258 210C270 198 274 168 275 138' +
@@ -78,7 +80,7 @@ function loopCusps(d, h = 26, w = 24) {
 }
 
 const FONTS = [
-  { id: 'nzx', fam: 'Tilt Neon', wt: 400, style: 'solid', label: 'NAZALUX', logo: true },   // the logo itself (see LOGO_D)
+  { id: 'nzx', fam: 'Tilt Neon', wt: 400, style: 'solid', label: 'NAZALUX', logo: true },   // the logo itself (see LOGO_D), any other text in its handwriting
   { id: 'tilt', fam: 'Tilt Neon', wt: 400, style: 'solid', mono: true },
   { id: 'quick', fam: 'Quicksand', wt: 500, style: 'solid', mono: true },
   { id: 'neon', fam: 'Neonderthaw', wt: 400, style: 'solid', mono: true },
@@ -167,6 +169,7 @@ const S = {
   lp: [],                         // the NAZALUX logo: its one strip
   strip: false, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
   mid: false,                     // SVG: filled shapes as a tube along their middle (else round their outline)
+  nodots: false,                  // the NAZALUX handwriting without dot rings (i j: none, umlauts: one short bar)
   svg: null,                      // { items:[{path, box}], box, n, ras } (ras: a traced picture, see traceRaster)
   det: 50, ghost: false,          // a traced picture: its detail (0-100), and the original shown faintly behind
   own: null,                      // { fam, name, style }
@@ -1056,6 +1059,12 @@ function pathOf(pcs, r, conns) {
   if (conns) for (const c of conns) { path.moveTo(c[0][0], c[0][1]); path.bezierCurveTo(c[1][0], c[1][1], c[2][0], c[2][1], c[3][0], c[3][1]); }
   return path;
 }
+// the pieces the short-piece check looks at: its length and, for a closed ring, its size (design units)
+const extP = p => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const q of p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } return Math.max(x1 - x0, y1 - y0); };
+const chkOf = (pc, label) => ({ len: fin(pc.len) ? pc.len : plen(pc.closed ? pc.p.concat([pc.p[0]]) : pc.p), ring: pc.closed ? extP(pc.p) : null, pc, label });
+// a piece's name in the short-piece note: kept as its English key and translated when the note is written,
+// so it follows a language switch
+const lab = (k, ch) => ({ k, ch, toString() { return tr(this.k) + (this.ch != null ? ' ' + this.ch : ''); } });
 const bezLen = c => { let s = 0, q = c[0]; for (let k = 1; k <= 16; k++) { const t = k / 16, u = 1 - t; const p = [0, 1].map(j => u * u * u * c[0][j] + 3 * u * u * t * c[1][j] + 3 * u * t * t * c[2][j] + t * t * t * c[3][j]); s += dist(p, q); q = p; } return s; };
 
 /* the whole line as one strip: every piece in turn from left to right, each entered from its nearer end, the
@@ -1159,7 +1168,7 @@ function oneStrip(letters, tU, r, gD) {
 }
 
 let GEO = null, geoKey = '', TUBE = null, tubeKey = '';
-const stripOn = () => S.mode === 'text' && S.style === 'solid' && !!S.strip && !logoOn();
+const stripOn = () => S.mode === 'text' && S.style === 'solid' && !!S.strip && !logoOn() && !scriptOn();
 // the logo as one strip: one part, at its own proportions, its length from the line itself
 let LOGO = null;
 function logoBase() {
@@ -1186,9 +1195,257 @@ function logoGeom() {
   logoG.len = L.lenU / u / 100;
   return logoG;
 }
-// the NAZALUX handwriting as a font for any text: a later round plugs window.NZSCRIPT (studio/nzscript.js) in here,
-// returning the same shape as logoGeom() (one strip per line). Until then: null, and the chip shows Tilt Neon
-function scriptGeom() { return null; }
+/* ---------- the NAZALUX handwriting as a font (window.NZSCRIPT, studio/nzscript.js) ----------
+   A faithful port of the font's reference renderer (see the font's meta.note): letters joined exit -> entry
+   (merged when close, else one smooth cubic), the glyph forms (dMid, variants, high entries, dInit at a word's
+   start, tube-ending variants), pair kerning, the bender's loops at sharp reversals, the dark lead-in at a word's
+   start and the dark electrode at every tube's end. Font units: y down, baseline 0. */
+const NZS = (() => {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1], hyp = v => Math.hypot(v[0], v[1]);
+  const unit = v => { const l = hyp(v) || 1; return [v[0] / l, v[1] / l]; };
+  const bez = (s, t) => { const u = 1 - t; return [0, 1].map(k => u * u * u * s.p0[k] + 3 * u * u * t * s.c1[k] + 3 * u * t * t * s.c2[k] + t * t * t * s.p3[k]); };
+  const tanStart = s => unit(hyp(sub(s.c1, s.p0)) > .01 ? sub(s.c1, s.p0) : hyp(sub(s.c2, s.p0)) > .01 ? sub(s.c2, s.p0) : sub(s.p3, s.p0));
+  const tanEnd = s => unit(hyp(sub(s.p3, s.c2)) > .01 ? sub(s.p3, s.c2) : hyp(sub(s.p3, s.c1)) > .01 ? sub(s.p3, s.c1) : sub(s.p3, s.p0));
+  const FONT = () => window.NZSCRIPT;
+  // SVG path (M C L Q Z H V, absolute or relative) -> [{ start, segs: [{ p0, c1, c2, p3 }] }]
+  function parse(d) {
+    const tk = d.match(/[MCLQZHVmclqzhv]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) || [];
+    const out = []; let i = 0, cmd = '', cur = [0, 0], sp = null;
+    const num = () => +tk[i++];
+    while (i < tk.length) {
+      if (/[a-zA-Z]/.test(tk[i])) cmd = tk[i++];
+      const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+      const pt = () => { const p = [num(), num()]; return rel ? add(p, cur) : p; };
+      if (C === 'M') { const p = pt(); sp = { start: p, segs: [] }; out.push(sp); cur = p; cmd = rel ? 'l' : 'L'; continue; }
+      if (C === 'Z') { if (sp && hyp(sub(cur, sp.start)) > .01) { const a = cur, b = sp.start; sp.segs.push({ p0: a, c1: add(a, mul(sub(b, a), 1 / 3)), c2: add(a, mul(sub(b, a), 2 / 3)), p3: b }); cur = b; } continue; }
+      if (!sp) { i++; continue; }
+      if (C === 'C') { const c1 = pt(), c2 = pt(), p3 = pt(); sp.segs.push({ p0: cur, c1, c2, p3 }); cur = p3; continue; }
+      if (C === 'Q') { const q = pt(), p3 = pt(); sp.segs.push({ p0: cur, c1: add(cur, mul(sub(q, cur), 2 / 3)), c2: add(p3, mul(sub(q, p3), 2 / 3)), p3 }); cur = p3; continue; }
+      if (C === 'L' || C === 'H' || C === 'V') {
+        let p; if (C === 'L') p = pt(); else if (C === 'H') { const v = num(); p = [rel ? cur[0] + v : v, cur[1]]; } else { const v = num(); p = [cur[0], rel ? cur[1] + v : v]; }
+        sp.segs.push({ p0: cur, c1: add(cur, mul(sub(p, cur), 1 / 3)), c2: add(cur, mul(sub(p, cur), 2 / 3)), p3: p }); cur = p; continue;
+      }
+      i++;
+    }
+    return out.filter(s => s.segs.length);
+  }
+  // the bender's loops (as the font's renderer: tips by tipLoop, feet by footLoop, a junction by its own loopK)
+  function loops(segs, h = 26, w = 24) {
+    const MM = FONT().meta || {}, fk = MM.footLoop || 1, tk = MM.tipLoop || 1, fA = MM.footAxis ?? .8, out = [];
+    segs.forEach((s, i) => {
+      out.push(s);
+      const n = segs[i + 1]; if (!n) return;
+      const din = tanEnd(s), dout = tanStart(n);
+      const turn = Math.acos(Math.max(-1, Math.min(1, dot(din, dout)))) * 180 / Math.PI;
+      if (turn < 100) return;
+      const P = s.p3, ax = unit(sub(din, dout));
+      const k = n.loopK ?? (ax[1] > fA ? fk : ax[1] < -.6 ? tk : 1), hh = h * k, ww = w * k;
+      let nv = [-ax[1], ax[0]];
+      if (dot(nv, sub(n.p3, P)) < 0) nv = mul(nv, -1);
+      const A = add(add(P, mul(ax, hh)), mul(nv, ww * .5));
+      out.push({ p0: P, c1: add(P, mul(din, hh * .6)), c2: sub(A, mul(nv, ww * .55)), p3: A, loop: true });
+      out.push({ p0: A, c1: add(A, mul(nv, ww * .55)), c2: sub(P, mul(dout, hh * .6)), p3: P, loop: true });
+    });
+    return out;
+  }
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  function splitSeg(s, t) {
+    const a = lerp(s.p0, s.c1, t), b = lerp(s.c1, s.c2, t), c = lerp(s.c2, s.p3, t), e = lerp(a, b, t), f = lerp(b, c, t), m = lerp(e, f, t);
+    return [{ p0: s.p0, c1: a, c2: e, p3: m }, { p0: m, c1: f, c2: c, p3: s.p3 }];
+  }
+  function segLen(s, t1 = 1) { let L = 0, p = s.p0; for (let i = 1; i <= 24; i++) { const q = bez(s, t1 * i / 24); L += hyp(sub(q, p)); p = q; } return L; }
+  function tAtLen(s, len, fromEnd) {
+    let lo = 0, hi = 1;
+    for (let j = 0; j < 30; j++) { const m = (lo + hi) / 2; const L = fromEnd ? segLen(s) - segLen(s, m) : segLen(s, m); if ((L < len) !== !!fromEnd) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function trimHead(segs, len) {
+    const dark = []; segs = segs.slice();
+    while (segs.length > 1 && segLen(segs[0]) <= len) { len -= segLen(segs[0]); dark.push(segs.shift()); }
+    const [a, b] = splitSeg(segs[0], tAtLen(segs[0], len, false)); dark.push(a); segs[0] = b; return [dark, segs];
+  }
+  function trimTail(segs, len) {
+    const dark = [];
+    while (segs.length > 1 && segLen(segs[segs.length - 1]) <= len) { len -= segLen(segs[segs.length - 1]); dark.unshift(segs.pop()); }
+    const s = segs[segs.length - 1], [a, b] = splitSeg(s, tAtLen(s, len, true)); segs[segs.length - 1] = a; dark.unshift(b); return dark;
+  }
+  const cache = {};
+  const glyphPaths = (ch, g) => { const key = ch + (g.__mid ? '#mid' : '') + (g.__var ? '#' + g.__var : ''); return cache[key] || (cache[key] = parse(g.d || '')); };
+  const isLetter = ch => /\p{L}/u.test(ch);
+  const extent = segs => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const s of segs) for (let t = 0; t <= 1; t += .125) { const p = bez(s, t); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } return { x0, y0, x1, y1 }; };
+  const closedRun = segs => segs.length > 1 && hyp(sub(segs[0].p0, segs[segs.length - 1].p3)) < 1;
+  /* one line of text, from pen x0 at height oy. W = { n } counts the words over all lines.
+     -> chains (main strips) / extras (bars, accents, dot rings; an umlaut pair is one tube with a dark bridge) /
+        cable (dark lead-ins and tube ends) / bars (nodots: where an umlaut's two rings were) */
+  function line(text, oy, x0, W, opt) {
+    const FT = FONT(), M = FT.meta, G = FT.glyphs, track = M.tracking || 0, snap = 14;
+    const wordStart = M.wordStart !== false, trimS = M.trimStart ?? 0, trimE = M.trimEnd ?? 0, joinMin = M.joinMin ?? .15;
+    const chains = [], extras = [], cable = [], bars = [], words = [], missing = new Set(), ends = [];
+    const T = (p, ox, o2) => [p[0] + ox, p[1] + o2];
+    const TS = (s, ox, o2) => ({ p0: T(s.p0, ox, o2), c1: T(s.c1, ox, o2), c2: T(s.c2, ox, o2), p3: T(s.p3, ox, o2) });
+    let pen = x0, cur = null, prevEnd = null, lastG = null, wi = -1, fresh = true;
+    const closeChain = () => { if (cur && lastG) ends.push({ chain: cur, trim: lastG.endTrim ?? trimE }); };
+    const brk = () => { closeChain(); cur = null; prevEnd = null; lastG = null; };
+    const chars = [...text];
+    for (let ci = 0; ci < chars.length; ci++) {
+      const ch = chars[ci];
+      if (/\s/.test(ch)) { brk(); pen += (G[' '] ? G[' '].adv : (M.space || 60)) + track; fresh = true; continue; }
+      if (fresh) { wi = W.n++; words.push({ w: wi, text: '' }); fresh = false; }
+      words[words.length - 1].text += ch;
+      let g = G[ch];
+      const nc = chars[ci + 1], nx = nc != null ? G[nc] : null;
+      if (g && g.dMid && nx && nx.entry) g = { ...g, d: g.dMid, exit: g.exitMid || g.exit, adv: g.advMid || g.adv, entryHigh: g.entryHighMid || g.entryHigh, __mid: true };
+      if (g && g.variants && nx) { const v = g.variants.find(v => v.next.includes(nc)); if (v && (nx.entry || v.exit === null)) g = { ...g, ...v, __var: v.key || v.next }; }
+      if (g && cur && prevEnd && M.kern && M.kern[chars[ci - 1] + ch]) pen += M.kern[chars[ci - 1] + ch];
+      const P = g && glyphPaths(ch, g);
+      // a letter the font does not have: left out (the tube breaks there; a small gap only inside a word)
+      if (!g || !P) { brk(); missing.add(ch); if (nc != null && !/\s/.test(nc) && ci > 0 && !/\s/.test(chars[ci - 1])) pen += 30 + track; continue; }
+      let hiTin = null, hiK = -1, hiMain = null, lead = null;
+      const joined = g.entry && cur && prevEnd;
+      const high = joined && (prevEnd.p[1] - oy) < -45 && (g.entryHigh || g.dHigh);
+      const findK = pt => P[0] ? P[0].segs.findIndex(s => hyp(sub(s.p3, pt)) < .6) : -1;
+      if (high) {
+        let loc;
+        if (g.dHigh) loc = parse(g.dHigh)[0].segs;
+        else { const m0 = P[0].segs; hiK = findK(g.entryHigh); if (hiK >= 0 && hiK < m0.length - 1) loc = m0.slice(hiK + 1); }
+        if (loc) {
+          hiMain = loc;
+          let bl = 1e9; for (const s of loc) for (let t = 0; t <= 1; t += .1) bl = Math.min(bl, bez(s, t)[0]);
+          const p0 = loc[0].p0, dy = Math.abs(p0[1] - (prevEnd.p[1] - oy)), gap = (g.hxGap ?? 18) + .5 * dy;
+          pen = prevEnd.p[0] + gap + (p0[0] - bl) - p0[0];
+        }
+      } else if (!joined && wordStart && g.entry && P[0]) {
+        const m0 = P[0].segs, pt = g.entryInit || g.entryHigh;
+        if (g.dInit) hiMain = parse(g.dInit)[0].segs;
+        else if (pt && findK(pt) >= 0 && findK(pt) < m0.length - 1) { const k = findK(pt); hiMain = m0.slice(k + 1); lead = m0.slice(0, k + 1); }
+        else if (g.dHigh) hiMain = parse(g.dHigh)[0].segs;
+        else if (trimS) { const [d, l] = trimHead(m0, trimS); lead = d; hiMain = l; }
+      }
+      const subs = P.map(sp => sp.segs.map(s => TS(s, pen, oy)));
+      let main = subs[0];
+      const rest = subs.slice(1);
+      if (!main || !main.length) { brk(); pen += g.adv + track; continue; }
+      main = main.map(s => ({ ...s }));
+      if (hiMain) {
+        main = hiMain.map(s => TS(s, pen, oy));
+        if (high && !g.dHigh && g.entryHighTan !== 'out') hiTin = tanEnd(TS(P[0].segs[hiK], pen, oy));
+      }
+      if (lead) cable.push(Object.assign(lead.map(s => TS(s, pen, oy)), { w: wi }));
+      if (g.loopAt) for (const [lx, ly, lk] of g.loopAt) { const q = T([lx, ly], pen, oy); for (const s of main) if (hyp(sub(s.p0, q)) < .6) s.loopK = lk; }
+      if (joined) {
+        const gap = sub(main[0].p0, prevEnd.p);
+        if (hyp(gap) <= snap) { main[0].p0 = prevEnd.p; main[0].c1 = sub(main[0].c1, gap); }
+        else {
+          const P0 = prevEnd.p, P3 = main[0].p0, dir = unit(sub(P3, P0)), dd = hyp(sub(P3, P0));
+          const t0 = prevEnd.t; let t1 = hiTin || tanStart(main[0]);
+          if (high && g.entryHighIn) t1 = unit(g.entryHighIn);
+          if (hiTin && dot(t1, dir) < .5) t1 = unit(add(t1, dir));
+          const k0 = dd * Math.max(joinMin, .15 + .3 * Math.max(0, dot(t0, dir))), k1 = dd * Math.max(joinMin, (high && g.entryHighK) || 0, .15 + .3 * Math.max(0, dot(t1, dir)));
+          cur.push({ p0: P0, c1: add(P0, mul(t0, k0)), c2: sub(P3, mul(t1, k1)), p3: P3, join: true });
+        }
+        if (high && g.hiLoop != null) main[0].loopK = g.hiLoop;
+        cur.push(...main); cur.ch += ch;
+      } else { closeChain(); cur = Object.assign([...main], { w: wi, ch }); chains.push(cur); }
+      lastG = g;
+      if (g.exit) { const last = main[main.length - 1]; prevEnd = { p: last.p3, t: tanEnd(last) }; }
+      else brk();
+      rest.forEach((r, ri) => {
+        const dk = g.darkSegs && g.darkSegs[ri + 1], letter = isLetter(ch);
+        if (opt.nodots && letter) {
+          // without dots: an umlaut's two rings become one short bar (built once the sign's size is known),
+          // the ring dot of an i or a j goes
+          const e = extent(r);
+          if (dk && dk.length) { bars.push({ w: wi, ch, cx: (e.x0 + e.x1) / 2, cy: (e.y0 + e.y1) / 2, span: Math.max(10, (e.x1 - e.x0) - (e.y1 - e.y0)), adv: g.adv }); return; }
+          if (closedRun(r) && Math.max(e.x1 - e.x0, e.y1 - e.y0) < 30) return;
+        }
+        const x = { w: wi, ch, kind: dk && dk.length ? 'pair' : closedRun(r) ? 'ring' : 'stroke', lit: [], glass: [] };
+        if (!dk) x.lit.push(r);
+        else { let run = []; r.forEach((s, si) => { if (dk.includes(si)) { if (run.length) x.lit.push(run); run = []; x.glass.push(s); } else run.push(s); }); if (run.length) x.lit.push(run); }
+        extras.push(x);
+      });
+      pen += g.adv + track;
+    }
+    closeChain();
+    for (const e of ends) if (e.trim > 0) cable.push(Object.assign(trimTail(e.chain, e.trim), { w: e.chain.w }));
+    return { chains, extras, cable, bars, words, missing };
+  }
+  return { line, loops, parse, segLen, bez, extent, closedRun };
+})();
+
+/* the NAZALUX handwriting for any text: one part per word (its strip and its pieces), every line centred, the
+   dark lead-ins and tube ends as thin unlit cable, an umlaut's dark bridge as blacked-out glass */
+let SCR = null, scrKey = '';
+const scriptOn = () => S.mode === 'text' && S.font === 'nzx' && !logoOn() && !!(window.NZSCRIPT && NZSCRIPT.glyphs);
+function scriptGeom() {
+  if (!scriptOn()) return null;
+  const FT = window.NZSCRIPT, M = FT.meta, Pp = P();
+  const text = S.text.normalize ? S.text.normalize('NFC') : S.text;
+  const lines = text.split('\n').slice(0, 3), lineH = Math.round(((M.ascender || 174) - (M.descender || -70)) * 1.12);
+  const nd = !!S.nodots;
+  const key = [text, nd ? 1 : 0, nd ? Pp.id + '|' + S.width : ''].join('|');
+  if (SCR && scrKey === key) return SCR;
+  const box = segsList => { let b = null; for (const segs of segsList) { const e = NZS.extent(segs); b = b ? union([b, e]) : e; } return b; };
+  const L = [], missing = new Set(), W = { n: 0 };
+  lines.forEach((ln, li) => {
+    // twice: once to measure the line, then from the pen that centres it
+    const a = NZS.line(ln, li * lineH, 0, { n: 0 }, { nodots: nd });
+    const b = box([...a.chains, ...a.extras.flatMap(x => x.glass.length ? [...x.lit, x.glass] : x.lit)]);
+    const r = NZS.line(ln, li * lineH, b ? -(b.x0 + b.x1) / 2 : 0, W, { nodots: nd });
+    r.missing.forEach(c => missing.add(c)); L.push(r);
+  });
+  const all = L.flatMap(r => [...r.chains, ...r.extras.flatMap(x => x.glass.length ? [...x.lit, x.glass] : x.lit)]);
+  const B0 = box(all);
+  if (!B0) { SCR = { kind: 'text', script: true, items: [], box: null, len: 0, missing: [...missing] }; scrKey = key; return SCR; }
+  // the bars that stand for an umlaut's two rings: at least the shortest piece this tube allows at this size (never wider
+  // than the letter; a smaller one is flagged by the check like any short piece)
+  const words = L.flatMap(r => r.words), byW = new Map(words.map(w => [w.w, { text: w.text, lit: [], glass: [], cable: [], chk: [] }]));
+  const lenOf = segs => segs.reduce((s, q) => s + NZS.segLen(q), 0);
+  const ext = segs => { const e = NZS.extent(segs); return Math.max(e.x1 - e.x0, e.y1 - e.y0); };
+  for (const r of L) {
+    for (const c of r.chains) {
+      const o = byW.get(c.w), lp = NZS.loops(c); o.lit.push(lp);
+      o.chk.push({ len: lenOf(lp), ring: NZS.closedRun(c) ? ext(c) : null, segs: [lp], label: `“${c.ch}”` });
+    }
+    for (const x of r.extras) {
+      const o = byW.get(x.w), runs = x.lit.map(s => NZS.loops(s));
+      o.lit.push(...runs); if (x.glass.length) o.glass.push(x.glass);
+      const rings = x.lit.filter(NZS.closedRun).map(ext);
+      o.chk.push({ len: runs.reduce((s, q) => s + lenOf(q), 0) + lenOf(x.glass), ring: rings.length ? Math.min(...rings) : null, segs: [...runs, x.glass],
+        label: x.kind === 'pair' ? lab('the dots on', x.ch) : x.kind === 'ring' ? lab(isLetterCh(x.ch) ? 'the dot on' : 'the ring of', x.ch) : lab(/[^\x00-\x7f]/.test(x.ch) ? 'the accent on' : 'the stroke of', x.ch) });
+    }
+    for (const c of r.cable) byW.get(c.w).cable.push(c);
+  }
+  // the bars are sized from the same box and the same minimum the short-piece check uses (box with the bender loops;
+  // minimum = the larger of one cut length and twice the tube's width)
+  const BL = box([...byW.values()].flatMap(o => [...o.lit, ...o.glass])) || B0;
+  const u = Math.max(BL.x1 - BL.x0, 1e-3) / S.width, cutU = Math.max(Pp.cutMm || 0, 2 * Pp.w) / 10 * u;
+  for (const r of L) {
+    for (const b of r.bars) {
+      const Lb = Math.max(b.span, Math.min(cutU * 1.02, .9 * b.adv)), h = Lb / 2;
+      const seg = { p0: [b.cx - h, b.cy + .025 * Lb], c1: [b.cx - h / 3, b.cy + .01 * Lb], c2: [b.cx + h / 3, b.cy - .01 * Lb], p3: [b.cx + h, b.cy - .025 * Lb] };
+      const o = byW.get(b.w); o.lit.push([seg]);
+      o.chk.push({ len: NZS.segLen(seg), ring: null, segs: [[seg]], label: lab('the bar on', b.ch) });
+    }
+  }
+  const toPath = list => { const p = new Path2D(); for (const segs of list) { if (!segs.length) continue; p.moveTo(segs[0].p0[0], segs[0].p0[1]); for (const s of segs) p.bezierCurveTo(s.c1[0], s.c1[1], s.c2[0], s.c2[1], s.p3[0], s.p3[1]); } return p; };
+  const items = []; let lenU = 0, cab = [];
+  for (const w of words) {
+    const o = byW.get(w.w); if (!o.lit.length) continue;
+    const bx = box([...o.lit, ...o.glass]);
+    for (const ch of o.chk) ch.path = toPath(ch.segs);
+    lenU += o.lit.reduce((s, q) => s + lenOf(q), 0) + o.glass.reduce((s, q) => s + lenOf(q), 0);
+    if (o.cable.length) cab.push(box(o.cable));
+    items.push({ ch: o.text, x: bx.x0, y: bx.y1, box: bx, path: toPath(o.lit), dark: o.glass.length ? toPath(o.glass) : null,
+      cable: o.cable.length ? toPath(o.cable) : null, all: toPath([...o.lit, ...o.glass]), line: true, chk: o.chk });
+  }
+  const G = union(items.map(i => i.box));
+  SCR = { kind: 'text', script: true, items, box: G, pbox: union([G, ...cab]), font: '400 100px "Tilt Neon", sans-serif', style: 'solid', g: 7,
+    hasDark: items.some(i => i.dark), hasCable: items.some(i => i.cable), lenU, missing: [...missing] };
+  scrKey = key;
+  return SCR;
+}
+const isLetterCh = ch => /\p{L}/u.test(ch);
 // design units per cm of the real sign, the tube's width and its tightest bend radius in design units
 function tubeParams(G) {
   const Pp = P(), u = Math.max(G.box.x1 - G.box.x0, 1e-3) / S.width;
@@ -1202,13 +1459,14 @@ function geom() {
     if (sv.tk !== key) {
       let len = 0;
       for (const it of sv.items) {
-        if (it.ras) { rasPath(it, tp); len += it.len; continue; }
+        if (it.ras) { it.nm = tr('part') + ' ' + (sv.items.indexOf(it) + 1); rasPath(it, tp); len += it.len; continue; }
         it.path = it.src; it.len = it.len0 || 0;
+        it.chk = [{ len: it.len, ring: it.closed ? Math.max(it.box.x1 - it.box.x0, it.box.y1 - it.box.y0) : null, path: it.src, label: lab('part', sv.items.indexOf(it) + 1) }];
         if (S.mid && it.fill) {
           if (it.sk === undefined) { try { it.sk = svgSk(it); } catch (_) { it.sk = null; } }
           const rS = it.sk ? clamp(tp.rB, .25 * it.sk.g, it.sk.g) : 0;          // the tube's own bend, as for letters (at most about a stroke)
           const pcs = it.sk ? pieces(it.sk, 0, 0, tp.tU, it.sk.g, rS) : [];
-          if (pcs.length) { it.path = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); }
+          if (pcs.length) { it.path = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); const nm = tr('part') + ' ' + (sv.items.indexOf(it) + 1); it.chk = pcs.map(pc => chkOf(pc, nm)); }
         }
         it.all = it.path; len += it.len;
       }
@@ -1217,7 +1475,10 @@ function geom() {
     return { kind: 'svg', items: sv.items, box: sv.box, len: sv.len };
   }
   if (logoOn()) return logoGeom();
-  if (S.font === 'nzx') { const sg = scriptGeom(); if (sg) return sg; }
+  if (S.font === 'nzx') {
+    const sg = scriptGeom();
+    if (sg) { sg.len = sg.box ? sg.lenU / (Math.max(sg.box.x1 - sg.box.x0, 1e-3) / S.width) / 100 : 0; return sg; }
+  }
   const f = fontOf(S.font), key = [S.text, f.fam, f.wt, S.style].join('|');
   if (!GEO || geoKey !== key) {
     const font = `${f.wt} 100px "${f.fam}", sans-serif`;
@@ -1251,6 +1512,7 @@ function geom() {
       for (const it of G0.items) {
         const sk = glyphSk(G0.fam, G0.wt, it.ch, g), loops = sk && sk.outline ? sk.outline.map(l => l.map(q => [q[0] + it.x, q[1] + it.y])) : null;
         it.path = it.all = loops && loops.length ? pathOf(loops.map(p => ({ p, closed: true })), Math.min(rB, .5 * g)) : null;
+        it.chk = loops ? loops.map(p => chkOf({ p, closed: true }, lab('a piece of', it.ch))) : [];
         s += sk ? sk.perim : 0;
       }
       G0.lenU = s; G0.ok = ok;
@@ -1265,6 +1527,7 @@ function geom() {
     const sk = glyphSk(G0.fam, G0.wt, it.ch, g);
     it.pcs = sk ? pieces(sk, it.x, it.y, tp.tU, g, rB) : [];
     it.path = it.all = pathOf(it.pcs, rB); it.dark = null;
+    it.chk = it.pcs.map(pc => chkOf(pc, lab(pc.dot ? 'the dot on' : 'a piece of', it.ch)));
     it.len = it.pcs.reduce((s, q) => s + q.len, 0); len += it.len;
   }
   if (!stripOn()) { TUBE = Object.assign({}, G0, { src: G0, len: len / tp.u / 100 }); tubeKey = tk; return TUBE; }
@@ -1280,7 +1543,8 @@ function geom() {
     // (a connection that has to run on a lit line stays painted over even when the connections are lit)
     const litC = S.lit ? conns.filter(c => !c.bad) : [], darkC = conns.filter(c => !litC.includes(c));
     const lit = pathOf(pcs, rB, litC), dark = darkC.length ? pathOf([], rB, darkC) : null;
-    items.push({ ch: row.text, x: letters[0].x, y: row.y, box: union(letters.map(l => l.box)), path: lit, dark, all: dark ? pathOf(pcs, rB, conns) : lit, line: true });
+    const chk = [{ len: seq.reduce((s, p) => s + plen(p), 0) + cl, ring: null, path: lit, label: `“${row.text}”` }].concat(dots.map(pc => chkOf(pc, lab('a dot'))));
+    items.push({ ch: row.text, x: letters[0].x, y: row.y, box: union(letters.map(l => l.box)), path: lit, dark, all: dark ? pathOf(pcs, rB, conns) : lit, line: true, chk });
   }
   TUBE = { kind: 'text', items, box: G0.box, pbox: union([G0.box, ...ext]), font: G0.font, style: 'solid', g, src: G0, strip: true, hasDark: items.some(i => i.dark), len: len / tp.u / 100 };
   tubeKey = tk;
@@ -1293,15 +1557,16 @@ function rasPath(it, tp) {
   if (!it.src) it.src = pathOf(loops, 0);                          // (for picking: the shape itself)
   if (S.mid) {
     // (each part at its own stroke: a thin line beside a heavy shape keeps its own bends)
-    const path = new Path2D(); let len = 0;
+    const path = new Path2D(); let len = 0; const chk = [];
     for (const q of sk.parts || [sk]) {
       const rS = clamp(tp.rB, .25 * q.g, q.g);
       let pcs = []; try { pcs = pieces(q, 0, 0, tp.tU, q.g, rS); } catch (_) { pcs = []; }
-      for (const pc of pcs) { addLine(path, pc.p, pc.closed, rS); len += pc.len; }
+      for (const pc of pcs) { addLine(path, pc.p, pc.closed, rS); len += pc.len; chk.push(chkOf(pc, it.nm)); }
     }
-    if (len > 0) { it.path = it.all = path; it.len = len; return; }
+    if (len > 0) { it.path = it.all = path; it.len = len; it.chk = chk; return; }
   }
   it.path = it.all = pathOf(loops, Math.min(tp.rB, .5 * g)); it.len = sk.perim;
+  it.chk = loops.map(l => chkOf(l, it.nm));
 }
 function union(bs) {
   if (!bs.length) return null;
@@ -1359,8 +1624,8 @@ function paint(ctx, G, M, w, fn, which = 'lit') {
   ctx.setTransform(M.a, 0, 0, M.d, M.e, M.f); ctx.lineWidth = wU;
   if (G.kind === 'text') { ctx.font = G.font; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; }
   for (let i = 0; i < G.items.length; i++) {
-    const it = G.items[i], p = which === 'dark' ? it.dark : which === 'all' ? (it.all || it.path) : it.path;
-    if (!p && (which === 'dark' || G.kind !== 'text' || G.style === 'solid')) continue;
+    const it = G.items[i], p = which === 'dark' ? it.dark : which === 'cable' ? it.cable : which === 'all' ? (it.all || it.path) : it.path;
+    if (!p && (which === 'dark' || which === 'cable' || G.kind !== 'text' || G.style === 'solid')) continue;
     const st = fn(i); if (!st || !(st[1] > 0)) continue;
     ctx.globalAlpha = Math.min(1, st[1]); ctx.strokeStyle = st[0];
     if (p) ctx.stroke(p); else ctx.strokeText(it.ch, it.x, it.y);
@@ -1534,10 +1799,12 @@ function buildScene(fr, groups) {
 
   // under the tube: its soft shadow and the dark lower edge (always there, lit or not)
   const under = pooled(pre + 'under', W, H);
-  const shadow = low('shadow', G, F, fr, 5 / 7.2 * T, Math.max(.28 * T, .6), () => ['#fff', S.wall === 'day' ? .32 : .5], { dx: 2.5 / 7.2 * T, dy: 5 / 7.2 * T, shadow: true, which: 'all' });
+  // the handwriting's umlaut glass is faint, unlit glass: no shadow and no dark lower edge under it
+  const UW = G.script ? 'lit' : 'all';
+  const shadow = low('shadow', G, F, fr, 5 / 7.2 * T, Math.max(.28 * T, .6), () => ['#fff', S.wall === 'day' ? .32 : .5], { dx: 2.5 / 7.2 * T, dy: 5 / 7.2 * T, shadow: true, which: UW });
   drawLow(under.x, shadow, k, 1);
   const jobs = [], job = (ctx, M2, w, fn, which) => jobs.push(() => paint(ctx, G, M2, w, fn, which));
-  job(under.x, mat(F, k, 0, .9 / 7.2 * T, 1.5 / 7.2 * T), 7.6 / 7.2 * T, () => ['#000', S.wall === 'day' ? .14 : .4], 'all');
+  job(under.x, mat(F, k, 0, .9 / 7.2 * T, 1.5 / 7.2 * T), 7.6 / 7.2 * T, () => ['#000', S.wall === 'day' ? .14 : .4], UW);
   sc.under = under.c;
 
   // the glass: faint and clear on a dark wall, milky white in daylight
@@ -1548,18 +1815,30 @@ function buildScene(fr, groups) {
     job(glass.x, hl, Math.max(.6 / 7.2 * T, .5), () => ['#fff', .8], 'all');
   } else {
     job(glass.x, M, T, () => ['rgb(255,236,214)', .07], 'all');
-    job(glass.x, hl, Math.max(.6 / 7.2 * T, .4), () => ['rgb(255,245,230)', .33], 'all');
+    job(glass.x, hl, Math.max(.6 / 7.2 * T, .4), () => ['rgb(255,245,230)', .33], UW);
   }
   sc.glass = glass.c;
   // one strip: the connections between the letters are painted over, unlit and matte, near the wall's colour,
   // with only a faint glass edge. They lie over the glow on the wall, under the lit tube.
   sc.conn = null;
-  if (G.hasDark) {
+  if (G.hasDark || G.hasCable) {
     const cn = pooled(pre + 'conn', W, H);
     const DK = { dark: ['rgb(24,18,13)', 'rgba(255,236,214,.13)'], concrete: ['rgb(30,29,27)', 'rgba(240,236,230,.13)'], day: ['rgb(58,53,47)', 'rgba(255,255,255,.3)'] }[S.wall] || ['rgb(24,18,13)', 'rgba(255,236,214,.13)'];
-    job(cn.x, M, T * 1.04, () => [DK[0], .55], 'dark');
-    job(cn.x, M, T * .9, () => [DK[0], .9], 'dark');
-    job(cn.x, hl, Math.max(.6 / 7.2 * T, .4), () => [DK[1], 1], 'dark');
+    // the handwriting's umlaut glass is not painted over: a soft, faint band of unlit glass with a faint edge
+    if (G.script && wl.glass !== 'day') {
+      const GL = S.wall === 'concrete' ? ['rgb(240,236,230)', 'rgb(250,248,244)'] : ['rgb(255,236,214)', 'rgb(255,245,230)'];
+      job(cn.x, M, T, () => [GL[0], .1], 'dark');
+      job(cn.x, hl, Math.max(.6 / 7.2 * T, .4), () => [GL[1], .1], 'dark');
+    }
+    if (!G.script) {
+      job(cn.x, M, T * 1.04, () => [DK[0], .55], 'dark');
+      job(cn.x, M, T * .9, () => [DK[0], .9], 'dark');
+      job(cn.x, hl, Math.max(.6 / 7.2 * T, .4), () => [DK[1], 1], 'dark');
+    }
+    // the NAZALUX handwriting: the dark lead-in at a word's start and the electrode at a tube's end, a thin unlit cable
+    // (soft, not black: in the glow it reads as a cable, never as a crack or a dark dot)
+    const CB = { dark: ['rgb(70,56,44)', .7], concrete: ['rgb(74,70,64)', .7], day: ['rgb(96,88,79)', .8] }[S.wall] || ['rgb(70,56,44)', .7];
+    job(cn.x, M, Math.max(.26 * T, .8), () => CB, 'cable');
     sc.conn = cn.c;
   }
 
@@ -1693,6 +1972,25 @@ function composite(ctx, sc, levels, opt = {}) {
     ctx.fillText('n a z a l u x   s t u d i o', W - 26 * k, H - 22 * k);
   }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
+/* ---------- the short-piece check ----------
+   Neon flex is cut only at its cut marks and bent no tighter than its bend (the catalogue's numbers in PROFILES):
+   a separate lit piece shorter than one cut length (or than twice the tube's width) cannot be made, nor a closed
+   ring smaller than the tightest bend. Every mode lists its pieces in item.chk ({ len, ring } in design units). */
+let SHORT = [], shortOn = false;
+function shortCheck(G) {
+  if (!G || !G.box || !G.items || !G.items.length) return [];
+  const Pp = P(), mmU = 10 * S.width / Math.max(G.box.x1 - G.box.x0, 1e-3);      // mm of the real sign per design unit
+  const minMm = Math.max(Pp.cutMm || 0, 2 * Pp.w), out = [];
+  G.items.forEach((it, i) => {
+    for (const c of it.chk || []) {
+      if (!fin(c.len) || !(c.len > 0)) continue;
+      const short = c.len * mmU < minMm - .5, tight = c.ring != null && c.ring * mmU < Pp.bendMm - .5;
+      if (short || tight) out.push(Object.assign({ i, short, tight }, c));
+    }
+  });
+  return out;
 }
 
 /* ---------- on screen ---------- */
@@ -1834,8 +2132,19 @@ function hit(x, y) {
 function drawOver() {
   const k = FR ? FR.k : 1;
   octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, over.width, over.height);
-  const sc = SCENE; if (!sc || !sc.F || !sel.size) return;
+  const sc = SCENE; if (!sc || !sc.F) return;
   const { F, G } = sc, pad = F.T / 2 + 7;
+  // the pieces the check flags (while its note in the panel is hovered or tapped): a soft orange band round each
+  if (shortOn && SHORT.length) {
+    octx.save(); octx.setTransform(k * F.s, 0, 0, k * F.s, k * F.ox, k * F.oy); octx.lineCap = octx.lineJoin = 'round';
+    const ps = SHORT.map(c => c.path || (c.pc && (c.pp || (c.pp = pathOf([c.pc], 0))))).filter(Boolean);
+    octx.shadowColor = 'rgba(255,140,50,.9)'; octx.shadowBlur = 12 * k; octx.strokeStyle = 'rgba(255,164,92,.8)'; octx.lineWidth = (F.T + 16) / F.s;
+    for (const p of ps) octx.stroke(p);
+    octx.shadowBlur = 0; octx.globalCompositeOperation = 'destination-out'; octx.strokeStyle = '#000'; octx.lineWidth = (F.T + 5) / F.s;
+    for (const p of ps) octx.stroke(p);
+    octx.restore();
+  }
+  if (!sel.size) return;
   octx.setTransform(k, 0, 0, k, 0, 0);
   octx.strokeStyle = 'rgba(255,226,196,.75)'; octx.lineWidth = 1.25; octx.lineCap = 'round';
   octx.shadowColor = 'rgba(0,0,0,.7)'; octx.shadowBlur = 3;
@@ -1925,15 +2234,16 @@ async function chooseFont(id) {
   const f = fontOf(id), was = logoOn();
   S.font = f.id; S.style = f.style || 'solid';
   presetSwitch(was);
-  if (f.id === 'nzx' && !logoOn()) status(SCRIPT_SOON); else clearSoon();
-  await loadFont(f); unGeo(); ensureProps(); ui(); invalidate();
+  await loadFont(f); unGeo(); ensureProps(); ui(); invalidate(); scriptNote();
 }
-const SCRIPT_SOON = 'Our handwriting is coming soon - shown in Tilt Neon for now.';
-// the note goes as soon as the sign no longer shows Tilt Neon in its place (logo back, or another font picked)
-const clearSoon = () => { if ($('#status').textContent === tr(SCRIPT_SOON)) status(''); };
+// letters the handwriting does not have yet are left out, with a short note
+function scriptNote() {
+  if (!scriptOn()) return;
+  const G = geom(); if (G && G.missing && G.missing.length) status(tr('Not in our handwriting yet, left out:') + ' ' + G.missing.join(' '));
+}
 // in and out of the logo: its colour and strength go along (the logo is one part; text starts with it on every letter)
 function presetSwitch(was) {
-  const now = logoOn(); if (now) clearSoon(); if (now === was) return;
+  const now = logoOn(); if (now === was) return;
   sel.clear();
   if (now) { const c = (S.strip && S.style === 'solid' ? S.tl : S.tc)[0]; S.lp = c ? [Object.assign({}, c)] : []; }
   else { const c = S.lp[0]; S.tc = c ? [Object.assign({}, c)] : []; S.tl = c ? [Object.assign({}, c)] : []; }
@@ -2025,9 +2335,11 @@ function ui() {
   const radio = (q, d, v) => $$(q).forEach(b => { const c = b.dataset[d] === v; b.setAttribute('aria-checked', String(c)); b.tabIndex = c ? 0 : -1; });
   radio('#fonts [data-font]', 'font', S.font); radio('#styles [data-style]', 'style', S.style); radio('#walls [data-wall]', 'wall', S.wall);
   radio('#fills [data-fill]', 'fill', S.mid ? 'middle' : 'outline');
-  const lg = logoOn();
-  $('#stripbox').hidden = S.style !== 'solid' || lg;
-  $('#style-l').hidden = $('#styles').hidden = lg;                // the logo is always a tube along its line
+  const lg = logoOn(), scr = scriptOn();
+  $('#stripbox').hidden = S.style !== 'solid' || lg || scr;
+  $('#style-l').hidden = $('#styles').hidden = lg || scr;         // the logo and its handwriting are always a tube along the line
+  $('#dotsbox').hidden = !(S.mode === 'text' && S.font === 'nzx' && !lg); $('#nodots').checked = !!S.nodots;
+  $('#wordhint').hidden = !scr;
   $('#strip').checked = !!S.strip; $('#lit').checked = !!S.lit; $('#litrow').hidden = !S.strip;
   $('#striphint').hidden = !stripOn() && !lg;
   const str = $('#str'), on = $('#on');
@@ -2043,6 +2355,15 @@ function ui() {
     const h = Math.round(S.width * (G.box.y1 - G.box.y0) / Math.max(1e-3, G.box.x1 - G.box.x0));
     $('#size').textContent = tr(`About ${S.width} x ${h} cm (outer size).`);
   } else $('#size').textContent = '';
+  // pieces too small for this tube at this size: a calm note (hover or tap it to see them on the sign)
+  SHORT = shortCheck(G);
+  const sw = $('#shortw');
+  if (SHORT.length) {
+    const names = [...new Set(SHORT.map(c => String(c.label)))], n = SHORT.length;
+    sw.textContent = tr(n === 1 ? `1 piece is too small for this tube at ${S.width} cm` : `${n} pieces are too small for this tube at ${S.width} cm`) +
+      ' (' + names.slice(0, 3).join(', ') + (names.length > 3 ? ', …' : '') + '). ' + tr('Make the sign bigger or choose a finer tube.');
+    sw.hidden = false;
+  } else { sw.hidden = true; sw.textContent = ''; if (shortOn) { shortOn = false; sw.classList.remove('on'); } }
   // the neon this design needs: every lit piece and every connection, at the width set
   const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
   $('#lenbox').hidden = !m;
@@ -2080,7 +2401,7 @@ txt.addEventListener('input', () => {
   if (emoji) status('Emoji cannot be made as a neon tube. Please use letters, numbers and signs.');
   const was = logoOn();
   S.text = v; presetSwitch(was); unGeo(); ensureProps();
-  if (!emoji && S.font === 'nzx' && !logoOn() && !scriptGeom() && $('#status').textContent !== tr(SCRIPT_SOON)) status(SCRIPT_SOON);
+  if (!emoji) scriptNote();
   // (a letter the font has not loaded yet is measured again once it arrives; otherwise typing stays on the quick picture)
   const f = fontOf(S.font), fs = `${f.wt} 100px "${f.fam}"`;
   if (f.id !== 'own' && !document.fonts.check(fs, v)) document.fonts.load(fs, v).then(() => { unGeo(); invalidate(true); }).catch(() => {});
@@ -2091,6 +2412,15 @@ $$('#walls [data-wall]').forEach(b => b.addEventListener('click', () => { S.wall
 $$('#fills [data-fill]').forEach(b => b.addEventListener('click', () => { S.mid = b.dataset.fill === 'middle'; ui(); invalidate(); }));
 $('#strip').addEventListener('change', e => { S.strip = e.target.checked; sel.clear(); ensureProps(); ui(); invalidate(); });
 $('#lit').addEventListener('change', e => { S.lit = e.target.checked; ui(); invalidate(); });
+$('#nodots').addEventListener('change', e => { S.nodots = e.target.checked; ui(); invalidate(); });
+{
+  const sw = $('#shortw'), setShort = v => { if (shortOn === v) return; shortOn = v; sw.classList.toggle('on', v); drawOver(); };
+  sw.addEventListener('mouseenter', () => setShort(true));
+  sw.addEventListener('mouseleave', () => setShort(false));
+  sw.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setShort(!shortOn); });
+  sw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShort(!shortOn); } });
+  sw.addEventListener('blur', () => setShort(false));
+}
 for (const g of ['#fonts', '#styles', '#walls', '#fills']) $(g).addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
   const bs = $$(g + ' button'), i = bs.indexOf(document.activeElement); if (i < 0) return;
@@ -2291,7 +2621,7 @@ function importSvgText(text, how) {
       const path = new Path2D(); path.addPath(new Path2D(d), new DOMMatrix([m.a, m.b, m.c, m.d, m.e, m.f]));
       // the length of its outline (for the metres of neon): the shape's own length, scaled by its transform
       let len0 = 0; try { const pe = document.createElementNS(SVGNS, 'path'); pe.setAttribute('d', d); svg.appendChild(pe); len0 = pe.getTotalLength() * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); pe.remove(); } catch (_) { len0 = 0; }
-      items.push({ path, src: path, box, len0: fin(len0) ? len0 : 0, fill: cs.fill !== 'none' && cs.stroke === 'none', rule: cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero',
+      items.push({ path, src: path, box, len0: fin(len0) ? len0 : 0, closed: /^(rect|circle|ellipse|polygon)$/i.test(el.localName) || /zs*$/i.test(d), fill: cs.fill !== 'none' && cs.stroke === 'none', rule: cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero',
         col: fromElement(Pp, cssColour(cs.stroke !== 'none' ? cs.stroke : cs.fill)) });
       if (items.length >= 400) break;
     }
@@ -2550,6 +2880,7 @@ function designState() {
   const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, w: S.width, l: S.wall,
     c: packArr(pr.map(c => c.c)), s: packArr(pr.map(c => c.s)), o: packArr(pr.map(c => c.on ? 1 : 0)) };
   if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
+  if (scriptOn() && S.nodots) o.q = 1;                          // the NAZALUX handwriting without dots (c/s/o are per word)
   if (logoOn()) o.r = 'logo';                                   // the preset: the NAZALUX logo, one part
   else { o.n = n; if (S.mid) o.x = 1; }
   // a traced picture is not in the link (as an SVG is not): only that it was one, and its detail
@@ -2562,7 +2893,7 @@ const link = () => pageUrl() + '#d=' + b64(JSON.stringify(designState()));
 let hashT = 0;
 function saveHash() { clearTimeout(hashT); hashT = setTimeout(() => { try { history.replaceState(null, '', '#d=' + b64(JSON.stringify(designState()))); } catch (_) { /* file:// or blocked */ } }, 400); }
 // a damaged or hand-made link never breaks the page: anything odd falls back to the default design
-const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall, strip: false, lit: false, mid: false });
+const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall, strip: false, lit: false, mid: false, nodots: false });
 function restore() {
   try { return restoreFrom(); }
   catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], lp: [], pendingSvg: null }); return false; }
@@ -2584,9 +2915,20 @@ function restoreFrom() {
       else S.font = FONTS.some(f => f.id === o.f) ? o.f : 'tilt';   // (links from before the logo have no NAZALUX chip)
     }
     S.style = o.y === 'outline' && !logoOn() ? 'outline' : 'solid';
-    S.strip = o.j === 1; S.lit = S.strip && o.k === 1;
-    if (S.font === 'nzx' && !logoOn()) status(SCRIPT_SOON);
+    S.strip = o.j === 1; S.lit = S.strip && o.k === 1; S.nodots = o.q === 1;
     if (logoOn()) S.lp = mk(1);
+    else if (scriptOn() && o.q == null && (o.j === 1 || o.n === Math.min(letterCount(S.text), 40))) {
+      // a link from before the handwriting: NAZALUX text was then drawn per letter (or per line, as one strip).
+      // The handwriting has one part per word, so each word takes the colour of its first letter (or of its line).
+      const lines = S.text.split('\n').slice(0, 3), per = o.j === 1 ? mk(lines.filter(l => letterCount(l) > 0).length) : mk(o.n), at = [];
+      let li = 0, ln = 0;
+      for (const l of lines) {
+        const ws = l.split(/\s+/).filter(Boolean); if (!ws.length) continue;
+        for (const w of ws) { at.push(o.j === 1 ? ln : li); li += letterCount(w); }
+        ln++;
+      }
+      S.tc = at.map(i => Object.assign({}, per[Math.min(i, per.length - 1)]));
+    }
     else if (S.strip && S.style === 'solid') S.tl = mk(S.text.split('\n').slice(0, 3).filter(l => letterCount(l) > 0).length);
     else S.tc = mk(Math.min(letterCount(S.text), 40));
   } else if (o.m === 's' && fin(o.n) && o.n > 0 && o.n <= 400) {
@@ -2613,6 +2955,7 @@ function summary() {
   else lines.push(tr(S.svg && S.svg.ras ? 'Logo: my picture file, attached to this message.' : 'Logo: my SVG file, attached to this message.'));
   lines.push(tr('Width') + ': ' + S.width + ' cm');
   if (stripOn()) lines.push(tr(S.lit ? 'One strip for the whole word, connections lit' : 'One strip for the whole word'));
+  if (scriptOn() && S.nodots) lines.push(tr('Without dots'));
   if (S.mode === 'svg' && S.mid) lines.push(tr('Tube along the middle'));
   if (G && G.len > 0) lines.push(fmtLen(G.len));
   lines.push(tr('Neon tube') + ': ' + tr(Pp.name) + ' · ' + Pp.size);
@@ -2675,7 +3018,7 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
   unGeo();
   if (S.mode === 'svg') { setMode('svg'); status(S.pendingSvg && S.pendingSvg.img ? 'Open your logo picture to see this design.' : 'Open your SVG file to see this design.'); }
   else { ensureProps(); ui(); }
-  if (fromLink && S.mode === 'text') ui();
+  if (fromLink && S.mode === 'text') { ui(); scriptNote(); }
   // on the main page the sign is drawn once and switches on only when the page says the frame is in view
   if (document.documentElement.classList.contains('home')) {
     renderFull();
