@@ -278,7 +278,7 @@ function contours(al, w, h) {
 /* a filled 0/1 mask (w x h, empty border) -> its centreline graph, in design units: x = (px - ox) / sc.
    sPx is the shape's own stroke in px, for the size of a spur worth keeping. */
 function skeleton(mk, w, h, sPx, ox, oy, sc) {
-  const m = mk.m, al = mk.a;
+  const m = mk.m, al = mk.a, m0 = m.slice();
   let pe = 0; const on = [];
   for (let i = w; i < w * (h - 1); i++) if (m[i]) { on.push(i); pe += (m[i - 1] ? 0 : 1) + (m[i + 1] ? 0 : 1) + (m[i - w] ? 0 : 1) + (m[i + w] ? 0 : 1); }
   thin(m, w, on);
@@ -317,14 +317,6 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
       E.push({ p: pts.map(xy), a: id, b: end, closed: false });
     }
   });
-  // what has no edge yet: a dot (one pixel, or two ends side by side) becomes a very short tube
-  nodes.forEach((n, id) => {
-    if (n.d > 1 || E.some(e => e.a === id || e.b === id)) return;
-    let other = -1; for (const o of R) { const j = n.Q[0] + o; if (m[j]) other = j; }
-    if (n.d === 1 && (other < 0 || nid[other] < id || nodes[nid[other]].d !== 1)) return;
-    const c = n.d === 1 ? [(n.x + nodes[nid[other]].x) / 2, (n.y + nodes[nid[other]].y) / 2] : [n.x, n.y], r = Math.max(.3 * sPx, 1);
-    E.push({ p: [[c[0] - r, c[1]], [c[0] + r, c[1]]], a: id, b: n.d === 1 ? nid[other] : id, closed: false, dot: true });
-  });
   // rings with no end and no junction (an o)
   for (const i of px) {
     if (vis[i] || nid[i] >= 0) continue;
@@ -362,9 +354,21 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
       if (e.closed || e.dot || e.a === e.b) return true;
       const j = dg[e.a] === 1 && dg[e.b] >= 3 ? e.b : dg[e.b] === 1 && dg[e.a] >= 3 ? e.a : -1;
       const L = plen(e.p);
+      if (globalThis.SKDBG && j >= 0) globalThis.SKDBG.push({ L: +(L / sPx).toFixed(2), j, d: (() => { const at = [nodes[j].x, nodes[j].y], fp = j === e.a ? e.p : rev(e.p), sd = unit(at, fp[fp.length - 1]); return E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j)).map(f => { const q = f.a === j ? f.p : rev(f.p), od = unit(at, pointAt(q, Math.min(1.5 * sPx, .5 * plen(q)))); return +(sd[0] * od[0] + sd[1] * od[1]).toFixed(2); }); })() });
       if (j < 0 || L >= 3 * sPx) return true;
+      const fromJ = j === e.a ? e.p : rev(e.p);
+      // a stroke that runs straight on past the junction and ends there is real, however short (the stem of an a
+      // or a u past its bowl): kept, so the stem stays a stem
+      if (L >= .3 * sPx) {
+        const at = [nodes[j].x, nodes[j].y], sd = unit(at, fromJ[fromJ.length - 1]);
+        // (one stroke in line with it and the other across: an apex, where both run nearly in line, is a corner)
+        const dd = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j)).map(f => {
+          const fp = f.a === j ? f.p : rev(f.p), od = unit(at, pointAt(fp, Math.min(1.5 * sPx, .5 * plen(fp))));
+          return sd[0] * od[0] + sd[1] * od[1];
+        });
+        if (dd.filter(v => v < -.75).length === 1 && dd.filter(v => v < -.5).length === 1) return true;
+      }
       if (L >= .8 * sPx) {
-        const fromJ = j === e.a ? e.p : rev(e.p);
         // a short end where two strokes meet at an angle is the corner they share (the top of an N, the stem
         // of an r above its arch): the two strokes then simply turn into each other
         const others = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j));
@@ -402,6 +406,27 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
     }
     if (!changed) break;
   }
+  // every separate part of the letter gives at least one piece: a part whose line is too short to be a stroke
+  // (the dot of an i, the two of a u-umlaut, whatever the thinning left of it) becomes a dot, kept round
+  const comp = new Int32Array(w * h).fill(-1), parts = [];
+  for (const i0 of on) {
+    if (comp[i0] >= 0) continue;
+    const id = parts.length, Q = [i0]; comp[i0] = id; let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    for (let q = 0; q < Q.length; q++) {
+      const i = Q[q], x = i % w, y = (i / w) | 0; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+      for (const o of R) { const j = i + o; if (m0[j] && comp[j] < 0) { comp[j] = id; Q.push(j); } }
+    }
+    const n = Q.length, cx = sx / n, cy = sy / n;
+    parts.push({ n, c: [cx + .5, cy + .5], cov: [sxx / n - cx * cx, syy / n - cy * cy, sxy / n - cx * cy], long: 0 });
+  }
+  const partOf = q => comp[(Math.min(h - 1, Math.max(0, Math.floor(q[1])))) * w + Math.min(w - 1, Math.max(0, Math.floor(q[0])))];
+  for (const e of E) { const k = partOf(e.p[(e.p.length / 2) | 0]); if (k >= 0) parts[k].long = Math.max(parts[k].long, e.closed ? Infinity : plen(e.p)); }
+  parts.forEach((pt, k) => {
+    if (pt.long >= 1.2 * sPx || pt.n < .25 * sPx * sPx) return;
+    E = E.filter(e => partOf(e.p[(e.p.length / 2) | 0]) !== k);
+    const [vx, vy, vxy] = pt.cov, ang = .5 * Math.atan2(2 * vxy, vx - vy), tr = vx + vy, dt = Math.sqrt(Math.max(0, (vx - vy) * (vx - vy) / 4 + vxy * vxy));
+    E.push({ dot: true, closed: true, a: -1, b: -1, p: [pt.c], c: pt.c, R: Math.sqrt(pt.n / Math.PI), ang, el: Math.sqrt(Math.max(0, tr / 2 + dt)) / Math.max(Math.sqrt(Math.max(0, tr / 2 - dt)), 1e-3) });
+  });
   const centre = (p, closed) => p.map((q, k) => {
     const n = p.length;
     const a = p[closed ? (k - 2 + n) % n : Math.max(0, k - 2)], b = p[closed ? (k + 2) % n : Math.min(n - 1, k + 2)];
@@ -415,7 +440,7 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
   return {
     outline,
     nodes: nodes.map(n => ({ x: (n.x - ox) / sc, y: (n.y - oy) / sc })),
-    edges: E.map(e => { let p = e.dot ? e.p : rdp(smoothPts(centre(e.p, e.closed), e.closed), .2); if (e.closed && p.length > 2 && dist(p[0], p[p.length - 1]) < 1e-6) p = p.slice(0, -1); return { p: p.map(U), a: e.a, b: e.b, closed: e.closed }; }),
+    edges: E.map(e => e.dot ? { dot: true, closed: true, a: -1, b: -1, p: [U(e.c)], c: U(e.c), R: e.R / sc, ang: e.ang, el: e.el } : e).map(e => { if (e.dot) return e; let p = rdp(smoothPts(centre(e.p, e.closed), e.closed), .2); if (e.closed && p.length > 2 && dist(p[0], p[p.length - 1]) < 1e-6) p = p.slice(0, -1); return { p: p.map(U), a: e.a, b: e.b, closed: e.closed }; }),
     perim: outline.length ? outline.reduce((s, l) => s + plen(l) + dist(l[0], l[l.length - 1]), 0) : pe * Math.PI / 4 / sc, g: sPx / sc,
   };
 }
@@ -536,10 +561,10 @@ function pieces(sk, dx, dy, tU, gD, rB) {
     if (ends.length < 3) continue;
     // near a junction the thinned line is pulled toward the other strokes: that part of every stroke is dropped
     const ops = ends.map(([k, s]) => {
-      const p = s === 0 ? E[k].p : rev(E[k].p), Rk = Math.min(Rj, .45 * plen(p)); let j = 1;
-      while (j < p.length - 1 && dist(p[j], at) < Rk) j++;
-      const q = p.length > 1 ? p.slice(j) : [p[0] || at];
-      return { k, s, j, q, p, head: [], cut: 0, d: unit(at, pointAt(q, .3 * gD)) };   // the way it leaves, just past the junction
+      // (cut at that distance along the line, not at the next point: a straight stroke has few points left)
+      const p = s === 0 ? E[k].p : rev(E[k].p), Rk = Math.min(Rj, .45 * plen(p));
+      const q = p.length > 1 ? trimStart(p, Rk) || [p[p.length - 1]] : [p[0] || at];
+      return { k, s, Rk, q, p, head: [], cut: 0, d: unit(at, pointAt(q, .3 * gD)) };   // the way it leaves, just past the junction
     });
     const free = ops.map((_, i) => i); let axis = null, S0 = at;
     while (free.length >= 2) {
@@ -553,7 +578,7 @@ function pieces(sk, dx, dy, tU, gD, rB) {
       const H = t => { const t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = -2 * t3 + 3 * t2, h4 = t3 - t2;
         return [h1 * a0[0] + h2 * m * tA[0] + h3 * b0[0] + h4 * m * tB[0], h1 * a0[1] + h2 * m * tA[1] + h3 * b0[1] + h4 * m * tB[1]]; };
       const mid = H(.5);
-      if (bd > -.6) { A.head = B.head = [at]; }                          // a sharp turn (the waist of a B): a corner, not a loop
+      if (bd > -.9) { A.head = B.head = [at]; }                          // a turn (the waist of a B): through the junction itself, so the bend stays where the letter has it
       else { A.head = [mid, H(1 / 3), H(1 / 6)]; B.head = [mid, H(2 / 3), H(5 / 6)]; }
       lnk(ends[bi], ends[bj]);
       if (!axis) { axis = unit(B.q[0], A.q[0]); S0 = mid; }
@@ -572,7 +597,7 @@ function pieces(sk, dx, dy, tU, gD, rB) {
     }
     for (const o of ops) {
       let p = o.s === 0 ? E[o.k].p : rev(E[o.k].p);
-      p = o.R2 ? trimStart(p, o.R2) || [p[p.length - 1]] : p.slice(o.j);
+      p = trimStart(p, o.R2 || o.Rk) || [p[p.length - 1]];
       p = o.head.concat(p);
       if (o.cut) p = trimStart(p, o.cut) || [p[p.length - 1]];
       E[o.k].p = o.s === 0 ? p : rev(p);

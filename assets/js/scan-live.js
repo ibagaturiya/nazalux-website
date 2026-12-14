@@ -57,16 +57,17 @@ export async function start(opts) {
     // ---- size and framing: wide screens (as in the CSS: wider than tall) put the scan right of the text;
     // tall screens step back so it fits the width, and sit it a little lower, under the heading
     const el = THREE.MathUtils.degToRad(44);
-    let dist = meta.dist * .6;
+    const NEAR = .6;                                     // camera distance (share of the scan's own distance)
+    let dist = meta.dist * NEAR;
     const size = () => {
       const w = sticky.clientWidth, h = sticky.clientHeight, a = w / h;
       const pr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.6e6 / (w * h)));   // at most about 2.6 million pixels
       ren.setPixelRatio(pr); ren.setSize(w, h, false); cam.aspect = a;
-      if (a > 1) cam.setViewOffset(w, h, -w * .12 * Math.min(1, (a - 1) / .3), 0, w, h);
+      if (a > 1) cam.setViewOffset(w, h, -w * .17 * Math.min(1, (a - 1) / .3), 0, w, h);
       else cam.setViewOffset(w, h, 0, -h * .1, w, h);
       cam.updateProjectionMatrix();
       uni.uH.value = h * pr;
-      dist = meta.dist * .6 * Math.max(1, 1.35 / a);        // the camera's angle is vertical: on a narrow screen the width decides
+      dist = meta.dist * NEAR * Math.max(1, 1.35 / a);        // the camera's angle is vertical: on a narrow screen the width decides
       need = true;
     };
 
@@ -93,13 +94,15 @@ export async function start(opts) {
     const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     let on = false, shown = false, last = 0, splatSeen = false, bench = strict ? 0 : 60;
     let pv = 0, pt = 0;                                                 // the scroll position as drawn: it follows the real one softly (the page starts above)
-    let times = [];
+    let times = [], strikes = 0;
     const judge = () => {                                               // too slow for this device? -> pictures
       if (strict || times.length < 6) return false;
       const m = times.slice().sort((a, b) => a - b)[times.length >> 1];
       if (times.length < 45 && m < 150) return false;                    // clearly hopeless decides early, borderline waits for more frames
       times = [];
-      return m > 42;
+      // one slow stretch (pictures decoding, a busy moment while the page loads) is forgiven: it must be slow twice in a row
+      if (m > 42) return ++strikes >= 2;
+      strikes = 0; return false;
     };
     const frame = now => {
       raf = 0; if (gone() || !on) return;
@@ -131,7 +134,7 @@ export async function start(opts) {
           if (!shown) { shown = true; ready(); }
           // measure: first the points, and again as soon as the heavy splat is on screen
           if (splat && splat.visible && splat.opacity > .3 && !splatSeen) { splatSeen = true; times = []; last = 0; if (!strict) bench = 60; }
-          if (!strict && last && document.visibilityState === 'visible') { times.push(now - last); if (times.length % 6 === 0 && judge()) { die('slow'); return; } }
+          if (!strict && last && document.visibilityState === 'visible') { const d = now - last; if (d < 300) times.push(d); if (times.length && times.length % 6 === 0 && judge()) { die('slow'); return; } }   // a single long hitch is not speed
           last = now;
         } else { last = 0; pt = 0; }
         if (draw || need) raf = requestAnimationFrame(frame);

@@ -2649,10 +2649,10 @@ requestAnimationFrame(frame);
       // phones and tablets get the lighter scan file
       const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 1100;
       if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 15000);   // a stalled download: pictures (counted from page load, beside the lamps)
-      import('./assets/js/scan-live.js?v=261209j').then(m => m.start({
+      import('./assets/js/scan-live.js?v=261214b').then(m => m.start({
         pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps span', box),
         phone: small, strict: ask === 'live', base: 'assets/process/live/', alive: () => !gone,
-        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); told(); } }, fail: fallback
+        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); told(); } }, fail: why => { console.info('scan: pictures instead of live,', why); fallback(); }
       })).catch(fallback);
     })();
   })();
