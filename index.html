@@ -389,6 +389,57 @@ body.menu-open .scrim::after{opacity:1}
 @media (hover:none){.st-click{display:none}.st-tap{display:inline}}
 .st-full{display:flex;width:max-content;margin:16px auto 0}
 .st-phone,.st-open{display:none}
+/* neon examples above the studio: photos of real signs in a sideways row (trackpad, Shift+wheel, swipe, arrow keys),
+   the row fades into the page at both ends and every photo has soft edges; a click shows it large */
+.st-ex{position:relative;margin:clamp(34px,5vh,56px) calc(0px - clamp(22px,6vw,104px)) 0;--st-ex-f:clamp(36px,7vw,140px);--st-ex-h:clamp(230px,19vw,360px)}
+.st-ex-row{display:flex;align-items:flex-start;gap:clamp(14px,1.5vw,26px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding:4px max(var(--st-ex-f),calc((100% - 1240px) / 2)) 6px;scroll-padding-inline:max(var(--st-ex-f),calc((100% - 1240px) / 2));
+  --st-ex-m:linear-gradient(to right,transparent,rgba(0,0,0,.4) calc(var(--st-ex-f) * .45),#000 var(--st-ex-f),#000 calc(100% - var(--st-ex-f)),rgba(0,0,0,.4) calc(100% - var(--st-ex-f) * .45),transparent);
+  -webkit-mask-image:var(--st-ex-m);mask-image:var(--st-ex-m)}
+.st-ex-row::-webkit-scrollbar{display:none}
+.st-ex-row:focus-visible{outline:none}
+.st-ex-row:focus-visible figcaption{color:var(--accent)}
+.st-ex-it{flex:none;margin:0;scroll-snap-align:start}
+.st-ex-b{display:block;padding:0;border:0;background:none;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+.st-ex-b:focus-visible{outline:none}
+.st-ex-b img,.st-lb img{display:block;border-radius:18px;
+  --st-ex-ix:linear-gradient(to right,transparent,rgba(0,0,0,.5) 5px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.5) calc(100% - 5px),transparent);
+  --st-ex-iy:linear-gradient(to bottom,transparent,rgba(0,0,0,.5) 5px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.5) calc(100% - 5px),transparent);
+  -webkit-mask-image:var(--st-ex-ix),var(--st-ex-iy);-webkit-mask-composite:source-in;mask-image:var(--st-ex-ix),var(--st-ex-iy);mask-composite:intersect}
+.st-ex-b img{height:var(--st-ex-h);width:auto;background:#1a1611;transition:transform .7s var(--ease-out),opacity .5s var(--ease-out)}
+@media (hover:hover){.st-ex-b:hover img{transform:scale(1.025)}}
+.st-ex-b:focus-visible img{transform:scale(1.025)}
+.st-ex-it figcaption{margin:13px 0 0 6px;font:400 .62rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);transition:color .3s var(--ease-out)}
+.st-ex-b:focus-visible+figcaption{color:var(--accent)}
+.st-ex-arr{position:absolute;top:calc(4px + var(--st-ex-h) / 2 - 24px);width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:opacity .35s var(--ease-out),border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.st-ex-arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.st-ex-arr:hover,.st-ex-arr:focus-visible{border-color:#ffc58a;color:#ffe2c4;outline:none}
+.st-ex-arr:disabled{opacity:0;pointer-events:none}
+.st-ex-prev{left:clamp(14px,2.4vw,48px)}.st-ex-next{right:clamp(14px,2.4vw,48px)}
+@media (hover:none),(max-width:720px){.st-ex-arr{display:none}}
+/* wide screens: the fixed side button sits right of the text column, so the row fades out at the column edge */
+@media (min-width:1100px){
+  .st-ex{--st-ex-p:max(var(--st-ex-f),calc((100% - 1240px) / 2))}
+  .st-ex-row{padding-right:calc(var(--st-ex-p) + var(--st-ex-f));
+    --st-ex-m:linear-gradient(to right,transparent,rgba(0,0,0,.4) calc(var(--st-ex-f) * .45),#000 var(--st-ex-f),#000 calc(100% - var(--st-ex-p) - var(--st-ex-f)),rgba(0,0,0,.4) calc(100% - var(--st-ex-p) - var(--st-ex-f) * .55),transparent calc(100% - var(--st-ex-p)))}
+  .st-ex-next{right:calc(var(--st-ex-p) + 12px)}
+}
+.st-ex-note{margin:16px 0 0;font:400 .6rem/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);opacity:.7}
+.st-bridge{margin-top:clamp(40px,6vh,72px)}
+.st-lb{position:fixed;inset:0;z-index:90;display:grid;place-items:center;align-content:center;gap:16px;padding:clamp(56px,8vh,90px) clamp(16px,4vw,64px) clamp(24px,5vh,56px);background:rgba(10,8,5,.93);cursor:zoom-out;opacity:0;transition:opacity .4s var(--ease-out)}
+.st-lb[hidden]{display:none}
+.st-lb.on{opacity:1}
+.st-lb img{max-width:min(92vw,900px);max-height:min(76vh,900px);width:auto;height:auto;border-radius:22px;transform:scale(.97);transition:transform .6s var(--ease-out)}
+.st-lb.on img{transform:none}
+.st-lb-cap{margin:0;font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2)}
+.st-lb-x{position:absolute;top:clamp(14px,3vh,28px);right:clamp(14px,3vw,36px);width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.st-lb-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.st-lb-x:hover,.st-lb-x:focus-visible{border-color:#ffc58a;color:#ffe2c4;outline:none}
+@media (prefers-reduced-motion:reduce){.st-ex-b img,.st-lb,.st-lb img{transition:none}}
+@media (max-width:720px){
+  .st-ex{--st-ex-h:240px;margin-top:30px}
+  .st-ex-row{scroll-snap-type:x mandatory}
+}
 @media (max-width:720px){
   .st-frame,.st-box .st-full{display:none}
   .st-box{margin-top:30px}
@@ -450,8 +501,9 @@ body.menu-open .scrim::after{opacity:1}
 @media (max-width:720px){.pc-ov-fig img{max-height:calc(100svh - 250px)}.pc-ov-nav{display:none}.pc-ov-moods{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px}.pc-ov-moods img{width:76px}}
 /* partners: one strip running from left to right */
 .partners{padding:clamp(30px,5vw,70px) 0 clamp(60px,8vw,110px);overflow:hidden}
-.pt-strip{display:flex;width:max-content;margin-top:10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);animation:ptrun 46s linear infinite}
-.pt-strip:hover{animation-play-state:paused}
+.pt-view{position:relative;margin-top:10px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 clamp(80px,14vw,260px),#000 calc(100% - clamp(80px,14vw,260px)),transparent);mask-image:linear-gradient(90deg,transparent,#000 clamp(80px,14vw,260px),#000 calc(100% - clamp(80px,14vw,260px)),transparent)}   /* the fade sits on the window, not on the moving strip */
+.pt-strip{display:flex;width:max-content;animation:ptrun 46s linear infinite}
+
 @keyframes ptrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .pt-run{display:flex;gap:clamp(28px,4vw,64px);margin:0;padding:0 clamp(14px,2vw,32px);list-style:none}
 .pt-slot{display:grid;place-items:center;width:clamp(130px,12vw,190px);height:clamp(56px,5vw,76px);border:1px dashed var(--line-strong);border-radius:12px;color:var(--text2);font:400 .6rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
@@ -1372,8 +1424,8 @@ requestAnimationFrame(frame);
         <p class="lede"><strong>Most of our work is in buildings that already stand:</strong> renovations, refits and rooms in daily use. We change the light, not the walls, and you see the result in photos of your own room before anything is bought.</p>
       </div>
       <figure class="up-fig">
-        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-today-p.webp" width="720" height="960"><img class="up-today" src="assets/landing/up-today.webp" width="1200" height="1600" decoding="async" alt="A corridor in a fitness studio today: pipes and cable trays under the ceiling, plain light"></picture>
-        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-lit-p.webp" width="720" height="960"><img class="up-lit" src="assets/landing/up-lit.webp" width="1200" height="1600" loading="lazy" decoding="async" alt="The same corridor with slim lines of light snaking under the pipes"></picture>
+        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-today-p.webp?v=2" width="720" height="960"><img class="up-today" src="assets/landing/up-today.webp?v=2" width="1200" height="1600" decoding="async" alt="A corridor in a fitness studio today: pipes and cable trays under the ceiling, plain light"></picture>
+        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-lit-p.webp?v=2" width="720" height="960"><img class="up-lit" src="assets/landing/up-lit.webp?v=2" width="1200" height="1600" loading="lazy" decoding="async" alt="The same corridor with slim lines of light snaking under the pipes"></picture>
         <span class="tag up-tag" aria-live="polite">Today</span>
       </figure>
     </div></div>
@@ -1415,11 +1467,31 @@ requestAnimationFrame(frame);
   <section class="studio-sec" id="studio" aria-labelledby="st-h">
     <div class="wrap">
       <div class="reveal">
-        <p class="label" style="--i:0">Neon studio</p>
+        <p class="label" style="--i:0">Neon signs</p>
         <h2 class="big" id="st-h" style="--i:1">Your logo <em>in neon.</em></h2>
-        <p class="lede" style="--i:2">Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made.</p>
+        <p class="lede" style="--i:2"><strong>Made to be seen.</strong> Real signs in bars, cafés and shops, in flex, acrylic and glass neon.</p>
       </div>
     </div>
+    <div class="st-ex">
+      <div class="st-ex-row" tabindex="0" role="region" aria-label="Neon signs, scroll sideways">
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-bar.webp" srcset="assets/neon/ex-bar-s.webp 420w, assets/neon/ex-bar.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: BAR with a cocktail glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-burgers.webp" srcset="assets/neon/ex-burgers-s.webp 420w, assets/neon/ex-burgers.webp 530w" sizes="(max-width: 720px) 241px, 362px" width="530" height="527" alt="Flex neon sign: Burgers on a brick wall" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-no-smoking.webp" srcset="assets/neon/ex-no-smoking-s.webp 420w, assets/neon/ex-no-smoking.webp 874w" sizes="(max-width: 720px) 259px, 388px" width="874" height="810" alt="Glass neon sign: No smoking, with a cat" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburgers.webp" srcset="assets/neon/ex-hamburgers-s.webp 420w, assets/neon/ex-hamburgers.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: Proper Hamburgers on a wooden wall" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-coffee.webp" srcset="assets/neon/ex-coffee-s.webp 347w, assets/neon/ex-coffee.webp 670w" sizes="(max-width: 720px) 199px, 298px" width="670" height="810" alt="Glass neon sign: It's coffee time" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hand.webp" srcset="assets/neon/ex-hand-s.webp 420w, assets/neon/ex-hand.webp 529w" sizes="(max-width: 720px) 240px, 361px" width="529" height="528" alt="Flex neon sign: a pink hand in a red room" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-the-place.webp" srcset="assets/neon/ex-the-place-s.webp 420w, assets/neon/ex-the-place.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Flex neon sign: This must be the place, in a bar" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-whisky.webp" srcset="assets/neon/ex-whisky-s.webp 419w, assets/neon/ex-whisky.webp 528w" sizes="(max-width: 720px) 240px, 359px" width="528" height="529" alt="Acrylic neon sign: a whisky bottle and a glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburguesas.webp" srcset="assets/neon/ex-hamburguesas-s.webp 263w, assets/neon/ex-hamburguesas.webp 330w" sizes="(max-width: 720px) 150px, 225px" width="330" height="527" alt="Flex neon sign: a burger, Las mejores hamburguesas" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+      </div>
+      <button class="st-ex-arr st-ex-prev" type="button" aria-label="Previous signs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="st-ex-arr st-ex-next" type="button" aria-label="Next signs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="wrap">
+      <p class="st-ex-note">Photos: our production partner</p>
+      <p class="lede st-bridge"><strong>Now build your own.</strong> Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made.</p>
+    </div>
+    <div class="st-lb" hidden role="dialog" aria-modal="true" aria-label="Neon sign"><img alt="" decoding="async"><p class="st-lb-cap"></p><button class="st-lb-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="st-box">
         <div class="st-frame" id="st-frame">
           <iframe title="Neon studio: design your sign" data-src="studio/?embed=1&amp;home=1" loading="lazy" allow="clipboard-write" tabindex="-1"></iframe>
@@ -1557,10 +1629,10 @@ requestAnimationFrame(frame);
 
   <section class="partners" id="partners" aria-labelledby="pt-h">
     <div class="wrap"><p class="label" id="pt-h">Trusted partners</p></div>
-    <div class="pt-strip">
+    <div class="pt-view"><div class="pt-strip">
       <ul class="pt-run"><li><img class="" src="assets/partners/lets-go-fitness.png" alt="Let's Go Fitness" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="Tamina Therme, Bad Ragaz" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="Bad Zurzach" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/lets-go-fitness.png" alt="Let's Go Fitness" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="Tamina Therme, Bad Ragaz" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="Bad Zurzach" loading="lazy" decoding="async"></li></ul>
       <ul class="pt-run" aria-hidden="true"><li><img class="" src="assets/partners/lets-go-fitness.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/lets-go-fitness.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="" loading="lazy" decoding="async"></li></ul>
-    </div>
+    </div></div>
   </section>
 
   <section class="about" id="team" aria-labelledby="team-h">
@@ -1628,7 +1700,7 @@ requestAnimationFrame(frame);
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
     <p class="ft-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Since 2025 · Made in Switzerland</span></p>
   </div>
-  <p class="build">v77 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v78 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -2958,6 +3030,41 @@ requestAnimationFrame(frame);
     if (full) for (const t of ['pointerdown', 'focus', 'click']) full.addEventListener(t, () => { try { full.href = 'studio/' + ifr.contentWindow.location.hash; } catch (_) { /* not loaded */ } });
   })();
 
+  /* ---------- neon examples above the studio: the sideways row (arrows on computers; trackpad, Shift+wheel, swipe and
+     arrow keys work natively) and a calm large view on click. A click anywhere or Esc closes it. ---------- */
+  (() => {
+    const box = $('#studio .st-ex'); if (!box) return;
+    const row = $('.st-ex-row', box), prev = $('.st-ex-prev', box), next = $('.st-ex-next', box), lb = $('#studio .st-lb');
+    const ends = () => { const m = row.scrollWidth - row.clientWidth; prev.disabled = row.scrollLeft < 8; next.disabled = row.scrollLeft > m - 8; };
+    let raf = 0;
+    row.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends(); }); }, { passive: true });
+    addEventListener('resize', ends, { passive: true });
+    const step = d => row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+    ends();
+    if (!lb) return;
+    document.body.append(lb);                                        // out of the section, so nothing on the page sits above it
+    const big = $('img', lb), cap = $('.st-lb-cap', lb), x = $('.st-lb-x', lb);
+    let from = null, t = 0;
+    const close = () => {
+      if (lb.hidden || !lb.classList.contains('on')) return;
+      lb.classList.remove('on'); document.documentElement.style.overflow = '';
+      clearTimeout(t); t = setTimeout(() => { lb.hidden = true; big.removeAttribute('src'); }, reducedMQ.matches ? 0 : 400);
+      if (from) from.focus({ preventScroll: true });
+    };
+    $$('.st-ex-b', row).forEach(b => b.addEventListener('click', () => {
+      const im = $('img', b), fc = b.nextElementSibling;
+      from = b; clearTimeout(t);
+      big.src = im.getAttribute('src'); big.alt = im.alt; cap.textContent = fc ? fc.textContent : '';
+      lb.hidden = false; document.documentElement.style.overflow = 'hidden';
+      requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('on')));
+      x.focus({ preventScroll: true });
+    }));
+    lb.addEventListener('click', close);
+    lb.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); x.focus(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  })();
+
   /* ---------- start ---------- */
   if (reducedMQ.matches) pinToFinalStates();
   navCheck();
@@ -3139,7 +3246,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=13`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=15`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
