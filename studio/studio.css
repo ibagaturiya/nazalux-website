@@ -68,10 +68,15 @@ textarea:focus,select:focus{outline:none;border-color:var(--accent)}
 textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 1px var(--accent)}
 
 .fonts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.fonts button{height:46px;padding:0 6px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.22);font-size:1.12rem;line-height:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .3s var(--ease-out),color .3s var(--ease-out),box-shadow .3s var(--ease-out)}
+.fonts button{height:46px;padding:0 5px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.22);font-size:1.12rem;line-height:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:border-color .3s var(--ease-out),color .3s var(--ease-out),box-shadow .3s var(--ease-out)}
 .fonts button:hover{border-color:var(--line-strong)}
 .fonts button[aria-checked=true]{border-color:#ffc58a;color:#ffe2c4;box-shadow:0 0 0 1px rgba(255,170,90,.3),0 0 16px rgba(255,122,48,.22)}
 .fonts button.own{grid-column:1/-1;font:500 .8rem/1 var(--body)}
+/* the NAZALUX chip: the logo's own line, as a little tube */
+.fonts button.logo{display:grid;place-items:center;padding:0 8px;color:var(--text2)}
+.fonts button.logo svg{display:block;width:100%;height:30px;fill:none;stroke:currentColor;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.fonts button.logo[aria-checked=true]{color:#ffd9a8}
+.fonts button.logo[aria-checked=true] svg{filter:drop-shadow(0 0 3px rgba(255,140,60,.7))}
 .filebtn{display:inline-flex;align-items:center;gap:9px;margin-top:10px;padding:4px 2px;color:var(--text2);font-size:.84rem;cursor:pointer;border-radius:6px}
 .filebtn:hover{color:var(--text)}
 .filebtn:focus-within{outline:2px solid var(--accent);outline-offset:3px}
@@ -120,7 +125,12 @@ textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 1px var(--accent)}
 .tog input:focus-visible+.knob{outline:2px solid var(--accent);outline-offset:3px}
 .opts{display:grid;gap:10px;margin-top:12px}
 .opts[hidden],.opts .tog[hidden]{display:none}
-#size+#len{margin-top:2px}
+/* the neon this design needs, as one big figure under the sign width */
+.stat{display:flex;align-items:baseline;gap:10px;margin:12px 0 2px}
+.stat[hidden]{display:none}
+.stat .num{font:400 2.5rem/1 var(--display);letter-spacing:-.02em;color:#ffe2c4;text-shadow:0 0 18px rgba(255,140,60,.38)}
+.stat .unit{font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.lbl[hidden],.seg[hidden]{display:none}
 
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#ff9a45 var(--p),rgba(255,236,214,.16) var(--p))}
@@ -190,6 +200,8 @@ body[data-wall=day] .lang{color:#4a4238;border-color:rgba(60,48,34,.35);box-shad
 .full{display:none}
 .embed .top,.embed .lang{display:none}
 .embed .panel{top:30px;right:30px;bottom:30px}
+/* on the main page the frame fades softly into the page over about 100px at every edge: the panel sits inside that */
+@media (min-width:721px){.embed.home .panel{top:108px;right:100px;bottom:108px}}
 .embed .full{position:fixed;z-index:25;left:36px;bottom:30px;display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:6px 2px;color:rgba(236,228,218,.66);font:500 .64rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:var(--tshadow);border-radius:6px;transition:color .35s var(--ease-out)}
 .embed .full svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .embed .full:hover,.embed .full:focus-visible{color:#ffe2c4}

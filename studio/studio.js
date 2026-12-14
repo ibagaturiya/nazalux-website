@@ -35,13 +35,56 @@ const NAMES = { red: 'Red', green: 'Green', blue: 'Blue', yellow: 'Yellow', oran
 const NAMED = { red: [255, 58, 44], green: [60, 255, 110], blue: [64, 112, 255], yellow: [255, 216, 64], orange: [255, 154, 69] };
 const SITE = { room: [255, 122, 48], spill: [255, 106, 32], halo: [255, 127, 48], body: [255, 154, 69], core: [255, 217, 168], rim: [110, 40, 8], wash: [255, 140, 60] };
 
+/* the NAZALUX logo: the main page's hand-drawn neon line (its BODY, from the first letter on, without the cable),
+   with the bender's loops where the line reverses. "nazalux" in the NAZALUX chip shows exactly this line; any other
+   text in that chip falls back to Tilt Neon until the handwriting comes as a font (window.NZSCRIPT, see scriptGeom) */
+const LOGO_D = 'M82 140' +
+  'C84 170 84 200 84 220C90 165 115 130 140 130C168 130 176 155 176 185C176 205 180 220 200 220' +
+  'C204 160 238 116 272 138C250 124 214 140 210 178C208 212 238 228 258 210C270 198 274 168 275 138' +
+  'C274 175 272 214 296 220C305 200 300 150 312 138C330 128 360 140 375 136' +
+  'C360 160 330 200 312 220C335 205 360 228 390 218' +
+  'C394 158 438 116 472 138C450 124 414 140 410 178C408 212 438 228 458 210C470 198 474 168 475 138' +
+  'C474 175 472 214 496 220C520 210 548 140 552 80C555 45 535 35 528 60C518 100 520 180 530 210' +
+  'C536 222 552 222 566 214C575 190 578 150 582 135C580 180 585 220 612 220C640 220 652 190 655 135' +
+  'C652 180 655 218 675 220C700 205 705 140 730 138C750 160 770 200 795 222C820 228 830 150 800 135' +
+  'C780 160 755 200 735 225';
+const LOGO_WORD = 'nazalux';
+// (a copy of the main page's loopCusps: a glass tube cannot fold back on itself, so wherever the line reverses
+// sharper than ~100 degrees the bender makes a small loop)
+function loopCusps(d, h = 26, w = 24) {
+  const nums = d.match(/-?\d*\.?\d+/g).map(Number);
+  const start = [nums[0], nums[1]], segs = [];
+  let p = start;
+  for (let i = 2; i + 5 < nums.length; i += 6) { const s = { p0: p, c1: [nums[i], nums[i + 1]], c2: [nums[i + 2], nums[i + 3]], p3: [nums[i + 4], nums[i + 5]] }; segs.push(s); p = s.p3; }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], add = (a, b) => [a[0] + b[0], a[1] + b[1]], mul = (a, k) => [a[0] * k, a[1] * k];
+  const unit = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+  const out = [];
+  segs.forEach((s, i) => {
+    out.push(s);
+    const n = segs[i + 1]; if (!n) return;
+    const din = unit(Math.hypot(...sub(s.p3, s.c2)) > .01 ? sub(s.p3, s.c2) : sub(s.p3, s.c1));
+    const dout = unit(Math.hypot(...sub(n.c1, n.p0)) > .01 ? sub(n.c1, n.p0) : sub(n.c2, n.p0));
+    const turn = Math.acos(Math.max(-1, Math.min(1, din[0] * dout[0] + din[1] * dout[1]))) * 180 / Math.PI;
+    if (turn < 100) return;
+    const P = s.p3, ax = unit(sub(din, dout));
+    let nv = [-ax[1], ax[0]];
+    const ahead = sub(n.p3, P); if (nv[0] * ahead[0] + nv[1] * ahead[1] < 0) nv = mul(nv, -1);
+    const A = add(add(P, mul(ax, h)), mul(nv, w * .5));
+    out.push({ p0: P, c1: add(P, mul(din, h * .6)), c2: sub(A, mul(nv, w * .55)), p3: A, loop: true });
+    out.push({ p0: A, c1: add(A, mul(nv, w * .55)), c2: sub(P, mul(dout, h * .6)), p3: P, loop: true });
+  });
+  const f = (v) => v.map((x) => +x.toFixed(2)).join(' ');
+  return { d: `M${f(start)}` + out.map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join(''), segs: out, start };
+}
+
 const FONTS = [
+  { id: 'nzx', fam: 'Tilt Neon', wt: 400, style: 'solid', label: 'NAZALUX', logo: true },   // the logo itself (see LOGO_D)
   { id: 'tilt', fam: 'Tilt Neon', wt: 400, style: 'solid', mono: true },
   { id: 'quick', fam: 'Quicksand', wt: 500, style: 'solid', mono: true },
   { id: 'neon', fam: 'Neonderthaw', wt: 400, style: 'solid', mono: true },
   { id: 'yell', fam: 'Yellowtail', wt: 400, style: 'solid' },
   { id: 'paci', fam: 'Pacifico', wt: 400, style: 'solid' },        // joined script: round each letter would cross its neighbours
-  { id: 'jos', fam: 'Josefin Sans', wt: 600, style: 'outline' },
+  { id: 'jos', fam: 'Josefin Sans', wt: 600, style: 'outline', label: 'Josefin' },
 ];
 
 /* ---------- colour ---------- */
@@ -119,8 +162,9 @@ function fromElement(P, c) {                                 // an SVG element's
 
 /* ---------- state ---------- */
 const S = {
-  mode: 'text', text: 'Hello', font: 'tilt', style: 'solid', profile: 's12', width: 100, wall: 'dark',
+  mode: 'text', text: LOGO_WORD, font: 'nzx', style: 'solid', profile: 's12', width: 120, wall: 'dark',
   tc: [], sc: [],                 // per curve: { c: colour id, s: strength 0-100, on }
+  lp: [],                         // the NAZALUX logo: its one strip
   strip: false, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
   mid: false,                     // SVG: filled shapes as a tube along their middle (else round their outline)
   svg: null,                      // { items:[{path, box}], box, n }
@@ -129,7 +173,9 @@ const S = {
 };
 const sel = new Set();
 const P = () => PROFILES.find(p => p.id === S.profile) || PROFILES[1];
-const props = () => S.mode === 'text' ? (stripOn() ? S.tl : S.tc) : S.sc;
+// the logo is shown while the NAZALUX chip is picked and the text is the word itself
+const logoOn = () => S.mode === 'text' && S.font === 'nzx' && S.text.trim().toLowerCase() === LOGO_WORD;
+const props = () => S.mode === 'text' ? (logoOn() ? S.lp : stripOn() ? S.tl : S.tc) : S.sc;
 const fontOf = id => id === 'own' && S.own ? { id: 'own', fam: S.own.fam, wt: 400, style: S.own.style } : FONTS.find(f => f.id === id) || FONTS[0];
 
 /* ---------- geometry: the curves in design units ---------- */
@@ -834,7 +880,36 @@ function oneStrip(letters, tU, r, gD) {
 }
 
 let GEO = null, geoKey = '', TUBE = null, tubeKey = '';
-const stripOn = () => S.mode === 'text' && S.style === 'solid' && !!S.strip;
+const stripOn = () => S.mode === 'text' && S.style === 'solid' && !!S.strip && !logoOn();
+// the logo as one strip: one part, at its own proportions, its length from the line itself
+let LOGO = null;
+function logoBase() {
+  if (LOGO) return LOGO;
+  const T = loopCusps(LOGO_D), cs = T.segs.map(s => [s.p0, s.c1, s.c2, s.p3]);
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  let lenU = 0;
+  for (const c of cs) {
+    lenU += bezLen(c);
+    for (let k = 0; k <= 24; k++) {
+      const t = k / 24, u = 1 - t;
+      const x = u * u * u * c[0][0] + 3 * u * u * t * c[1][0] + 3 * u * t * t * c[2][0] + t * t * t * c[3][0];
+      const y = u * u * u * c[0][1] + 3 * u * u * t * c[1][1] + 3 * u * t * t * c[2][1] + t * t * t * c[3][1];
+      b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+    }
+  }
+  return (LOGO = { d: T.d, path: new Path2D(T.d), box: b, lenU });
+}
+let logoG = null;
+function logoGeom() {
+  const L = logoBase(), u = Math.max(L.box.x1 - L.box.x0, 1e-3) / S.width;
+  if (!logoG) logoG = { kind: 'text', logo: true, items: [{ ch: LOGO_WORD, x: L.box.x0, y: L.box.y1, box: L.box, path: L.path, all: L.path, line: true }],
+    box: L.box, font: '400 100px "Tilt Neon", sans-serif', style: 'solid', g: 7.4 };
+  logoG.len = L.lenU / u / 100;
+  return logoG;
+}
+// the NAZALUX handwriting as a font for any text: a later round plugs window.NZSCRIPT (studio/nzscript.js) in here,
+// returning the same shape as logoGeom() (one strip per line). Until then: null, and the chip shows Tilt Neon
+function scriptGeom() { return null; }
 // design units per cm of the real sign, the tube's width and its tightest bend radius in design units
 function tubeParams(G) {
   const Pp = P(), u = Math.max(G.box.x1 - G.box.x0, 1e-3) / S.width;
@@ -861,6 +936,8 @@ function geom() {
     }
     return { kind: 'svg', items: sv.items, box: sv.box, len: sv.len };
   }
+  if (logoOn()) return logoGeom();
+  if (S.font === 'nzx') { const sg = scriptGeom(); if (sg) return sg; }
   const f = fontOf(S.font), key = [S.text, f.fam, f.wt, S.style].join('|');
   if (!GEO || geoKey !== key) {
     const font = `${f.wt} 100px "${f.fam}", sans-serif`;
@@ -1289,17 +1366,10 @@ function composite(ctx, sc, levels, opt = {}) {
   }
   // vignette, and the grain for the saved picture (on screen the grain is the main page's CSS layer over the canvas)
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  ellipse(ctx, W * .5, H * .48, W * .7, H * .65, [[0, 'rgba(0,0,0,0)'], [.45, 'rgba(0,0,0,0)'], [.75, `rgba(0,0,0,${wl.vig[0]})`], [1, `rgba(0,0,0,${wl.vig[1]})`]], 0, 0, W, H);
-  // framed on the main page (?embed=1): the wall fades into the page's own colour at every edge, so the box shows
-  // no frame there (the panel and the saved picture are untouched)
-  if (EMBED && !opt.mark) {
-    const e = Math.min(110 * k, W * .09, H * .14), stops = [[0, 1], [.3, .62], [.6, .22], [1, 0]];
-    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, H], [W, 0, W - e, 0, W - e, 0, e, H], [0, 0, 0, e, 0, 0, W, e], [0, H, 0, H - e, 0, H - e, W, e]]) {
-      const g = ctx.createLinearGradient(x0, y0, x1, y1);
-      for (const [o, a] of stops) g.addColorStop(o, `rgba(15,13,10,${a})`);
-      ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh);
-    }
-  }
+  // framed on the main page (?embed=1) the main page's own mask fades the frame into the page at every edge: a
+  // lighter vignette there, so the fade runs from the wall to the page with no dark ring (the saved picture keeps it)
+  const vk = EMBED && !opt.mark ? .4 : 1;
+  ellipse(ctx, W * .5, H * .48, W * .7, H * .65, [[0, 'rgba(0,0,0,0)'], [.45, 'rgba(0,0,0,0)'], [.75, `rgba(0,0,0,${wl.vig[0] * vk})`], [1, `rgba(0,0,0,${wl.vig[1] * vk})`]], 0, 0, W, H);
   if (opt.grain && grainImg && grainImg.complete && grainImg.naturalWidth) {
     let pat = grainPats.get(ctx);
     if (!pat) { pat = ctx.createPattern(grainImg, 'repeat'); grainPats.set(ctx, pat); }
@@ -1515,11 +1585,31 @@ function fontButtons() {
   for (const f of list) {
     const b = document.createElement('button');
     b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.font = f.id; b.setAttribute('data-noi18n', '');
-    b.textContent = f.label || f.fam; b.title = f.label || f.fam;
-    b.style.fontFamily = `"${f.fam}", sans-serif`; b.style.fontWeight = f.wt;
+    b.title = f.id === 'jos' ? f.fam : f.label || f.fam;
+    if (f.logo) {                                                  // the chip shows the logo's own line
+      const L = logoBase(), bx = L.box, p = 12;
+      b.className = 'logo'; b.setAttribute('aria-label', f.label);
+      b.innerHTML = `<svg viewBox="${bx.x0 - p} ${bx.y0 - p} ${bx.x1 - bx.x0 + 2 * p} ${bx.y1 - bx.y0 + 2 * p}" aria-hidden="true"><path d="${L.d}"/></svg>`;
+    } else {
+      b.textContent = f.label || f.fam;
+      b.style.fontFamily = `"${f.fam}", sans-serif`; b.style.fontWeight = f.wt;
+    }
     if (f.id === 'own') b.className = 'own';
     b.addEventListener('click', () => chooseFont(f.id));
     box.appendChild(b);
+  }
+  fitFonts();
+}
+// every name fits its chip: a long one is set a little smaller (once its font is in, and when the panel opens)
+function fitFonts() {
+  for (const b of $$('#fonts button:not(.logo):not(.own)')) {
+    b.style.fontSize = '';
+    if (!b.clientWidth) continue;
+    const cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3;
+    let s = parseFloat(cs.fontSize);
+    const wide = () => { meas.font = `${cs.fontWeight} ${s}px ${cs.fontFamily}`; return meas.measureText(b.textContent).width > room; };
+    for (let g = 0; g < 14 && s > 11 && wide(); g++) s -= 1;
+    if (s !== parseFloat(cs.fontSize)) b.style.fontSize = s + 'px';
   }
 }
 async function loadFont(f) {
@@ -1527,14 +1617,28 @@ async function loadFont(f) {
   try { await Promise.race([document.fonts.load(`${f.wt} 100px "${f.fam}"`, S.text || 'Hello'), new Promise(r => setTimeout(r, 3000))]); } catch (_) { /* fallback font */ }
 }
 async function chooseFont(id) {
-  const f = fontOf(id);
+  const f = fontOf(id), was = logoOn();
   S.font = f.id; S.style = f.style || 'solid';
+  presetSwitch(was);
+  if (f.id === 'nzx' && !logoOn()) status(SCRIPT_SOON); else clearSoon();
   await loadFont(f); unGeo(); ensureProps(); ui(); invalidate();
+}
+const SCRIPT_SOON = 'Our handwriting is coming soon - shown in Tilt Neon for now.';
+// the note goes as soon as the sign no longer shows Tilt Neon in its place (logo back, or another font picked)
+const clearSoon = () => { if ($('#status').textContent === tr(SCRIPT_SOON)) status(''); };
+// in and out of the logo: its colour and strength go along (the logo is one part; text starts with it on every letter)
+function presetSwitch(was) {
+  const now = logoOn(); if (now) clearSoon(); if (now === was) return;
+  sel.clear();
+  if (now) { const c = (S.strip && S.style === 'solid' ? S.tl : S.tc)[0]; S.lp = c ? [Object.assign({}, c)] : []; }
+  else { const c = S.lp[0]; S.tc = c ? [Object.assign({}, c)] : []; S.tl = c ? [Object.assign({}, c)] : []; }
 }
 
 const langNow = () => (window.nzI18n && nzI18n.lang) || '';
 // "About 4.8 m of neon." (a decimal comma in French and Italian), for the panel and the message alike
 const fmtLen = m => tr(`About ${m < 10 ? m.toFixed(1) : Math.round(m)} m of neon.`).replace(/(\d)\.(\d)/, ['fr', 'it'].includes(langNow()) ? '$1,$2' : '$1.$2');
+// the same number, alone, for the big figure in the panel ("5.7", "5,7")
+const fmtNum = m => { const s = m < 10 ? m.toFixed(1) : String(Math.round(m)); return ['fr', 'it'].includes(langNow()) ? s.replace('.', ',') : s; };
 /* chips and swatches are built once per layout and then only updated in place: rebuilding them on every
    change would destroy the open colour picker (its popup closes) and cost work on every slider tick */
 function chips() {
@@ -1616,9 +1720,11 @@ function ui() {
   const radio = (q, d, v) => $$(q).forEach(b => { const c = b.dataset[d] === v; b.setAttribute('aria-checked', String(c)); b.tabIndex = c ? 0 : -1; });
   radio('#fonts [data-font]', 'font', S.font); radio('#styles [data-style]', 'style', S.style); radio('#walls [data-wall]', 'wall', S.wall);
   radio('#fills [data-fill]', 'fill', S.mid ? 'middle' : 'outline');
-  $('#stripbox').hidden = S.style !== 'solid';
+  const lg = logoOn();
+  $('#stripbox').hidden = S.style !== 'solid' || lg;
+  $('#style-l').hidden = $('#styles').hidden = lg;                // the logo is always a tube along its line
   $('#strip').checked = !!S.strip; $('#lit').checked = !!S.lit; $('#litrow').hidden = !S.strip;
-  $('#striphint').hidden = !stripOn();
+  $('#striphint').hidden = !stripOn() && !lg;
   const str = $('#str'), on = $('#on');
   if (f) { str.value = f.s; on.checked = tg.some(i => pr[i].on); }
   str.disabled = on.disabled = !f;
@@ -1634,7 +1740,8 @@ function ui() {
   } else $('#size').textContent = '';
   // the neon this design needs: every lit piece and every connection, at the width set
   const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
-  $('#len').textContent = m ? fmtLen(m) : '';
+  $('#lenbox').hidden = !m;
+  $('#lennum').textContent = m ? '~' + fmtNum(m) + ' m' : '';
   $('#svgsend').hidden = S.mode !== 'svg';
   document.body.dataset.wall = S.wall;
   stage.setAttribute('aria-label', tr('Preview of your neon sign'));
@@ -1663,7 +1770,9 @@ txt.addEventListener('input', () => {
   const { v, emoji } = cleanText(txt.value);
   if (v !== txt.value) txt.value = v;
   if (emoji) status('Emoji cannot be made as a neon tube. Please use letters, numbers and signs.');
-  S.text = v; unGeo(); ensureProps();
+  const was = logoOn();
+  S.text = v; presetSwitch(was); unGeo(); ensureProps();
+  if (!emoji && S.font === 'nzx' && !logoOn() && !scriptGeom() && $('#status').textContent !== tr(SCRIPT_SOON)) status(SCRIPT_SOON);
   // (a letter the font has not loaded yet is measured again once it arrives; otherwise typing stays on the quick picture)
   const f = fontOf(S.font), fs = `${f.wt} 100px "${f.fam}"`;
   if (f.id !== 'own' && !document.fonts.check(fs, v)) document.fonts.load(fs, v).then(() => { unGeo(); invalidate(true); }).catch(() => {});
@@ -1697,6 +1806,7 @@ prof.addEventListener('change', () => {
 $('#sheet').addEventListener('click', () => {
   const closed = panel.classList.toggle('closed');
   $('#sheet').setAttribute('aria-expanded', String(!closed));
+  if (!closed) fitFonts();
   invalidate();
 });
 
@@ -1898,7 +2008,8 @@ function designState() {
   const G = geom(), n = G ? G.items.length : 0, pr = props().slice(0, n);
   const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, w: S.width, l: S.wall,
     c: packArr(pr.map(c => c.c)), s: packArr(pr.map(c => c.s)), o: packArr(pr.map(c => c.on ? 1 : 0)) };
-  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (S.strip) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
+  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
+  if (logoOn()) o.r = 'logo';                                   // the preset: the NAZALUX logo, one part
   else { o.n = n; if (S.mid) o.x = 1; }
   return o;
 }
@@ -1911,7 +2022,7 @@ function saveHash() { clearTimeout(hashT); hashT = setTimeout(() => { try { hist
 const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall, strip: false, lit: false, mid: false });
 function restore() {
   try { return restoreFrom(); }
-  catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], pendingSvg: null }); return false; }
+  catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], lp: [], pendingSvg: null }); return false; }
 }
 function restoreFrom() {
   const m = location.hash.match(/#d=([A-Za-z0-9_-]+)/); if (!m) return false;
@@ -1923,12 +2034,17 @@ function restoreFrom() {
   const Pp = P(), arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : Array(n).fill(v);
   const mk = n => { const c = arr(o.c, n), s = arr(o.s, n), on = arr(o.o, n); return [...Array(n).keys()].map(i => ({ c: validCol(c[i]) ? nearest(Pp, c[i]) : defCol(Pp), s: fin(s[i]) ? clamp(Math.round(s[i]), 0, 100) : 100, on: on[i] !== 0 })); };
   if (o.m === 't') {
-    if (typeof o.t === 'string') S.text = cleanText(o.t).v;
-    if (o.f === 'own') { S.font = 'tilt'; status('This design used its own font. It shows in Tilt Neon here.'); }
-    else if (FONTS.some(f => f.id === o.f)) S.font = o.f;
-    S.style = o.y === 'outline' ? 'outline' : 'solid';
+    if (o.r === 'logo') { S.text = LOGO_WORD; S.font = 'nzx'; }
+    else {
+      if (typeof o.t === 'string') S.text = cleanText(o.t).v;
+      if (o.f === 'own') { S.font = 'tilt'; status('This design used its own font. It shows in Tilt Neon here.'); }
+      else S.font = FONTS.some(f => f.id === o.f) ? o.f : 'tilt';   // (links from before the logo have no NAZALUX chip)
+    }
+    S.style = o.y === 'outline' && !logoOn() ? 'outline' : 'solid';
     S.strip = o.j === 1; S.lit = S.strip && o.k === 1;
-    if (S.strip) S.tl = mk(S.text.split('\n').slice(0, 3).filter(l => letterCount(l) > 0).length);
+    if (S.font === 'nzx' && !logoOn()) status(SCRIPT_SOON);
+    if (logoOn()) S.lp = mk(1);
+    else if (S.strip && S.style === 'solid') S.tl = mk(S.text.split('\n').slice(0, 3).filter(l => letterCount(l) > 0).length);
     else S.tc = mk(Math.min(letterCount(S.text), 40));
   } else if (o.m === 's' && fin(o.n) && o.n > 0 && o.n <= 400) {
     S.mode = 'svg'; S.mid = o.x === 1;
@@ -2022,8 +2138,10 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
     let shown = false;
     addEventListener('message', e => { if (shown || e.origin !== location.origin || !e.data || e.data.type !== 'nz-show') return; shown = true; strike(); });
   } else strike();
-  // a font arriving later (slow network) re-measures the letters
+  // a font arriving later (slow network) re-measures the letters (and the chips' names)
+  if (document.fonts.ready) document.fonts.ready.then(fitFonts).catch(() => {});
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', e => {
+    fitFonts();
     const fam = fontOf(S.font).fam;
     if (S.mode !== 'text' || !(e.fontfaces || []).some(f => f.family.replace(/["']/g, '') === fam)) return;
     unGeo(); for (const k in gCache) delete gCache[k]; for (const k of [...SKC.keys()]) if (k.includes('|' + fam + '|')) SKC.delete(k); ui(); invalidate(); });

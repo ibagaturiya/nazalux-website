@@ -370,15 +370,16 @@ body.menu-open .scrim::after{opacity:1}
 
 /* neon studio, after the products: the studio itself in a box with no frame; its dark wall fades into the page at every
    edge. It takes the pointer only after a click (the page scrolls past it as usual). Phones get a picture and a button */
-.studio-sec{padding-bottom:clamp(60px,9vh,120px)}
+.studio-sec{padding-bottom:clamp(60px,9vh,120px);background:linear-gradient(to bottom,transparent calc(100% - 160px),rgba(18,15,11,.6) calc(100% - 70px),#120f0b)}   /* (the page glow fades into the next section's #120f0b instead of stopping at a line) */
 .st-box{max-width:1600px;margin:clamp(34px,5vh,60px) auto 0}
 .st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:#0d0a07 center/cover no-repeat;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
+  --st-fx:linear-gradient(to right,transparent,rgba(0,0,0,.3) 30px,rgba(0,0,0,.75) 62px,#000 96px,#000 calc(100% - 96px),rgba(0,0,0,.75) calc(100% - 62px),rgba(0,0,0,.3) calc(100% - 30px),transparent);
+  --st-fy:linear-gradient(to bottom,transparent,rgba(0,0,0,.3) 34px,rgba(0,0,0,.75) 70px,#000 104px,#000 calc(100% - 104px),rgba(0,0,0,.75) calc(100% - 70px),rgba(0,0,0,.3) calc(100% - 34px),transparent);
+  -webkit-mask-image:var(--st-fx),var(--st-fy);-webkit-mask-composite:source-in;mask-image:var(--st-fx),var(--st-fy);mask-composite:intersect}
 @media (max-width:1099px){.st-frame{aspect-ratio:4/3}}
-.st-frame.near{background-image:url(assets/studio/preview.webp)}
+.st-frame.near{background-image:url(assets/studio/preview.webp?v=2)}
 .st-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:transparent}
-.st-start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 374px clamp(40px,8%,72px) 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s var(--ease-out)}
+.st-start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 470px 118px 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s var(--ease-out)}
 .st-frame.on .st-start{opacity:0;pointer-events:none}
 .st-pill{display:inline-flex;align-items:center;gap:11px;padding:14px 24px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.66);color:var(--text);font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 10px 34px rgba(0,0,0,.35);transition:border-color .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
 .st-pill i{width:7px;height:7px;border-radius:50%;background:#ffd9a8;box-shadow:0 0 6px 1px rgba(255,154,69,.9)}
@@ -391,7 +392,10 @@ body.menu-open .scrim::after{opacity:1}
 @media (max-width:720px){
   .st-frame,.st-box .st-full{display:none}
   .st-box{margin-top:30px}
-  .st-phone{display:block;margin:0 calc(0px - clamp(22px,6vw,104px));-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+  .st-phone{display:block;margin:0 calc(0px - clamp(22px,6vw,104px));
+    --st-px:linear-gradient(to right,transparent,rgba(0,0,0,.45) 3%,#000 8%,#000 92%,rgba(0,0,0,.45) 97%,transparent);
+    --st-py:linear-gradient(to bottom,transparent,rgba(0,0,0,.3) 8%,rgba(0,0,0,.75) 16%,#000 24%,#000 70%,rgba(0,0,0,.75) 80%,rgba(0,0,0,.3) 90%,transparent);
+    -webkit-mask-image:var(--st-px),var(--st-py);-webkit-mask-composite:source-in;mask-image:var(--st-px),var(--st-py);mask-composite:intersect}
   .st-phone img{display:block;width:100%;height:auto}
   .st-open{display:block;margin-top:18px;text-align:center}
 }
@@ -527,6 +531,9 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 @media (max-width:1099px){:root{--lw:80vw;--lt:3vh;--lh:70vh}}
 @media (max-width:720px){:root{--lw:92vw;--lt:0vh;--lh:76vh}}
 @media (max-height:500px) and (orientation:landscape){:root{--lw:62vw;--lt:2vh;--lh:52vh}}
+/* a phone held upright: the sign hangs in three rows (na / za / lux, drawing 350 x 585), in a taller box higher up */
+html.nz-m{--lw:92vw;--lt:9vh;--lh:50vh}
+html.nz-m .nz-pick{top:calc(var(--lt) + var(--lh) / 2 + min(var(--lw),var(--lh) * 350 / 585) * 292.5 / 350 + clamp(22px,4vh,52px))}
 .nzx-load svg{position:absolute;left:calc(50% - var(--lw) / 2);top:var(--lt);width:var(--lw);height:var(--lh);overflow:visible}
 .nzx-load path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .nzx-load .lyr{will-change:opacity;opacity:0}
@@ -588,6 +595,7 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
    neon that strikes (blink, blink, on) when the pointer reaches it */
 .hd{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;background:#0e0b09;
   --sw:min(var(--lw),var(--lh) * 880 / 290);--sb:calc(var(--lt) + var(--lh) / 2 + var(--sw) * 112 / 880)}
+html.nz-m .hd{--sw:min(var(--lw),var(--lh) * 350 / 585);--sb:calc(var(--lt) + var(--lh) / 2 + var(--sw) * 292.5 / 350)}
 .hd>div,.hd-sign svg,.hd-rsign svg{position:absolute}
 .hd-wall{inset:0;background:radial-gradient(ellipse 120% 90% at 50% 40%,#1a130d 0%,#0d0a07 58%,#050403 100%)}
 .hd-floor{left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(15,13,10,0),rgba(15,13,10,.5) 40%,rgba(15,13,10,.88) 75%,#0f0d0a)}   /* ends exactly on the page colour: no step into Upgrade */
@@ -623,6 +631,8 @@ html.nzx-loading:not(.nz-lit) .hd{visibility:hidden}
 .hd-copy .hd-note b{margin-right:.9em;font-weight:500;letter-spacing:.08em;color:#ffe2c4;text-shadow:0 0 12px rgba(255,140,60,.5)}
 .hd.part-on .hd-copy .kick{opacity:0}
 .hd.part-on .hd-copy .hd-note{opacity:1}
+/* (stacked phone sign: a two-line note grows upwards from the kicker's line, into the gap under the sign, never onto the h1) */
+html.nz-m .hd-copy .hd-note{transform:translateY(calc(-100% + 1.5em))}
 /* the part in the spotlight burns a little whiter */
 .hd-sign svg.pk.body{filter:blur(.6px) brightness(1.22) saturate(.85)}
 .hd-sign svg.pk.halo{filter:blur(6px) brightness(1.15)}
@@ -970,7 +980,29 @@ const BODY = 'M-420 236C-200 236 20 232 50 222C70 214 78 180 82 140' +
   'C652 180 655 218 675 220C700 205 705 140 730 138C750 160 770 200 795 222C820 228 830 150 800 135' +
   'C780 160 755 200 735 225';
 const RAW = BODY + 'C760 245 900 240 1000 236C1150 233 1300 234 1400 235';
-const NS = 'http://www.w3.org/2000/svg', nz = document.querySelector('.nzx-load'), root = document.documentElement, VB = '-20 0 880 290';
+/* phones held upright: the same tube bent into three rows, na / za / lux, one under the other, so the word reads big.
+   Where a row ends, the glass runs on painted black (as a bender blacks out the links of a real sign): round the right
+   side, back under the row, and into the next part from the left; z is entered at its top bar, l at its top, so no
+   link meets one of the letters' loops. Picked once at load (html.nz-m sizes the sign's box for it) */
+const PH = matchMedia('(max-width:720px) and (orientation:portrait)').matches;
+const ROW = [[-188, 0], [-395, 170], [-668, 410]];
+const LINK = ['C127.4 224.8 144 262 122 262C42 262 -20 266 -100 266C-130 266 -109.2 322.6 -83 308',
+  'C120.4 394.8 137 432 115 432C35 432 -50 436 -110 436C-130 436 -135.6 452.5 -140 470'];
+function stackD(d) {
+  const n = d.match(/-?\d*\.?\d+/g).map(Number), f = (v) => +v.toFixed(2);
+  let r = 0, skip = 0, out = `M${f(n[0] + ROW[0][0])} ${f(n[1] + ROW[0][1])}`;
+  for (let i = 2; i + 5 < n.length; i += 6) {
+    if (skip) { skip--; continue; }                                  // z's and l's up-strokes: the link takes their place
+    const [dx, dy] = ROW[r];
+    out += `C${f(n[i] + dx)} ${f(n[i + 1] + dy)} ${f(n[i + 2] + dx)} ${f(n[i + 3] + dy)} ${f(n[i + 4] + dx)} ${f(n[i + 5] + dy)}`;
+    if (r < 2 && n[i + 4] === [296, 496][r] && n[i + 5] === 220) { out += LINK[r]; skip = r + 1; r++; }
+  }
+  return out;
+}
+// where the glass starts, na ends, za starts, za ends, lux starts, the glass ends (points of the drawn line)
+const KEY = PH ? [[-106, 140], [108, 220], [-83, 308], [101, 390], [-140, 470], [67, 635]] : [[82, 140], [296, 220], [296, 220], [496, 220], [496, 220], [735, 225]];
+if (PH) document.documentElement.classList.add('nz-m');
+const NS = 'http://www.w3.org/2000/svg', nz = document.querySelector('.nzx-load'), root = document.documentElement, VB = PH ? '-175 82 350 585' : '-20 0 880 290';
 const len = (d) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.style.cssText = 'position:absolute;visibility:hidden'; s.append(p); document.body.append(s); const l = p.getTotalLength(); s.remove(); return l; };
 /* A glass tube cannot fold back on itself: wherever the line reverses (sharper than ~100 degrees) the bender makes a
    small loop. Found and built from the line, so the letters keep their shape and every bend stays round. */
@@ -1014,14 +1046,14 @@ function makePulse(o) {
   const PULSE = [[190, 30, C.spill, .22, 1], [120, 16, C.halo, .3, 1], [110, 3.6, '#ffe3c2', .2], [70, 3.6, '#ffe9d2', .25], [40, 3.6, '#fff4e6', .35], [20, 3.6, '#ffffff', .45]];
   let pts = null, mvRaf = 0, mvE = null, charge = 0, lastAt = -1e9, lastT = 0, decayT = 0, dist = 1e9, nearAt = -1;
   const sample = () => { pts = []; for (let s = o.GA; s <= o.GB; s += 3) { const p = o.probe.getPointAtLength(s); pts.push([s, p.x, p.y]); } };
-  const nearest = e => {
+  const nearest = (e, g = 14) => {
     const M = o.glass.getScreenCTM(); if (!M) return -1;
     if (!pts) sample();
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(M.inverse());
     let best = 1e9, at = 0;
     for (const [s, x, y] of pts) { const d = (x - q.x) ** 2 + (y - q.y) ** 2; if (d < best) { best = d; at = s; } }
     dist = Math.sqrt(best); nearAt = at;
-    return best < 14 * 14 ? at : -1;     // the glass is 7 units wide: a little grace around it
+    return best < g * g ? at : -1;       // the glass is 7 units wide: a little grace around it (more for a finger)
   };
   // the closer the pointer comes to the glass, the brighter the glass right there: a copy of the sign's soft glow, seen
   // only through a soft round window that follows the pointer (the blur is drawn once; only the window moves)
@@ -1052,9 +1084,13 @@ function makePulse(o) {
     mvE = e; if (!mvRaf) mvRaf = requestAnimationFrame(() => { mvRaf = 0; o.el.classList.toggle('tube-hot', nearest(mvE) >= 0); brighten(mvE); if (o.hover) o.hover(dist < 34 ? nearAt : -1); });
   });
   o.el.addEventListener('pointerleave', () => { o.el.classList.remove('tube-hot'); nearG.style.opacity = '0'; if (o.hover) o.hover(-1); });
+  // a finger cannot hover: a tap on a part (na, za, lux) shows its note for a while, as the pointer would
+  let downBy = 'mouse', tapT = 0;
+  o.el.addEventListener('pointerdown', e => { downBy = e.pointerType; });
   o.el.addEventListener('click', e => {
     if (!o.allow() || e.target.closest('a,button,.hd-neo')) return;
-    const at = nearest(e); if (at < 0) return;
+    const at = nearest(e, downBy === 'mouse' ? 14 : 30); if (at < 0) return;
+    if (o.hover && downBy !== 'mouse') { o.hover(at); clearTimeout(tapT); tapT = setTimeout(() => o.hover(-1), 4500); }
     const now = performance.now();
     charge = (Math.abs(at - lastAt) < 60 && now - lastT < 1400) ? charge + 1 : 0;
     lastAt = at; lastT = now;
@@ -1065,11 +1101,12 @@ function makePulse(o) {
     if (charge > 4) charge = 4;                       // fast clicks keep it at its brightest; no blackout (it read as the page restarting)
   });
 }
-window.nzNeon = { BODY, loopCusps, len, makePulse, COL: { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' } };
-const T = loopCusps(RAW), D = T.d;
+window.nzNeon = { BODY, loopCusps, len, makePulse, phone: PH ? { stackD, ROW, KEY, VB } : null, COL: { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' } };
+const T = loopCusps(PH ? stackD(RAW) : RAW), D = T.d;
 // lengths up to a point of the original line (where the glass starts, where "naza" ends, where the glass ends)
 const upTo = (x, y) => { const i = T.segs.findIndex((s) => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = (v) => v.join(' '); return len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map((s) => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
-const L = len(D), S0 = upTo(82, 140) - 4, SN = upTo(296, 220), S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14;
+const L = len(D), S0 = upTo(...KEY[0]) - 4, SN = upTo(...KEY[1]), S1 = upTo(...KEY[3]), S2 = upTo(...KEY[5]), DARK = 14;
+const SZ = upTo(...KEY[2]), SL = upTo(...KEY[4]);          // where za and lux start (on a phone, after the black links)
 const COL = { room: '#ff7a30', spill: '#ff6a20', halo: '#ff7f30', body: '#ff9a45', core: '#ffd9a8', rim: 'rgba(110,40,8,.45)' };
 function svg(cls, parent) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', VB); s.setAttribute('preserveAspectRatio', 'xMidYMid meet'); s.setAttribute('class', cls); (parent || nz).insertBefore(s, parent ? null : nz.querySelector('.nz-vig')); return s; }
 function path(s, w, col, op, a = 0, b = L, tf) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', D); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${b - a} ${L * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; }
@@ -1080,7 +1117,7 @@ const under = svg('under');
 const shade = path(under, 5, 'rgba(0,0,0,.5)', 1, 0, 0, 'translate(2.5 5)'); shade.style.filter = 'blur(2px)';
 const edge = path(under, 7.6, 'rgba(0,0,0,.4)', 1, S0, S0, 'translate(.9 1.5)');
 // lit, per section ("naza", "lux"): each look its own svg, so a blur is drawn once and the flicker only changes opacity
-const sections = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]].map(([a, b]) => {   // na · za · lux
+const sections = [[S0 + DARK, SN], [SZ, S1], [SL, S2 - DARK]].map(([a, b]) => {   // na · za · lux
   const room = svg('lyr room'); path(room, 80, COL.room, .16, a, b);
   const spill = svg('lyr spill'); path(spill, 22, COL.spill, .3, a, b);
   const halo = svg('lyr halo'); path(halo, 11, COL.halo, .48, a, b);
@@ -1095,6 +1132,8 @@ const sections = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]].map(([a, b]) => { 
 const glass = svg('glass');
 // the cable only runs to the electrodes, at both ends; the glass between is the sign
 const cable = [3, .7].flatMap((w, j) => [0, 1].map((k) => ({ p: path(under, w, j ? '#2c2723' : '#020202', 1, 0, 0), k })));
+// on a phone: the links between the rows, glass painted black (under the glass's sheen, so it still reads as tube)
+const blk = PH ? [[SN, SZ], [S1, SL]].map(([a, b]) => { const p = path(glass, 7, '#0e0b09', .94, a, a); p.style.strokeLinecap = 'butt'; return [p, a, b]; }) : [];
 const tube = [path(glass, 7.2, 'rgba(255,236,214,.07)', 1, S0, S0), path(glass, .6, 'rgba(255,245,230,.33)', 1, S0, S0, 'translate(-.8 -1.4)'), edge];
 const probe = cable[0].p;
 const tangent = (at) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(L, at + 1)); return [p, Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI]; };
@@ -1150,7 +1189,7 @@ function ringOff(b) {
 const NZDEF = {"en": {"pos": "noun", "parts": "coined from Slavic <i>na</i>, “onto”, <i>za</i>, “behind”, and Latin <i>lux</i>, “light”", "def": "Light that falls onto a surface and light that rises behind it, planned together for one space: direct and indirect light. Measured in lux: 1&nbsp;lx = 1&nbsp;lm/m²."}, "de": {"pos": "Substantiv", "parts": "gebildet aus slaw. <i>na</i>, «auf», <i>za</i>, «hinter», und lat. <i>lux</i>, «Licht»", "def": "Licht, das auf eine Fläche fällt, und Licht, das hinter ihr aufsteigt, für einen Raum gemeinsam geplant: direktes und indirektes Licht. Gemessen in Lux: 1&nbsp;lx = 1&nbsp;lm/m²."}, "fr": {"pos": "nom", "parts": "formé du slave <i>na</i>, «&nbsp;sur&nbsp;», <i>za</i>, «&nbsp;derrière&nbsp;», et du latin <i>lux</i>, «&nbsp;lumière&nbsp;»", "def": "Lumière qui tombe sur une surface et lumière qui s’élève derrière elle, conçues ensemble pour un espace&nbsp;: éclairage direct et indirect. Se mesure en lux&nbsp;: 1&nbsp;lx = 1&nbsp;lm/m²."}, "it": {"pos": "sostantivo", "parts": "coniato dallo slavo <i>na</i>, «su», <i>za</i>, «dietro», e dal latino <i>lux</i>, «luce»", "def": "Luce che cade su una superficie e luce che sale dietro di essa, progettate insieme per uno spazio: luce diretta e indiretta. Si misura in lux: 1&nbsp;lx = 1&nbsp;lm/m²."}};
 let defEl = null, defT = 0, lastLang = null;
 // na, za, lux: the part of the sign under the pointer is explained on one line above the sign
-const PARTS = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]];
+const PARTS = [[S0 + DARK, SN], [SZ, S1], [SL, S2 - DARK]];
 let partI = -1;
 // the part under the pointer (na, za or lux) lights up whole (see the frame); it is explained on the welcome page
 function ensurePick() {
@@ -1162,6 +1201,7 @@ function ensurePick() {
 }
 function showPart(at) {
   partI = at < 0 || relitAt ? -1 : PARTS.findIndex(([, b], k) => at < b || k === PARTS.length - 1);
+  if (partI > 0 && at < PARTS[partI][0]) partI = -1;   // (the black link between two parts belongs to neither)
 }
 function showDef(l) {
   const d = NZDEF[l]; if (!defEl || !d) return;
@@ -1230,6 +1270,7 @@ function frame(now) {
   cable.forEach(({ p, k }) => k ? cut(p, S2, Math.max(S2, tip)) : cut(p, 0, Math.min(S0, tip)));
   shade.style.strokeDasharray = `${Math.max(0, Math.min(S2, tip) - S0)} ${L * 2}`; shade.style.strokeDashoffset = String(-S0);
   tube.forEach((p) => cut(p, S0, Math.max(S0, Math.min(S2, tip))));
+  blk.forEach(([p, a, b]) => cut(p, a, Math.max(a, Math.min(b, tip))));
   caps.forEach((k) => k.c.style.opacity = tip > k.at ? 1 : 0);
   if (!litAt && e >= DRAW && (ready || e >= WAIT)) { litAt = now; document.dispatchEvent(new CustomEvent('nz:lit', { detail: glass.getScreenCTM() })); }
   const t = litAt ? now - litAt : -1;
@@ -1381,7 +1422,7 @@ requestAnimationFrame(frame);
           <button class="st-start" type="button"><span class="st-pill"><i aria-hidden="true"></i><span class="st-click">Click to start designing</span><span class="st-tap">Tap to start designing</span></span></button>
         </div>
         <a class="textlink st-full" href="studio/"><span>Open full screen</span><span aria-hidden="true" style="border:0">↗</span></a>
-        <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp" width="800" height="421" alt="" loading="lazy" decoding="async"></a>
+        <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp?v=2" width="800" height="500" alt="" loading="lazy" decoding="async"></a>
         <a class="btn primary st-open" href="studio/">Open the studio</a>
     </div>
   </section>
@@ -1583,7 +1624,7 @@ requestAnimationFrame(frame);
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
     <p class="ft-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Since 2025 · Made in Switzerland</span></p>
   </div>
-  <p class="build">v76 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v77 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -1611,7 +1652,8 @@ requestAnimationFrame(frame);
     const hd = $('#top'), N = window.nzNeon, sign = $('#top .hd-sign'), rsign = $('#top .hd-rsign');
     if (!hd || !N || !sign) return;
     const root = document.documentElement, reduce = reducedMQ.matches;
-    const NS = 'http://www.w3.org/2000/svg', VB = '-20 0 880 290';
+    const PH = N.phone;   // a phone held upright: the sign in three rows, as the loader drew it
+    const NS = 'http://www.w3.org/2000/svg', VB = PH ? PH.VB : '-20 0 880 290';
     // "character" in the sign's hand, one line, same units (baseline 220); the first and last stroke are its cables
     // "Charakter", "caractère" and "carattere" are put together from the same letters (a new k; the accent is a short tube of its own)
     const CHARS = {
@@ -1621,18 +1663,21 @@ requestAnimationFrame(frame);
       it: {"d": "M35 232C48 232 60 228 66 216C76 172 98 136 128 142C110 130 80 140 78 178C76 210 100 222 126 220C186 215.4 164 116 198 138C176 124 140 140 136 178C134 212 164 228 184 210C196 198 200 168 201 138C200 175 198 214 222 220C233.8 223 245 188 252 158C255 146 260 140 269 133C266 142 266 152 266 166C266 194 280 234 292 220C331.1 174.3 330 116 364 138C342 124 306 140 302 178C300 212 330 228 350 210C362 198 366 168 367 138C366 175 364 214 388 220C403.6 223.9 416 196 430 172C438 158 444 150 456 150C472 150 490 150 502 150C514 150 512 142 504 136C494 130 487 130 486 118C483 140 482 180 485 200C488 216 500 220 512 214C520.1 210 527.4 190 535.1 166C539.5 152 542.8 144 549.4 144C565.4 144 583.4 144 595.4 144C607.4 144 605.4 136 597.4 130C587.4 124 580.4 124 579.4 112C576.4 134 575.4 174 578.4 194C581.4 210 593.4 214 605.4 208C622.3 199.6 643.4 184 645.4 160C647.4 142 635.4 131 625.4 131C611.4 132 603.4 152 605.4 174C607.4 200 623.4 214 643.4 214C655.6 214 666.4 182 673.4 152C676.4 140 681.4 134 690.4 127C687.4 136 687.4 146 687.4 160C687.4 188 701.4 228 713.4 214C725.7 199.7 751.4 190 753.4 166C755.4 148 743.4 137 733.4 137C719.4 138 711.4 158 713.4 180C715.4 206 731.4 220 751.4 220C776.4 226 816.4 232 853.4 232"}
     }, CHAR_LEAD = 1, CHAR_TAIL = 1;
     // the loader's line with short cables that fade into the wall before the side menu and the button; leaves the cap at the loader's angle, so no loop forms in the cable
-    const T = N.loopCusps(N.BODY.replace('M-420 236C-200 236', 'M-20 238C10 237') + 'C760 245 790 240 812 238'), D = T.d;
+    const RAW = N.BODY.replace('M-420 236C-200 236', 'M-20 238C10 237') + 'C760 245 790 240 812 238';
+    const T = N.loopCusps(PH ? PH.stackD(RAW) : RAW), D = T.d;
     const upTo = (x, y) => { const i = T.segs.findIndex(s => !s.loop && Math.abs(s.p3[0] - x) < .01 && Math.abs(s.p3[1] - y) < .01); const f = v => v.join(' '); return N.len(`M${f(T.start)}` + T.segs.slice(0, i + 1).map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('')); };
-    const L = N.len(D), S0 = upTo(82, 140) - 4, SN = upTo(296, 220), S1 = upTo(496, 220), S2 = upTo(735, 225), DARK = 14, C = N.COL;
+    const K = PH ? PH.KEY : [[82, 140], [296, 220], [296, 220], [496, 220], [496, 220], [735, 225]];
+    const L = N.len(D), S0 = upTo(...K[0]) - 4, SN = upTo(...K[1]), S1 = upTo(...K[3]), S2 = upTo(...K[5]), DARK = 14, C = N.COL;
+    const SZ = upTo(...K[2]), SL = upTo(...K[4]);   // where za and lux start (on a phone, after the black links)
     const svg = (cls, parent, vb = VB) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); parent.append(s); return s; };
     const mk = (d, len) => (s, w, col, op, a = 0, b = len, tf) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${Math.max(0, b - a)} ${len * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; };
     const path = mk(D, L);
     const cap = (s, probe, at, len, k = 1) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(len, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7 * k], ['y', -3.5 * k], ['width', 14 * k], ['height', 7 * k], ['rx', 3.5 * k], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5 * k], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([n, v]) => c.setAttribute(n, v)); s.append(c); };
     const cables = (s, id, x0, x1, draw) => { s.innerHTML = '<defs>' + [['0', '#020202'], ['1', '#2c2723']].map(([j, c]) => `<linearGradient id="${id}${j}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".1" stop-color="${c}"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>'; [[3, `url(#${id}0)`], [.7, `url(#${id}1)`]].forEach(([w, c]) => draw(w, c)); };
-    const SEC = [[S0 + DARK, SN], [SN, S1], [S1, S2 - DARK]];   // na · za · lux
+    const SEC = [[S0 + DARK, SN], [SZ, S1], [SL, S2 - DARK]];   // na · za · lux
     // behind: cables fading into the wall, the tube's soft shadow
     const under = svg('under', sign);
-    cables(under, 'hdcg', -20, 812, (w, c) => { path(under, w, c, 1, 0, S0); path(under, w, c, 1, S2, L); });
+    cables(under, 'hdcg', PH ? -20 + PH.ROW[0][0] : -20, PH ? 812 + PH.ROW[2][0] : 812, (w, c) => { path(under, w, c, 1, 0, S0); path(under, w, c, 1, S2, L); });
     path(under, 5, 'rgba(0,0,0,.5)', 1, S0, S2, 'translate(2.5 5)').style.filter = 'blur(2px)';
     path(under, 7.6, 'rgba(0,0,0,.4)', 1, S0, S2, 'translate(.9 1.5)');
     // lit: one room glow for both words, then per word ("naza", "lux") spill, halo and the gas column
@@ -1645,6 +1690,7 @@ requestAnimationFrame(frame);
     });
     // the glass on top: faint tube, an off-centre highlight, caps at both ends
     const glass = svg('glass', sign);
+    if (PH) [[SN, SZ], [S1, SL]].forEach(([a, b]) => { path(glass, 7, '#0e0b09', .94, a, b).style.strokeLinecap = 'butt'; });   // the black links
     const probe = path(glass, 7.2, 'rgba(255,236,214,.07)', 1, S0, S2); path(glass, .6, 'rgba(255,245,230,.33)', 1, S0, S2, 'translate(-.8 -1.4)');
     [S0, S2].forEach(at => cap(glass, probe, at, L));
     // the floor reflection, as the loader draws it
@@ -1675,7 +1721,8 @@ requestAnimationFrame(frame);
     const note = $('#top .hd-note');
     let partI = -1;
     const spot = (at) => {
-      const i = at < 0 ? -1 : SEC.findIndex(([, b], k) => at < b || k === SEC.length - 1);
+      let i = at < 0 ? -1 : SEC.findIndex(([, b], k) => at < b || k === SEC.length - 1);
+      if (i > 0 && at < SEC[i][0]) i = -1;   // (the black link between two parts belongs to neither)
       if (i === partI) return;
       partI = i;
       secs.forEach((els, j) => els.forEach(el => { el.style.transition = 'opacity .3s ease-out'; el.style.opacity = i < 0 || j === i ? 1 : .33; el.classList.toggle('pk', j === i); }));
