@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="studio-fonts.css?v=4">
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -30,7 +30,7 @@
   <div class="pbody" id="pbody">
     <div class="tabs" role="tablist" aria-label="Start from">
       <button type="button" role="tab" id="tab-text" aria-selected="true" aria-controls="p-text">Your text</button>
-      <button type="button" role="tab" id="tab-svg" aria-selected="false" aria-controls="p-svg" tabindex="-1">Your logo (SVG)</button>
+      <button type="button" role="tab" id="tab-svg" aria-selected="false" aria-controls="p-svg" tabindex="-1">Your logo</button>
     </div>
 
     <section id="p-text" role="tabpanel" aria-labelledby="tab-text">
@@ -52,12 +52,19 @@
 
     <section id="p-svg" role="tabpanel" aria-labelledby="tab-svg" hidden>
       <label class="drop" id="drop">
-        <input class="vh" type="file" id="svgfile" accept=".svg,image/svg+xml">
-        <strong>Drop your SVG here</strong>
-        <span>or choose a file</span>
+        <input class="vh" type="file" id="svgfile" accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
+        <strong>Drop your logo here</strong>
+        <span>or choose a file: SVG, PNG, JPG</span>
+        <span class="kbd">or paste it with <kbd data-noi18n>Ctrl+V</kbd></span>
       </label>
-      <p class="hint">Every line and shape becomes one tube.</p>
+      <p class="hint" id="svghint">Every line and shape becomes one tube.</p>
       <p class="hint" id="svginfo"></p>
+      <div id="imgbox" hidden>
+        <p class="hint">Works best with clear, flat logos. For production we still need your original file.</p>
+        <div class="lbl"><label for="det">Detail</label><output id="detv" for="det" data-noi18n>50</output></div>
+        <input type="range" id="det" min="0" max="100" step="5" value="50">
+        <div class="opts"><label class="tog"><input type="checkbox" id="ghost"><span class="knob" aria-hidden="true"></span><span>Show original</span></label></div>
+      </div>
       <div class="lbl" id="fill-l">Filled shapes</div>
       <div class="seg" id="fills" role="radiogroup" aria-labelledby="fill-l">
         <button type="button" role="radio" data-fill="outline" aria-checked="true">Tube round the outline</button>
@@ -106,6 +113,7 @@
       <button type="button" class="linkbtn" id="copy">Copy link to this design</button>
     </div>
     <p class="hint" id="svgsend" hidden>Please attach your SVG file to the message.</p>
+    <p class="hint" id="imgsend" hidden>Please attach your logo file to the message.</p>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Everything stays on your device. Nothing is uploaded.</span></p>
@@ -113,6 +121,7 @@
 </aside>
 
 <div id="svghost" aria-hidden="true"></div>
+<div class="dropfx" aria-hidden="true"><span>Drop to use it as your logo</span></div>
 <a class="full" id="full" href="./" target="_top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10"/></svg><span>Open full screen</span></a>
 
 <script>
@@ -219,7 +228,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=5`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=6`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -249,7 +258,7 @@
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script src="studio.js?v=6"></script>
+<script src="studio.js?v=7"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage

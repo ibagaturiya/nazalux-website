@@ -92,6 +92,17 @@ textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 1px var(--accent)}
 .drop span{font-size:.82rem;color:var(--text2)}
 .drop:hover,.drop.over{border-color:#ffc58a;background:rgba(255,170,90,.05)}
 .drop:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.drop .kbd{font-size:.76rem;color:rgba(170,161,146,.8)}
+.drop kbd{display:inline-block;margin-left:2px;padding:1px 6px 2px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;font:500 .7rem/1.3 var(--code);color:var(--text)}
+/* a touch screen has no paste key: that hint goes */
+@media (hover:none) and (pointer:coarse){.drop .kbd{display:none}}
+/* a logo dragged over the page: the whole wall lights up softly, round its edge, with one quiet line in the middle */
+.dropfx{position:fixed;inset:0;z-index:28;pointer-events:none;display:grid;place-items:center;opacity:0;transition:opacity .35s var(--ease-out);
+  background:radial-gradient(ellipse at 50% 45%,rgba(255,154,69,0) 45%,rgba(255,140,60,.10) 80%,rgba(255,122,48,.18) 100%);box-shadow:inset 0 0 120px 10px rgba(255,140,60,.16)}
+.dropfx span{padding:12px 22px;border-radius:999px;border:1px solid rgba(255,197,138,.45);background:rgba(18,15,11,.62);color:#ffe2c4;font:500 .74rem/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 24px rgba(255,122,48,.22);transform:translateY(6px);transition:transform .35s var(--ease-out)}
+body.dragging .dropfx{opacity:1}
+body.dragging .dropfx span{transform:none}
+#imgbox[hidden]{display:none}
 
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips button{position:relative;min-width:36px;height:36px;padding:0 9px 3px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.22);font:500 .92rem/1 var(--body);cursor:pointer;transition:border-color .25s var(--ease-out),background .25s var(--ease-out)}

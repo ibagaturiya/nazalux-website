@@ -167,7 +167,8 @@ const S = {
   lp: [],                         // the NAZALUX logo: its one strip
   strip: false, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
   mid: false,                     // SVG: filled shapes as a tube along their middle (else round their outline)
-  svg: null,                      // { items:[{path, box}], box, n }
+  svg: null,                      // { items:[{path, box}], box, n, ras } (ras: a traced picture, see traceRaster)
+  det: 50, ghost: false,          // a traced picture: its detail (0-100), and the original shown faintly behind
   own: null,                      // { fam, name, style }
   pendingSvg: null,               // colours from a shared link, waiting for the client's own file
 };
@@ -575,6 +576,218 @@ function svgSk(it) {
   return skeleton(r.mk, r.w, r.h, g0 * r.sc / (200 / side), pad - b.x0 * r.sc, pad - b.y0 * r.sc, r.sc);
 }
 
+/* ---------- a picture of a logo (PNG, JPG, WEBP) -> the same shapes as a filled SVG ----------
+   The background is the commonest colour round the border (or the picture's own transparency); the foreground is
+   everything far enough from it (Lab distance, threshold by Otsu, moved by the Detail slider). Its colours are
+   grouped (k-means, near colours merged), each group becomes one soft mask, specks and pinholes are cleaned
+   away, and each mask goes through the same skeleton as a letter: its outline and its middle line.
+   Pixels in, plain arrays out: this runs in a worker (its source is this function's own text, see tracer()). */
+function traceRaster(px, w, h, detail) {
+  const n = w * h, fac = Math.pow(2, (50 - detail) / 50), cl = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lin = new Float32Array(256);
+  for (let v = 0; v < 256; v++) { const c = v / 255; lin[v] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
+  const fl = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const Lab = new Float32Array(n * 3);
+  let clear = 0;
+  for (let i = 0; i < n; i++) {
+    const j = i * 4, R = lin[px[j]], G = lin[px[j + 1]], B = lin[px[j + 2]];
+    const fx = fl((R * .4124 + G * .3576 + B * .1805) / .95047), fy = fl(R * .2126 + G * .7152 + B * .0722), fz = fl((R * .0193 + G * .1192 + B * .9505) / 1.08883);
+    Lab[i * 3] = 116 * fy - 16; Lab[i * 3 + 1] = 500 * (fx - fy); Lab[i * 3 + 2] = 200 * (fy - fz);
+    if (px[j + 3] < 128) clear++;
+  }
+  const dE = (i, c) => { const a = Lab[i * 3] - c[0], b = Lab[i * 3 + 1] - c[1], d = Lab[i * 3 + 2] - c[2]; return Math.sqrt(a * a + b * b + d * d); };
+  const useA = clear > n * .02;                                   // real transparency: the alpha is the mask
+  const soft = new Uint8Array(n);                                  // how much of each pixel is foreground, 0-255
+  let bg = null, share = 1;
+  if (useA) {
+    const t = cl(128 * fac, 24, 232);
+    for (let i = 0; i < n; i++) soft[i] = cl(px[i * 4 + 3] + 128 - t, 0, 255);
+  } else {
+    const bw = Math.max(1, Math.round(Math.min(w, h) * .01)), ring = [];
+    for (let y = 0; y < h; y++) {
+      if (y < bw || y >= h - bw) { for (let x = 0; x < w; x++) ring.push(y * w + x); continue; }
+      for (let x = 0; x < bw; x++) ring.push(y * w + x, y * w + w - 1 - x);
+    }
+    const key = i => (px[i * 4] >> 4) << 8 | (px[i * 4 + 1] >> 4) << 4 | (px[i * 4 + 2] >> 4);
+    const cnt = new Map(); let best = -1, bc = 0;
+    for (const i of ring) { const k = key(i), c = (cnt.get(k) || 0) + 1; cnt.set(k, c); if (c > bc) { bc = c; best = k; } }
+    bg = [0, 0, 0]; let m = 0;
+    for (const i of ring) if (key(i) === best) { bg[0] += Lab[i * 3]; bg[1] += Lab[i * 3 + 1]; bg[2] += Lab[i * 3 + 2]; m++; }
+    bg = bg.map(v => v / m);
+    const near = ring.map(i => dE(i, bg)).filter(d => d < 10).sort((a, b) => a - b);
+    share = near.length / ring.length;
+    const noise = near.length ? near[Math.floor(near.length * .95)] : 0;
+    const D = new Float32Array(n); let mx = 1;
+    for (let i = 0; i < n; i++) { D[i] = dE(i, bg); if (D[i] > mx) mx = D[i]; }
+    const H = new Float64Array(256);
+    for (let i = 0; i < n; i++) H[Math.min(255, (D[i] / mx * 255) | 0)]++;
+    let sAll = 0; for (let b = 0; b < 256; b++) sAll += b * H[b];
+    let wB = 0, sB = 0, bv = -1, tb = 0;
+    for (let b = 0; b < 256; b++) {
+      wB += H[b]; if (!wB) continue; const wF = n - wB; if (!wF) break;
+      sB += b * H[b]; const mB = sB / wB, mF = (sAll - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > bv) { bv = v; tb = b; }
+    }
+    // (a light colour on white is far less far than black: the cut never goes above a clear difference)
+    let t = Math.max(noise + 3, Math.min((tb + 1) / 256 * mx, 25)) * fac;
+    t = Math.max(t, noise + 1.5, 3);
+    const s = .8 * t;
+    for (let i = 0; i < n; i++) soft[i] = cl(Math.round(128 + (D[i] - t) * 128 / s), 0, 255);
+  }
+  // connected parts of a 0/1 mask (8 or 4 neighbours): their sizes and whether they touch the border
+  const st = new Int32Array(n);
+  const comps = (mk, val, eight) => {
+    const id = new Int32Array(n).fill(-1), size = [], edge = [];
+    for (let s0 = 0; s0 < n; s0++) {
+      if (mk[s0] !== val || id[s0] >= 0) continue;
+      const c = size.length; let sp = 0, cnt = 0, e = false; st[sp++] = s0; id[s0] = c;
+      while (sp) {
+        const i = st[--sp], x = i % w, y = (i / w) | 0; cnt++;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) e = true;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if ((!dx && !dy) || (!eight && dx && dy)) continue;
+          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+          const j = Y * w + X; if (mk[j] === val && id[j] < 0) { id[j] = c; st[sp++] = j; }
+        }
+      }
+      size.push(cnt); edge.push(e);
+    }
+    return { id, size, edge };
+  };
+  // specks go (never the dot of an i next to a large shape: small against the largest part too), pinholes fill
+  const clean = (mk, a) => {
+    const C = comps(mk, 1, true); let big = 0; for (const s of C.size) if (s > big) big = s;
+    const minA = Math.min(n * .0005, Math.max(12, big * .004));
+    let kept = 0; for (const s of C.size) if (s >= minA) kept++;
+    for (let i = 0; i < n; i++) if (mk[i] && C.size[C.id[i]] < minA) { mk[i] = 0; a[i] = 0; }
+    const Hh = comps(mk, 0, false), minH = Math.max(4, n * .00005);
+    for (let i = 0; i < n; i++) if (!mk[i] && !Hh.edge[Hh.id[i]] && Hh.size[Hh.id[i]] < minH) { mk[i] = 1; a[i] = 255; }
+    // the soft edge of a speck that went: nothing left beside it
+    for (let i = 0; i < n; i++) {
+      if (mk[i] || !a[i]) continue;
+      const x = i % w, y = (i / w) | 0; let any = false;
+      for (let dy = -1; dy <= 1 && !any; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && mk[Y * w + X]) { any = true; break; } }
+      if (!any) a[i] = 0;
+    }
+    return kept;
+  };
+  const fg = new Uint8Array(n);
+  for (let i = 0; i < n; i++) fg[i] = soft[i] >= 128 ? 1 : 0;
+  const parts = clean(fg, soft);
+  let fgN = 0; for (let i = 0; i < n; i++) fgN += fg[i];
+  if (fgN < 20) return { err: 'empty' };
+  if ((!useA && (share < .45 || fgN > n * .6)) || parts > 400) return { err: 'photo' };
+  // the colours: k-means on pixels well inside the shapes (an edge pixel is half background)
+  let cand = [];
+  for (let i = 0; i < n; i++) if (fg[i] && soft[i] === 255 && (!useA || px[i * 4 + 3] > 245)) cand.push(i);
+  if (cand.length < 50) { cand = []; for (let i = 0; i < n; i++) if (fg[i]) cand.push(i); }
+  const step = Math.max(1, Math.floor(cand.length / 12000)), smp = [];
+  for (let k = 0; k < cand.length; k += step) smp.push(cand[k]);
+  let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const C = [[Lab[smp[0] * 3], Lab[smp[0] * 3 + 1], Lab[smp[0] * 3 + 2]]], d2 = new Float64Array(smp.length);
+  while (C.length < Math.min(4, smp.length)) {
+    let sum = 0;
+    smp.forEach((i, k) => { let m = Infinity; for (const c of C) { const d = dE(i, c); if (d < m) m = d; } d2[k] = m * m; sum += d2[k]; });
+    if (sum < 1) break;
+    let r = rnd() * sum, k = 0; for (; k < smp.length - 1; k++) { r -= d2[k]; if (r <= 0) break; }
+    C.push([Lab[smp[k] * 3], Lab[smp[k] * 3 + 1], Lab[smp[k] * 3 + 2]]);
+  }
+  const asg = new Uint8Array(smp.length); let cnts = [];
+  for (let it = 0; it < 16; it++) {
+    const acc = C.map(() => [0, 0, 0, 0]);
+    smp.forEach((i, k) => { let bk = 0, bd = Infinity; C.forEach((c, q) => { const d = dE(i, c); if (d < bd) { bd = d; bk = q; } }); asg[k] = bk; const a = acc[bk]; a[0] += Lab[i * 3]; a[1] += Lab[i * 3 + 1]; a[2] += Lab[i * 3 + 2]; a[3]++; });
+    C.forEach((c, q) => { const a = acc[q]; if (a[3]) { c[0] = a[0] / a[3]; c[1] = a[1] / a[3]; c[2] = a[2] / a[3]; } });
+    cnts = acc.map(a => a[3]);
+  }
+  let K = C.map((c, q) => ({ c, n: cnts[q] })).filter(k => k.n > 0);
+  const cd = (a, b) => Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1], a.c[2] - b.c[2]);
+  const merge = (a, b) => { const t = a.n + b.n; a.c = a.c.map((v, j) => (v * a.n + b.c[j] * b.n) / t); a.n = t; K.splice(K.indexOf(b), 1); };
+  for (let g = 0; g < 8; g++) {                                   // near colours are one colour (shades, noise)
+    let bi = null, bj = null, bd = 16;
+    for (const a of K) for (const b of K) if (a !== b && cd(a, b) < bd) { bd = cd(a, b); bi = a; bj = b; }
+    if (!bi) break; merge(bi, bj);
+  }
+  for (let g = 0; g < 8 && K.length > 1; g++) {                   // a colour on very few pixels joins its nearest
+    const tot = K.reduce((s, k) => s + k.n, 0), sm = K.reduce((a, b) => b.n < a.n ? b : a);
+    if (sm.n >= tot * .03) break;
+    merge(K.filter(k => k !== sm).reduce((a, b) => cd(b, sm) < cd(a, sm) ? b : a), sm);
+  }
+  // every foreground pixel to its colour (against the background, an edge pixel is read as part colour, part background)
+  const lab = new Uint8Array(n), nK = K.length;
+  for (let i = 0; i < n; i++) {
+    if (!fg[i]) continue;
+    if (nK === 1) { lab[i] = 1; continue; }
+    let bk = 0, bd = Infinity;
+    for (let q = 0; q < nK; q++) {
+      const c = K[q].c; let d;
+      if (bg) {
+        const v0 = c[0] - bg[0], v1 = c[1] - bg[1], v2 = c[2] - bg[2], vv = v0 * v0 + v1 * v1 + v2 * v2 || 1;
+        const p0 = Lab[i * 3] - bg[0], p1 = Lab[i * 3 + 1] - bg[1], p2 = Lab[i * 3 + 2] - bg[2], t = cl((p0 * v0 + p1 * v1 + p2 * v2) / vv, 0, 1);
+        d = Math.hypot(p0 - t * v0, p1 - t * v1, p2 - t * v2) + (1 - t) * 4;
+      } else d = dE(i, c);
+      if (d < bd) { bd = d; bk = q; }
+    }
+    lab[i] = bk + 1;
+  }
+  const groups = [], fgA = new Uint8Array(n);
+  for (let g = 1; g <= nK; g++) {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i = 0; i < n; i++) if (lab[i] === g) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) continue;
+    x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
+    // its soft mask: the coverage, shared out where two colours meet (by their neighbours' colours)
+    const mk = new Uint8Array(n), a = new Uint8Array(n);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y * w + x; if (!soft[i]) continue;
+      let mine = 0, any = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const l = lab[Y * w + X]; if (l) { any++; if (l === g) mine++; } }
+      if (!any) continue;
+      a[i] = Math.round(soft[i] * mine / any); mk[i] = a[i] >= 128 ? 1 : 0;
+    }
+    clean(mk, a);
+    let A = 0, Pm = 0, rs = 0, gs = 0, bs = 0, cn = 0; x0 = w; y0 = h; x1 = -1; y1 = -1;
+    for (let i = 0; i < n; i++) {
+      if (a[i] > fgA[i]) fgA[i] = a[i];
+      if (!mk[i]) continue;
+      const x = i % w, y = (i / w) | 0; A++;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || !mk[i - 1] || !mk[i + 1] || !mk[i - w] || !mk[i + w]) Pm++;
+      else if (lab[i] === g && soft[i] === 255) { rs += px[i * 4]; gs += px[i * 4 + 1]; bs += px[i * 4 + 2]; cn++; }
+    }
+    if (A < 12) continue;
+    const g0 = Math.max(1, 2 * A / Math.max(Pm, 1));
+    // drawn again so a stroke is about 11 px across (as a letter is), within a fixed budget of pixels
+    const pad = 4, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+    let sc = cl(11 / g0, .08, 4);
+    while ((Math.ceil(bw * sc) + 2 * pad) * (Math.ceil(bh * sc) + 2 * pad) > 1.6e6 && sc > .02) sc *= .9;
+    const r = sc < .7 ? Math.round(.5 / sc) : 0, M = r + 2, lw = bw + 2 * M, lh = bh + 2 * M;
+    let loc = new Float32Array(lw * lh);
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) loc[(y + M) * lw + x + M] = a[(y + y0) * w + x + x0];
+    if (r > 0) {                                                   // made smaller: an area mean first, so no step is lost
+      const tmp = new Float32Array(lw * lh);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < lh; y++) { let s = 0; for (let x = -r; x <= r; x++) if (x >= 0 && x < lw) s += loc[y * lw + x]; for (let x = 0; x < lw; x++) { tmp[y * lw + x] = s / (2 * r + 1); const xa = x + r + 1, xb = x - r; if (xa < lw) s += loc[y * lw + xa]; if (xb >= 0) s -= loc[y * lw + xb]; } }
+        for (let x = 0; x < lw; x++) { let s = 0; for (let y = -r; y <= r; y++) if (y >= 0 && y < lh) s += tmp[y * lw + x]; for (let y = 0; y < lh; y++) { loc[y * lw + x] = s / (2 * r + 1); const ya = y + r + 1, yb = y - r; if (ya < lh) s += tmp[ya * lw + x]; if (yb >= 0) s -= tmp[yb * lw + x]; } }
+      }
+    }
+    const W2 = Math.ceil(bw * sc) + 2 * pad, H2 = Math.ceil(bh * sc) + 2 * pad, al = new Uint8Array(W2 * H2), m = new Uint8Array(W2 * H2);
+    for (let Y = 1; Y < H2 - 1; Y++) for (let X = 1; X < W2 - 1; X++) {
+      const u = cl((X + .5 - pad) / sc - .5 + M, 0, lw - 1.001), v = cl((Y + .5 - pad) / sc - .5 + M, 0, lh - 1.001);
+      const xi = u | 0, yi = v | 0, fx = u - xi, fy = v - yi, i0 = yi * lw + xi;
+      const val = (loc[i0] * (1 - fx) + loc[i0 + 1] * fx) * (1 - fy) + (loc[i0 + lw] * (1 - fx) + loc[i0 + lw + 1] * fx) * fy;
+      const q = Y * W2 + X; al[q] = Math.round(val); m[q] = al[q] >= 128 ? 1 : 0;
+    }
+    let sk = null;
+    try { sk = skeleton({ m, a: al }, W2, H2, g0 * sc, pad - x0 * sc, pad - y0 * sc, sc); } catch (_) { sk = null; }
+    if (!sk || (!sk.outline.length && !sk.edges.length)) continue;
+    const col = cn ? [rs / cn, gs / cn, bs / cn] : (() => { let r2 = 0, g2 = 0, b2 = 0, c2 = 0; for (let i = 0; i < n; i++) if (lab[i] === g) { r2 += px[i * 4]; g2 += px[i * 4 + 1]; b2 += px[i * 4 + 2]; c2++; } return [r2 / c2, g2 / c2, b2 / c2]; })();
+    groups.push({ col, box: { x0, y0, x1: x1 + 1, y1: y1 + 1 }, sk, area: A, g: g0 });
+  }
+  if (!groups.length) return { err: 'empty' };
+  groups.sort((p, q) => (p.box.x0 + p.box.x1) - (q.box.x0 + q.box.x1));
+  return { groups, fgA, busy: !useA && share < .7 };
+}
+
 /* one letter (or shape) as tube pieces, from its skeleton, for a tube tU wide (design units) */
 function pointAt(p, d) {                                      // the point d along a line from its start
   if (p.length < 2) return p[0] || [0, 0];
@@ -923,6 +1136,7 @@ function geom() {
     if (sv.tk !== key) {
       let len = 0;
       for (const it of sv.items) {
+        if (it.ras) { rasPath(it, tp); len += it.len; continue; }
         it.path = it.src; it.len = it.len0 || 0;
         if (S.mid && it.fill) {
           if (it.sk === undefined) { try { it.sk = svgSk(it); } catch (_) { it.sk = null; } }
@@ -1005,6 +1219,18 @@ function geom() {
   TUBE = { kind: 'text', items, box: G0.box, pbox: union([G0.box, ...ext]), font: G0.font, style: 'solid', g, src: G0, strip: true, hasDark: items.some(i => i.dark), len: len / tp.u / 100 };
   tubeKey = tk;
   return TUBE;
+}
+/* one colour of a traced picture as tubes: along the middle (its skeleton, as a filled SVG shape) or round its
+   outline (the contours of its soft mask), with the same tube, bends and junction gaps */
+function rasPath(it, tp) {
+  const sk = it.sk, g = sk.g, loops = sk.outline.map(p => ({ p, closed: true }));
+  if (!it.src) it.src = pathOf(loops, 0);                          // (for picking: the shape itself)
+  if (S.mid) {
+    const rS = clamp(tp.rB, .25 * g, g);
+    let pcs = []; try { pcs = pieces(sk, 0, 0, tp.tU, g, rS); } catch (_) { pcs = []; }
+    if (pcs.length) { it.path = it.all = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); return; }
+  }
+  it.path = it.all = pathOf(loops, Math.min(tp.rB, .5 * g)); it.len = sk.perim;
 }
 function union(bs) {
   if (!bs.length) return null;
@@ -1336,6 +1562,14 @@ function composite(ctx, sc, levels, opt = {}) {
   const { fr, F, wl } = sc, k = fr.k, W = fr.W * k, H = fr.H * k;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawWall(ctx, fr, wl);
+  // a traced picture: the original, faint and grey, behind the sign (on screen only, never in the saved picture)
+  if (F && opt.ghost && S.ghost && S.mode === 'svg' && S.svg && S.svg.ras && S.svg.ras.fgA) {
+    const R = S.svg.ras, day = S.wall === 'day';
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = day ? .3 : .25;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(ghostOf(R, day), F.ox * k, F.oy * k, R.w * F.s * k, R.h * F.s * k);
+    ctx.globalAlpha = 1;
+  }
   if (F) {
     const n = sc.groups.length || 1;
     // the warm wash on the wall and the pool on the floor
@@ -1430,7 +1664,7 @@ function renderFull() {
   safely(() => {
     FR = frameNow(); sizeCanvases(FR);
     SCENE = buildScene(FR, [allIdx()]);
-    composite(sctx, SCENE, [1]);
+    composite(sctx, SCENE, [1], { ghost: true });
   });
   drawOver();
 }
@@ -1439,7 +1673,7 @@ const PREV = { c: document.createElement('canvas') }; PREV.x = PREV.c.getContext
 function viaPrev(sc, levels) {
   const w = Math.round(sc.fr.W * sc.fr.k), h = Math.round(sc.fr.H * sc.fr.k);
   if (PREV.c.width !== w || PREV.c.height !== h) { PREV.c.width = w; PREV.c.height = h; }
-  composite(PREV.x, sc, levels);
+  composite(PREV.x, sc, levels, { ghost: true });
   sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.globalAlpha = 1;
   sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
   sctx.drawImage(PREV.c, 0, 0, stage.width, stage.height);
@@ -1742,20 +1976,23 @@ function ui() {
   const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
   $('#lenbox').hidden = !m;
   $('#lennum').textContent = m ? '~' + fmtNum(m) + ' m' : '';
-  $('#svgsend').hidden = S.mode !== 'svg';
+  const ras = !!(S.svg && S.svg.ras);
+  $('#svgsend').hidden = S.mode !== 'svg' || ras; $('#imgsend').hidden = S.mode !== 'svg' || !ras;
+  $('#imgbox').hidden = !ras; $('#svghint').hidden = ras;
+  const det = $('#det'); det.value = S.det; setRange(det); $('#detv').textContent = S.det; $('#ghost').checked = !!S.ghost;
   document.body.dataset.wall = S.wall;
   stage.setAttribute('aria-label', tr('Preview of your neon sign'));
   chips(); swatches();
 }
 
 // tabs
-function setMode(m) {
+function setMode(m, quiet) {
   S.mode = m; sel.clear();
   $('#tab-text').setAttribute('aria-selected', String(m === 'text')); $('#tab-svg').setAttribute('aria-selected', String(m === 'svg'));
   $('#tab-text').tabIndex = m === 'text' ? 0 : -1; $('#tab-svg').tabIndex = m === 'svg' ? 0 : -1;
   $('#p-text').hidden = m !== 'text'; $('#p-svg').hidden = m !== 'svg';
-  if (m === 'svg' && !S.svg) status('Choose an SVG file to start.');
-  ui(); invalidate();
+  if (m === 'svg' && !S.svg && !quiet) status('Choose your logo to start: SVG, PNG or JPG.');
+  ui(); if (!quiet) invalidate();
 }
 $('#tab-text').addEventListener('click', () => setMode('text'));
 $('#tab-svg').addEventListener('click', () => setMode('svg'));
@@ -1932,10 +2169,15 @@ function cssColour(v) {
   if (p.length > 3 && p[3] === 0) return null;
   return p.slice(0, 3);
 }
-async function importSvg(file) {
+// how a logo came in, for the status line
+const CAME = { paste: 'SVG pasted from the clipboard.', drop: 'SVG dropped in.' };
+async function importSvg(file, how) {
   if (!file) return;
   if (file.size > 2 * 1024 * 1024) { status('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
-  const text = await file.text();
+  importSvgText(await file.text(), how);
+}
+function importSvgText(text, how) {
+  if (text.length > 2 * 1024 * 1024) { status('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
   if (!/<svg[\s>]/i.test(text)) { status('This is not an SVG file. Please export your logo as SVG.'); return; }
   const parse = t => { try { return new DOMParser().parseFromString(t, 'image/svg+xml'); } catch (_) { return null; } };
   let doc = parse(text);
@@ -1975,30 +2217,192 @@ async function importSvg(file) {
     }
     host.textContent = '';
     if (!items.length) { status('No lines or shapes found in this SVG. Text in an SVG must be converted to paths first.'); return; }
+    traceSeq++; RAS = null;                                         // a picture still tracing is no longer wanted
     S.svg = { items, box: union(items.map(i => i.box)), n: items.length };
     S.sc = items.map(it => ({ c: it.col, s: 100, on: true }));
-    if (S.pendingSvg && S.pendingSvg.n === items.length) { S.sc = S.pendingSvg.props; status('Your file matches the shared design. Its colours are back.'); }
-    else status(items.length >= 400 ? 'Your logo has many parts. The first 400 are shown.' : '');
+    if (S.pendingSvg && S.pendingSvg.n === items.length && !S.pendingSvg.img) { S.sc = S.pendingSvg.props; status('Your file matches the shared design. Its colours are back.'); }
+    else status(items.length >= 400 ? 'Your logo has many parts. The first 400 are shown.' : CAME[how] || '');
     S.pendingSvg = null;
     $('#svginfo').textContent = items.length === 1 ? tr('1 tube in this logo.') : tr(`${items.length} tubes in this logo.`);
-    sel.clear(); setMode('svg'); strike();
+    sel.clear(); setMode('svg', true); strike();
   } catch (err) {
     host.textContent = '';
     status('This SVG could not be read. Please export it again as plain SVG.');
   }
 }
-$('#svgfile').addEventListener('change', e => { importSvg(e.target.files[0]); e.target.value = ''; });
-const drop = $('#drop');
-const isFont = f => /\.(ttf|otf|woff2?)$/i.test(f.name);
-for (const t of [drop, document.body]) {
-  t.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-  t.addEventListener('dragleave', () => drop.classList.remove('over'));
-  t.addEventListener('drop', e => {
-    e.preventDefault(); e.stopPropagation(); drop.classList.remove('over');
-    const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return;
-    if (isFont(f)) ownFont(f); else importSvg(f);
+
+/* ---------- your own logo as a picture (PNG, JPG, WEBP, GIF): traced in the browser ---------- */
+const IMG = /^image\/(png|jpe?g|webp|gif)$/i, IMGX = /\.(png|jpe?g|webp|gif)$/i;
+const isImg = f => IMG.test(f.type || '') || IMGX.test(f.name || '');
+const isSvgFile = f => /svg/i.test(f.type || '') || /\.svg$/i.test(f.name || '');
+const PHOTO = 'This looks like a photo or has no clear background. Tubes work best from a clear, flat logo.';
+let RAS = null, traceSeq = 0, detT = 0;
+const TRC = new Map();                                              // traced results, per picture and detail
+async function decodeImg(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (_) { /* below */ } }
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.decoding = 'async';
+    await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = u; });
+    return im;
+  } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+}
+async function importImage(file, how) {
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) { status('This picture is larger than 8 MB. Please use a smaller one.'); return; }
+  status(how === 'paste' ? 'Picture pasted. Tracing it...' : 'Tracing your picture...');
+  let im;
+  try { im = await decodeImg(file); } catch (_) { im = null; }
+  const iw = im ? im.width || im.naturalWidth : 0, ih = im ? im.height || im.naturalHeight : 0;
+  if (!iw || !ih) { status('This picture could not be read. Try a PNG or JPG file.'); return; }
+  // at most about 1600 px on the long side: enough for any logo, and quick to trace
+  const s = Math.min(1, 1600 / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * s)), h = Math.max(1, Math.round(ih * s));
+  if (w * h < 24 * 24) { status('This picture is too small. Please use a larger one.'); return; }
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(im, 0, 0, w, h);
+  if (im.close) im.close();
+  let px; try { px = x.getImageData(0, 0, w, h).data; } catch (_) { status('This picture could not be read. Try a PNG or JPG file.'); return; }
+  c.width = c.height = 0;
+  let hsh = 2166136261; for (let i = 0; i < px.length; i += 7) hsh = Math.imul(hsh ^ px[i], 16777619);
+  runTrace({ px, w, h, key: w + 'x' + h + ':' + (hsh >>> 0), fgA: null, ghost: null }, how);
+}
+// the worker: its source is the tracer's own text and the skeleton's helpers, so both sides run the same code
+let TW = null, twFail = false, twSeq = 0;
+const twWait = new Map();
+function tracer() {
+  if (TW || twFail || !window.Worker || !window.Blob || !window.URL) return TW;
+  try {
+    const src = ["'use strict';", `const clamp = ${clamp};`, `const dist = ${dist};`, `const plen = ${plen};`, `const rev = ${rev};`, `const unit = ${unit};`,
+      thin, ringParts, smoothPts, rdp, contours, skeleton, pointAt, trimStart, resample, gsmooth, traceRaster].map(String).join('\n') +
+      `\nonmessage = e => { const d = e.data; let r; try { r = traceRaster(d.px, d.w, d.h, d.det); } catch (err) { r = { err: 'fail' }; } postMessage({ id: d.id, r }, r && r.fgA ? [r.fgA.buffer] : []); };`;
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    TW = new Worker(url);
+    TW.onmessage = e => { const f = twWait.get(e.data.id); if (f) { twWait.delete(e.data.id); f(e.data.r); } };
+    TW.onerror = () => { twFail = true; TW = null; const fs = [...twWait.values()]; twWait.clear(); fs.forEach(f => f(null)); };
+  } catch (_) { twFail = true; TW = null; }
+  return TW;
+}
+// (no worker: the same work here, after the status line has been drawn)
+const traceHere = (R, det) => new Promise(res => setTimeout(() => { try { res(traceRaster(R.px, R.w, R.h, det)); } catch (_) { res({ err: 'fail' }); } }, 60));
+function traceAsync(R, det) {
+  const wk = tracer();
+  if (!wk) return traceHere(R, det);
+  return new Promise(res => {
+    const id = ++twSeq;
+    twWait.set(id, r => res(r || traceHere(R, det)));
+    try { wk.postMessage({ id, px: R.px, w: R.w, h: R.h, det }); } catch (_) { twWait.delete(id); res(traceHere(R, det)); }
   });
 }
+async function runTrace(R, how) {
+  const seq = ++traceSeq, det = S.det, key = R.key + '|' + det;
+  let res = TRC.get(key);
+  if (!res) {
+    if (how === 'detail') status('Tracing your picture...');
+    res = await traceAsync(R, det);
+    if (res && !res.err) { TRC.set(key, res); if (TRC.size > 12) TRC.delete(TRC.keys().next().value); }
+  }
+  if (seq !== traceSeq) return;                                     // a newer picture or detail came in meanwhile
+  if (!res || res.err) {
+    status(!res || res.err === 'fail' ? 'This picture could not be traced. Please try another file.'
+      : res.err === 'photo' ? PHOTO : how === 'detail' ? 'Nothing is left at this detail. Move the slider the other way.' : 'No clear shapes found in this picture. Try another file.');
+    return;
+  }
+  const Pp = P(), again = !!(S.svg && S.svg.ras && S.svg.ras.key === R.key);
+  if (again) R = S.svg.ras;
+  R.fgA = res.fgA; R.ghost = null;
+  const items = res.groups.map(g => ({ ras: true, sk: g.sk, box: g.box, col: fromElement(Pp, g.col), fill: false, len0: 0, path: null, src: null }));
+  const keep = again && S.sc.length === items.length;               // the same picture at another detail: its colours stay
+  RAS = R;
+  S.svg = { items, box: union(items.map(i => i.box)), n: items.length, ras: R };
+  if (!keep) {
+    S.sc = items.map(it => ({ c: it.col, s: 100, on: true }));
+    // thin lines (a signature, a line drawing) run along their middle, filled shapes round their outline
+    if (!again) S.mid = res.groups.every(g => g.g / Math.max(g.box.x1 - g.box.x0, g.box.y1 - g.box.y0, 1) < .15);
+  }
+  let msg = items.length === 1 ? 'Your picture is traced: 1 colour.' : `Your picture is traced: ${items.length} colours.`;
+  if (S.pendingSvg && S.pendingSvg.img && S.pendingSvg.n === items.length) { S.sc = S.pendingSvg.props; msg = 'Your file matches the shared design. Its colours are back.'; }
+  else if (res.busy) msg = PHOTO;
+  S.pendingSvg = null;
+  $('#svginfo').textContent = items.length === 1 ? tr('1 colour in this picture, as one part.') : tr(`${items.length} colours in this picture, each one a part.`);
+  status(msg);
+  sel.clear();
+  if (again) { ui(); invalidate(); } else { setMode('svg', true); strike(); }
+}
+// the original, faint: the shapes only (the background left out), grey with a hint of their own colour
+function ghostOf(R, day) {
+  const key = day ? 'day' : 'dark'; R.ghost = R.ghost || {};
+  if (R.ghost[key]) return R.ghost[key];
+  const c = document.createElement('canvas'); c.width = R.w; c.height = R.h;
+  const x = c.getContext('2d'), img = x.createImageData(R.w, R.h), d = img.data, px = R.px, A = R.fgA, tone = day ? [64, 57, 50] : [228, 218, 204];
+  for (let i = 0, n = R.w * R.h; i < n; i++) {
+    const a = A[i]; if (!a) continue;
+    const j = i * 4; d[j] = tone[0] * .7 + px[j] * .3; d[j + 1] = tone[1] * .7 + px[j + 1] * .3; d[j + 2] = tone[2] * .7 + px[j + 2] * .3; d[j + 3] = a;
+  }
+  x.putImageData(img, 0, 0);
+  return (R.ghost[key] = c);
+}
+$('#det').addEventListener('input', e => {
+  S.det = clamp(+e.target.value, 0, 100); setRange(e.target); $('#detv').textContent = S.det;
+  clearTimeout(detT); detT = setTimeout(() => { if (RAS) runTrace(RAS, 'detail'); }, 350);
+  saveHash();
+});
+$('#ghost').addEventListener('change', e => { S.ghost = e.target.checked; invalidate(); });
+
+/* ---------- a logo in: chosen, dropped or pasted ---------- */
+// an SVG in text: as written by Figma's "Copy as SVG", Illustrator or a code editor
+const SVGTXT = /^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>][\s\S]*<\/svg>\s*$/i;
+function svgFromHtml(html) {
+  if (!html || !/<svg[\s>]/i.test(html)) return null;
+  try { const el = new DOMParser().parseFromString(html, 'text/html').querySelector('svg'); return el ? el.outerHTML : null; } catch (_) { return null; }
+}
+const isFont = f => /\.(ttf|otf|woff2?)$/i.test(f.name);
+function takeFile(f, how) {
+  if (isFont(f)) { ownFont(f); return true; }
+  if (isSvgFile(f)) { importSvg(f, how); return true; }
+  if (isImg(f)) { importImage(f, how); return true; }
+  return false;
+}
+// whatever a clipboard or a drop holds: an SVG file, SVG markup (as text, as SVG or inside HTML), then a picture
+function takeData(dt, how) {
+  if (!dt) return false;
+  const files = [...(dt.files || [])];
+  if (!files.length && dt.items) for (const it of dt.items) if (it.kind === 'file') { const f = it.getAsFile(); if (f) files.push(f); }
+  const svgF = files.find(isSvgFile); if (svgF) { importSvg(svgF, how); return true; }
+  const get = t => { try { return dt.getData(t) || ''; } catch (_) { return ''; } };
+  const asSvg = get('image/svg+xml'), plain = get('text/plain'), html = get('text/html');
+  if (asSvg && /<svg[\s>]/i.test(asSvg)) { importSvgText(asSvg, how); return true; }
+  if (SVGTXT.test(plain)) { importSvgText(plain.slice(plain.search(/<svg[\s>]/i)), how); return true; }
+  const fromHtml = svgFromHtml(html); if (fromHtml) { importSvgText(fromHtml, how); return true; }
+  for (const f of files) if (takeFile(f, how)) return true;
+  return false;
+}
+$('#svgfile').addEventListener('change', e => { const f = e.target.files[0]; if (f && !takeFile(f, 'file')) status('This file cannot be used. Please use an SVG, PNG or JPG file.'); e.target.value = ''; });
+// typing in a field keeps its own paste and drop
+const editable = el => !!el && el.nodeType === 1 && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color)$/i.test(el.type)));
+document.addEventListener('paste', e => {
+  if (editable(document.activeElement) || editable(e.target)) return;
+  if (takeData(e.clipboardData, 'paste')) { e.preventDefault(); return; }
+  if (S.mode === 'svg') status('There is no SVG or picture in the clipboard.');
+});
+const drop = $('#drop');
+let dragT = 0;
+const dragOn = on => { clearTimeout(dragT); document.body.classList.toggle('dragging', on); drop.classList.toggle('over', on); if (on) dragT = setTimeout(() => dragOn(false), 260); };
+const dragKinds = e => { const t = e.dataTransfer ? [...e.dataTransfer.types] : []; return { files: t.includes('Files'), any: t.includes('Files') || t.includes('text/plain') || t.includes('text/html') || t.includes('image/svg+xml') }; };
+document.addEventListener('dragover', e => {
+  const k = dragKinds(e); if (!k.any || (!k.files && editable(e.target))) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dragOn(true);
+});
+document.addEventListener('drop', e => {
+  dragOn(false);
+  const k = dragKinds(e); if (!k.any || (!k.files && editable(e.target))) return;
+  e.preventDefault();
+  if (!takeData(e.dataTransfer, 'drop')) status('This cannot be used here. Drop an SVG, PNG or JPG file.');
+});
+document.addEventListener('dragend', () => dragOn(false));
+// the paste key as this device writes it (no hint at all on a touch screen, see the CSS)
+if (/Mac|iPhone|iPad/.test(navigator.platform || '')) $$('.drop kbd').forEach(k => { k.textContent = '\u2318V'; });
 
 /* ---------- the design in the link ---------- */
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -2011,6 +2415,8 @@ function designState() {
   if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
   if (logoOn()) o.r = 'logo';                                   // the preset: the NAZALUX logo, one part
   else { o.n = n; if (S.mid) o.x = 1; }
+  // a traced picture is not in the link (as an SVG is not): only that it was one, and its detail
+  if (S.mode === 'svg' && ((S.svg && S.svg.ras) || (!S.svg && S.pendingSvg && S.pendingSvg.img))) { o.i = 1; if (S.det !== 50) o.e = S.det; }
   return o;
 }
 // the shared link never carries ?embed=1 (the studio framed on the main page): it opens the full studio
@@ -2048,7 +2454,8 @@ function restoreFrom() {
     else S.tc = mk(Math.min(letterCount(S.text), 40));
   } else if (o.m === 's' && fin(o.n) && o.n > 0 && o.n <= 400) {
     S.mode = 'svg'; S.mid = o.x === 1;
-    S.pendingSvg = { n: o.n, props: mk(o.n) };
+    S.pendingSvg = { n: o.n, props: mk(o.n), img: o.i === 1 };
+    if (o.i === 1 && fin(o.e)) S.det = clamp(Math.round(o.e / 5) * 5, 0, 100);
   }
   return true;
 }
@@ -2066,7 +2473,7 @@ function summary() {
   const cols = [...new Set(pr.filter(c => c.on && c.s > 0).map(c => c.c[0] === '#' ? 'RGB ' + c.c : colName(c.c)))].join(', ');
   const lines = [];
   if (S.mode === 'text') lines.push(tr('Text') + ': ' + S.text.replace(/\n/g, ' / '));
-  else lines.push(tr('Logo: my SVG file, attached to this message.'));
+  else lines.push(tr(S.svg && S.svg.ras ? 'Logo: my picture file, attached to this message.' : 'Logo: my SVG file, attached to this message.'));
   lines.push(tr('Width') + ': ' + S.width + ' cm');
   if (stripOn()) lines.push(tr(S.lit ? 'One strip for the whole word, connections lit' : 'One strip for the whole word'));
   if (S.mode === 'svg' && S.mid) lines.push(tr('Tube along the middle'));
@@ -2129,7 +2536,7 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
   const g = new Promise(r => { grainImg.onload = grainImg.onerror = r; setTimeout(r, 2500); });
   await Promise.all([loadFont(fontOf(S.font)), g, document.fonts.load('500 13px Geist').catch(() => {})]);
   unGeo();
-  if (S.mode === 'svg') { setMode('svg'); status('Open your SVG file to see this design.'); }
+  if (S.mode === 'svg') { setMode('svg'); status(S.pendingSvg && S.pendingSvg.img ? 'Open your logo picture to see this design.' : 'Open your SVG file to see this design.'); }
   else { ensureProps(); ui(); }
   if (fromLink && S.mode === 'text') ui();
   // on the main page the sign is drawn once and switches on only when the page says the frame is in view

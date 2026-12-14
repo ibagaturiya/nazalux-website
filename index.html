@@ -455,7 +455,10 @@ body.menu-open .scrim::after{opacity:1}
 @keyframes ptrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .pt-run{display:flex;gap:clamp(28px,4vw,64px);margin:0;padding:0 clamp(14px,2vw,32px);list-style:none}
 .pt-slot{display:grid;place-items:center;width:clamp(130px,12vw,190px);height:clamp(56px,5vw,76px);border:1px dashed var(--line-strong);border-radius:12px;color:var(--text2);font:400 .6rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
-.pt-run img{height:clamp(30px,3vw,44px);width:auto;filter:grayscale(1) brightness(1.6) contrast(.9);opacity:.7}
+.pt-run li{display:grid;place-items:center;height:clamp(64px,6vw,90px);padding:0 clamp(10px,1.6vw,24px)}
+.pt-run img{height:clamp(30px,2.8vw,42px);width:auto;opacity:.62;transition:opacity .4s var(--ease-out)}
+.pt-run img.tall{height:clamp(56px,5.2vw,80px)}
+.pt-strip:hover .pt-run img{opacity:.9}
 @media (prefers-reduced-motion:reduce){.pt-strip{animation:none}}
 .ex-spaces{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start;margin-top:clamp(70px,9vw,130px)}
 @media (max-width:900px){.ex-spaces{grid-template-columns:1fr;gap:24px}}
@@ -1555,8 +1558,8 @@ requestAnimationFrame(frame);
   <section class="partners" id="partners" aria-labelledby="pt-h">
     <div class="wrap"><p class="label" id="pt-h">Trusted partners</p></div>
     <div class="pt-strip">
-      <ul class="pt-run"><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li></ul>
-      <ul class="pt-run" aria-hidden="true"><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li></ul>
+      <ul class="pt-run"><li><img class="" src="assets/partners/lets-go-fitness.png" alt="Let's Go Fitness" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="Tamina Therme, Bad Ragaz" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="Bad Zurzach" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/lets-go-fitness.png" alt="Let's Go Fitness" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="Tamina Therme, Bad Ragaz" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="Bad Zurzach" loading="lazy" decoding="async"></li></ul>
+      <ul class="pt-run" aria-hidden="true"><li><img class="" src="assets/partners/lets-go-fitness.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/lets-go-fitness.png" alt="" loading="lazy" decoding="async"></li><li><img class="" src="assets/partners/tamina-therme.png" alt="" loading="lazy" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" alt="" loading="lazy" decoding="async"></li></ul>
     </div>
   </section>
 
