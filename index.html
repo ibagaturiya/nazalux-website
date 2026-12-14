@@ -185,6 +185,26 @@ h2.big em{font-style:normal;color:#d8c47c}
 .ct-act:hover .ct-go,.ct-act:focus-visible .ct-go{transform:translateX(4px)}
 .ct-note{color:var(--text2);margin:24px 0 0;max-width:48ch;font-size:1rem}
 @media (pointer:coarse){.ct-act{min-height:72px}}
+/* map: all of Switzerland first, then it flies in to Wetzikon */
+.ct-mapbox{grid-column:1/-1;position:relative;margin:clamp(20px,3vw,40px) 0 0;height:clamp(320px,52vh,560px);border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);background:#14110c}
+.ct-leaf{position:absolute;inset:0;background:#14110c}
+.ct-leaf .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(1.15) sepia(.22)}
+.ct-leaf .leaflet-container,.ct-leaf.leaflet-container{background:#14110c;font:inherit}
+.ct-mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(10,8,5,.75);border-radius:inherit}
+.ct-pin{position:relative;width:18px;height:18px}
+.ct-pin::before,.ct-pin::after{content:"";position:absolute;inset:0;border-radius:50%;background:#fbe8a6;box-shadow:0 0 14px 4px rgba(251,232,166,.6),0 0 40px 10px rgba(216,196,124,.3)}
+.ct-pin::after{background:none;box-shadow:none;border:1px solid #fbe8a6;animation:ctping 2.4s var(--ease-out) infinite}
+@keyframes ctping{0%{transform:scale(1);opacity:.9}100%{transform:scale(4.2);opacity:0}}
+.ct-swiss{position:absolute;z-index:500;left:18px;top:18px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 9px;border-radius:999px;background:rgba(15,13,10,.66);backdrop-filter:blur(8px);border:1px solid var(--line-strong);font:500 .66rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--text)}
+.ch-flag{width:22px;height:22px;flex:none;fill:currentColor;border-radius:3px}
+.ct-open{position:absolute;z-index:500;right:18px;top:18px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(15,13,10,.66);backdrop-filter:blur(8px);border:1px solid var(--line-strong);font:400 .66rem/1 var(--code);letter-spacing:.14em;text-transform:uppercase;color:var(--text2);text-decoration:none;transition:color .35s var(--ease-out),border-color .35s var(--ease-out)}
+.ct-open::after{content:"\2197"}
+.ct-open:hover,.ct-open:focus-visible{color:var(--accent);border-color:var(--accent)}
+.ct-attr{position:absolute;z-index:500;right:12px;bottom:8px;margin:0;font:400 .56rem/1 var(--mono);color:var(--text2);opacity:.6}
+.ct-attr a{color:inherit}
+.ft-swiss{display:flex;align-items:center;gap:10px;color:var(--text)!important;font:500 .7rem/1 var(--body)!important;letter-spacing:.16em;text-transform:uppercase}
+.ft-swiss .ch-flag{width:18px;height:18px}
+@media (max-width:720px){.ct-mapbox{height:58svh;border-radius:16px}.ct-swiss,.ct-open{top:12px}.ct-swiss{left:12px}.ct-open{right:12px}}
 form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3.4vw,44px);display:grid;gap:20px}
 .field{display:grid;gap:8px}
 .field label{font:400 .74rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2)}
@@ -1424,6 +1444,12 @@ requestAnimationFrame(frame);
         </div>
         <p class="ct-note" style="--i:2">One tap calls us, or opens WhatsApp or email with a first message already written. Add a few photos and the size of the space, and we reply with how we would light it and what the concept costs.</p>
       </div>
+      <figure class="ct-mapbox reveal">
+        <div class="ct-leaf" role="img" aria-label="Map of Switzerland that zooms in to Hofstrasse 106, Wetzikon ZH"></div>
+        <div class="ct-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Swiss made</span></div>
+        <a class="ct-open" href="https://www.google.com/maps/search/?api=1&amp;query=Hofstrasse%20106%2C%20Wetzikon%20ZH%2C%20Switzerland" target="_blank" rel="noopener">Open in maps</a>
+        <p class="ct-attr" data-noi18n>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+      </figure
     </div>
   </section>
 </main>
@@ -1432,6 +1458,7 @@ requestAnimationFrame(frame);
   <div class="wrap">
     <a class="mark" href="#top">NAZALUX</a>
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
+    <p class="ft-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Since 2025 · Made in Switzerland</span></p>
   </div>
   <p class="build">v75 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
@@ -2589,6 +2616,37 @@ requestAnimationFrame(frame);
     $('#contact').addEventListener('focusin', fill);
   })();
 
+  /* ---------- contact map: Switzerland, then in to Wetzikon (Leaflet + OpenStreetMap, loaded only when near) ---------- */
+  (() => {
+    const box = $('#contact .ct-leaf'); if (!box) return;
+    const HERE = [47.31053, 8.79486], CH = [[45.82, 5.96], [47.81, 10.49]];
+    let started = false, map = null, flown = false, seen = false;
+    const load = () => new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(css);
+      const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = res; js.onerror = rej; document.head.append(js);
+    });
+    const fly = () => {
+      if (!map || flown) return; flown = true;
+      setTimeout(() => map.flyTo(HERE, 15, { duration: reducedMQ.matches ? 0 : 4.2, easeLinearity: .2 }), reducedMQ.matches ? 0 : 900);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !started) {
+        started = true;
+        load().then(() => {
+          const L = window.L;
+          map = L.map(box, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !coarseMQ.matches, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0 });
+          map.fitBounds(CH, { padding: [24, 24] });
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+          L.marker(HERE, { icon: L.divIcon({ className: '', html: '<div class="ct-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false }).addTo(map);
+          if (seen) fly();
+        }).catch(() => box.classList.add('no-map'));
+      }
+      seen = e.intersectionRatio >= .5;
+      if (seen) fly();
+    }), { threshold: [0, .5, .8] });
+    io.observe(box);
+  })();
+
   /* ---------- start ---------- */
   if (reducedMQ.matches) pinToFinalStates();
   navCheck();
@@ -2770,7 +2828,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=8`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=9`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
