@@ -1,0 +1,25 @@
+# Cloudflare Pages response headers (GitHub Pages ignores this file).
+# Security basics for every page; no Content-Security-Policy yet, because the site still loads
+# fonts and three.js from other servers. Add one after those are hosted here.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
+
+# The pages themselves: always check for a newer version
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Pictures, video, scans, scripts and styles: keep a day in the browser, then check again
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Scan data is binary
+/assets/process/live/*.splat
+  Content-Type: application/octet-stream
+/assets/process/live/*.bin
+  Content-Type: application/octet-stream

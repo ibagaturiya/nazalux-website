@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Cinzel:wght@500&family=Tilt+Neon&family=Quicksand:wght@500&family=Neonderthaw&family=Yellowtail&family=Pacifico&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="studio.css?v=1">
+<link rel="stylesheet" href="studio.css?v=3">
+<script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
 <canvas id="stage" role="img" aria-label="Preview of your neon sign"></canvas>
@@ -44,6 +45,10 @@
         <button type="button" role="radio" data-style="solid" aria-checked="true">Along each letter</button>
         <button type="button" role="radio" data-style="outline" aria-checked="false">Round each letter</button>
       </div>
+      <div class="opts" id="stripbox">
+        <label class="tog"><input type="checkbox" id="strip"><span class="knob" aria-hidden="true"></span><span>One strip for the whole word</span></label>
+        <label class="tog" id="litrow" hidden><input type="checkbox" id="lit"><span class="knob" aria-hidden="true"></span><span>Show connections lit</span></label>
+      </div>
     </section>
 
     <section id="p-svg" role="tabpanel" aria-labelledby="tab-svg" hidden>
@@ -54,10 +59,16 @@
       </label>
       <p class="hint">Every line and shape becomes one tube.</p>
       <p class="hint" id="svginfo"></p>
+      <div class="lbl" id="fill-l">Filled shapes</div>
+      <div class="seg" id="fills" role="radiogroup" aria-labelledby="fill-l">
+        <button type="button" role="radio" data-fill="outline" aria-checked="true">Tube round the outline</button>
+        <button type="button" role="radio" data-fill="middle" aria-checked="false">Tube along the middle</button>
+      </div>
     </section>
 
     <div class="lbl" id="parts-l"><span>Parts</span><small>Tap the sign or pick here</small></div>
     <div class="chips" id="chips" role="group" aria-labelledby="parts-l"></div>
+    <p class="hint" id="striphint" hidden>One strip has one colour.</p>
 
     <div class="lbl" id="col-l">Colour</div>
     <div id="swatches" role="group" aria-labelledby="col-l"></div>
@@ -75,6 +86,7 @@
     <div class="lbl"><label for="wid">Sign width</label><output id="widv" for="wid">100 cm</output></div>
     <input type="range" id="wid" min="30" max="300" step="5" value="100">
     <p class="hint" id="size"></p>
+    <p class="hint" id="len"></p>
 
     <div class="lbl" id="wall-l">Wall</div>
     <div class="seg" id="walls" role="radiogroup" aria-labelledby="wall-l">
@@ -102,6 +114,7 @@
 </aside>
 
 <div id="svghost" aria-hidden="true"></div>
+<a class="full" id="full" href="./" target="_top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10"/></svg><span>Open full screen</span></a>
 
 <script>
 /* ---------- languages: the same engine as the main page, with the studio's own dictionaries ----------
@@ -207,7 +220,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=1`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=3`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -237,6 +250,22 @@
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script src="studio.js?v=1"></script>
+<script src="studio.js?v=3"></script>
+<script>
+/* ---------- embedded on the main page (?embed=1) ----------
+   The main page gives the frame a fixed box. The language follows the main page: read from localStorage
+   at load (above), then sent by the main page whenever it changes. "Open full screen" takes the design along. */
+(() => {
+  if (!document.documentElement.classList.contains('embed')) return;
+  const full = document.getElementById('full');
+  const go = () => { full.href = './' + location.hash; };
+  ['pointerdown', 'focus', 'click'].forEach(t => full.addEventListener(t, go));
+  const mail = document.querySelector('[data-ct="mail"]'); if (mail) mail.target = '_top';
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'nz-lang' || !window.nzI18n) return;
+    if (e.data.lang !== nzI18n.lang) nzI18n.set(e.data.lang, false);
+  });
+})();
+</script>
 </body>
 </html>

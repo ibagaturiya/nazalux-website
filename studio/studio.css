@@ -118,6 +118,9 @@ textarea:focus-visible,select:focus-visible{box-shadow:0 0 0 1px var(--accent)}
 .tog input:checked+.knob{background:rgba(255,154,69,.35)}
 .tog input:checked+.knob::after{transform:translateX(16px);background:#ffe2c4;box-shadow:0 0 8px rgba(255,170,90,.9)}
 .tog input:focus-visible+.knob{outline:2px solid var(--accent);outline-offset:3px}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts[hidden],.opts .tog[hidden]{display:none}
+#size+#len{margin-top:2px}
 
 input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:transparent;cursor:pointer;--p:50%}
 input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(90deg,#ff9a45 var(--p),rgba(255,236,214,.16) var(--p))}
@@ -182,4 +185,15 @@ body[data-wall=day] .lang{color:#4a4238;border-color:rgba(60,48,34,.35);box-shad
   .swrow+.swrow{margin-top:12px}
   .panel.closed .sheet i{transform:translateY(-2px) rotate(45deg)}
 }
+/* embedded on the main page (?embed=1): no page header, the wall and the panel fill the frame; the panel keeps
+   clear of the main page's soft edge, and "Open full screen" sits low on the left */
+.full{display:none}
+.embed .top,.embed .lang{display:none}
+.embed .panel{top:30px;right:30px;bottom:30px}
+.embed .full{position:fixed;z-index:25;left:36px;bottom:30px;display:inline-flex;align-items:center;gap:9px;min-height:36px;padding:6px 2px;color:rgba(236,228,218,.66);font:500 .64rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;text-shadow:var(--tshadow);border-radius:6px;transition:color .35s var(--ease-out)}
+.embed .full svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.embed .full:hover,.embed .full:focus-visible{color:#ffe2c4}
+.embed.home .full{display:none}
+body[data-wall=day] .full{color:#4a4238;text-shadow:none}
+@media (max-width:720px){.embed .panel{top:auto;right:0;bottom:0}.embed .full{bottom:auto;top:12px;left:16px}}
 @media (prefers-reduced-motion:reduce){body{animation:none}*{transition-duration:.01ms!important}}

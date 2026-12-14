@@ -84,5 +84,14 @@
  "Picture saved.": "Immagine salvata.",
  "Width": "Larghezza",
  "Logo: my SVG file, attached to this message.": "Logo: il mio file SVG, allegato a questo messaggio.",
- "Emoji cannot be made as a neon tube. Please use letters, numbers and signs.": "Le emoji non si possono realizzare come tubo al neon. Usate lettere, numeri e segni."
+ "Emoji cannot be made as a neon tube. Please use letters, numbers and signs.": "Le emoji non si possono realizzare come tubo al neon. Usate lettere, numeri e segni.",
+ "One strip for the whole word": "Una sola striscia per tutta la parola",
+ "Show connections lit": "Mostra i collegamenti accesi",
+ "One strip has one colour.": "Una striscia ha un solo colore.",
+ "About # m of neon.": "Circa # m di neon.",
+ "Filled shapes": "Forme piene",
+ "Tube round the outline": "Tubo lungo il contorno",
+ "Tube along the middle": "Tubo lungo il centro",
+ "One strip for the whole word, connections lit": "Una sola striscia per tutta la parola, collegamenti accesi",
+ "Open full screen": "Apri a schermo intero"
 }

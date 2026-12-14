@@ -634,7 +634,7 @@ class LampViewer {
     this.partyBtn.innerHTML = '<span aria-hidden="true"></span>';
     this.live = el('p', 'lv-sr', { 'aria-live': 'polite' });
     this.counter = el('p', 'lv-counter', { 'aria-hidden': 'true' });
-    this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Drag the lamp to turn it' : 'Drag to turn' });
+    this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, flick for the next lamp' : 'Drag to turn' });
     this.stage.append(this.canvas, this.prevBtn, this.nextBtn, this.partyBtn, this.counter, this.hint, this.live);
     // big arrows under the lamp, so it is plain that you can go left and right (chef); they press the small ones
     for (const [cls, label, d, small] of [['lv-big lv-big-prev', 'Previous lamp', 'M15 5l-7 7 7 7', this.prevBtn], ['lv-big lv-big-next', 'Next lamp', 'M9 5l7 7-7 7', this.nextBtn]]) {
@@ -1257,7 +1257,8 @@ class LampViewer {
     // drag to turn the lamp (mouse and touch; on touch only sideways, so the page still scrolls)
     this.stage.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || e.target.closest('button, a, input, select, label, .lv-callouts')) return;
-      this.rot.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), touch: e.pointerType === 'touch' };
+      this.rot.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), touch: e.pointerType === 'touch',
+        x0: e.clientX, y0: e.clientY, t0: performance.now(), yaw0: this.rot.yaw, tilt0: this.rot.tilt };
       this.rot.vYaw = 0; this.rot.vTilt = 0;
       try { this.stage.setPointerCapture(e.pointerId); } catch (_) { /* capture is a nicety */ }
       this.root.classList.add('lv-dragging', 'lv-turned');
@@ -1281,9 +1282,29 @@ class LampViewer {
       if (!d || (e && e.pointerId !== d.id)) return;
       if (performance.now() - d.t > 90) this.rot.vYaw = 0;           // held still before letting go: no spin
       this.rot.drag = null;
+      // a quick sideways flick on a touch screen goes to the next or previous lamp (a slow drag still turns it)
+      const fx = d.x - d.x0, fy = d.y - d.y0;
+      if (d.touch && e && e.type === 'pointerup' && performance.now() - d.t0 < 320 && Math.abs(fx) > 56 && Math.abs(fx) > Math.abs(fy) * 1.8) {
+        this.rot.yaw = d.yaw0; this.rot.tilt = d.tilt0; this.rot.vYaw = 0;
+        this.root.classList.remove('lv-dragging');
+        this.step(fx < 0 ? 1 : -1);
+        return;
+      }
       this.root.classList.remove('lv-dragging');
       this.kick();
     };
+    const wh = { acc: 0, last: 0, done: false };
+    this.stage.addEventListener('wheel', (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!dx || this.ovOpen) return;                                 // up and down still scroll the page
+      e.preventDefault();                                             // no browser back-swipe
+      const now = performance.now(), k = e.deltaMode === 1 ? 16 : 1;
+      if (now - wh.last > 240) { wh.acc = 0; wh.done = false; }       // a pause ends the gesture
+      wh.last = now;
+      if (wh.done) return;                                            // the trackpad's glide after a step does nothing
+      wh.acc += dx * k;
+      if (Math.abs(wh.acc) > 48) { wh.done = true; this.step(wh.acc > 0 ? 1 : -1); }
+    }, { passive: false });
     this.stage.addEventListener('pointermove', move);
     this.stage.addEventListener('pointerup', end);
     this.stage.addEventListener('pointercancel', end);

@@ -20,26 +20,26 @@
 <meta name="twitter:description" content="Light design for existing spaces. Upgrade your space without rebuilding it.">
 <meta name="twitter:image" content="https://ibagaturiya.github.io/nazalux-website/assets/landing/og.jpg?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.2.0/dist/spark.module.js"},"scopes":{"https://cdn.jsdelivr.net/npm/@sparkjsdev/":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"},"https://cdn.jsdelivr.net/npm/three@0.180.0/":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}}</script>
+<link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three-0.170.0/build/three.module.min.js","three/addons/":"./assets/vendor/three-0.170.0/examples/jsm/","@sparkjsdev/spark":"./assets/vendor/spark-2.2.0/dist/spark.module.js"},"scopes":{"./assets/vendor/spark-2.2.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"},"./assets/vendor/three-0.180.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"}}}</script>
 <!-- the lamp viewer's 3D modules: fetched all at once, early, instead of one after the other -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
+<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
 <link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261214e">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Cormorant+Garamond:wght@300&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 :root{
   --rail:0px;
@@ -52,6 +52,10 @@
 }
 *{box-sizing:border-box}
 html{overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable}   /* the scrollbar's room is kept while the loader locks scrolling, so nothing shifts when it comes back */
+/* no accidental highlighting while clicking, dragging or double-tapping; address and email stay copyable */
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+img{-webkit-user-drag:none}
+input,textarea,[contenteditable],.ct-addr h2,.ct-mail,.ct-d{-webkit-user-select:text;user-select:text}
 body{margin:0;overflow-x:hidden;overflow-x:clip;background:var(--canvas);color:var(--text);font:400 1.0625rem/1.7 var(--body);-webkit-font-smoothing:antialiased;animation:pagein 1.1s var(--ease-out) both}
 @keyframes pagein{from{opacity:0}to{opacity:1}}
 img{display:block;max-width:100%}
@@ -170,7 +174,7 @@ h2.big em{font-style:normal;color:#d8c47c}
 .ct-addr:hover .ct-map,.ct-addr:focus-visible .ct-map{color:var(--accent)}
 .ct-addr:hover .ct-map::after{transform:translate(2px,-2px)}
 .ct-tel{display:block;width:max-content;margin-top:clamp(30px,4.4vw,52px);font:400 clamp(1.8rem,3.4vw,2.8rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--text);text-decoration:none;transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
-.ct-mail{display:block;width:max-content;margin-top:10px;font:400 clamp(1.15rem,1.9vw,1.55rem)/1.2 var(--display);color:var(--text2);text-decoration:none;transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.ct-mail{display:block;width:max-content;margin-top:clamp(26px,3.6vw,44px);font:400 clamp(1.15rem,1.9vw,1.55rem)/1.2 var(--display);color:var(--text2);text-decoration:none;transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
 .ct-tel:hover,.ct-mail:hover,.ct-tel:focus-visible,.ct-mail:focus-visible{color:var(--accent-hover);text-shadow:0 0 24px rgba(216,196,124,.35)}
 .ct-lead{font:400 clamp(1.35rem,2.1vw,1.75rem)/1.3 var(--display);letter-spacing:-.01em;margin:0 0 24px;max-width:22ch}
 .ct-acts{display:grid;gap:12px}
@@ -186,7 +190,12 @@ h2.big em{font-style:normal;color:#d8c47c}
 .ct-note{color:var(--text2);margin:24px 0 0;max-width:48ch;font-size:1rem}
 @media (pointer:coarse){.ct-act{min-height:72px}}
 /* map: all of Switzerland first, then it flies in to Wetzikon */
-.ct-mapbox{grid-column:1/-1;position:relative;margin:clamp(20px,3vw,40px) 0 0;height:clamp(320px,52vh,560px);border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);background:#14110c}
+.contact{position:relative}
+.ct-lead-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible;opacity:0;transition:opacity .8s var(--ease-out)}
+.ct-lead-svg.on{opacity:1}
+.ct-lead-svg path{fill:none;stroke:#d8c47c;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(216,196,124,.55))}
+.ct-lead-svg circle{fill:#d8c47c}
+.ct-mapbox{grid-column:1/-1;position:relative;isolation:isolate;margin:clamp(20px,3vw,40px) 0 0;height:clamp(320px,52vh,560px);border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);background:#14110c}
 .ct-leaf{position:absolute;inset:0;background:#14110c}
 .ct-leaf .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(1.15) sepia(.22)}
 .ct-leaf .leaflet-container,.ct-leaf.leaflet-container{background:#14110c;font:inherit}
@@ -202,8 +211,9 @@ h2.big em{font-style:normal;color:#d8c47c}
 .ct-open:hover,.ct-open:focus-visible{color:var(--accent);border-color:var(--accent)}
 .ct-attr{position:absolute;z-index:500;right:12px;bottom:8px;margin:0;font:400 .56rem/1 var(--mono);color:var(--text2);opacity:.6}
 .ct-attr a{color:inherit}
-.ft-swiss{display:flex;align-items:center;gap:10px;color:var(--text)!important;font:500 .7rem/1 var(--body)!important;letter-spacing:.16em;text-transform:uppercase}
-.ft-swiss .ch-flag{width:18px;height:18px}
+footer .ft-swiss{flex:1 1 100%;order:3;max-width:none;justify-content:center;margin:clamp(40px,6vw,72px) 0 clamp(16px,3vw,32px);display:flex;align-items:center;gap:16px;color:var(--text);font:500 clamp(.82rem,1.1vw,1rem)/1 var(--body);letter-spacing:.22em;text-transform:uppercase}
+.ft-swiss .ch-flag{width:clamp(28px,2.4vw,36px);height:clamp(28px,2.4vw,36px)}
+@media (max-width:560px){footer .ft-swiss{font-size:.72rem;letter-spacing:.12em;gap:12px;white-space:nowrap}}
 @media (max-width:720px){.ct-mapbox{height:58svh;border-radius:16px}.ct-swiss,.ct-open{top:12px}.ct-swiss{left:12px}.ct-open{right:12px}}
 form{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(24px,3.4vw,44px);display:grid;gap:20px}
 .field{display:grid;gap:8px}
@@ -358,7 +368,90 @@ body.menu-open .scrim::after{opacity:1}
 }
 @media (max-width:719px){.products .lamp-viewer{margin-top:28px}}
 
+/* neon studio, after the products: the studio itself in a box with no frame; its dark wall fades into the page at every
+   edge. It takes the pointer only after a click (the page scrolls past it as usual). Phones get a picture and a button */
+.studio-sec{padding-bottom:clamp(60px,9vh,120px)}
+.st-box{max-width:1600px;margin:clamp(34px,5vh,60px) auto 0}
+.st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:#0d0a07 url(assets/studio/preview.webp) center/cover no-repeat;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
+@media (max-width:1099px){.st-frame{aspect-ratio:4/3}}
+.st-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:transparent}
+.st-start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 374px clamp(40px,8%,72px) 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s var(--ease-out)}
+.st-frame.on .st-start{opacity:0;pointer-events:none}
+.st-pill{display:inline-flex;align-items:center;gap:11px;padding:14px 24px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.66);color:var(--text);font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 10px 34px rgba(0,0,0,.35);transition:border-color .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
+.st-pill i{width:7px;height:7px;border-radius:50%;background:#ffd9a8;box-shadow:0 0 6px 1px rgba(255,154,69,.9)}
+.st-start:hover .st-pill,.st-start:focus-visible .st-pill{border-color:#ffc58a;color:#ffe2c4;box-shadow:0 0 5px 1px rgba(255,170,90,.5),0 0 16px 3px rgba(255,122,48,.22),0 10px 34px rgba(0,0,0,.35)}
+.st-start:focus-visible{outline:none}
+.st-tap{display:none}
+@media (hover:none){.st-click{display:none}.st-tap{display:inline}}
+.st-full{display:flex;width:max-content;margin:16px auto 0}
+.st-phone,.st-open{display:none}
+@media (max-width:720px){
+  .st-frame,.st-box .st-full{display:none}
+  .st-box{margin-top:30px}
+  .st-phone{display:block;margin:0 calc(0px - clamp(22px,6vw,104px));-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+  .st-phone img{display:block;width:100%;height:auto}
+  .st-open{display:block;margin-top:18px;text-align:center}
+}
+
 /* "Spaces we light" sits with the examples: a label on the left, the list on the right */
+/* projects: one canvas, the rooms float; a click opens one with all its moods */
+.pcanvas{padding-bottom:clamp(60px,8vw,110px)}
+.pcanvas .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}
+.pc-stage{position:relative;height:clamp(620px,104vh,1040px);margin-top:clamp(30px,4vw,60px)}
+.pc-card{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:calc(var(--w) * 1%);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  transform:translate3d(calc(var(--mx,0) * var(--d) * 18px),calc(var(--my,0) * var(--d) * 14px),0);transition:transform .9s var(--ease-out);z-index:calc(1 + var(--i))}
+.pc-float{display:block;animation:pcfloat calc(8s + var(--i) * 1.3s) var(--ease-io) infinite alternate;animation-delay:calc(var(--i) * -1.7s)}
+@keyframes pcfloat{0%{transform:translateY(-9px) rotate(-.5deg)}100%{transform:translateY(9px) rotate(.5deg)}}
+.pc-img{display:block;aspect-ratio:var(--ar);border-radius:10px;overflow:hidden;background:#1a1610;box-shadow:0 30px 80px -30px rgba(0,0,0,.85);transition:box-shadow .5s var(--ease-out),transform .6s var(--ease-out)}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out),filter .5s var(--ease-out);filter:saturate(.92) brightness(.92)}
+.pc-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 2px 0}
+.pc-cap b{font:400 clamp(1rem,1.3vw,1.25rem)/1.1 var(--display);letter-spacing:-.01em;color:var(--text)}
+.pc-cap span{font:400 .62rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+.pc-card:hover,.pc-card:focus-visible{z-index:20;outline:none}
+.pc-card:hover .pc-img,.pc-card:focus-visible .pc-img{transform:scale(1.035);box-shadow:0 0 0 1px rgba(251,232,166,.35),0 0 60px rgba(216,196,124,.22),0 40px 90px -30px rgba(0,0,0,.9)}
+.pc-card:hover .pc-img img,.pc-card:focus-visible .pc-img img{transform:scale(1.05);filter:none}
+.pc-card:hover .pc-cap b,.pc-card:focus-visible .pc-cap b{color:var(--accent-hover)}
+@media (max-width:720px){
+  .pc-stage{height:calc((100vw - 40px) * 3)}
+  .pc-card{left:calc(var(--px) * 1%);top:calc(var(--py) * 1%);width:calc(var(--pw) * 1%);transform:none}
+  .pc-cap{flex-direction:column;align-items:flex-start;gap:5px;padding-top:8px}.pc-cap span{font-size:.54rem;letter-spacing:.12em}
+}
+@media (prefers-reduced-motion:reduce){.pc-float{animation:none}.pc-card{transition:none}}
+/* the room, up close */
+.pc-ov{position:fixed;inset:0;z-index:80;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:clamp(16px,3vh,32px) clamp(16px,4vw,64px);background:rgba(10,8,5,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .45s var(--ease-out)}
+.pc-ov[hidden]{display:none}
+.pc-ov.on{opacity:1}
+.pc-ov-top{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.pc-ov-top .label{margin:0 0 10px}
+.pc-ov-title{margin:0;font:400 clamp(1.7rem,3vw,2.8rem)/1.05 var(--display);letter-spacing:-.02em}
+.pc-ov-close{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.pc-ov-close:hover,.pc-ov-close:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.pc-ov-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+.pc-ov-fig{position:relative;margin:0;min-height:0;display:grid;place-items:center}
+.pc-ov-fig img{max-width:100%;max-height:calc(100vh - 290px);max-height:calc(100svh - 290px);object-fit:contain;border-radius:8px;box-shadow:0 40px 120px -40px rgba(0,0,0,.9);transition:opacity .35s var(--ease-out)}
+.pc-ov-fig .tag{position:absolute;left:50%;top:12px;transform:translateX(-50%)}
+.pc-ov-fig .tag.lit{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.pc-ov-nav{position:absolute;top:50%;width:64px;height:88px;margin-top:-44px;border:0;background:none;color:var(--text);cursor:pointer;opacity:.75;transition:opacity .3s var(--ease-out),color .3s var(--ease-out)}
+.pc-ov-nav svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.pc-ov-nav:hover,.pc-ov-nav:focus-visible{opacity:1;color:#fbe8a6;filter:drop-shadow(0 0 10px rgba(251,232,166,.6));outline:none}
+.pc-ov-prev{left:-8px}.pc-ov-next{right:-8px}
+.pc-ov-moods{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.pc-ov-moods button{display:grid;gap:7px;justify-items:center;padding:0;border:0;background:none;color:var(--text2);font:400 .6rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.pc-ov-moods img{width:clamp(64px,8vw,110px);aspect-ratio:16/10;object-fit:cover;border-radius:6px;opacity:.55;transition:opacity .3s var(--ease-out),box-shadow .3s var(--ease-out)}
+.pc-ov-moods button[aria-current="true"]{color:var(--accent)}
+.pc-ov-moods button[aria-current="true"] img,.pc-ov-moods button:hover img{opacity:1;box-shadow:0 0 0 1px var(--accent)}
+@media (max-width:720px){.pc-ov-fig img{max-height:calc(100svh - 250px)}.pc-ov-nav{display:none}.pc-ov-moods{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:6px}.pc-ov-moods img{width:76px}}
+/* partners: one strip running from left to right */
+.partners{padding:clamp(30px,5vw,70px) 0 clamp(60px,8vw,110px);overflow:hidden}
+.pt-strip{display:flex;width:max-content;margin-top:10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);animation:ptrun 46s linear infinite}
+.pt-strip:hover{animation-play-state:paused}
+@keyframes ptrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.pt-run{display:flex;gap:clamp(28px,4vw,64px);margin:0;padding:0 clamp(14px,2vw,32px);list-style:none}
+.pt-slot{display:grid;place-items:center;width:clamp(130px,12vw,190px);height:clamp(56px,5vw,76px);border:1px dashed var(--line-strong);border-radius:12px;color:var(--text2);font:400 .6rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.pt-run img{height:clamp(30px,3vw,44px);width:auto;filter:grayscale(1) brightness(1.6) contrast(.9);opacity:.7}
+@media (prefers-reduced-motion:reduce){.pt-strip{animation:none}}
 .ex-spaces{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start;margin-top:clamp(70px,9vw,130px)}
 @media (max-width:900px){.ex-spaces{grid-template-columns:1fr;gap:24px}}
 .placeholder{border:1px dashed var(--line-strong);border-radius:14px;padding:22px 24px;color:var(--text2)}
@@ -801,7 +894,7 @@ body.menu-open .shade::after{opacity:1}
 .up-copy .motto-h em,.up-copy .lede{transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
 .up-pin:not(.lit) .up-copy .motto-h em,.up-pin:not(.lit) .up-copy .lede{opacity:0;transform:translateY(12px);filter:blur(6px)}
 .up-copy .lede{margin:26px 0 0}
-.up-fig{position:relative;margin:0;height:calc(100svh - clamp(70px,9vh,96px) - clamp(20px,4vh,40px));aspect-ratio:3/4;max-width:40vw;border-radius:16px;overflow:hidden;background:#0d0b08}
+.up-fig{position:relative;margin:0;height:calc(100svh - clamp(70px,9vh,96px) - clamp(20px,4vh,40px));aspect-ratio:3/4;max-width:40vw;overflow:hidden;background:#0d0b08}
 .up-fig picture,.up-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .up-fig .up-lit{opacity:0;transition:opacity 1.4s var(--ease-out)}
 .up-pin.lit .up-fig .up-lit{opacity:1}
@@ -1273,6 +1366,25 @@ requestAnimationFrame(frame);
     </div>
   </section>
 
+  <section class="studio-sec" id="studio" aria-labelledby="st-h">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Neon studio</p>
+        <h2 class="big" id="st-h" style="--i:1">Your logo <em>in neon.</em></h2>
+        <p class="lede" style="--i:2">Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made.</p>
+      </div>
+    </div>
+    <div class="st-box">
+        <div class="st-frame" id="st-frame">
+          <iframe title="Neon studio: design your sign" data-src="studio/?embed=1&amp;home=1" loading="lazy" allow="clipboard-write" tabindex="-1"></iframe>
+          <button class="st-start" type="button"><span class="st-pill"><i aria-hidden="true"></i><span class="st-click">Click to start designing</span><span class="st-tap">Tap to start designing</span></span></button>
+        </div>
+        <a class="textlink st-full" href="studio/"><span>Open full screen</span><span aria-hidden="true" style="border:0">↗</span></a>
+        <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp" width="800" height="421" alt="" loading="lazy" decoding="async"></a>
+        <a class="btn primary st-open" href="studio/">Open the studio</a>
+    </div>
+  </section>
+
   <section class="first" id="try" aria-labelledby="lp-h">
   <div class="paint" id="paint">
     <picture>
@@ -1325,9 +1437,9 @@ requestAnimationFrame(frame);
     <article class="ch ch-steps" id="ch-2" data-base="Today" data-lit="Visualisation" data-s="0">
       <div class="ch-stick">
       <figure class="ch-fig">
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-today-p.webp?v=2" width="640" height="896"><img class="l-base" src="assets/landing/ch2-today.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The group fitness room today"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-mid-p.webp?v=1" width="640" height="896"><img class="l-mid" src="assets/landing/ch2-mid.webp?v=1" width="1200" height="896" loading="lazy" decoding="async" alt="The same room with only the light lines along the floor and the ceiling edge switched on"></picture>
-        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp?v=3" width="640" height="896"><img class="l-lit" src="assets/landing/ch2-lit.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt="The same room in Pace mode: a green cross of light lines on the ceiling and lines around the walls"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-today-p.webp?v=3" width="640" height="896"><img class="l-base" src="assets/landing/ch2-today.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt="The group fitness room today"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-mid-p.webp?v=2" width="640" height="896"><img class="l-mid" src="assets/landing/ch2-mid.webp?v=2" width="1200" height="896" loading="lazy" decoding="async" alt="The same room with only the light lines along the floor and the ceiling edge switched on"></picture>
+        <picture><source media="(max-width: 720px)" srcset="assets/landing/ch2-lit-p.webp?v=4" width="640" height="896"><img class="l-lit" src="assets/landing/ch2-lit.webp?v=4" width="1200" height="896" loading="lazy" decoding="async" alt="The same room in Pace mode: a green cross of light lines on the ceiling and lines around the walls"></picture>
       </figure>
       <div class="ch-shade" aria-hidden="true"></div>
       <div class="ch-copy">
@@ -1349,37 +1461,41 @@ requestAnimationFrame(frame);
 
   <!-- "Same room. Five moods." (keypad) taken out 09.12.2026, chef: "remove this section for now". Copy: _archiv/261209_1708_nazalux_v67_before-remove-moods_archiv.html -->
 
-  <section class="project living" id="projects">
+  <section class="pcanvas living" id="projects" aria-labelledby="pc-h">
     <div class="wrap">
       <div class="head reveal">
         <div>
-          <svg class="emblem" style="--i:0" viewBox="0 0 160 70" aria-hidden="true"><path class="glow" pathLength="1" d="M8 10 L38 35 L8 60 M56 10 L86 35 L56 60 M104 10 L134 35 L104 60"/><path pathLength="1" d="M8 10 L38 35 L8 60 M56 10 L86 35 L56 60 M104 10 L134 35 L104 60"/></svg>
-          <p class="label" style="--i:1">Example projects · Fitness studio, Zurich Oberland</p>
-          <h2 class="big" style="--i:2">Five rooms. Each one shown as it is, and as it <em>could be.</em></h2>
+          <p class="label" style="--i:0">Projects · Fitness studio, Zurich Oberland</p>
+          <h2 class="big" id="pc-h" style="--i:1">Every room, as it is and as it <em>could be.</em></h2>
+          <p class="lede" style="--i:2">Pick a room to step inside and see its moods.</p>
         </div>
         <div style="--i:3"><a class="btn ghost" href="#contact">Start with your room</a></div>
       </div>
-      <div class="gallery reveal">
-        <figure class="g1" style="--i:0"><img src="assets/proj-freeweights.jpg?v=3" alt="Free weight area under a hexagon grid of light, with a green line along the mirror" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Free weights</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g2" style="--i:1"><img src="assets/proj-boxing.jpg?v=3" alt="A wood panelled boxing room with a single black ring light over the bag" width="896" height="1200" loading="lazy" decoding="async"><figcaption><span>Boxing room</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g3" style="--i:2"><img src="assets/proj-hall.jpg?v=3" alt="The main hall with crosses of light lines around rings and a square, and a soft green ceiling glow" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Main hall</span><span>Visualisation</span></figcaption></figure>
-        <figure class="g4" style="--i:3"><img src="assets/proj-yoga.jpg?v=3" alt="The group fitness room in yoga mode with a warm dimmed glow around the walls" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Yoga mode</span><span>Visualisation</span></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="examples" id="examples">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">More examples</p>
-        <h2 class="big" style="--i:1">Corridors and studios, <em>after hours.</em></h2>
-        <p class="lede" style="--i:2"><strong>More rooms, each drawn into a scan or a photo of the real space.</strong> A corridor in two moods, and a studio at night.</p>
-      </div>
-      <div class="more-grid reveal">
-        <figure style="--i:0"><img src="assets/ex-corridor-warm.jpg" alt="A wood panelled corridor with warm white light lines" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · warm white</span><span>Visualisation</span></figcaption></figure>
-        <figure class="tall" style="--i:1"><img src="assets/ex-corridor-green.jpg" alt="A long corridor lit green by lines along the pipes" width="896" height="1200" loading="lazy" decoding="async"><figcaption><span>Corridor · green</span><span>Visualisation</span></figcaption></figure>
-        <figure style="--i:2"><img src="assets/ex-corridor-rainbow.jpg" alt="The same corridor in violet and blue light" width="1600" height="900" loading="lazy" decoding="async"><figcaption><span>Corridor · after hours</span><span>Visualisation</span></figcaption></figure>
-        <figure style="--i:3"><img src="assets/ex-yoga-night.jpg" alt="A studio at night with floating ring lights" width="1200" height="896" loading="lazy" decoding="async"><figcaption><span>Studio · rings at night</span><span>Visualisation</span></figcaption></figure>
+      <div class="pc-stage">
+        <button class="pc-card" type="button" style="--x:3;--y:6;--w:34;--px:2;--py:1;--pw:70;--ar:16/9;--d:1.0;--i:0" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/ex-room-magenta.jpg" alt="A training floor with columns, lit in magenta lines" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Training floor</b><span>5 moods</span></span></span>
+        </button>
+        <button class="pc-card" type="button" style="--x:44;--y:2;--w:24;--px:42;--py:19;--pw:56;--ar:4/3;--d:0.6;--i:1" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/proj-halle-rgb.jpg" alt="The main hall with orange, blue and green light lines on the ceiling" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Main hall</b><span>2 moods</span></span></span>
+        </button>
+        <button class="pc-card" type="button" style="--x:75;--y:8;--w:17;--px:4;--py:24;--pw:34;--ar:3/4;--d:1.3;--i:2" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/proj-boxing.jpg" alt="A wood panelled boxing room with a single black ring light over the bag" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Boxing room</b><span>One view</span></span></span>
+        </button>
+        <button class="pc-card" type="button" style="--x:10;--y:52;--w:26;--px:6;--py:45;--pw:58;--ar:4/3;--d:0.8;--i:3" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/ex-yoga-night.jpg" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Group fitness</b><span>3 moods</span></span></span>
+        </button>
+        <button class="pc-card" type="button" style="--x:42;--y:44;--w:28;--px:30;--py:70;--pw:62;--ar:4/3;--d:1.1;--i:4" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/proj-hexagon.jpg" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Free weights</b><span>2 moods</span></span></span>
+        </button>
+        <button class="pc-card" type="button" style="--x:77;--y:52;--w:15;--px:66;--py:48;--pw:32;--ar:3/4;--d:0.7;--i:5" data-name="Corridors" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-green&quot;, &quot;Green&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]">
+          <span class="pc-float"><span class="pc-img"><img src="assets/proj-corridor.jpg" alt="A corridor lit green by a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
+          <span class="pc-cap"><b>Corridors</b><span>4 moods</span></span></span>
+        </button>
       </div>
       <div class="ex-spaces">
         <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
@@ -1393,6 +1509,14 @@ requestAnimationFrame(frame);
     </div>
   </section>
 
+  <section class="partners" id="partners" aria-labelledby="pt-h">
+    <div class="wrap"><p class="label" id="pt-h">Trusted partners</p></div>
+    <div class="pt-strip">
+      <ul class="pt-run"><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li></ul>
+      <ul class="pt-run" aria-hidden="true"><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li><li class="pt-slot"><span>Partner logo</span></li></ul>
+    </div>
+  </section>
+
   <section class="about" id="team" aria-labelledby="team-h">
     <!-- team: black and white portraits (like flos.com designers); two in the middle; name and story open on the outer side on hover, placeholders until chef sends them -->
     <div class="wrap team reveal">
@@ -1401,10 +1525,10 @@ requestAnimationFrame(frame);
         <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
         <div class="placeholder"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
       </div>
-      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
-      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="NAZALUX team portrait"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3>Name Surname</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Loris</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Fabio</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Ivan</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
+      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">Placeholder</span><h3 data-noi18n>Flurin</h3><p>Two or three sentences about this person: where they come from, what they do at NAZALUX and what light means to them.</p></figcaption></figure>
     </div>
   </section>
 
@@ -1432,8 +1556,6 @@ requestAnimationFrame(frame);
         <svg class="emblem" style="--i:0" viewBox="0 0 160 110" aria-hidden="true"><rect class="glow" pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path class="glow" pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/><rect pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/></svg>
         <p class="label" style="--i:1">Contact</p>
         <a class="ct-addr" style="--i:2" href="https://www.google.com/maps/search/?api=1&amp;query=Hofstrasse%20106%2C%20Wetzikon%20ZH%2C%20Switzerland" target="_blank" rel="noopener"><h2 class="big">Hofstrasse 106<br><em>Wetzikon ZH,</em> Switzerland</h2><span class="ct-map">View on map</span></a>
-        <a class="ct-tel" style="--i:3" href="tel:+41774381807" data-noi18n>+41 77 438 18 07</a>
-        <a class="ct-mail" style="--i:4" href="mailto:info@nazalux.com" data-ct="mail" data-noi18n>info@nazalux.com</a>
       </div>
       <div class="reveal ct-reach">
         <p class="ct-lead" style="--i:0">Call us, email us or message us on WhatsApp.</p>
@@ -2092,7 +2214,7 @@ requestAnimationFrame(frame);
       // the pill's own band: the middle on computers, the bottom edge on smaller screens
       const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 60 : innerHeight;
       // folded over the lamp window, the team (the right-hand stories open where the pill sits) and the contact buttons
-      for (const z of [stage, $('#process .pr-stage'), $('#process .pr-steps'), $('#team .team'), $('#contact .ct-acts')]) {
+      for (const z of [stage, $('#process .pr-stage'), $('#process .pr-steps'), $('#team .team'), $('#contact .ct-acts'), $('#studio .st-frame')]) {
         if (off || !z) continue;
         const r = z.getBoundingClientRect();
         off = r.top < hi && r.bottom > lo;
@@ -2616,35 +2738,170 @@ requestAnimationFrame(frame);
     $('#contact').addEventListener('focusin', fill);
   })();
 
+  /* ---------- projects canvas: the rooms drift with the pointer; a click opens the room with all its moods ---------- */
+  (() => {
+    const stage = $('#projects .pc-stage'); if (!stage) return;
+    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $$('img', stage).forEach(im => { im.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '0px 0px 1500px 0px' }).observe(stage);
+    const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
+    if (!coarseMQ.matches && !reducedMQ.matches) {
+      stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); stage.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); stage.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3)); });
+      stage.addEventListener('pointerleave', () => { stage.style.setProperty('--mx', 0); stage.style.setProperty('--my', 0); });
+    }
+    const ov = document.createElement('div');
+    ov.className = 'pc-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = `<div class="pc-ov-top"><div><p class="label"></p><h3 class="pc-ov-title"></h3></div><button class="pc-ov-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <figure class="pc-ov-fig"><img alt=""><span class="tag" aria-live="polite"></span>
+        <button class="pc-ov-nav pc-ov-prev" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="pc-ov-nav pc-ov-next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></figure>
+      <div class="pc-ov-moods"></div>`;
+    document.body.append(ov);
+    const big = $('.pc-ov-fig img', ov), tag = $('.pc-ov-fig .tag', ov), moodsEl = $('.pc-ov-moods', ov), prev = $('.pc-ov-prev', ov), next = $('.pc-ov-next', ov);
+    let set = [], at = 0, from = null;
+    const show = (k, anim) => {
+      at = (k + set.length) % set.length;
+      const [f, name, today] = set[at];
+      if (anim) big.style.opacity = 0;
+      const im = new Image(); im.src = `assets/${f}.jpg`;
+      const put = () => { big.src = im.src; big.alt = tr(name); big.style.opacity = 1; };
+      im.complete ? put() : (im.onload = put);
+      tag.textContent = tr(today ? 'Today' : 'Visualisation'); tag.classList.toggle('lit', !today);
+      $$('button', moodsEl).forEach((b, i) => b.setAttribute('aria-current', i === at ? 'true' : 'false'));
+      prev.hidden = next.hidden = set.length < 2;
+    };
+    const open = card => {
+      from = card; set = JSON.parse(card.dataset.moods);
+      $('.label', ov).textContent = tr('Fitness studio, Zurich Oberland');
+      $('.pc-ov-title', ov).textContent = tr(card.dataset.name);
+      ov.setAttribute('aria-label', tr(card.dataset.name));
+      moodsEl.replaceChildren(...set.map(([f, name], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="assets/${f}.jpg" alt="" loading="lazy">`; b.append(tr(name)); b.addEventListener('click', () => show(i, true)); return b; }));
+      moodsEl.hidden = set.length < 2;
+      const cover = set.findIndex(([f]) => card.querySelector('img').src.includes(f + '.jpg'));
+      show(Math.max(0, cover));
+      ov.hidden = false; document.documentElement.style.overflow = 'hidden';
+      // zoom in from the card
+      const r0 = card.querySelector('.pc-img').getBoundingClientRect();
+      requestAnimationFrame(() => {
+        const r1 = big.getBoundingClientRect();
+        if (r1.width && !reducedMQ.matches) {
+          big.style.transition = 'none';
+          big.style.transform = `translate(${r0.left + r0.width / 2 - (r1.left + r1.width / 2)}px,${r0.top + r0.height / 2 - (r1.top + r1.height / 2)}px) scale(${r0.width / r1.width})`;
+          requestAnimationFrame(() => { big.style.transition = 'transform .7s var(--ease-out),opacity .35s var(--ease-out)'; big.style.transform = ''; });
+        }
+        ov.classList.add('on');
+        $('.pc-ov-close', ov).focus({ preventScroll: true });
+      });
+    };
+    const close = () => {
+      if (ov.hidden) return;
+      ov.classList.remove('on'); document.documentElement.style.overflow = '';
+      setTimeout(() => { ov.hidden = true; big.style.transform = ''; }, reducedMQ.matches ? 0 : 420);
+      if (from) from.focus({ preventScroll: true });
+    };
+    $$('.pc-card', stage).forEach(c => c.addEventListener('click', () => open(c)));
+    $('.pc-ov-close', ov).addEventListener('click', close);
+    prev.addEventListener('click', () => show(at - 1, true)); next.addEventListener('click', () => show(at + 1, true));
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('pc-ov-fig')) close(); });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(at - 1, true); else if (e.key === 'ArrowRight') show(at + 1, true); });
+    let sx = null;
+    ov.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    ov.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50 && set.length > 1) show(at + (dx < 0 ? 1 : -1), true); });
+  })();
+
   /* ---------- contact map: Switzerland, then in to Wetzikon (Leaflet + OpenStreetMap, loaded only when near) ---------- */
   (() => {
     const box = $('#contact .ct-leaf'); if (!box) return;
     const HERE = [47.31053, 8.79486], CH = [[45.82, 5.96], [47.81, 10.49]];
-    let started = false, map = null, flown = false, seen = false;
+    const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+    let started = false, map = null, flown = false, seen = false, ready = null;
     const load = () => new Promise((res, rej) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.append(css);
-      const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = res; js.onerror = rej; document.head.append(js);
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/vendor/leaflet-1.9.4/dist/leaflet.css'; document.head.append(css);
+      const js = document.createElement('script'); js.src = 'assets/vendor/leaflet-1.9.4/dist/leaflet.js'; js.onload = res; js.onerror = rej; document.head.append(js);
     });
-    const fly = () => {
-      if (!map || flown) return; flown = true;
-      setTimeout(() => map.flyTo(HERE, 15, { duration: reducedMQ.matches ? 0 : 4.2, easeLinearity: .2 }), reducedMQ.matches ? 0 : 900);
-    };
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting && !started) {
-        started = true;
-        load().then(() => {
-          const L = window.L;
-          map = L.map(box, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !coarseMQ.matches, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0 });
-          map.fitBounds(CH, { padding: [24, 24] });
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
-          L.marker(HERE, { icon: L.divIcon({ className: '', html: '<div class="ct-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false }).addTo(map);
-          if (seen) fly();
-        }).catch(() => box.classList.add('no-map'));
+    // the streets around Wetzikon are fetched before the flight, so the zoom runs on tiles already there
+    const prefetch = () => {
+      const [lat, lon] = HERE, w = box.clientWidth, h = box.clientHeight, jobs = [];
+      for (const z of [8, 10, 12, 13, 14, 15]) {
+        const n = 2 ** z, r = lat * Math.PI / 180;
+        const cx = (lon + 180) / 360 * n, cy = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+        const hx = Math.ceil(w / 512) + 1, hy = Math.ceil(h / 512) + 1;
+        for (let x = Math.floor(cx) - hx; x <= Math.floor(cx) + hx; x++) for (let y = Math.floor(cy) - hy; y <= Math.floor(cy) + hy; y++) {
+          jobs.push(new Promise(res => { const im = new Image(); im.crossOrigin = ''; im.onload = im.onerror = res; im.src = TILE.replace('{z}', z).replace('{x}', x).replace('{y}', y); }));
+        }
       }
-      seen = e.intersectionRatio >= .5;
-      if (seen) fly();
-    }), { threshold: [0, .5, .8] });
+      return Promise.race([Promise.all(jobs), new Promise(res => setTimeout(res, 3500))]);
+    };
+    const fly = () => {
+      if (!map || flown || !seen) return; flown = true;
+      Promise.all([ready, new Promise(res => setTimeout(res, reducedMQ.matches ? 0 : 700))])
+        .then(() => map.flyTo(HERE, 15, { duration: reducedMQ.matches ? 0 : 3.6, easeLinearity: .25 }));
+    };
+    const start = () => {
+      if (started) return; started = true;
+      load().then(() => {
+        const L = window.L;
+        map = L.map(box, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !coarseMQ.matches, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0, fadeAnimation: true });
+        map.fitBounds(CH, { padding: [24, 24] });
+        L.tileLayer(TILE, { maxZoom: 18, crossOrigin: '', updateWhenIdle: false, updateWhenZooming: true, keepBuffer: 4 }).addTo(map);
+        L.marker(HERE, { icon: L.divIcon({ className: '', html: '<div class="ct-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false }).addTo(map);
+        ready = prefetch();
+        // the leader: from under the address straight down into the map, then across to the pin
+        const sec = $('#contact'), addr = $('#contact .ct-addr h2');
+        const svgL = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgL.setAttribute('class', 'ct-lead-svg'); svgL.setAttribute('aria-hidden', 'true');
+        svgL.innerHTML = '<path/><circle r="3"/>'; sec.append(svgL);
+        const lead = () => {
+          const s0 = sec.getBoundingClientRect(), a = addr.getBoundingClientRect(), b = box.getBoundingClientRect(), pt = map.latLngToContainerPoint(HERE);
+          const px = b.left + pt.x - s0.left, py = b.top + pt.y - s0.top;
+          const ax = a.left - s0.left, x = Math.max(6, ax - 22), y0 = a.top - s0.top + a.height * .5;
+          const inMap = px > b.left - s0.left + 8 && px < b.right - s0.left - 8 && py > b.top - s0.top + 8 && py < b.bottom - s0.top - 8;
+          svgL.style.visibility = inMap ? '' : 'hidden';
+          svgL.querySelector('path').setAttribute('d', `M${ax - 8} ${y0}H${x}V${py}H${px - 12}`);
+          const c = svgL.querySelector('circle'); c.setAttribute('cx', ax - 8); c.setAttribute('cy', y0);
+        };
+        map.on('move zoom', lead); addEventListener('resize', lead);
+        map.on('moveend', () => { if (flown) { lead(); setTimeout(() => svgL.classList.add('on'), 150); } });
+        lead();
+        fly();
+      }).catch(() => box.classList.add('no-map'));
+    };
+    // start well before the map is on screen; fly once half of it is in view
+    new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) start(); }, { rootMargin: '0px 0px 1200px 0px' }).observe(box);
+    const io = new IntersectionObserver(es => es.forEach(e => { seen = e.intersectionRatio >= .5; if (seen) { start(); fly(); } }), { threshold: [0, .5, .8] });
     io.observe(box);
+  })();
+
+  /* ---------- neon studio: the studio framed on the page (computers); phones get a picture and a button ----------
+     The frame loads only when the section comes near. It takes the pointer and the wheel only after a click on it,
+     so the page scrolls past it as usual; a second with the pointer outside it (or the section out of view) and it
+     lets go again. The language follows the page. "Open full screen" takes the current design along. */
+  (() => {
+    const frame = $('#st-frame'); if (!frame) return;
+    const ifr = $('iframe', frame), start = $('.st-start', frame), full = $('#studio .st-full');
+    const bigMQ = matchMedia('(min-width: 721px)');
+    let loaded = false, ready = false, leaveT = 0;
+    const post = l => { if (ready) try { ifr.contentWindow.postMessage({ type: 'nz-lang', lang: l }, location.origin); } catch (_) { /* gone */ } };
+    const load = () => { if (loaded || !bigMQ.matches) return; loaded = true; ifr.src = ifr.dataset.src; };
+    const on = v => {
+      clearTimeout(leaveT); leaveT = 0;
+      if (frame.classList.contains('on') === v) return;
+      frame.classList.toggle('on', v); ifr.tabIndex = v ? 0 : -1;
+    };
+    ifr.addEventListener('load', () => {
+      if (!loaded) return;                                         // the empty frame's own first load
+      ready = true; post((window.nzI18n && nzI18n.lang) || 'en');
+      // the pointer inside the frame keeps it on (the page itself gets no events there)
+      try { ifr.contentDocument.addEventListener('pointermove', () => { clearTimeout(leaveT); leaveT = 0; }, { passive: true }); } catch (_) { /* not same origin */ }
+    });
+    start.addEventListener('click', () => { load(); on(true); try { ifr.contentWindow.focus(); } catch (_) { /* not loaded */ } });
+    // any pointer movement on the page itself means the pointer is outside the frame
+    const away = e => {
+      if (frame.contains(e.target)) { clearTimeout(leaveT); leaveT = 0; return; }   // over the frame itself (its edge)
+      if (frame.classList.contains('on') && !leaveT) leaveT = setTimeout(() => on(false), 1000);
+    };
+    for (const t of ['pointermove', 'pointerover']) document.addEventListener(t, away, { passive: true });
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(); }), { rootMargin: '50% 0px' }).observe(frame);
+    new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) on(false); })).observe(frame);
+    addEventListener('nz-lang', e => post(e.detail));
+    if (full) for (const t of ['pointerdown', 'focus', 'click']) full.addEventListener(t, () => { try { full.href = 'studio/' + ifr.contentWindow.location.hash; } catch (_) { /* not loaded */ } });
   })();
 
   /* ---------- start ---------- */
@@ -2828,7 +3085,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=9`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=12`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -2860,6 +3117,6 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261214d"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261214f"></script>
 </body>
 </html>

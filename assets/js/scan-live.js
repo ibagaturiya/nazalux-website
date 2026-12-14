@@ -2,7 +2,7 @@
 // Scroll turns it and takes it from points to the scan; drag turns it by hand.
 // Started from index.html only where the device can take it. If anything fails, stalls or runs too
 // slowly, opts.fail() is called and the page shows the scroll pictures instead.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import * as THREE from '../vendor/three-0.180.0/build/three.module.js';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 
 export async function start(opts) {

@@ -10,6 +10,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const EMBED = document.documentElement.classList.contains('embed');   // framed on the main page (?embed=1)
 const fin = v => typeof v === 'number' && isFinite(v);
 
 /* ---------- the catalogue: tubes and the colours printed for them ---------- */
@@ -120,13 +121,15 @@ function fromElement(P, c) {                                 // an SVG element's
 const S = {
   mode: 'text', text: 'Hello', font: 'tilt', style: 'solid', profile: 's12', width: 100, wall: 'dark',
   tc: [], sc: [],                 // per curve: { c: colour id, s: strength 0-100, on }
+  strip: false, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
+  mid: false,                     // SVG: filled shapes as a tube along their middle (else round their outline)
   svg: null,                      // { items:[{path, box}], box, n }
   own: null,                      // { fam, name, style }
   pendingSvg: null,               // colours from a shared link, waiting for the client's own file
 };
 const sel = new Set();
 const P = () => PROFILES.find(p => p.id === S.profile) || PROFILES[1];
-const props = () => S.mode === 'text' ? S.tc : S.sc;
+const props = () => S.mode === 'text' ? (stripOn() ? S.tl : S.tc) : S.sc;
 const fontOf = id => id === 'own' && S.own ? { id: 'own', fam: S.own.fam, wt: 400, style: S.own.style } : FONTS.find(f => f.id === id) || FONTS[0];
 
 /* ---------- geometry: the curves in design units ---------- */
@@ -165,35 +168,645 @@ function cleanText(v) {
   const g = graphemes(v); if (g.length > 40) v = v.slice(0, g[40][0]);
   return { v, emoji: e };
 }
-let GEO = null, geoKey = '';
+/* ---------- centrelines: the one line a real tube follows through each letter ----------
+   Neon flex is a strip of one width that bends; it cannot fork. So "along each letter" never draws the filled
+   letter: each letter is drawn once, small, thinned to its skeleton (Zhang-Suen), traced into lines, cleaned and
+   smoothed. Where strokes meet (the H crossbar on its stem), the straightest pair runs through as one piece and
+   every other stroke is a piece of its own that stops just short of it, with a small dark gap and a round end,
+   the way a sign maker builds it. Sharp kinks are bent no tighter than the tube allows (scaled to the sign). */
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const plen = p => { let s = 0; for (let k = 1; k < p.length; k++) s += dist(p[k], p[k - 1]); return s; };
+// Zhang-Suen thinning of a 0/1 mask (its border is always empty), only over the pixels that are on
+function thin(m, w, on) {
+  let L = on.slice();
+  const del = [];
+  for (let guard = 0; guard < 400; guard++) {
+    let any = false;
+    for (let pass = 0; pass < 2; pass++) {
+      del.length = 0;
+      for (const i of L) {
+        if (!m[i]) continue;
+        const p2 = m[i - w], p3 = m[i - w + 1], p4 = m[i + 1], p5 = m[i + w + 1], p6 = m[i + w], p7 = m[i + w - 1], p8 = m[i - 1], p9 = m[i - w - 1];
+        const B = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (B < 2 || B > 6) continue;
+        const A = (!p2 && p3 ? 1 : 0) + (!p3 && p4 ? 1 : 0) + (!p4 && p5 ? 1 : 0) + (!p5 && p6 ? 1 : 0) + (!p6 && p7 ? 1 : 0) + (!p7 && p8 ? 1 : 0) + (!p8 && p9 ? 1 : 0) + (!p9 && p2 ? 1 : 0);
+        if (A !== 1) continue;
+        if (pass === 0 ? (p2 && p4 && p6) || (p4 && p6 && p8) : (p2 && p4 && p8) || (p2 && p6 && p8)) continue;
+        del.push(i);
+      }
+      for (const i of del) m[i] = 0;
+      if (del.length) any = true;
+    }
+    if (!any) break;
+    L = L.filter(i => m[i]);
+  }
+}
+// how many separate groups the on-pixels round a pixel form (8-connected), ring clockwise from north
+function ringParts(r) {
+  const lab = [0, 0, 0, 0, 0, 0, 0, 0]; let n = 0;
+  for (let k = 0; k < 8; k++) if (r[k] && !lab[k]) {
+    n++; lab[k] = n; const st = [k];
+    while (st.length) {
+      const a = st.pop(), nb = a % 2 ? [(a + 1) & 7, (a + 7) & 7] : [(a + 1) & 7, (a + 7) & 7, (a + 2) & 7, (a + 6) & 7];
+      for (const b of nb) if (r[b] && !lab[b]) { lab[b] = n; st.push(b); }
+    }
+  }
+  return n;
+}
+function smoothPts(p, closed) {
+  for (let pass = 0; pass < 2; pass++) {
+    const n = p.length; if (n < 3) return p;
+    const q = p.map(a => a.slice());
+    for (let k = 0; k < n; k++) {
+      if (!closed && (k === 0 || k === n - 1)) continue;
+      const a = p[(k - 1 + n) % n], b = p[(k + 1) % n];
+      q[k] = [(a[0] + 2 * p[k][0] + b[0]) / 4, (a[1] + 2 * p[k][1] + b[1]) / 4];
+    }
+    p = q;
+  }
+  return p;
+}
+function rdp(p, eps) {                                       // Ramer-Douglas-Peucker
+  if (p.length < 3) return p;
+  const keep = new Uint8Array(p.length); keep[0] = keep[p.length - 1] = 1;
+  const st = [[0, p.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(), A = p[a], B = p[b], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy);
+    let bi = -1, bd = eps;
+    for (let k = a + 1; k < b; k++) {
+      const d = L > 1e-9 ? Math.abs(dy * (p[k][0] - A[0]) - dx * (p[k][1] - A[1])) / L : dist(p[k], A);
+      if (d > bd) { bd = d; bi = k; }
+    }
+    if (bi > 0) { keep[bi] = 1; st.push([a, bi], [bi, b]); }
+  }
+  return p.filter((_, k) => keep[k]);
+}
+/* the outline of a shape, from its soft edge (marching squares at half coverage): one closed line per contour,
+   so letters drawn from overlapping parts still get one clean outline, never the lines inside */
+function contours(al, w, h) {
+  const iso = 128, N = w * h * 2, n1 = new Int32Array(N).fill(-1), n2 = new Int32Array(N).fill(-1);
+  const link = (a, b) => { if (n1[a] < 0) n1[a] = b; else n2[a] = b; if (n1[b] < 0) n1[b] = a; else n2[b] = a; };
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+    const i = y * w + x, v0 = al[i], v1 = al[i + 1], v2 = al[i + w + 1], v3 = al[i + w];
+    const c = (v0 >= iso ? 8 : 0) | (v1 >= iso ? 4 : 0) | (v2 >= iso ? 2 : 0) | (v3 >= iso ? 1 : 0);
+    if (c === 0 || c === 15) continue;
+    const T = i * 2, B = (i + w) * 2, L = i * 2 + 1, R = (i + 1) * 2 + 1, mid = (v0 + v1 + v2 + v3) / 4 >= iso;
+    switch (c) {
+      case 1: case 14: link(L, B); break;
+      case 2: case 13: link(B, R); break;
+      case 3: case 12: link(L, R); break;
+      case 4: case 11: link(T, R); break;
+      case 6: case 9: link(T, B); break;
+      case 7: case 8: link(L, T); break;
+      case 5: if (mid) { link(L, T); link(B, R); } else { link(T, R); link(L, B); } break;
+      case 10: if (mid) { link(T, R); link(L, B); } else { link(L, T); link(B, R); } break;
+    }
+  }
+  const pt = id => {
+    const i = id >> 1, x = i % w, y = (i / w) | 0;
+    if (id & 1) { const a = al[i], b = al[i + w], t = (iso - a) / ((b - a) || 1); return [x + .5, y + .5 + t]; }
+    const a = al[i], b = al[i + 1], t = (iso - a) / ((b - a) || 1); return [x + .5 + t, y + .5];
+  };
+  const seen = new Uint8Array(N), loops = [];
+  for (let s0 = 0; s0 < N; s0++) {
+    if (n1[s0] < 0 || seen[s0]) continue;
+    const loop = []; let prev = -1, cur = s0;
+    for (let guard = 0; guard < N && !seen[cur]; guard++) { seen[cur] = 1; loop.push(pt(cur)); const nx = n1[cur] !== prev ? n1[cur] : n2[cur]; prev = cur; cur = nx; if (cur < 0) break; }
+    if (loop.length > 5) loops.push(loop);
+  }
+  return loops;
+}
+/* a filled 0/1 mask (w x h, empty border) -> its centreline graph, in design units: x = (px - ox) / sc.
+   sPx is the shape's own stroke in px, for the size of a spur worth keeping. */
+function skeleton(mk, w, h, sPx, ox, oy, sc) {
+  const m = mk.m, al = mk.a;
+  let pe = 0; const on = [];
+  for (let i = w; i < w * (h - 1); i++) if (m[i]) { on.push(i); pe += (m[i - 1] ? 0 : 1) + (m[i + 1] ? 0 : 1) + (m[i - w] ? 0 : 1) + (m[i + w] ? 0 : 1); }
+  thin(m, w, on);
+  const R = [-w, -w + 1, 1, w + 1, w, w - 1, -1, -w - 1];
+  // a staircase leaves corner pixels that are not needed for the line to hold together: take them out
+  for (const i of on) {
+    if (!m[i]) continue;
+    const r = R.map(o => m[i + o]);
+    if (!((r[0] && r[2]) || (r[2] && r[4]) || (r[4] && r[6]) || (r[6] && r[0]))) continue;
+    if (r[0] + r[1] + r[2] + r[3] + r[4] + r[5] + r[6] + r[7] >= 2 && ringParts(r) === 1) m[i] = 0;
+  }
+  const px = on.filter(i => m[i]), deg = new Uint8Array(w * h), nid = new Int32Array(w * h).fill(-1), nodes = [];
+  for (const i of px) { let d = 0; for (const o of R) d += m[i + o]; deg[i] = d; }
+  // ends (one neighbour) and junctions (a cluster of pixels with three or more) are the nodes
+  for (const i of px) {
+    if (deg[i] === 2 || nid[i] >= 0) continue;
+    const id = nodes.length, Q = [i]; nid[i] = id;
+    if (deg[i] >= 3) for (let q = 0; q < Q.length; q++) for (const o of R) { const j = Q[q] + o; if (m[j] && deg[j] >= 3 && nid[j] < 0) { nid[j] = id; Q.push(j); } }
+    let sx = 0, sy = 0; for (const j of Q) { sx += j % w; sy += (j / w) | 0; }
+    nodes.push({ x: sx / Q.length + .5, y: sy / Q.length + .5, Q, d: deg[i] });
+  }
+  const xy = j => nid[j] >= 0 ? [nodes[nid[j]].x, nodes[nid[j]].y] : [j % w + .5, ((j / w) | 0) + .5];
+  const vis = new Uint8Array(w * h); let E = [];
+  nodes.forEach((n, id) => {
+    for (const q of n.Q) for (const o of R) {
+      const first = q + o; if (!m[first] || nid[first] >= 0 || vis[first]) continue;
+      const pts = [q, first]; vis[first] = 1; let prev = q, cur = first, end = -1;
+      for (let guard = 0; guard < w * h; guard++) {
+        let nx = -1; for (const o2 of R) { const j = cur + o2; if (m[j] && j !== prev && (nid[j] >= 0 || !vis[j])) { nx = j; break; } }
+        if (nx < 0) break;
+        pts.push(nx);
+        if (nid[nx] >= 0) { end = nid[nx]; break; }
+        vis[nx] = 1; prev = cur; cur = nx;
+      }
+      if (end < 0 || (end === id && pts.length < 6)) continue;
+      E.push({ p: pts.map(xy), a: id, b: end, closed: false });
+    }
+  });
+  // what has no edge yet: a dot (one pixel, or two ends side by side) becomes a very short tube
+  nodes.forEach((n, id) => {
+    if (n.d > 1 || E.some(e => e.a === id || e.b === id)) return;
+    let other = -1; for (const o of R) { const j = n.Q[0] + o; if (m[j]) other = j; }
+    if (n.d === 1 && (other < 0 || nid[other] < id || nodes[nid[other]].d !== 1)) return;
+    const c = n.d === 1 ? [(n.x + nodes[nid[other]].x) / 2, (n.y + nodes[nid[other]].y) / 2] : [n.x, n.y], r = Math.max(.3 * sPx, 1);
+    E.push({ p: [[c[0] - r, c[1]], [c[0] + r, c[1]]], a: id, b: n.d === 1 ? nid[other] : id, closed: false, dot: true });
+  });
+  // rings with no end and no junction (an o)
+  for (const i of px) {
+    if (vis[i] || nid[i] >= 0) continue;
+    const pts = [i]; vis[i] = 1; let prev = -1, cur = i;
+    for (let guard = 0; guard < w * h; guard++) {
+      let nx = -1; for (const o of R) { const j = cur + o; if (m[j] && j !== prev && !vis[j] && nid[j] < 0) { nx = j; break; } }
+      if (nx < 0) break; vis[nx] = 1; pts.push(nx); prev = cur; cur = nx;
+    }
+    if (pts.length > 4) E.push({ p: pts.map(xy), a: -1, b: -1, closed: true });
+  }
+  // the thinned line is only good to a pixel: move each point to the middle of the stroke across it, read from
+  // the shape's soft edge, so a straight stroke gives a straight line (no one-pixel steps)
+  const cov = (x, y) => {
+    x -= .5; y -= .5; const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    if (x0 < 0 || y0 < 0 || x0 >= w - 1 || y0 >= h - 1) return 0;
+    const i = y0 * w + x0;
+    return (al[i] * (1 - fx) + al[i + 1] * fx) * (1 - fy) + (al[i + w] * (1 - fx) + al[i + w + 1] * fx) * fy;
+  };
+  const edge = (x, y, nx, ny) => {                              // distance to where the coverage drops below half
+    let prev = cov(x, y); if (prev < 128) return 0;
+    for (let t = .25; t < 2 * sPx; t += .25) { const c = cov(x + nx * t, y + ny * t); if (c < 128) return t - .25 + .25 * (prev - 128) / Math.max(prev - c, 1e-3); prev = c; }
+    return -1;
+  };
+  // how wide the shape is across a line at a point along it (from the soft edge)
+  const across = (p, d) => {
+    const q = pointAt(p, d), t = unit(pointAt(p, Math.max(0, d - 2)), pointAt(p, d + 2)), a = edge(q[0], q[1], -t[1], t[0]), b = edge(q[0], q[1], t[1], -t[0]);
+    return a < 0 || b < 0 ? 2 * sPx : a + b;
+  };
+  // little spurs off a junction are thinning noise: cut them, then join what runs straight through a node.
+  // A spur into a sharp outer corner can be long, but the shape narrows to nothing along it: that is cut too.
+  for (let pass = 0; pass < 10; pass++) {
+    let changed = false;
+    const dg = nodes.map(() => 0); for (const e of E) if (!e.closed && !e.dot) { dg[e.a]++; dg[e.b]++; }
+    E = E.filter(e => {
+      if (e.closed || e.dot || e.a === e.b) return true;
+      const j = dg[e.a] === 1 && dg[e.b] >= 3 ? e.b : dg[e.b] === 1 && dg[e.a] >= 3 ? e.a : -1;
+      const L = plen(e.p);
+      if (j < 0 || L >= 3 * sPx) return true;
+      if (L >= .8 * sPx) {
+        const fromJ = j === e.a ? e.p : rev(e.p);
+        // a short end where two strokes meet at an angle is the corner they share (the top of an N, the stem
+        // of an r above its arch): the two strokes then simply turn into each other
+        const others = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j));
+        let corner = false;
+        if (dg[j] === 3 && others.length === 2 && L < 1.6 * sPx) {
+          const at = [nodes[j].x, nodes[j].y], dd = others.map(f => unit(at, pointAt(f.a === j ? f.p : rev(f.p), 1.5 * sPx)));
+          corner = dd[0][0] * dd[1][0] + dd[0][1] * dd[1][1] > -.85;
+        }
+        if (!corner && across(fromJ, L * .6) > .62 * sPx) return true;
+      }
+      dg[e.a]--; dg[e.b]--; changed = true; return false;
+    });
+    // two junctions a short stroke apart are one crossing (an X thins to two Ys): they become one node
+    for (let k = 0; k < E.length; k++) {
+      const e = E[k]; if (e.closed || e.dot || e.a === e.b || dg[e.a] < 3 || dg[e.b] < 3 || plen(e.p) > .9 * sPx) continue;
+      const A = nodes[e.a], B = nodes[e.b], keep = e.a, gone = e.b;
+      A.x = (A.x + B.x) / 2; A.y = (A.y + B.y) / 2;
+      E.splice(k, 1);
+      for (const f of E) {
+        if (f.closed || f.dot) continue;
+        if (f.a === gone) f.a = keep; if (f.b === gone) f.b = keep;
+        if (f.a === keep) f.p[0] = [A.x, A.y]; if (f.b === keep) f.p[f.p.length - 1] = [A.x, A.y];
+      }
+      changed = true; break;                                           // degrees are counted again next pass
+    }
+    for (let id = 0; id < nodes.length; id++) {
+      const ends = []; E.forEach((e, k) => { if (e.closed || e.dot) return; if (e.a === id) ends.push([k, 0]); if (e.b === id) ends.push([k, 1]); });
+      if (ends.length !== 2) continue;
+      const [[k1, s1], [k2, s2]] = ends;
+      if (k1 === k2) { const e = E[k1]; e.closed = true; e.a = e.b = -1; e.p.pop(); changed = true; continue; }
+      const e1 = E[k1], e2 = E[k2];
+      const p1 = s1 === 1 ? e1.p : e1.p.slice().reverse(), p2 = s2 === 0 ? e2.p : e2.p.slice().reverse();
+      E[k1] = { p: p1.concat(p2.slice(1)), a: s1 === 1 ? e1.a : e1.b, b: s2 === 0 ? e2.b : e2.a, closed: false };
+      E.splice(k2, 1); changed = true;
+    }
+    if (!changed) break;
+  }
+  const centre = (p, closed) => p.map((q, k) => {
+    const n = p.length;
+    const a = p[closed ? (k - 2 + n) % n : Math.max(0, k - 2)], b = p[closed ? (k + 2) % n : Math.min(n - 1, k + 2)];
+    const t = unit(a, b), nx = -t[1], ny = t[0], d1 = edge(q[0], q[1], nx, ny), d2 = edge(q[0], q[1], -nx, -ny);
+    if (d1 < 0 || d2 < 0 || d1 + d2 > 1.6 * sPx) return q;          // not a plain stroke here (a junction or a blob)
+    const o = (d1 - d2) / 2;
+    return [q[0] + nx * o, q[1] + ny * o];
+  });
+  const U = q => [(q[0] - ox) / sc, (q[1] - oy) / sc];
+  const outline = contours(al, w, h).map(l => rdp(gsmooth(l, true, .7), .2).map(U));
+  return {
+    outline,
+    nodes: nodes.map(n => ({ x: (n.x - ox) / sc, y: (n.y - oy) / sc })),
+    edges: E.map(e => { let p = e.dot ? e.p : rdp(smoothPts(centre(e.p, e.closed), e.closed), .2); if (e.closed && p.length > 2 && dist(p[0], p[p.length - 1]) < 1e-6) p = p.slice(0, -1); return { p: p.map(U), a: e.a, b: e.b, closed: e.closed }; }),
+    perim: outline.length ? outline.reduce((s, l) => s + plen(l) + dist(l[0], l[l.length - 1]), 0) : pe * Math.PI / 4 / sc, g: sPx / sc,
+  };
+}
+const maskCtx = (() => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d', { willReadFrequently: true }) }; })();
+function readMask(w, h) {                                  // the shape's coverage (for the centre) and its 0/1 mask
+  const d = maskCtx.x.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h), a = new Uint8Array(w * h);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; a[i] = d[i * 4 + 3]; m[i] = a[i] >= 128 ? 1 : 0; }
+  return { m, a };
+}
+function maskSize(w, h) {
+  const M = maskCtx;
+  if (M.c.width < w || M.c.height < h) { M.c.width = Math.max(w, M.c.width); M.c.height = Math.max(h, M.c.height); }
+  M.x.setTransform(1, 0, 0, 1, 0, 0); M.x.clearRect(0, 0, w, h); M.x.fillStyle = '#fff';
+  return M.x;
+}
+// one letter's centreline, kept per font and letter (the font drawn so its stroke is about 11 px)
+const SKC = new Map();
+function glyphSk(fam, wt, ch, g) {
+  const key = wt + '|' + fam + '|' + ch;
+  if (SKC.has(key)) return SKC.get(key);
+  const fsz = clamp(100 * 11 / g, 50, 400), sc = fsz / 100, font = `${wt} ${fsz}px "${fam}", sans-serif`;
+  const x = maskCtx.x; x.font = font;
+  const mt = x.measureText(ch);
+  const L = Math.ceil(fin(mt.actualBoundingBoxLeft) ? mt.actualBoundingBoxLeft : 0), Rr = Math.ceil(fin(mt.actualBoundingBoxRight) ? mt.actualBoundingBoxRight : mt.width);
+  const A = Math.ceil(fin(mt.actualBoundingBoxAscent) ? mt.actualBoundingBoxAscent : fsz), D = Math.ceil(fin(mt.actualBoundingBoxDescent) ? mt.actualBoundingBoxDescent : 0);
+  const pad = 4, w = Math.max(3, L + Rr + 2 * pad), h = Math.max(3, A + D + 2 * pad);
+  if (w * h > 4e6) return null;
+  const c = maskSize(w, h); c.font = font; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillText(ch, pad + L, pad + A);
+  const sk = skeleton(readMask(w, h), w, h, g * sc, pad + L, pad + A, sc);
+  if (document.fonts.check(`${wt} 100px "${fam}"`)) SKC.set(key, sk);
+  return sk;
+}
+// a filled SVG shape's centreline: drawn once to find its own stroke, then again at about 11 px a stroke
+function svgSk(it) {
+  const b = it.box, bw = Math.max(b.x1 - b.x0, 1e-6), bh = Math.max(b.y1 - b.y0, 1e-6), side = Math.max(bw, bh), pad = 4;
+  const draw = sc => {
+    const w = Math.ceil(bw * sc) + 2 * pad, h = Math.ceil(bh * sc) + 2 * pad, c = maskSize(w, h);
+    c.setTransform(sc, 0, 0, sc, pad - b.x0 * sc, pad - b.y0 * sc); c.fill(it.src, it.rule);
+    return { mk: readMask(w, h), w, h, sc };
+  };
+  let r = draw(200 / side), A = 0, Pm = 0;
+  const mm = r.mk.m;
+  for (let i = r.w; i < r.w * (r.h - 1); i++) if (mm[i]) { A++; if (!mm[i - 1] || !mm[i + 1] || !mm[i - r.w] || !mm[i + r.w]) Pm++; }
+  if (!A) return null;
+  const g0 = Math.max(1, 2 * A / Math.max(Pm, 1)), sc = clamp(r.sc * 11 / g0, 1 / side, 1100 / side);
+  if (Math.abs(sc / r.sc - 1) > .15) r = draw(sc);
+  return skeleton(r.mk, r.w, r.h, g0 * r.sc / (200 / side), pad - b.x0 * r.sc, pad - b.y0 * r.sc, r.sc);
+}
+
+/* one letter (or shape) as tube pieces, from its skeleton, for a tube tU wide (design units) */
+function pointAt(p, d) {                                      // the point d along a line from its start
+  if (p.length < 2) return p[0] || [0, 0];
+  for (let k = 1; k < p.length; k++) { const L = dist(p[k], p[k - 1]); if (L >= d) { const t = L > 1e-9 ? d / L : 0; return [p[k - 1][0] + (p[k][0] - p[k - 1][0]) * t, p[k - 1][1] + (p[k][1] - p[k - 1][1]) * t]; } d -= L; }
+  return p[p.length - 1];
+}
+function trimStart(p, d) {
+  for (let k = 1; k < p.length; k++) {
+    const L = dist(p[k], p[k - 1]);
+    if (L > d) { const t = d / L; return [[p[k - 1][0] + (p[k][0] - p[k - 1][0]) * t, p[k - 1][1] + (p[k][1] - p[k - 1][1]) * t], ...p.slice(k)]; }
+    d -= L;
+  }
+  return null;
+}
+const rev = p => p.slice().reverse();
+const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; };
+function extendStart(p, e) {
+  if (!(e > 0) || p.length < 2) return p;
+  const u = unit(pointAt(p, Math.min(plen(p) * .5, e * 3 + 1e-3)), p[0]);
+  return [[p[0][0] + u[0] * e, p[0][1] + u[1] * e], ...p];
+}
+/* a line smoothed along its length (a gaussian of sigma s, in design units), its ends held where they are */
+function resample(p, h, closed) {
+  const q = closed ? p.concat([p[0]]) : p, out = [q[0]];
+  let carry = 0;
+  for (let k = 1; k < q.length; k++) {
+    const a = q[k - 1], b = q[k], L = dist(a, b);
+    let t = h - carry;
+    while (t <= L) { out.push([a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L]); t += h; }
+    carry = L - (t - h);
+  }
+  if (!closed && dist(out[out.length - 1], q[q.length - 1]) > 1e-6) out.push(q[q.length - 1]);
+  if (closed && out.length > 2 && dist(out[out.length - 1], out[0]) < h * .5) out.pop();
+  return out;
+}
+function gsmooth(p, closed, s) {
+  const L = plen(p) + (closed ? dist(p[0], p[p.length - 1]) : 0);
+  if (p.length < 2 || !(s > 0) || L < s) return p;
+  const h = s / 3, q = resample(p, h, closed), n = q.length, K = Math.ceil(2.5 * s / h);
+  if (n < 3) return p;
+  const wt = []; let ws = 0; for (let j = -K; j <= K; j++) { const v = Math.exp(-(j * h) * (j * h) / (2 * s * s)); wt.push(v); ws += v; }
+  // past an open end the line is mirrored through its end point, so the end stays put and a straight line stays straight
+  const at = j => {
+    if (closed) return q[((j % n) + n) % n];
+    if (j < 0) { const r = q[Math.min(-j, n - 1)]; return [2 * q[0][0] - r[0], 2 * q[0][1] - r[1]]; }
+    if (j >= n) { const r = q[Math.max(2 * (n - 1) - j, 0)]; return [2 * q[n - 1][0] - r[0], 2 * q[n - 1][1] - r[1]]; }
+    return q[j];
+  };
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let x = 0, y = 0;
+    for (let j = -K; j <= K; j++) { const a = at(i + j), w = wt[j + K]; x += a[0] * w; y += a[1] * w; }
+    out.push([x / ws, y / ws]);
+  }
+  if (!closed) { out[0] = q[0]; out[n - 1] = q[n - 1]; }
+  return out;
+}
+function pieces(sk, dx, dy, tU, gD, rB) {
+  const N = sk.nodes.map(n => ({ x: n.x + dx, y: n.y + dy, ends: [] }));
+  const E = sk.edges.map(e => ({ p: e.p.map(q => [q[0] + dx, q[1] + dy]), a: e.a, b: e.b, closed: e.closed, cut: [0, 0], ext: [false, false], link: [null, null] }));
+  E.forEach((e, k) => { if (e.closed) return; N[e.a].ends.push([k, 0]); N[e.b].ends.push([k, 1]); });
+  const lnk = (A, B) => { E[A[0]].link[A[1]] = B; E[B[0]].link[B[1]] = A; };
+  const Rj = 1.5 * gD, ext = Math.max(0, .5 * gD - .5 * tU);
+  for (const n of N) {
+    const ends = n.ends, at = [n.x, n.y];
+    if (ends.length === 1) { E[ends[0][0]].ext[ends[0][1]] = true; continue; }
+    if (ends.length === 2) { lnk(ends[0], ends[1]); continue; }
+    if (ends.length < 3) continue;
+    // near a junction the thinned line is pulled toward the other strokes: that part of every stroke is dropped
+    const ops = ends.map(([k, s]) => {
+      const p = s === 0 ? E[k].p : rev(E[k].p), Rk = Math.min(Rj, .45 * plen(p)); let j = 1;
+      while (j < p.length - 1 && dist(p[j], at) < Rk) j++;
+      const q = p.length > 1 ? p.slice(j) : [p[0] || at];
+      return { k, s, j, q, p, head: [], cut: 0, d: unit(at, pointAt(q, .3 * gD)) };   // the way it leaves, just past the junction
+    });
+    const free = ops.map((_, i) => i); let axis = null, S0 = at;
+    while (free.length >= 2) {
+      let bi = -1, bj = -1, bd = 2;
+      for (const a of free) for (const c of free) if (a < c) { const d = ops[a].d[0] * ops[c].d[0] + ops[a].d[1] * ops[c].d[1]; if (d < bd) { bd = d; bi = a; bj = c; } }
+      if (axis && bd > -.5) break;                                      // a second pair only if it crosses straight over
+      // the straightest pair runs through as one tube: across the junction on a smooth curve that keeps the
+      // direction each side comes in with (a straight stem stays straight, a round bowl stays round)
+      const A = ops[bi], B = ops[bj], a0 = A.q[0], b0 = B.q[0], m = dist(a0, b0);
+      const tA = unit(pointAt(A.q, Math.min(gD, plen(A.q) * .5)), a0), tB = unit(b0, pointAt(B.q, Math.min(gD, plen(B.q) * .5)));
+      const H = t => { const t2 = t * t, t3 = t2 * t, h1 = 2 * t3 - 3 * t2 + 1, h2 = t3 - 2 * t2 + t, h3 = -2 * t3 + 3 * t2, h4 = t3 - t2;
+        return [h1 * a0[0] + h2 * m * tA[0] + h3 * b0[0] + h4 * m * tB[0], h1 * a0[1] + h2 * m * tA[1] + h3 * b0[1] + h4 * m * tB[1]]; };
+      const mid = H(.5);
+      if (bd > -.6) { A.head = B.head = [at]; }                          // a sharp turn (the waist of a B): a corner, not a loop
+      else { A.head = [mid, H(1 / 3), H(1 / 6)]; B.head = [mid, H(2 / 3), H(5 / 6)]; }
+      lnk(ends[bi], ends[bj]);
+      if (!axis) { axis = unit(B.q[0], A.q[0]); S0 = mid; }
+      free.splice(free.indexOf(bi), 1); free.splice(free.indexOf(bj), 1);
+    }
+    // every other stroke runs straight on along its own line and stops short of the one running through:
+    // its round end sits half a tube clear of that tube's side
+    for (const i of free) {
+      // (the thinned line bends toward the junction for about a stroke and a half: its direction is read beyond that)
+      const o = ops[i], Lp = plen(o.p), R2 = Math.min(1.5 * gD, .45 * Lp), far = Math.min(3 * R2, Math.max(R2 + .1 * Lp, Lp - R2));
+      const q = trimStart(o.p, R2) || [o.p[o.p.length - 1]], tin = unit(pointAt(o.p, Math.min(far, R2 + gD)), q[0]);
+      o.R2 = R2;
+      const dp = Math.abs(axis[0] * (q[0][1] - S0[1]) - axis[1] * (q[0][0] - S0[0])), sn = Math.max(Math.abs(axis[0] * tin[1] - axis[1] * tin[0]), .35);
+      const dl = (dp - 1.5 * tU) / sn;
+      if (dl > 0) o.head = [[q[0][0] + tin[0] * dl, q[0][1] + tin[1] * dl]]; else o.cut = -dl;
+    }
+    for (const o of ops) {
+      let p = o.s === 0 ? E[o.k].p : rev(E[o.k].p);
+      p = o.R2 ? trimStart(p, o.R2) || [p[p.length - 1]] : p.slice(o.j);
+      p = o.head.concat(p);
+      if (o.cut) p = trimStart(p, o.cut) || [p[p.length - 1]];
+      E[o.k].p = o.s === 0 ? p : rev(p);
+    }
+  }
+  const used = new Uint8Array(E.length), out = [];
+  const sig = clamp(.5 * rB, .3 * gD, .6 * gD);
+  const add = (p, closed) => {
+    p = rdp(gsmooth(p, closed, sig), .025 * gD);
+    const q = []; for (const a of p) if (!q.length || dist(a, q[q.length - 1]) > 1e-4) q.push(a);
+    if (closed && q.length > 2 && dist(q[0], q[q.length - 1]) < 1e-4) q.pop();
+    if (q.length >= 2) out.push({ p: q, closed: closed && q.length > 2, len: plen(q) + (closed ? dist(q[0], q[q.length - 1]) : 0) });
+  };
+  for (let k0 = 0; k0 < E.length; k0++) {
+    if (used[k0]) continue;
+    if (E[k0].closed) { used[k0] = 1; add(E[k0].p, true); continue; }
+    let k = k0, dir = 0, cyc = false;
+    for (let g = 0; g <= E.length; g++) {                             // back to where this chain starts
+      const l = E[k].link[dir === 0 ? 0 : 1]; if (!l) break;
+      const d2 = l[1] === 1 ? 0 : 1;
+      if (l[0] === k0 && d2 === 0) { cyc = true; break; }
+      k = l[0]; dir = d2;
+    }
+    if (cyc) { k = k0; dir = 0; }
+    const s0 = dir === 0 ? 0 : 1, sCut = E[k].cut[s0], sExt = E[k].ext[s0];
+    let pts = [], eCut = 0, eExt = false;
+    for (let g = 0; g <= E.length; g++) {
+      used[k] = 1;
+      const q = dir === 0 ? E[k].p : rev(E[k].p);
+      pts = pts.length ? pts.concat(q.slice(1)) : q.slice();
+      const oe = dir === 0 ? 1 : 0, l = E[k].link[oe];
+      if (!l) { eCut = E[k].cut[oe]; eExt = E[k].ext[oe]; break; }
+      if (used[l[0]]) break;
+      k = l[0]; dir = l[1] === 0 ? 0 : 1;
+    }
+    if (cyc) { add(pts, true); continue; }
+    let p = pts;
+    if (sCut) p = trimStart(p, sCut); else if (sExt) p = extendStart(p, ext);
+    if (p) { if (eCut) { const r = trimStart(rev(p), eCut); p = r && rev(r); } else if (eExt) p = rev(extendStart(rev(p), ext)); }
+    if (p && plen(p) > .25 * tU) add(p, false);
+  }
+  return out;
+}
+/* a line through points as a smooth tube path: each corner is rounded with radius r where the
+   straight parts allow it (a quadratic arc from t before the corner to t after) */
+function addLine(path, p, closed, r) {
+  const n = p.length; if (n < 2) return;
+  if (n === 2) { path.moveTo(p[0][0], p[0][1]); path.lineTo(p[1][0], p[1][1]); return; }
+  const cn = i => {
+    const a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], l1 = dist(a, b), l2 = dist(b, c);
+    if (l1 < 1e-9 || l2 < 1e-9) return [b, b];
+    const u = [(b[0] - a[0]) / l1, (b[1] - a[1]) / l1], v = [(c[0] - b[0]) / l2, (c[1] - b[1]) / l2];
+    const phi = Math.acos(clamp(u[0] * v[0] + u[1] * v[1], -1, 1));
+    const t = Math.min(r * Math.tan(Math.min(phi, 3.1) / 2), l1 * (closed || i > 1 ? .5 : 1), l2 * (closed || i < n - 2 ? .5 : 1));
+    return [[b[0] - u[0] * t, b[1] - u[1] * t], [b[0] + v[0] * t, b[1] + v[1] * t]];
+  };
+  if (closed) {
+    const c0 = cn(0); path.moveTo(c0[1][0], c0[1][1]);
+    for (let i = 1; i < n; i++) { const c = cn(i); path.lineTo(c[0][0], c[0][1]); path.quadraticCurveTo(p[i][0], p[i][1], c[1][0], c[1][1]); }
+    path.lineTo(c0[0][0], c0[0][1]); path.quadraticCurveTo(p[0][0], p[0][1], c0[1][0], c0[1][1]); path.closePath();
+    return;
+  }
+  path.moveTo(p[0][0], p[0][1]);
+  for (let i = 1; i < n - 1; i++) { const c = cn(i); path.lineTo(c[0][0], c[0][1]); path.quadraticCurveTo(p[i][0], p[i][1], c[1][0], c[1][1]); }
+  path.lineTo(p[n - 1][0], p[n - 1][1]);
+}
+function pathOf(pcs, r, conns) {
+  const path = new Path2D();
+  for (const pc of pcs) addLine(path, pc.p, pc.closed, r);
+  if (conns) for (const c of conns) { path.moveTo(c[0][0], c[0][1]); path.bezierCurveTo(c[1][0], c[1][1], c[2][0], c[2][1], c[3][0], c[3][1]); }
+  return path;
+}
+const bezLen = c => { let s = 0, q = c[0]; for (let k = 1; k <= 16; k++) { const t = k / 16, u = 1 - t; const p = [0, 1].map(j => u * u * u * c[0][j] + 3 * u * u * t * c[1][j] + 3 * u * t * t * c[2][j] + t * t * t * c[3][j]); s += dist(p, q); q = p; } return s; };
+
+/* the whole line as one strip: every piece in turn from left to right, each entered from its nearer end, the
+   gaps bridged by the same tube (painted over, as a sign maker does, unless the connections are shown lit) */
+function oneStrip(letters, tU, r, gD) {
+  const seq = [], conns = [];
+  if (!letters.length) return { seq, conns };
+  let cur = null;
+  const tail = (p, back) => { const L = plen(p), d = Math.min(L * .5, Math.max(.6 * gD, tU)); return back ? unit(pointAt(rev(p), d), p[p.length - 1]) : unit(p[0], pointAt(p, d)); };   // the way the tube runs
+  letters.forEach((lt, li) => {
+    const nx = letters[li + 1], target = nx ? [nx.box.x0, nx.y] : null, base = lt.y;
+    if (!cur) cur = [lt.box.x0 - gD, base];
+    // the order and direction of this letter's pieces with the least jumping: every order is tried for a few
+    // pieces (a letter rarely has more), the last one should leave low and toward the next letter
+    const pcs = lt.pcs, n = pcs.length, endCost = ex => (target ? .5 * dist(ex, target) : 0) + .25 * Math.max(0, base - ex[1]);
+    const ring = (pc, from, last) => { let bj = 0, bc = Infinity; pc.p.forEach((q, j) => { const c = dist(from, q) + (last ? endCost(q) : 0); if (c < bc) { bc = c; bj = j; } }); return bj; };
+    let order = null;
+    if (n <= 5) {
+      let bestC = Infinity;
+      const rec = (used, from, cost, sq) => {
+        if (cost >= bestC) return;
+        if (sq.length === n) { const c = cost + endCost(from); if (c < bestC) { bestC = c; order = sq.slice(); } return; }
+        for (let k = 0; k < n; k++) {
+          if (used & (1 << k)) continue;
+          const pc = pcs[k];
+          if (pc.closed) { const j = ring(pc, from, sq.length === n - 1); sq.push({ k, j }); rec(used | (1 << k), pc.p[j], cost + dist(from, pc.p[j]), sq); sq.pop(); }
+          else for (const flip of [false, true]) {
+            const en = flip ? pc.p[pc.p.length - 1] : pc.p[0], ex = flip ? pc.p[0] : pc.p[pc.p.length - 1];
+            sq.push({ k, flip }); rec(used | (1 << k), ex, cost + dist(from, en), sq); sq.pop();
+          }
+        }
+      };
+      rec(0, cur, 0, []);
+    } else {                                                           // many pieces: the nearest next, each time
+      order = []; const left = pcs.map((_, k) => k); let from = cur;
+      while (left.length) {
+        let best = null;
+        for (const k of left) {
+          const pc = pcs[k];
+          if (pc.closed) { const j = ring(pc, from, left.length === 1); const c = dist(from, pc.p[j]); if (!best || c < best.c) best = { c, k, j }; }
+          else { const a = pc.p[0], b = pc.p[pc.p.length - 1], ca = dist(from, a), cb = dist(from, b); if (!best || Math.min(ca, cb) < best.c) best = { c: Math.min(ca, cb), k, flip: cb < ca }; }
+        }
+        left.splice(left.indexOf(best.k), 1); order.push(best);
+        const pc = pcs[best.k]; from = pc.closed ? pc.p[best.j] : best.flip ? pc.p[0] : pc.p[pc.p.length - 1];
+      }
+    }
+    for (const best of order || []) {
+      const pc = pcs[best.k];
+      let p;
+      if (pc.closed) {
+        // a ring is opened where it is entered: in, once round, and out just before the start
+        p = pc.p.slice(best.j).concat(pc.p.slice(0, best.j + 1));
+        const t = unit(p[0], p[1]), toIt = unit(cur, p[0]);
+        if (t[0] * toIt[0] + t[1] * toIt[1] < 0) p = rev(p);
+        const tr0 = trimStart(rev(p), .9 * tU); if (tr0) p = rev(tr0);
+      } else p = best.flip ? rev(pc.p) : pc.p.slice();
+      if (seq.length) {
+        const prev = seq[seq.length - 1], a = prev[prev.length - 1], b = p[0], d = dist(a, b);
+        if (d > .2 * tU) {
+          const u = tail(prev, true), v = tail(p, false), h = clamp(.4 * d, .3 * gD, Math.max(.3 * gD, 3 * r));
+          conns.push([a, [a[0] + u[0] * h, a[1] + u[1] * h], [b[0] - v[0] * h, b[1] - v[1] * h], b]);
+        }
+      }
+      seq.push(p); cur = p[p.length - 1];
+    }
+  });
+  return { seq, conns };
+}
+
+let GEO = null, geoKey = '', TUBE = null, tubeKey = '';
+const stripOn = () => S.mode === 'text' && S.style === 'solid' && !!S.strip;
+// design units per cm of the real sign, the tube's width and its tightest bend radius in design units
+function tubeParams(G) {
+  const Pp = P(), u = Math.max(G.box.x1 - G.box.x0, 1e-3) / S.width;
+  return { u, tU: Pp.w / 10 * u, rB: Pp.bendMm / 20 * u };
+}
 function geom() {
   if (S.mode === 'svg') {
     const sv = S.svg; if (!sv) return null;
-    return { kind: 'svg', items: sv.items, box: sv.box };
+    const tp = tubeParams(sv), side = Math.max(sv.box.x1 - sv.box.x0, sv.box.y1 - sv.box.y0);
+    const key = [S.mid ? 1 : 0, tp.tU.toPrecision(4), tp.rB.toPrecision(4)].join('|');
+    if (sv.tk !== key) {
+      let len = 0;
+      for (const it of sv.items) {
+        it.path = it.src; it.len = it.len0 || 0;
+        if (S.mid && it.fill) {
+          if (it.sk === undefined) { try { it.sk = svgSk(it); } catch (_) { it.sk = null; } }
+          const rS = it.sk ? clamp(tp.rB, .25 * it.sk.g, Math.max(.25 * it.sk.g, .04 * side)) : 0;
+          const pcs = it.sk ? pieces(it.sk, 0, 0, tp.tU, it.sk.g, rS) : [];
+          if (pcs.length) { it.path = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); }
+        }
+        it.all = it.path; len += it.len;
+      }
+      sv.len = len / tp.u / 100; sv.tk = key;
+    }
+    return { kind: 'svg', items: sv.items, box: sv.box, len: sv.len };
   }
   const f = fontOf(S.font), key = [S.text, f.fam, f.wt, S.style].join('|');
-  if (GEO && geoKey === key) return GEO;
-  const font = `${f.wt} 100px "${f.fam}", sans-serif`;
-  meas.font = font;
-  const m0 = meas.measureText('Hg');
-  const asc = fin(m0.fontBoundingBoxAscent) ? m0.fontBoundingBoxAscent : 92, dsc = fin(m0.fontBoundingBoxDescent) ? m0.fontBoundingBoxDescent : 26;
-  const lh = (asc + dsc) * 1.02;
-  const lines = S.text.split('\n').slice(0, 3), items = [];
-  lines.forEach((line, li) => {
-    const w = meas.measureText(line).width, x0 = -w / 2, y = li * lh;
-    for (const [j, ch] of graphemes(line)) {
-      if (/^\s+$/.test(ch)) continue;
-      const x = x0 + meas.measureText(line.slice(0, j)).width, m = meas.measureText(ch);
-      const box = { x0: x - (m.actualBoundingBoxLeft || 0), x1: x + (fin(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width),
-        y0: y - (fin(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : asc), y1: y + (m.actualBoundingBoxDescent || 0) };
-      if (!(box.x1 > box.x0) || !(box.y1 > box.y0)) continue;                    // a character the font cannot draw
-      items.push({ ch, x, y, box });
+  if (!GEO || geoKey !== key) {
+    const font = `${f.wt} 100px "${f.fam}", sans-serif`;
+    meas.font = font;
+    const m0 = meas.measureText('Hg');
+    const asc = fin(m0.fontBoundingBoxAscent) ? m0.fontBoundingBoxAscent : 92, dsc = fin(m0.fontBoundingBoxDescent) ? m0.fontBoundingBoxDescent : 26;
+    const lh = (asc + dsc) * 1.02;
+    const lines = S.text.split('\n').slice(0, 3), items = [], rows = [];
+    lines.forEach((line, li) => {
+      const w = meas.measureText(line).width, x0 = -w / 2, y = li * lh, row = [];
+      for (const [j, ch] of graphemes(line)) {
+        if (/^\s+$/.test(ch)) continue;
+        const x = x0 + meas.measureText(line.slice(0, j)).width, m = meas.measureText(ch);
+        const box = { x0: x - (m.actualBoundingBoxLeft || 0), x1: x + (fin(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : m.width),
+          y0: y - (fin(m.actualBoundingBoxAscent) ? m.actualBoundingBoxAscent : asc), y1: y + (m.actualBoundingBoxDescent || 0) };
+        if (!(box.x1 > box.x0) || !(box.y1 > box.y0)) continue;                    // a character the font cannot draw
+        row.push(items.length); items.push({ ch, x, y, box, li });
+      }
+      if (row.length) rows.push({ idx: row, text: line.trim(), y });
+    });
+    const box = union(items.map(i => i.box));
+    GEO = { kind: 'text', items, rows, box, font, fam: f.fam, wt: f.wt, style: S.style, g: glyphThickness(f.fam, f.wt) };
+    geoKey = key; TUBE = null;
+  }
+  const G0 = GEO; if (!G0.box) return G0;
+  const tp = tubeParams(G0), g = G0.g, rB = clamp(tp.rB, .25 * g, Math.max(.25 * g, 10));
+  if (G0.style !== 'solid') {                                         // round each letter: the outline, at one width
+    const ok = ['o', rB.toPrecision(4)].join('|');
+    if (G0.ok !== ok) {
+      let s = 0;
+      for (const it of G0.items) {
+        const sk = glyphSk(G0.fam, G0.wt, it.ch, g), loops = sk && sk.outline ? sk.outline.map(l => l.map(q => [q[0] + it.x, q[1] + it.y])) : null;
+        it.path = it.all = loops && loops.length ? pathOf(loops.map(p => ({ p, closed: true })), Math.min(rB, .5 * g)) : null;
+        s += sk ? sk.perim : 0;
+      }
+      G0.lenU = s; G0.ok = ok;
     }
-  });
-  const box = union(items.map(i => i.box));
-  GEO = { kind: 'text', items, box, font, style: S.style, mono: !!f.mono, g: glyphThickness(f.fam, f.wt) };
-  geoKey = key;
-  return GEO;
+    G0.len = G0.lenU / tp.u / 100;
+    return G0;
+  }
+  const tk = [tp.tU.toPrecision(4), rB.toPrecision(4), stripOn() ? 1 : 0, S.lit ? 1 : 0].join('|');
+  if (TUBE && TUBE.src === G0 && tubeKey === tk) return TUBE;
+  let len = 0;
+  for (const it of G0.items) {
+    const sk = glyphSk(G0.fam, G0.wt, it.ch, g);
+    it.pcs = sk ? pieces(sk, it.x, it.y, tp.tU, g, rB) : [];
+    it.path = it.all = pathOf(it.pcs, rB); it.dark = null;
+    it.len = it.pcs.reduce((s, q) => s + q.len, 0); len += it.len;
+  }
+  if (!stripOn()) { TUBE = Object.assign({}, G0, { src: G0, len: len / tp.u / 100 }); tubeKey = tk; return TUBE; }
+  // one strip per line: the line is one part (one colour, one strength)
+  const items = [], ext = [];
+  for (const row of G0.rows) {
+    const letters = row.idx.map(i => G0.items[i]);
+    const { seq, conns } = oneStrip(letters, tp.tU, rB, g);
+    const pcs = seq.map(p => ({ p, closed: false }));
+    const cl = conns.reduce((s, c) => s + bezLen(c), 0);
+    len += cl;
+    for (const c of conns) for (const q of c) ext.push({ x0: q[0], x1: q[0], y0: q[1], y1: q[1] });
+    const lit = pathOf(pcs, rB, S.lit ? conns : null), dark = S.lit || !conns.length ? null : pathOf([], rB, conns);
+    items.push({ ch: row.text, x: letters[0].x, y: row.y, box: union(letters.map(l => l.box)), path: lit, dark, all: dark ? pathOf(pcs, rB, conns) : lit, line: true });
+  }
+  TUBE = { kind: 'text', items, box: G0.box, pbox: union([G0.box, ...ext]), font: G0.font, style: 'solid', g, src: G0, strip: true, hasDark: items.some(i => i.dark), len: len / tp.u / 100 };
+  tubeKey = tk;
+  return TUBE;
 }
 function union(bs) {
   if (!bs.length) return null;
@@ -201,7 +814,8 @@ function union(bs) {
   for (const o of bs) { b.x0 = Math.min(b.x0, o.x0); b.y0 = Math.min(b.y0, o.y0); b.x1 = Math.max(b.x1, o.x1); b.y1 = Math.max(b.y1, o.y1); }
   return b;
 }
-const unGeo = () => { GEO = null; geoKey = ''; };
+const unGeo = () => { GEO = null; geoKey = ''; TUBE = null; tubeKey = ''; };
+const BX = G => G.pbox || G.box;
 
 /* the sign inside its area: design units -> css px, and the tube in px from the real width */
 function fit(G, area) {
@@ -232,14 +846,6 @@ function pooled(key, w, h, read) {
 function freePool(pre) {
   for (const [key, e] of [...POOL]) if (key.startsWith(pre)) { e.c.width = e.c.height = 0; POOL.delete(key); }
 }
-// two small scratch canvases, the size of one letter
-const scratch = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; };
-const SCR = [scratch(), scratch(), scratch()];
-function tmp(T, w, h) {
-  if (T.c.width < w || T.c.height < h) { T.c.width = Math.max(w, T.c.width); T.c.height = Math.max(h, T.c.height); }
-  T.x.setTransform(1, 0, 0, 1, 0, 0); T.x.globalCompositeOperation = 'source-over'; T.x.globalAlpha = 1; T.x.clearRect(0, 0, w, h);
-  return T;
-}
 
 // design units -> device px of a layer canvas: device = k * (css + pad); optional mirror about the floor line
 function mat(F, k, px, dx = 0, dy = 0, hz = null, py = px) {
@@ -248,102 +854,23 @@ function mat(F, k, px, dx = 0, dy = 0, hz = null, py = px) {
 }
 
 /* draw every curve as a tube of width w (css px). fn(i) -> [css colour, alpha] or null.
-   Text "along each letter": the glyph itself is the tube, grown or thinned to w (fill, then a stroke added or cut away). */
-function paint(ctx, G, M, w, fn, small) {
+   which: 'lit' the glowing tube, 'dark' the painted-over connections of a one-strip line, 'all' both (glass, shadow).
+   "Along each letter" and SVG shapes are vector centrelines (see geom), "round each letter" is the letter's outline. */
+function paint(ctx, G, M, w, fn, which = 'lit') {
   const wU = w / M.s;
   if (!(wU > 0) || !fin(M.a) || !fin(M.d) || !fin(M.e) || !fin(M.f)) return;
-  const solid = G.kind === 'text' && G.style === 'solid', ms = !small && Math.max(Math.abs(M.a), Math.abs(M.d)) / Math.max(M.s, 1e-6) >= 1.5 ? .5 : 1;
-  const cw = ctx.canvas.width, ch = ctx.canvas.height;
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.setTransform(M.a, 0, 0, M.d, M.e, M.f); ctx.lineWidth = wU;
   if (G.kind === 'text') { ctx.font = G.font; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; }
   for (let i = 0; i < G.items.length; i++) {
+    const it = G.items[i], p = which === 'dark' ? it.dark : which === 'all' ? (it.all || it.path) : it.path;
+    if (!p && (which === 'dark' || G.kind !== 'text' || G.style === 'solid')) continue;
     const st = fn(i); if (!st || !(st[1] > 0)) continue;
-    const it = G.items[i];
-    if (!solid) {
-      ctx.setTransform(M.a, 0, 0, M.d, M.e, M.f);
-      ctx.globalAlpha = Math.min(1, st[1]); ctx.strokeStyle = st[0]; ctx.lineWidth = wU;
-      if (G.kind === 'text') ctx.strokeText(it.ch, it.x, it.y); else ctx.stroke(it.path);
-      continue;
-    }
-    const sc = Math.max(Math.abs(M.a), Math.abs(M.d)), pad = Math.max(wU, G.g) * sc / 2 + 3;
-    const xa = M.a * it.box.x0 + M.e, xb = M.a * it.box.x1 + M.e, ya = M.d * it.box.y0 + M.f, yb = M.d * it.box.y1 + M.f;
-    const L = Math.max(0, Math.floor(Math.min(xa, xb) - pad)), Tp = Math.max(0, Math.floor(Math.min(ya, yb) - pad));
-    const R = Math.min(cw, Math.ceil(Math.max(xa, xb) + pad)), B = Math.min(ch, Math.ceil(Math.max(ya, yb) + pad));
-    if (R <= L || B <= Tp) continue;
-    const w0 = R - L, h0 = B - Tp;
-    let mk, dx = L, dy = Tp, dw = w0, dh = h0;
-    if (!small && wU <= G.g + 1e-3) { mk = chainMask(G, it, i, M, wU, sc, ms); dx = M.e - mk.tx / ms; dy = M.f - mk.ty / ms; dw = mk.w / ms; dh = mk.h / ms; }
-    else mk = glyphMask(G, it, M, wU, sc, L, Tp, w0, h0, ms);
-    const t = tmp(SCR[0], mk.w, mk.h), tx = t.x;                   // the white shape, coloured
-    tx.drawImage(mk.c, 0, 0, mk.w, mk.h, 0, 0, mk.w, mk.h); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = st[0]; tx.fillRect(0, 0, mk.w, mk.h);
-    tx.globalCompositeOperation = 'source-over';
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, st[1]); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(t.c, 0, 0, mk.w, mk.h, dx, dy, dw, dh);
+    ctx.globalAlpha = Math.min(1, st[1]); ctx.strokeStyle = st[0];
+    if (p) ctx.stroke(p); else ctx.strokeText(it.ch, it.x, it.y);
   }
   ctx.restore();
-}
-
-/* one letter as a white tube of width wU, in a scratch canvas at ms times the layer's density. On a sharp screen
-   the full-size layers make it at half density (the tube is softened afterwards anyway), a quarter of the work. */
-function glyphMask(G, it, M, wU, sc, L, Tp, w0, h0, ms) {
-  const w = Math.max(1, Math.ceil(w0 * ms)), h = Math.max(1, Math.ceil(h0 * ms)), t = tmp(SCR[1], w, h), x = t.x;
-  x.setTransform(M.a * ms, 0, 0, M.d * ms, (M.e - L) * ms, (M.f - Tp) * ms);
-  x.font = G.font; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineCap = 'round'; x.lineJoin = 'round';
-  x.fillStyle = x.strokeStyle = '#fff';
-  x.fillText(it.ch, it.x, it.y);
-  if (wU > G.g + 1e-3) { x.lineWidth = wU - G.g; x.strokeText(it.ch, it.x, it.y); }
-  else if (wU < G.g - 1e-3) {
-    // thinner than the font: keep only what the glyph covers in every direction round it (an erosion of the
-    // filled shape). Cutting the outline away instead would also cut the font's overlapping inner contours.
-    const r = (G.g - wU) / 2 * sc * ms;
-    if (r > .25) erode(t.c, x, w, h, r, 0);
-  }
-  x.setTransform(1, 0, 0, 1, 0, 0);
-  return { c: t.c, w, h };
-}
-// erode a white shape in place by r px: keep what the shape covers at n points round each pixel. 'turn' rotates
-// the points, so several small steps add up to a round erosion rather than an octagon.
-function erode(c, x, w, h, r, turn) {
-  const u = tmp(SCR[2], w, h); u.x.drawImage(c, 0, 0, w, h, 0, 0, w, h);
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in';
-  const n = clamp(Math.ceil(2 * Math.PI * r / 1.6), 8, 64);
-  for (let j = 0; j < n; j++) { const a = (j + turn) / n * 2 * Math.PI; x.drawImage(u.c, 0, 0, w, h, r * Math.cos(a), r * Math.sin(a), w, h); }
-  x.globalCompositeOperation = 'source-over';
-}
-/* The tube strokes of one build come widest first (under, rim, glass, body ... core, highlight). Each letter is
-   thinned once from the font's outline to the widest stroke ('base'); every narrower stroke starts from that base
-   and is only thinned by the difference, which is a small, cheap step. (Thinning step on step would eat the soft
-   edge a little more each time, so it is never more than two steps.) Lives for one build only. */
-const CHAIN = new Map();
-function chainMask(G, it, i, M, wU, sc, ms) {
-  const key = [i, M.a.toFixed(5), M.d.toFixed(5), ms].join('|');
-  let ch = CHAIN.get(key);
-  const mk = () => { const c = document.createElement('canvas'), x = c.getContext('2d'); if (!x) throw new Error('no canvas'); return { c, x }; };
-  if (!ch || ch.wU < wU - 1e-6) {
-    const pad = G.g * sc / 2 + 3;
-    const bx = [M.a * it.box.x0, M.a * it.box.x1], by = [M.d * it.box.y0, M.d * it.box.y1];
-    const x0 = Math.min(...bx), y0 = Math.min(...by);
-    const w = Math.max(1, Math.ceil(ms * (Math.max(...bx) - x0 + 2 * pad))), h = Math.max(1, Math.ceil(ms * (Math.max(...by) - y0 + 2 * pad)));
-    if (!ch) { ch = { base: mk(), work: mk() }; CHAIN.set(key, ch); }
-    for (const o of [ch.base, ch.work]) { o.c.width = w; o.c.height = h; }
-    Object.assign(ch, { w, h, tx: ms * (pad - x0), ty: ms * (pad - y0), wU, c: ch.base.c });
-    const x = ch.base.x;
-    x.setTransform(ms * M.a, 0, 0, ms * M.d, ch.tx, ch.ty);
-    x.font = G.font; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = '#fff';
-    x.fillText(it.ch, it.x, it.y);
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    const r = (G.g - wU) / 2 * sc * ms;
-    if (r > .25) erode(ch.base.c, ch.base.x, w, h, r, 0);
-    return ch;
-  }
-  const r = (ch.wU - wU) / 2 * sc * ms - .3;                      // .3 px: the soft edge the second step takes off
-  if (r <= .15) { ch.c = ch.base.c; return ch; }
-  const x = ch.work.x;
-  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'copy'; x.drawImage(ch.base.c, 0, 0); x.globalCompositeOperation = 'source-over';
-  erode(ch.work.c, x, ch.w, ch.h, r, .5);
-  ch.c = ch.work.c;
-  return ch;
 }
 
 /* gaussian = three box blurs (zero outside, so nothing smears in from an edge) */
@@ -397,7 +924,7 @@ function blur(x, W, H, sigma, mask, shadow) {
 function low(key, G, F, fr, w, sigma, fn, o = {}) {
   sigma = Math.max(sigma, .4);
   const k = Math.min(fr.k, (fr.quick ? 2 : 4) / sigma), pad = Math.ceil(3 * sigma + w / 2 + 2);   // a drag preview samples coarser
-  const b = G.box, dx = o.dx || 0, dy = o.dy || 0;
+  const b = BX(G), dx = o.dx || 0, dy = o.dy || 0;
   let x0 = F.ox + b.x0 * F.s + dx, x1 = F.ox + b.x1 * F.s + dx, y0 = F.oy + b.y0 * F.s + dy, y1 = F.oy + b.y1 * F.s + dy;
   if (o.hz != null) { const m0 = -1.35 * y1 + 2.35 * o.hz, m1 = -1.35 * y0 + 2.35 * o.hz; y0 = m0; y1 = m1; }
   // only the part of the screen the glow can reach (never beyond the frame plus the fade)
@@ -406,7 +933,7 @@ function low(key, G, F, fr, w, sigma, fn, o = {}) {
   const W = Math.max(2, Math.ceil((x1 - x0) * k)), H = Math.max(2, Math.ceil((y1 - y0) * k));
   const e = pooled((fr.pre || '') + key, W, H, true);
   e.x.fillStyle = '#000'; e.x.fillRect(0, 0, W, H);
-  paint(e.x, G, mat(F, k, -x0, dx, dy, o.hz, -y0), w, fn, true);
+  paint(e.x, G, mat(F, k, -x0, dx, dy, o.hz, -y0), w, fn, o.which || 'lit');
   blur(e.x, W, H, sigma * k, o.mask ? y => o.mask((y + .5) / k + y0) : null, o.shadow);
   return { c: e.c, k, x: x0, y: y0 };
 }
@@ -494,43 +1021,52 @@ function buildScene(fr, groups) {
   fr.floor = F ? Math.min(hz - fr.H * .08, Math.max(fr.area.y + fr.area.h * .62, F.cy)) : fr.H * .56;
   sc.hz = hz;
   if (!F) return sc;
-  // "along each letter": the glyph itself is the tube. Even-stroke fonts are drawn at the real tube width;
-  // fonts with thick and thin strokes are never cut thinner than drawn (a uniform cut would erase their hairlines)
-  const T = G.kind === 'text' && G.style === 'solid' && !G.mono ? Math.max(F.T, G.g * F.s) : F.T;
+  // every tube is drawn at its real width: the catalogue width of the profile, at the width the client set
+  const T = F.T, GB = BX(G);
   const U = Math.max(Math.sqrt(T * F.signW / 123), T * .6), pr = props();
   const str = i => { const c = pr[i]; return c && c.on ? clamp(c.s, 0, 100) / 100 : 0; };
   const W = Math.round(fr.W * fr.k), H = Math.round(fr.H * fr.k), k = fr.k;
   const reflMask = y => { const t = (y - hz) / Math.max(1, fr.H - hz); if (t <= 0 || t >= .55) return 0; return t < .1 ? t / .1 * .9 : t < .24 ? .9 - (t - .1) / .14 * .55 : .35 * (1 - (t - .24) / .31); };
   // the part of the frame the tube itself can touch (device px), so the small passes skip the empty wall
   const m = T * 1.2 + 6, R = {
-    x0: Math.max(0, Math.floor((F.ox + G.box.x0 * F.s - m) * k)), y0: Math.max(0, Math.floor((F.oy + G.box.y0 * F.s - m) * k)),
-    x1: Math.min(W, Math.ceil((F.ox + G.box.x1 * F.s + m) * k)), y1: Math.min(H, Math.ceil((F.oy + G.box.y1 * F.s + m) * k)) };
+    x0: Math.max(0, Math.floor((F.ox + GB.x0 * F.s - m) * k)), y0: Math.max(0, Math.floor((F.oy + GB.y0 * F.s - m) * k)),
+    x1: Math.min(W, Math.ceil((F.ox + GB.x1 * F.s + m) * k)), y1: Math.min(H, Math.ceil((F.oy + GB.y1 * F.s + m) * k)) };
 
   // the full-frame layers (shadow, glass, tube) hold something only round the sign: composite copies just that box
   const m2 = T * 2.6 + 10;
-  sc.box = { x: Math.max(0, Math.floor((F.ox + G.box.x0 * F.s - m2) * k)), y: Math.max(0, Math.floor((F.oy + G.box.y0 * F.s - m2) * k)) };
-  sc.box.w = Math.min(W, Math.ceil((F.ox + G.box.x1 * F.s + m2) * k)) - sc.box.x; sc.box.h = Math.min(H, Math.ceil((F.oy + G.box.y1 * F.s + m2) * k)) - sc.box.y;
+  sc.box = { x: Math.max(0, Math.floor((F.ox + GB.x0 * F.s - m2) * k)), y: Math.max(0, Math.floor((F.oy + GB.y0 * F.s - m2) * k)) };
+  sc.box.w = Math.min(W, Math.ceil((F.ox + GB.x1 * F.s + m2) * k)) - sc.box.x; sc.box.h = Math.min(H, Math.ceil((F.oy + GB.y1 * F.s + m2) * k)) - sc.box.y;
 
   // under the tube: its soft shadow and the dark lower edge (always there, lit or not)
   const under = pooled(pre + 'under', W, H);
-  const shadow = low('shadow', G, F, fr, 5 / 7.2 * T, Math.max(.28 * T, .6), () => ['#fff', S.wall === 'day' ? .32 : .5], { dx: 2.5 / 7.2 * T, dy: 5 / 7.2 * T, shadow: true });
+  const shadow = low('shadow', G, F, fr, 5 / 7.2 * T, Math.max(.28 * T, .6), () => ['#fff', S.wall === 'day' ? .32 : .5], { dx: 2.5 / 7.2 * T, dy: 5 / 7.2 * T, shadow: true, which: 'all' });
   drawLow(under.x, shadow, k, 1);
-  // every full-size stroke is queued and drawn widest first: each letter is then thinned step by step (chainMask)
-  const jobs = [], job = (ctx, M2, w, fn) => jobs.push({ w, run: () => paint(ctx, G, M2, w, fn) });
-  job(under.x, mat(F, k, 0, .9 / 7.2 * T, 1.5 / 7.2 * T), 7.6 / 7.2 * T, () => ['#000', S.wall === 'day' ? .14 : .4]);
+  const jobs = [], job = (ctx, M2, w, fn, which) => jobs.push(() => paint(ctx, G, M2, w, fn, which));
+  job(under.x, mat(F, k, 0, .9 / 7.2 * T, 1.5 / 7.2 * T), 7.6 / 7.2 * T, () => ['#000', S.wall === 'day' ? .14 : .4], 'all');
   sc.under = under.c;
 
   // the glass: faint and clear on a dark wall, milky white in daylight
   const glass = pooled(pre + 'glass', W, H), M = mat(F, k, 0), hl = mat(F, k, 0, -.8 / 7.2 * T, -1.4 / 7.2 * T);
   if (wl.glass === 'day') {
-    job(glass.x, M, T * 1.08, () => ['#6b6258', .35]);
-    job(glass.x, M, T, () => ['rgb(247,243,237)', .96]);
-    job(glass.x, hl, Math.max(.6 / 7.2 * T, .5), () => ['#fff', .8]);
+    job(glass.x, M, T * 1.08, () => ['#6b6258', .35], 'all');
+    job(glass.x, M, T, () => ['rgb(247,243,237)', .96], 'all');
+    job(glass.x, hl, Math.max(.6 / 7.2 * T, .5), () => ['#fff', .8], 'all');
   } else {
-    job(glass.x, M, T, () => ['rgb(255,236,214)', .07]);
-    job(glass.x, hl, Math.max(.6 / 7.2 * T, .4), () => ['rgb(255,245,230)', .33]);
+    job(glass.x, M, T, () => ['rgb(255,236,214)', .07], 'all');
+    job(glass.x, hl, Math.max(.6 / 7.2 * T, .4), () => ['rgb(255,245,230)', .33], 'all');
   }
   sc.glass = glass.c;
+  // one strip: the connections between the letters are painted over, unlit and matte, near the wall's colour,
+  // with only a faint glass edge. They lie over the glow on the wall, under the lit tube.
+  sc.conn = null;
+  if (G.hasDark) {
+    const cn = pooled(pre + 'conn', W, H);
+    const DK = { dark: ['rgb(24,18,13)', 'rgba(255,236,214,.13)'], concrete: ['rgb(30,29,27)', 'rgba(240,236,230,.13)'], day: ['rgb(58,53,47)', 'rgba(255,255,255,.3)'] }[S.wall] || ['rgb(24,18,13)', 'rgba(255,236,214,.13)'];
+    job(cn.x, M, T * 1.04, () => [DK[0], .55], 'dark');
+    job(cn.x, M, T * .9, () => [DK[0], .9], 'dark');
+    job(cn.x, hl, Math.max(.6 / 7.2 * T, .4), () => [DK[1], 1], 'dark');
+    sc.conn = cn.c;
+  }
 
   // the gas column, from the edge in: rim, body, core, with in-between steps so a thick tube shades evenly.
   // In daylight the lit tube keeps its full colour (a narrower white core), so lit and unlit stay clearly apart.
@@ -555,10 +1091,7 @@ function buildScene(fr, groups) {
     g.raw = raw.c;
     sc.groups.push(finish(g, lit, idx, gi));
   });
-  CHAIN.clear();
-  jobs.sort((a, b) => b.w - a.w).forEach(j => j.run());           // a stable sort: equal widths keep their order
-  for (const [, ch] of CHAIN) for (const o of [ch.base, ch.work]) o.c.width = o.c.height = 0;
-  CHAIN.clear();
+  for (const j of jobs) j();                                       // each layer's strokes in order, widest first
   sc.groups.forEach((g, gi) => {
     if (!g) return;
     const raw = { c: g.raw }; delete g.raw;
@@ -626,6 +1159,7 @@ function composite(ctx, sc, levels, opt = {}) {
       if (!g) return; const v = levels[i];
       drawLow(ctx, g.room, k, v * wl.room); drawLow(ctx, g.spill, k, v * wl.spill); drawLow(ctx, g.halo, k, v * wl.halo);
     });
+    if (sc.conn) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; blit(sc.conn); }
     // the gas column in the tube
     ctx.globalCompositeOperation = 'source-over';
     sc.groups.forEach((g, i) => { if (!g || !(levels[i] > 0)) return; ctx.globalAlpha = Math.min(1, levels[i]); blit(g.body); });
@@ -635,6 +1169,16 @@ function composite(ctx, sc, levels, opt = {}) {
   // vignette, and the grain for the saved picture (on screen the grain is the main page's CSS layer over the canvas)
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ellipse(ctx, W * .5, H * .48, W * .7, H * .65, [[0, 'rgba(0,0,0,0)'], [.45, 'rgba(0,0,0,0)'], [.75, `rgba(0,0,0,${wl.vig[0]})`], [1, `rgba(0,0,0,${wl.vig[1]})`]], 0, 0, W, H);
+  // framed on the main page (?embed=1): the wall fades into the page's own colour at every edge, so the box shows
+  // no frame there (the panel and the saved picture are untouched)
+  if (EMBED && !opt.mark) {
+    const e = Math.min(110 * k, W * .09, H * .14), stops = [[0, 1], [.3, .62], [.6, .22], [1, 0]];
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, H], [W, 0, W - e, 0, W - e, 0, e, H], [0, 0, 0, e, 0, 0, W, e], [0, H, 0, H - e, 0, H - e, W, e]]) {
+      const g = ctx.createLinearGradient(x0, y0, x1, y1);
+      for (const [o, a] of stops) g.addColorStop(o, `rgba(15,13,10,${a})`);
+      ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh);
+    }
+  }
   if (opt.grain && grainImg && grainImg.complete && grainImg.naturalWidth) {
     let pat = grainPats.get(ctx);
     if (!pat) { pat = ctx.createPattern(grainImg, 'repeat'); grainPats.set(ctx, pat); }
@@ -780,7 +1324,7 @@ function hit(x, y) {
   if (G.kind === 'svg') {
     pick.setTransform(F.s, 0, 0, F.s, F.ox, F.oy); pick.lineWidth = (F.T + 24) / F.s; pick.lineCap = pick.lineJoin = 'round';
     for (let i = G.items.length - 1; i >= 0; i--) if (pick.isPointInStroke(G.items[i].path, x, y)) return i;
-    for (let i = G.items.length - 1; i >= 0; i--) if (pick.isPointInPath(G.items[i].path, x, y)) return i;
+    for (let i = G.items.length - 1; i >= 0; i--) if (pick.isPointInPath(G.items[i].src || G.items[i].path, x, y)) return i;
     return -1;
   }
   G.items.forEach((it, i) => {
@@ -828,8 +1372,11 @@ over.addEventListener('pointerup', e => {
 const targets = () => { const n = (geom() || { items: [] }).items.length; return sel.size ? [...sel].filter(i => i < n) : [...Array(n).keys()]; };
 function ensureProps() {
   const G = geom(), n = G ? G.items.length : 0, pr = props(), Pp = P();
-  const last = pr.length ? pr[pr.length - 1] : null;
-  while (pr.length < n) pr.push({ c: last ? last.c : defCol(Pp), s: last ? last.s : 100, on: true });
+  while (pr.length < n) {                                          // a new strip starts with its first letter's colour
+    const row = G.strip && G.src.rows[pr.length], from = row && S.tc[row.idx[0]];
+    const last = from || (pr.length ? pr[pr.length - 1] : null);
+    pr.push({ c: last ? last.c : defCol(Pp), s: last ? last.s : 100, on: true });
+  }
   for (const i of [...sel]) if (i >= n) sel.delete(i);
 }
 function setProp(key, v, quick) {
@@ -869,7 +1416,7 @@ const langNow = () => (window.nzI18n && nzI18n.lang) || '';
    change would destroy the open colour picker (its popup closes) and cost work on every slider tick */
 function chips() {
   const G = geom(), box = $('#chips'), pr = props();
-  const sig = [langNow(), G ? G.kind : '', G ? G.items.map(it => it.ch || '').join('\u0001') : '', G ? G.items.length : 0].join('|');
+  const sig = [langNow(), G ? G.kind : '', G && G.strip ? 'strip' : '', G ? G.items.map(it => it.ch || '').join('\u0001') : '', G ? G.items.length : 0].join('|');
   if (box.dataset.sig !== sig) {
     box.dataset.sig = sig; box.textContent = '';
     const all = document.createElement('button');
@@ -879,7 +1426,7 @@ function chips() {
     if (G) G.items.forEach((it, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.setAttribute('data-noi18n', ''); b.dataset.i = i;
-      b.textContent = G.kind === 'text' ? it.ch : String(i + 1);
+      b.textContent = G.kind === 'text' ? (it.ch.length > 16 ? it.ch.slice(0, 15) + '…' : it.ch) : String(i + 1);
       b.addEventListener('click', e => {
         if (e.shiftKey || e.ctrlKey || e.metaKey) { sel.has(i) ? sel.delete(i) : sel.add(i); }
         else if (sel.size === 1 && sel.has(i)) sel.clear();
@@ -945,6 +1492,10 @@ function ui() {
   // radio groups: the checked one is the single tab stop, arrow keys move inside the group
   const radio = (q, d, v) => $$(q).forEach(b => { const c = b.dataset[d] === v; b.setAttribute('aria-checked', String(c)); b.tabIndex = c ? 0 : -1; });
   radio('#fonts [data-font]', 'font', S.font); radio('#styles [data-style]', 'style', S.style); radio('#walls [data-wall]', 'wall', S.wall);
+  radio('#fills [data-fill]', 'fill', S.mid ? 'middle' : 'outline');
+  $('#stripbox').hidden = S.style !== 'solid';
+  $('#strip').checked = !!S.strip; $('#lit').checked = !!S.lit; $('#litrow').hidden = !S.strip;
+  $('#striphint').hidden = !stripOn();
   const str = $('#str'), on = $('#on');
   if (f) { str.value = f.s; on.checked = tg.some(i => pr[i].on); }
   str.disabled = on.disabled = !f;
@@ -958,6 +1509,9 @@ function ui() {
     const h = Math.round(S.width * (G.box.y1 - G.box.y0) / Math.max(1e-3, G.box.x1 - G.box.x0));
     $('#size').textContent = tr(`About ${S.width} x ${h} cm (outer size).`);
   } else $('#size').textContent = '';
+  // the neon this design needs: every lit piece and every connection, at the width set
+  const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
+  $('#len').textContent = m ? tr(`About ${m < 10 ? m.toFixed(1) : Math.round(m)} m of neon.`).replace(/(\d)\.(\d)/, ['fr', 'it'].includes(langNow()) ? '$1,$2' : '$1.$2') : '';
   $('#svgsend').hidden = S.mode !== 'svg';
   document.body.dataset.wall = S.wall;
   stage.setAttribute('aria-label', tr('Preview of your neon sign'));
@@ -990,9 +1544,12 @@ txt.addEventListener('input', () => {
   const f = fontOf(S.font); if (f.id !== 'own') document.fonts.load(`${f.wt} 100px "${f.fam}"`, v).then(() => { unGeo(); invalidate(); }).catch(() => {});
   ui(); invalidate(true);
 });
-$$('#styles [data-style]').forEach(b => b.addEventListener('click', () => { S.style = b.dataset.style; unGeo(); ui(); invalidate(); }));
+$$('#styles [data-style]').forEach(b => b.addEventListener('click', () => { S.style = b.dataset.style; sel.clear(); unGeo(); ui(); invalidate(); }));
 $$('#walls [data-wall]').forEach(b => b.addEventListener('click', () => { S.wall = b.dataset.wall; ui(); invalidate(); }));
-for (const g of ['#fonts', '#styles', '#walls']) $(g).addEventListener('keydown', e => {
+$$('#fills [data-fill]').forEach(b => b.addEventListener('click', () => { S.mid = b.dataset.fill === 'middle'; ui(); invalidate(); }));
+$('#strip').addEventListener('change', e => { S.strip = e.target.checked; sel.clear(); ensureProps(); ui(); invalidate(); });
+$('#lit').addEventListener('change', e => { S.lit = e.target.checked; ui(); invalidate(); });
+for (const g of ['#fonts', '#styles', '#walls', '#fills']) $(g).addEventListener('keydown', e => {
   if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
   const bs = $$(g + ' button'), i = bs.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault(); const n = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length]; n.focus(); n.click();
@@ -1175,7 +1732,10 @@ async function importSvg(file) {
       const box = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])) };
       if (!(box.x1 - box.x0 > 0 || box.y1 - box.y0 > 0)) continue;
       const path = new Path2D(); path.addPath(new Path2D(d), new DOMMatrix([m.a, m.b, m.c, m.d, m.e, m.f]));
-      items.push({ path, box, col: fromElement(Pp, cssColour(cs.stroke !== 'none' ? cs.stroke : cs.fill)) });
+      // the length of its outline (for the metres of neon): the shape's own length, scaled by its transform
+      let len0 = 0; try { const pe = document.createElementNS(SVGNS, 'path'); pe.setAttribute('d', d); svg.appendChild(pe); len0 = pe.getTotalLength() * Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)); pe.remove(); } catch (_) { len0 = 0; }
+      items.push({ path, src: path, box, len0: fin(len0) ? len0 : 0, fill: cs.fill !== 'none' && cs.stroke === 'none', rule: cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero',
+        col: fromElement(Pp, cssColour(cs.stroke !== 'none' ? cs.stroke : cs.fill)) });
       if (items.length >= 400) break;
     }
     host.textContent = '';
@@ -1213,17 +1773,20 @@ function designState() {
   const G = geom(), n = G ? G.items.length : 0, pr = props().slice(0, n);
   const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, w: S.width, l: S.wall,
     c: packArr(pr.map(c => c.c)), s: packArr(pr.map(c => c.s)), o: packArr(pr.map(c => c.on ? 1 : 0)) };
-  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; } else o.n = n;
+  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (S.strip) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
+  else { o.n = n; if (S.mid) o.x = 1; }
   return o;
 }
-const link = () => location.href.split('#')[0] + '#d=' + b64(JSON.stringify(designState()));
+// the shared link never carries ?embed=1 (the studio framed on the main page): it opens the full studio
+const pageUrl = () => { try { const u = new URL(location.href); u.hash = ''; u.searchParams.delete('embed'); u.searchParams.delete('home'); return u.href; } catch (_) { return location.href.split('#')[0]; } };
+const link = () => pageUrl() + '#d=' + b64(JSON.stringify(designState()));
 let hashT = 0;
 function saveHash() { clearTimeout(hashT); hashT = setTimeout(() => { try { history.replaceState(null, '', '#d=' + b64(JSON.stringify(designState()))); } catch (_) { /* file:// or blocked */ } }, 400); }
 // a damaged or hand-made link never breaks the page: anything odd falls back to the default design
-const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall });
+const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall, strip: false, lit: false, mid: false });
 function restore() {
   try { return restoreFrom(); }
-  catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], pendingSvg: null }); return false; }
+  catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], pendingSvg: null }); return false; }
 }
 function restoreFrom() {
   const m = location.hash.match(/#d=([A-Za-z0-9_-]+)/); if (!m) return false;
@@ -1239,10 +1802,11 @@ function restoreFrom() {
     if (o.f === 'own') { S.font = 'tilt'; status('This design used its own font. It shows in Tilt Neon here.'); }
     else if (FONTS.some(f => f.id === o.f)) S.font = o.f;
     S.style = o.y === 'outline' ? 'outline' : 'solid';
-    const n = letterCount(S.text);
-    S.tc = mk(Math.min(n, 40));
+    S.strip = o.j === 1; S.lit = S.strip && o.k === 1;
+    if (S.strip) S.tl = mk(S.text.split('\n').slice(0, 3).filter(l => letterCount(l) > 0).length);
+    else S.tc = mk(Math.min(letterCount(S.text), 40));
   } else if (o.m === 's' && fin(o.n) && o.n > 0 && o.n <= 400) {
-    S.mode = 'svg';
+    S.mode = 'svg'; S.mid = o.x === 1;
     S.pendingSvg = { n: o.n, props: mk(o.n) };
   }
   return true;
@@ -1263,6 +1827,9 @@ function summary() {
   if (S.mode === 'text') lines.push(tr('Text') + ': ' + S.text.replace(/\n/g, ' / '));
   else lines.push(tr('Logo: my SVG file, attached to this message.'));
   lines.push(tr('Width') + ': ' + S.width + ' cm');
+  if (stripOn()) lines.push(tr(S.lit ? 'One strip for the whole word, connections lit' : 'One strip for the whole word'));
+  if (S.mode === 'svg' && S.mid) lines.push(tr('Tube along the middle'));
+  if (G && G.len > 0) lines.push(tr(`About ${G.len < 10 ? G.len.toFixed(1) : Math.round(G.len)} m of neon.`));
   lines.push(tr('Neon tube') + ': ' + tr(Pp.name) + ' · ' + Pp.size);
   if (cols) lines.push(tr('Colour') + ': ' + cols);
   return lines.join('\n');
@@ -1329,6 +1896,6 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', e => {
     const fam = fontOf(S.font).fam;
     if (S.mode !== 'text' || !(e.fontfaces || []).some(f => f.family.replace(/["']/g, '') === fam)) return;
-    unGeo(); for (const k in gCache) delete gCache[k]; ui(); invalidate(); });
+    unGeo(); for (const k in gCache) delete gCache[k]; for (const k of [...SKC.keys()]) if (k.includes('|' + fam + '|')) SKC.delete(k); ui(); invalidate(); });
 })();
 })();

@@ -1,0 +1,6 @@
+# NAZALUX · all pages may be indexed; internal review pages may not
+User-agent: *
+Allow: /
+Disallow: /_overview/
+
+# Sitemap: https://YOUR-DOMAIN/sitemap.xml   <- add once the domain is decided

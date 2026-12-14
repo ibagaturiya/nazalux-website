@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · NAZALUX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0d0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* self-contained on purpose: no fonts or scripts from other servers, so the page works whatever went missing */
+:root{--canvas:#0f0d0a;--line:#3a3326;--accent:#c4af65;--glow:#e8ce78;--text:#efe8da;--text2:#aaa192}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--canvas);color:var(--text);font:400 16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
+  display:grid;place-items:center;padding:24px;text-align:center}
+main{max-width:520px}
+.lamp{width:120px;height:120px;margin:0 auto 34px;display:block;overflow:visible}
+.lamp .cord{stroke:var(--line);stroke-width:1.5}
+.lamp .ring{fill:none;stroke:var(--line);stroke-width:3;transition:stroke 1.2s,filter 1.2s}
+.lamp.on .ring{stroke:var(--glow);filter:drop-shadow(0 0 6px rgba(232,206,120,.8)) drop-shadow(0 0 18px rgba(232,206,120,.35))}
+.lamp .cone{fill:url(#cone);opacity:0;transition:opacity 1.6s}
+.lamp.on .cone{opacity:1}
+.label{font:500 11px/1 Geist,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+h1{font:300 clamp(30px,5vw,46px)/1.12 Newsreader,Georgia,"Times New Roman",serif;margin:14px 0 14px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--accent)}
+p{color:var(--text2)}
+p.de{margin-top:6px;font-size:14px;opacity:.75}
+a.home{display:inline-block;margin-top:30px;color:var(--text);text-decoration:none;border:1px solid var(--line-strong,#6d6145);padding:11px 22px;
+  font:500 12px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;transition:border-color .3s,color .3s}
+a.home:hover,a.home:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+@media (prefers-reduced-motion:reduce){.lamp .ring,.lamp .cone{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg class="lamp" id="lamp" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8ce78" stop-opacity=".22"/><stop offset="1" stop-color="#e8ce78" stop-opacity="0"/></linearGradient></defs>
+    <path class="cord" d="M40 0V40M80 0V40"/>
+    <path class="cone" d="M22 48 L-10 120 L130 120 L98 48 Z"/>
+    <ellipse class="ring" cx="60" cy="46" rx="40" ry="9"/>
+  </svg>
+  <p class="label">404 · Page not found</p>
+  <h1>This room is <em>still dark.</em></h1>
+  <p>The page you were looking for doesn't exist or has moved.</p>
+  <p class="de">Diese Seite gibt es nicht oder sie ist umgezogen.</p>
+  <a class="home" id="home" href="/">Back to NAZALUX</a>
+</main>
+<script>
+// the light comes on a moment after the page opens
+setTimeout(() => document.getElementById('lamp').classList.add('on'), 500);
+// the home link works both on the preview address (…github.io/nazalux-website/) and on the own domain (/)
+(() => {
+  const m = location.pathname.match(/^\/nazalux-website\//);
+  document.getElementById('home').href = m ? '/nazalux-website/' : '/';
+})();
+</script>
+</body>
+</html>
