@@ -93,6 +93,11 @@
   pointer-events: none;
   transition: opacity .6s;
 }
+/* the hint as a small pill with a turning icon, like the scan's (chef: small but enough to notice) */
+.lamp-viewer .lv-hint { display: inline-flex; align-items: center; gap: 10px; padding: 9px 15px 9px 11px; border: 1px solid rgba(251, 232, 166, .4); border-radius: 999px; background: rgba(15, 13, 10, .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #f3ead6; opacity: 1; white-space: nowrap; box-shadow: 0 0 22px rgba(244, 208, 120, .18); }
+.lamp-viewer .lv-hint svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #fbe8a6; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: lvrotsway 2.6s ease-in-out infinite; }
+@keyframes lvrotsway { 0%, 100% { transform: rotate(-28deg); } 50% { transform: rotate(28deg); } }
+@media (prefers-reduced-motion: reduce) { .lamp-viewer .lv-hint svg { animation: none; } }
 .lamp-viewer.lv-turned .lv-hint { opacity: 0; }
 .lamp-viewer .lv-stage::after {
   content: "";
@@ -607,7 +612,8 @@
 @media (max-width: 719px) { .lamp-viewer .lv-hint { top: auto; bottom: 10px; } }
 /* daylight: counter and drag hint readable on the grey */
 .lv-is-day .lamp-viewer .lv-nav .lv-counter { color: #15120d; background: rgba(236, 232, 224, .55); }
-.lv-is-day .lamp-viewer .lv-hint { color: #4a443a; }
+.lv-is-day .lamp-viewer .lv-hint { color: #2a251c; background: rgba(255, 250, 240, .72); border-color: rgba(107, 85, 18, .35); box-shadow: none; }
+.lv-is-day .lamp-viewer .lv-hint svg { stroke: #6b5512; }
 
 /* opening run through the lamps: only the lamps show; then the data comes in step by step */
 .lamp-viewer .lv-info > *, .lamp-viewer .lv-callouts, .lamp-viewer .lv-filters, .lamp-viewer .lv-hint,

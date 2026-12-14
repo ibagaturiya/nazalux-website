@@ -526,7 +526,7 @@ class LampViewer {
     const gl = this.renderer.getContext(), px = new Uint8Array(4);
     const info = gl.getExtension('WEBGL_debug_renderer_info');
     const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-    if (/swiftshader|llvmpipe|software|basic render/i.test(name)) { this.applyQuality(QUALITY_STEPS.length - 1); return; }
+    if (/swiftshader|llvmpipe|software|basic render/i.test(name)) { this.floorQ = QUALITY_STEPS.length - 1; this.applyQuality(this.floorQ); return; }   // no graphics chip: never climbs back
     // reading one pixel waits until the graphics chip has really finished the frame
     const timeOne = () => { const t = performance.now(); this.composer.render(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; };
     timeOne();                                           // compiles the glow passes
@@ -539,11 +539,27 @@ class LampViewer {
   }
 
   applyQuality(q) {
-    this.quality = Math.min(QUALITY_STEPS.length - 1, q);
+    q = Math.max(this.floorQ || 0, Math.min(QUALITY_STEPS.length - 1, q));
+    // dropped again soon after a step up: that step was too much, so wait twice as long before the next try
+    if (q > this.quality && this.lastUp && performance.now() - this.lastUp < 12000) this.upWait = Math.min(120000, (this.upWait || 4000) * 2);
+    this.quality = q;
+    this.fastMs = 0;
     this.bloom.enabled = this.quality < QUALITY_STEPS.length - 1;
     this.root.classList.toggle('lv-lowq', this.quality >= 2);   // slow computer: no glass blurs over the moving picture
     this.slowMs = 0; this.bigGaps = 0;
     this.resize(true);
+  }
+
+  // time one frame at the current step; if the next sharper step (and the glow, when that comes back) would still
+  // draw well inside a frame, take it
+  probeUp() {
+    try {
+      const gl = this.renderer.getContext(), px = new Uint8Array(4);
+      const t = performance.now(); this.composer.render(1 / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const ms = performance.now() - t;
+      const k = (QUALITY_STEPS[this.quality - 1] / QUALITY_STEPS[this.quality]) ** 2 * (this.bloom.enabled ? 1 : 1.4);
+      if (ms * k < 13) { this.lastUp = performance.now(); this.applyQuality(this.quality - 1); }
+    } catch (e) { /* keep the current step */ }
   }
 
   findLamp(re) { return this.lamps.findIndex((l) => re.test(l.displayName || '')); }
@@ -635,7 +651,10 @@ class LampViewer {
     this.live = el('p', 'lv-sr', { 'aria-live': 'polite' });
     this.counter = el('p', 'lv-counter', { 'aria-hidden': 'true' });
     this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Drag to turn, flick for the next lamp' : 'Drag to turn' });
-    this.stage.append(this.canvas, this.prevBtn, this.nextBtn, this.partyBtn, this.counter, this.hint, this.live);
+    // a small turning icon in front of the words, so it is plain the lamp can be rotated (chef)
+    { const sp = document.createElement('span'); sp.textContent = this.hint.textContent; this.hint.textContent = '';
+      this.hint.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18.2 2.8v3.9h-3.9M5.8 21.2v-3.9h3.9"/></svg>'); this.hint.append(sp); }
+    this.stage.append(this.canvas, this.partyBtn, this.counter, this.hint, this.live);
     // big arrows under the lamp, so it is plain that you can go left and right (chef); they press the small ones
     for (const [cls, label, d, small] of [['lv-big lv-big-prev', 'Previous lamp', 'M15 5l-7 7 7 7', this.prevBtn], ['lv-big lv-big-next', 'Next lamp', 'M9 5l7 7-7 7', this.nextBtn]]) {
       const b = el('button', cls, { type: 'button', 'aria-label': label });
@@ -655,7 +674,8 @@ class LampViewer {
     this.allBtn = el('button', 'lv-all', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Show all lamps' });
     this.allBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>';
     this.allBtn.append(el('span', '', { text: 'All lamps' }));
-    this.navEl.append(this.prevBtn, this.counter, this.nextBtn, this.allBtn);
+    // the small arrows stay off the page: the big arrows under the lamp are the ones to use (chef); they press these
+    this.navEl.append(this.counter, this.allBtn);
     this.info.append(this.kicker, this.nameEl, this.navEl, this.specsEl);
 
     // control bar
@@ -1443,7 +1463,7 @@ class LampViewer {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
-    this.quality = 0;                                  // index into QUALITY_STEPS, only ever goes down a step
+    this.quality = 0;                                  // index into QUALITY_STEPS: down when frames are slow, back up when smooth again
     this.slowMs = 0;                                   // how long frames have been too slow in a row
     renderer.setPixelRatio(1);
     this.renderer = renderer;
@@ -1995,6 +2015,11 @@ class LampViewer {
         if (this.slowMs > 1000) this.applyQuality(this.quality + 1);
       }
     }
+    // and back up: once the computer has room again (another program closed, a busy moment over), a few seconds of
+    // smooth frames bring one step of sharpness back, up to the full picture with its glow (chef)
+    // (checked every few seconds by timing one real frame, so it works on any screen rate, moving or still)
+    if (this.quality > (this.floorQ || 0) && now - (this.lastProbe || now) > (this.upWait || 4000)) { this.lastProbe = now; this.probeUp(); }
+    if (!this.lastProbe) this.lastProbe = now;
     this.lastT = now;
     this.time += dt;
     this.slowAnim = false;
@@ -2374,21 +2399,11 @@ class LampViewer {
     const pickTop = (pts) => pts.reduce((m, q) => (q[1] < m[1] - 0.5 || (Math.abs(q[1] - m[1]) <= 0.5 && Math.abs(q[0] - mid) < Math.abs(m[0] - mid)) ? q : m));
     const pickBottom = (pts) => pts.reduce((m, q) => (q[1] > m[1] + 0.5 || (Math.abs(q[1] - m[1]) <= 0.5 && Math.abs(q[0] - mid) < Math.abs(m[0] - mid)) ? q : m));
     if (showUp) {
+      // one fixed place, like the down panel (chef): centred at the top; only its thin line follows the lamp
       const a = pickTop(this.anchorPts.up.map(proj));
-      const ideal = a[1] - gap - uh;
-      let x, y;
-      if (ideal >= topMin) {
-        y = ideal;
-        x = clamp(a[0] - uw / 2, infoRight + 16, filtersLeft - uw - 16);
-      } else {
-        // not enough room straight above: as high as it goes, beside the lamp, leader still running down
-        y = topMin;
-        const leftX = bl - gap * 0.6 - uw, rightX = br + gap * 0.6;
-        if (leftX >= infoRight + 16) x = leftX;
-        else if (rightX <= filtersLeft - uw - 16) x = rightX;
-        else x = clamp(a[0] - uw - gap, infoRight + 16, filtersLeft - uw - 16);
-      }
-      place.up = { a, x, y };
+      const hr = this.hint.getBoundingClientRect(), cr = this.calloutsEl.getBoundingClientRect();
+      const under = hr.height && getComputedStyle(this.hint).opacity !== '0' ? hr.bottom - cr.top + 12 : 16;   // just under the "drag to turn" pill
+      place.up = { a, x: w / 2 - uw / 2, y: Math.max(16, under) };
     }
     if (showDown) {
       // one fixed place (chef): centred at the bottom, between the big arrows; it no longer follows the lamp,
@@ -2406,7 +2421,7 @@ class LampViewer {
       // hopping from point to point as the lamp turns
       if (co.x == null) { co.x = P.x; co.y = P.y; }
       if (co.ax == null) { co.ax = P.a[0]; co.ay = P.a[1]; }
-      if (co.key === 'down') { co.x = P.x; co.y = P.y; } else { co.x += (P.x - co.x) * 0.08; co.y += (P.y - co.y) * 0.08; }   // the down panel stands still
+      co.x = P.x; co.y = P.y;   // both panels stand still (chef); only the leaders follow the lamp
       co.ax += (P.a[0] - co.ax) * 0.14; co.ay += (P.a[1] - co.ay) * 0.14;
       co.box.style.transform = `translate(${co.x.toFixed(1)}px, ${co.y.toFixed(1)}px)`;
       co.box.style.opacity = String(this.cur.fade);
