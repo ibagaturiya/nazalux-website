@@ -125,5 +125,7 @@
  "Open your logo picture to see this design.": "Öffnen Sie Ihr Logo-Bild, um diesen Entwurf zu sehen.",
  "This file cannot be used. Please use an SVG, PNG or JPG file.": "Diese Datei lässt sich nicht verwenden. Bitte verwenden Sie eine SVG-, PNG- oder JPG-Datei.",
  "There is no SVG or picture in the clipboard.": "In der Zwischenablage ist kein SVG und kein Bild.",
- "This cannot be used here. Drop an SVG, PNG or JPG file.": "Das lässt sich hier nicht verwenden. Ziehen Sie eine SVG-, PNG- oder JPG-Datei hierher."
+ "This cannot be used here. Drop an SVG, PNG or JPG file.": "Das lässt sich hier nicht verwenden. Ziehen Sie eine SVG-, PNG- oder JPG-Datei hierher.",
+ "Choose your logo": "Logo auswählen",
+ "This picture has too many pixels. Please use a smaller one.": "Dieses Bild hat zu viele Pixel. Bitte verwenden Sie ein kleineres."
 }

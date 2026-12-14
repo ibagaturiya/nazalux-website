@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="studio-fonts.css?v=4">
-<link rel="stylesheet" href="studio.css?v=6">
+<link rel="stylesheet" href="studio.css?v=7">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -53,10 +53,12 @@
     <section id="p-svg" role="tabpanel" aria-labelledby="tab-svg" hidden>
       <label class="drop" id="drop">
         <input class="vh" type="file" id="svgfile" accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
-        <strong>Drop your logo here</strong>
+        <strong class="dk">Drop your logo here</strong>
+        <strong class="dt">Choose your logo</strong>
         <span>or choose a file: SVG, PNG, JPG</span>
         <span class="kbd">or paste it with <kbd data-noi18n>Ctrl+V</kbd></span>
       </label>
+      <p class="hint note" id="logonote" aria-live="polite"></p>
       <p class="hint" id="svghint">Every line and shape becomes one tube.</p>
       <p class="hint" id="svginfo"></p>
       <div id="imgbox" hidden>
@@ -228,7 +230,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=6`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=7`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -258,7 +260,7 @@
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script src="studio.js?v=7"></script>
+<script src="studio.js?v=8"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage

@@ -125,5 +125,7 @@
  "Open your logo picture to see this design.": "Ouvrez l’image de votre logo pour voir ce design.",
  "This file cannot be used. Please use an SVG, PNG or JPG file.": "Ce fichier ne peut pas être utilisé. Merci d’utiliser un fichier SVG, PNG ou JPG.",
  "There is no SVG or picture in the clipboard.": "Le presse-papiers ne contient ni SVG ni image.",
- "This cannot be used here. Drop an SVG, PNG or JPG file.": "Ceci ne peut pas être utilisé ici. Déposez un fichier SVG, PNG ou JPG."
+ "This cannot be used here. Drop an SVG, PNG or JPG file.": "Ceci ne peut pas être utilisé ici. Déposez un fichier SVG, PNG ou JPG.",
+ "Choose your logo": "Choisissez votre logo",
+ "This picture has too many pixels. Please use a smaller one.": "Cette image contient trop de pixels. Veuillez en utiliser une plus petite."
 }

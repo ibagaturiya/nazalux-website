@@ -678,8 +678,11 @@ function traceRaster(px, w, h, detail) {
   if (fgN < 20) return { err: 'empty' };
   if ((!useA && (share < .45 || fgN > n * .6)) || parts > 400) return { err: 'photo' };
   // the colours: k-means on pixels well inside the shapes (an edge pixel is half background)
+  // (two pixels in from every edge: a JPG smears colour across its edges)
+  const deep = i => { const x = i % w, y = (i / w) | 0; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) return false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (soft[i + dy * w + dx] < 255) return false; return true; };
   let cand = [];
-  for (let i = 0; i < n; i++) if (fg[i] && soft[i] === 255 && (!useA || px[i * 4 + 3] > 245)) cand.push(i);
+  for (let i = 0; i < n; i++) if (fg[i] && soft[i] === 255 && (!useA || px[i * 4 + 3] > 245) && deep(i)) cand.push(i);
+  if (cand.length < 50) for (let i = 0; i < n; i++) if (fg[i] && soft[i] === 255) cand.push(i);
   if (cand.length < 50) { cand = []; for (let i = 0; i < n; i++) if (fg[i]) cand.push(i); }
   const step = Math.max(1, Math.floor(cand.length / 12000)), smp = [];
   for (let k = 0; k < cand.length; k += step) smp.push(cand[k]);
@@ -729,8 +732,30 @@ function traceRaster(px, w, h, detail) {
     }
     lab[i] = bk + 1;
   }
+  // a colour that only lines the edge of another (a JPG's fringe, a soft edge) is that colour: it joins it.
+  // (a real outline in another colour is far from it in colour, and stays)
+  for (let g = 0; g < 6; g++) {
+    const area = new Array(nK + 1).fill(0), touch = K.map(() => new Array(nK + 1).fill(0));
+    for (let i = 0; i < n; i++) {
+      const l = lab[i]; if (!l) continue; area[l]++;
+      const x = i % w, y = (i / w) | 0, seen = [];
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+        const o = lab[Y * w + X]; if (o && o !== l && !seen.includes(o)) seen.push(o);
+      }
+      for (const o of seen) touch[l - 1][o]++;
+    }
+    let done = true;
+    for (let a = 1; a <= nK && done; a++) for (let b = 1; b <= nK; b++) {
+      if (a === b || !area[a] || area[a] > area[b] || touch[a - 1][b] < .45 * area[a] || cd(K[a - 1], K[b - 1]) > 40) continue;
+      for (let i = 0; i < n; i++) if (lab[i] === a) lab[i] = b;
+      done = false; break;
+    }
+    if (done) break;
+  }
   const groups = [], fgA = new Uint8Array(n);
   for (let g = 1; g <= nK; g++) {
+    // (a colour that has joined another has no pixels left, and is skipped below)
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let i = 0; i < n; i++) if (lab[i] === g) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) continue;
@@ -756,32 +781,71 @@ function traceRaster(px, w, h, detail) {
     }
     if (A < 12) continue;
     const g0 = Math.max(1, 2 * A / Math.max(Pm, 1));
-    // drawn again so a stroke is about 11 px across (as a letter is), within a fixed budget of pixels
-    const pad = 4, bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    let sc = cl(11 / g0, .08, 4);
-    while ((Math.ceil(bw * sc) + 2 * pad) * (Math.ceil(bh * sc) + 2 * pad) > 1.6e6 && sc > .02) sc *= .9;
-    const r = sc < .7 ? Math.round(.5 / sc) : 0, M = r + 2, lw = bw + 2 * M, lh = bh + 2 * M;
-    let loc = new Float32Array(lw * lh);
-    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) loc[(y + M) * lw + x + M] = a[(y + y0) * w + x + x0];
-    if (r > 0) {                                                   // made smaller: an area mean first, so no step is lost
-      const tmp = new Float32Array(lw * lh);
-      for (let pass = 0; pass < 2; pass++) {
-        for (let y = 0; y < lh; y++) { let s = 0; for (let x = -r; x <= r; x++) if (x >= 0 && x < lw) s += loc[y * lw + x]; for (let x = 0; x < lw; x++) { tmp[y * lw + x] = s / (2 * r + 1); const xa = x + r + 1, xb = x - r; if (xa < lw) s += loc[y * lw + xa]; if (xb >= 0) s -= loc[y * lw + xb]; } }
-        for (let x = 0; x < lw; x++) { let s = 0; for (let y = -r; y <= r; y++) if (y >= 0 && y < lh) s += tmp[y * lw + x]; for (let y = 0; y < lh; y++) { loc[y * lw + x] = s / (2 * r + 1); const ya = y + r + 1, yb = y - r; if (ya < lh) s += tmp[ya * lw + x]; if (yb >= 0) s -= tmp[yb * lw + x]; } }
+    // each separate part on its own: its own stroke, drawn again at its own scale (a thin line beside a heavy
+    // shape keeps its detail), and whether it is a line (a signature) or a filled shape (a bold letter, an icon)
+    const PC = comps(mk, 1, true), np = PC.size.length;
+    if (np > 300) return { err: 'photo' };                         // confetti, dithering: no logo
+    const own = PC.id, X0 = Math.max(0, x0 - 2), Y0 = Math.max(0, y0 - 2), X1 = Math.min(w - 1, x1 + 2), Y1 = Math.min(h - 1, y1 + 2);
+    // (the soft edge round a part is that part's)
+    for (let ring = 0; ring < 2; ring++) {
+      const nxt = own.slice();
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+        const i = y * w + x; if (own[i] >= 0 || !a[i]) continue;
+        for (let dy = -1; dy <= 1 && nxt[i] < 0; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && own[Y * w + X] >= 0) { nxt[i] = own[Y * w + X]; break; } }
       }
+      own.set(nxt);
     }
-    const W2 = Math.ceil(bw * sc) + 2 * pad, H2 = Math.ceil(bh * sc) + 2 * pad, al = new Uint8Array(W2 * H2), m = new Uint8Array(W2 * H2);
-    for (let Y = 1; Y < H2 - 1; Y++) for (let X = 1; X < W2 - 1; X++) {
-      const u = cl((X + .5 - pad) / sc - .5 + M, 0, lw - 1.001), v = cl((Y + .5 - pad) / sc - .5 + M, 0, lh - 1.001);
-      const xi = u | 0, yi = v | 0, fx = u - xi, fy = v - yi, i0 = yi * lw + xi;
-      const val = (loc[i0] * (1 - fx) + loc[i0 + 1] * fx) * (1 - fy) + (loc[i0 + lw] * (1 - fx) + loc[i0 + lw + 1] * fx) * fy;
-      const q = Y * W2 + X; al[q] = Math.round(val); m[q] = al[q] >= 128 ? 1 : 0;
+    const PT = PC.size.map(() => ({ A: 0, P: 0, x0: w, y0: h, x1: -1, y1: -1 }));
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+      const i = y * w + x, k = own[i]; if (k < 0) continue;
+      const p = PT[k]; if (x < p.x0) p.x0 = x; if (x > p.x1) p.x1 = x; if (y < p.y0) p.y0 = y; if (y > p.y1) p.y1 = y;
+      if (!mk[i]) continue; p.A++;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || !mk[i - 1] || !mk[i + 1] || !mk[i - w] || !mk[i + w]) p.P++;
     }
-    let sk = null;
-    try { sk = skeleton({ m, a: al }, W2, H2, g0 * sc, pad - x0 * sc, pad - y0 * sc, sc); } catch (_) { sk = null; }
-    if (!sk || (!sk.outline.length && !sk.edges.length)) continue;
+    // drawn again so a stroke is about 11 px across (as a letter is), a large shape never coarser than about 160 px
+    // (or its round edge turns into flat facets), within a fixed budget of pixels for the colour
+    const pad = 4;
+    for (const p of PT) { p.g = Math.max(1, 2 * p.A / Math.max(p.P, 1)); p.bw = p.x1 - p.x0 + 1; p.bh = p.y1 - p.y0 + 1; p.sc = Math.max(cl(11 / p.g, .08, 4), Math.min(1, 160 / Math.max(p.bw, p.bh))); }
+    const cost = () => PT.reduce((s, p) => s + (p.A ? (Math.ceil(p.bw * p.sc) + 2 * pad) * (Math.ceil(p.bh * p.sc) + 2 * pad) : 0), 0);
+    for (let k = 0; k < 40 && cost() > 2e6; k++) for (const p of PT) if (p.sc > .02) p.sc *= .9;
+    const sks = []; let thinA = 0, gA = 0, kA = 0;
+    PT.forEach((p, k) => {
+      if (!p.A) return;
+      // a line: thin against its own length (a stroke of a signature), not a bold letter or a filled icon
+      if (p.g < .09 * Math.max(p.bw, p.bh)) thinA += p.A;
+      const sc = p.sc, bw = p.bw, bh = p.bh, px0 = p.x0, py0 = p.y0;
+      const r = sc < .7 ? Math.round(.5 / sc) : 0, M = r + 2, lw = bw + 2 * M, lh = bh + 2 * M;
+      const loc = new Float32Array(lw * lh);
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const i = (y + py0) * w + x + px0; if (own[i] === k) loc[(y + M) * lw + x + M] = a[i]; }
+      if (r > 0) {                                                 // made smaller: an area mean first, so no step is lost
+        const tmp = new Float32Array(lw * lh);
+        for (let pass = 0; pass < 2; pass++) {
+          for (let y = 0; y < lh; y++) { let s = 0; for (let x = -r; x <= r; x++) if (x >= 0 && x < lw) s += loc[y * lw + x]; for (let x = 0; x < lw; x++) { tmp[y * lw + x] = s / (2 * r + 1); const xa = x + r + 1, xb = x - r; if (xa < lw) s += loc[y * lw + xa]; if (xb >= 0) s -= loc[y * lw + xb]; } }
+          for (let x = 0; x < lw; x++) { let s = 0; for (let y = -r; y <= r; y++) if (y >= 0 && y < lh) s += tmp[y * lw + x]; for (let y = 0; y < lh; y++) { loc[y * lw + x] = s / (2 * r + 1); const ya = y + r + 1, yb = y - r; if (ya < lh) s += tmp[ya * lw + x]; if (yb >= 0) s -= tmp[yb * lw + x]; } }
+        }
+      }
+      const W2 = Math.ceil(bw * sc) + 2 * pad, H2 = Math.ceil(bh * sc) + 2 * pad, al = new Uint8Array(W2 * H2), m = new Uint8Array(W2 * H2);
+      for (let Y = 1; Y < H2 - 1; Y++) for (let X = 1; X < W2 - 1; X++) {
+        const u = cl((X + .5 - pad) / sc - .5 + M, 0, lw - 1.001), v = cl((Y + .5 - pad) / sc - .5 + M, 0, lh - 1.001);
+        const xi = u | 0, yi = v | 0, fx = u - xi, fy = v - yi, i0 = yi * lw + xi;
+        const val = (loc[i0] * (1 - fx) + loc[i0 + 1] * fx) * (1 - fy) + (loc[i0 + lw] * (1 - fx) + loc[i0 + lw + 1] * fx) * fy;
+        const q = Y * W2 + X; al[q] = Math.round(val); m[q] = al[q] >= 128 ? 1 : 0;
+      }
+      let sk = null;
+      try { sk = skeleton({ m, a: al }, W2, H2, p.g * sc, pad - px0 * sc, pad - py0 * sc, sc); } catch (_) { sk = null; }
+      if (!sk || (!sk.outline.length && !sk.edges.length)) return;
+      sks.push(sk); gA += p.g * p.A; kA += p.A;
+    });
+    if (!sks.length) continue;
+    // the colour as one skeleton (its outline, all parts), each part kept as well for the middle line at its own stroke
+    const sk = { outline: [], nodes: [], edges: [], perim: 0, g: gA / Math.max(1, kA), parts: sks };
+    for (const q of sks) {
+      const o = sk.nodes.length;
+      sk.outline.push(...q.outline); sk.nodes.push(...q.nodes); sk.perim += q.perim;
+      for (const e of q.edges) sk.edges.push(e.dot ? e : { p: e.p, a: e.a < 0 ? e.a : e.a + o, b: e.b < 0 ? e.b : e.b + o, closed: e.closed });
+    }
     const col = cn ? [rs / cn, gs / cn, bs / cn] : (() => { let r2 = 0, g2 = 0, b2 = 0, c2 = 0; for (let i = 0; i < n; i++) if (lab[i] === g) { r2 += px[i * 4]; g2 += px[i * 4 + 1]; b2 += px[i * 4 + 2]; c2++; } return [r2 / c2, g2 / c2, b2 / c2]; })();
-    groups.push({ col, box: { x0, y0, x1: x1 + 1, y1: y1 + 1 }, sk, area: A, g: g0 });
+    groups.push({ col, box: { x0, y0, x1: x1 + 1, y1: y1 + 1 }, sk, area: A, g: g0, thin: thinA / A });
   }
   if (!groups.length) return { err: 'empty' };
   groups.sort((p, q) => (p.box.x0 + p.box.x1) - (q.box.x0 + q.box.x1));
@@ -955,7 +1019,9 @@ function pieces(sk, dx, dy, tU, gD, rB) {
 function dotPiece(d, dx, dy, tU) {
   const c = [d.c[0] + dx, d.c[1] + dy], rr = d.R - .5 * tU;
   if (d.el < 1.6 && rr >= .45 * tU) {
-    const p = []; for (let k = 0; k < 20; k++) { const a = k / 20 * 2 * Math.PI; p.push([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }
+    // (a large ring gets more points: no flat facets on a big round)
+    const N = Math.min(120, Math.max(20, Math.ceil(2 * Math.PI * rr / (.6 * tU)))), p = [];
+    for (let k = 0; k < N; k++) { const a = k / N * 2 * Math.PI; p.push([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }
     return { p, closed: true, len: 2 * Math.PI * rr, dot: true };
   }
   const L = Math.max(.25 * tU, Math.min(2 * d.R * Math.sqrt(Math.max(d.el, 1)) - tU, 4 * d.R)), u = [Math.cos(d.ang) * L / 2, Math.sin(d.ang) * L / 2];
@@ -1226,9 +1292,14 @@ function rasPath(it, tp) {
   const sk = it.sk, g = sk.g, loops = sk.outline.map(p => ({ p, closed: true }));
   if (!it.src) it.src = pathOf(loops, 0);                          // (for picking: the shape itself)
   if (S.mid) {
-    const rS = clamp(tp.rB, .25 * g, g);
-    let pcs = []; try { pcs = pieces(sk, 0, 0, tp.tU, g, rS); } catch (_) { pcs = []; }
-    if (pcs.length) { it.path = it.all = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); return; }
+    // (each part at its own stroke: a thin line beside a heavy shape keeps its own bends)
+    const path = new Path2D(); let len = 0;
+    for (const q of sk.parts || [sk]) {
+      const rS = clamp(tp.rB, .25 * q.g, q.g);
+      let pcs = []; try { pcs = pieces(q, 0, 0, tp.tU, q.g, rS); } catch (_) { pcs = []; }
+      for (const pc of pcs) { addLine(path, pc.p, pc.closed, rS); len += pc.len; }
+    }
+    if (len > 0) { it.path = it.all = path; it.len = len; return; }
   }
   it.path = it.all = pathOf(loops, Math.min(tp.rB, .5 * g)); it.len = sk.perim;
 }
@@ -1565,7 +1636,7 @@ function composite(ctx, sc, levels, opt = {}) {
   // a traced picture: the original, faint and grey, behind the sign (on screen only, never in the saved picture)
   if (F && opt.ghost && S.ghost && S.mode === 'svg' && S.svg && S.svg.ras && S.svg.ras.fgA) {
     const R = S.svg.ras, day = S.wall === 'day';
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = day ? .3 : .25;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = day ? .2 : .25;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(ghostOf(R, day), F.ox * k, F.oy * k, R.w * F.s * k, R.h * F.s * k);
     ctx.globalAlpha = 1;
@@ -2169,22 +2240,31 @@ function cssColour(v) {
   if (p.length > 3 && p[3] === 0) return null;
   return p.slice(0, 3);
 }
+// a message about the logo coming in: in the status line, and right under the drop zone where the eye is
+let noteT = 0;
+function note(msg) {
+  status(msg);
+  const el = $('#logonote'); el.textContent = msg ? tr(msg) : ''; clearTimeout(noteT);
+  if (msg && !/\.\.\.$/.test(msg)) noteT = setTimeout(() => { el.textContent = ''; }, 8000);
+}
 // how a logo came in, for the status line
 const CAME = { paste: 'SVG pasted from the clipboard.', drop: 'SVG dropped in.' };
 async function importSvg(file, how) {
   if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { status('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
+  if (S.mode !== 'svg') { setMode('svg', true); if (!S.svg) invalidate(); }
+  if (file.size > 2 * 1024 * 1024) { note('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
   importSvgText(await file.text(), how);
 }
 function importSvgText(text, how) {
-  if (text.length > 2 * 1024 * 1024) { status('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
-  if (!/<svg[\s>]/i.test(text)) { status('This is not an SVG file. Please export your logo as SVG.'); return; }
+  if (S.mode !== 'svg') { setMode('svg', true); if (!S.svg) invalidate(); }
+  if (text.length > 2 * 1024 * 1024) { note('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
+  if (!/<svg[\s>]/i.test(text)) { note('This is not an SVG file. Please export your logo as SVG.'); return; }
   const parse = t => { try { return new DOMParser().parseFromString(t, 'image/svg+xml'); } catch (_) { return null; } };
   let doc = parse(text);
   // copied from web code an <svg> often has no xmlns: it then parses as no SVG at all, so add it and read again
   if (doc && doc.documentElement && doc.documentElement.localName === 'svg' && doc.documentElement.namespaceURI !== SVGNS)
     doc = parse(text.replace(/<svg(?=[\s>])/i, `<svg xmlns="${SVGNS}"`));
-  if (!doc || doc.getElementsByTagName('parsererror').length || doc.documentElement.localName !== 'svg' || doc.documentElement.namespaceURI !== SVGNS) { status('This SVG could not be read. Please export it again as plain SVG.'); return; }
+  if (!doc || doc.getElementsByTagName('parsererror').length || doc.documentElement.localName !== 'svg' || doc.documentElement.namespaceURI !== SVGNS) { note('This SVG could not be read. Please export it again as plain SVG.'); return; }
   const root = doc.documentElement;
   sanitize(root); expandUse(root);
   const host = $('#svghost'); host.textContent = '';
@@ -2216,18 +2296,18 @@ function importSvgText(text, how) {
       if (items.length >= 400) break;
     }
     host.textContent = '';
-    if (!items.length) { status('No lines or shapes found in this SVG. Text in an SVG must be converted to paths first.'); return; }
+    if (!items.length) { note('No lines or shapes found in this SVG. Text in an SVG must be converted to paths first.'); return; }
     traceSeq++; RAS = null;                                         // a picture still tracing is no longer wanted
     S.svg = { items, box: union(items.map(i => i.box)), n: items.length };
     S.sc = items.map(it => ({ c: it.col, s: 100, on: true }));
-    if (S.pendingSvg && S.pendingSvg.n === items.length && !S.pendingSvg.img) { S.sc = S.pendingSvg.props; status('Your file matches the shared design. Its colours are back.'); }
-    else status(items.length >= 400 ? 'Your logo has many parts. The first 400 are shown.' : CAME[how] || '');
+    if (S.pendingSvg && S.pendingSvg.n === items.length && !S.pendingSvg.img) { S.sc = S.pendingSvg.props; note('Your file matches the shared design. Its colours are back.'); }
+    else note(items.length >= 400 ? 'Your logo has many parts. The first 400 are shown.' : CAME[how] || '');
     S.pendingSvg = null;
     $('#svginfo').textContent = items.length === 1 ? tr('1 tube in this logo.') : tr(`${items.length} tubes in this logo.`);
     sel.clear(); setMode('svg', true); strike();
   } catch (err) {
     host.textContent = '';
-    status('This SVG could not be read. Please export it again as plain SVG.');
+    note('This SVG could not be read. Please export it again as plain SVG.');
   }
 }
 
@@ -2238,8 +2318,39 @@ const isSvgFile = f => /svg/i.test(f.type || '') || /\.svg$/i.test(f.name || '')
 const PHOTO = 'This looks like a photo or has no clear background. Tubes work best from a clear, flat logo.';
 let RAS = null, traceSeq = 0, detT = 0;
 const TRC = new Map();                                              // traced results, per picture and detail
-async function decodeImg(file) {
-  if (window.createImageBitmap) { try { return await createImageBitmap(file); } catch (_) { /* below */ } }
+// the picture's size in pixels from its first bytes (PNG, GIF, JPG, WEBP), before anything is decoded
+async function imgDims(file) {
+  let b; try { b = new Uint8Array(await file.slice(0, 262144).arrayBuffer()); } catch (_) { return null; }
+  const u16 = (i, le) => le ? b[i] | b[i + 1] << 8 : b[i] << 8 | b[i + 1], u32 = i => (b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]) >>> 0, tag = i => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+  if (b.length < 30) return null;
+  if (b[0] === 0x89 && tag(12) === 'IHDR') return { w: u32(16), h: u32(20), png: 1 };
+  if (tag(0) === 'GIF8') return { w: u16(6, 1), h: u16(8, 1), png: 1 };
+  if (tag(0) === 'RIFF' && tag(8) === 'WEBP') {
+    const t = tag(12);
+    if (t === 'VP8X') return { w: 1 + (b[24] | b[25] << 8 | b[26] << 16), h: 1 + (b[27] | b[28] << 8 | b[29] << 16), png: 1 };
+    if (t === 'VP8L') { const v = b[21] | b[22] << 8 | b[23] << 16 | b[24] << 24; return { w: 1 + (v & 0x3fff), h: 1 + ((v >>> 14) & 0x3fff), png: 1 }; }
+    if (t === 'VP8 ') return { w: u16(26, 1) & 0x3fff, h: u16(28, 1) & 0x3fff, png: 1 };
+    return null;
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const mk = b[i + 1];
+      if (mk === 0xff) { i++; continue; }
+      if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { w: u16(i + 7), h: u16(i + 5) };
+      if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7)) { i += 2; continue; }
+      i += 2 + u16(i + 2);
+    }
+  }
+  return null;
+}
+async function decodeImg(file, dims) {
+  // (a large picture is decoded straight to the size it is traced at: a small file can hold a huge picture)
+  const s = dims && dims.png ? Math.min(1, 1600 / Math.max(dims.w, dims.h)) : 1;
+  if (window.createImageBitmap) {
+    if (s < 1) { try { return await createImageBitmap(file, { resizeWidth: Math.max(1, Math.round(dims.w * s)), resizeHeight: Math.max(1, Math.round(dims.h * s)), resizeQuality: 'high' }); } catch (_) { /* below */ } }
+    try { return await createImageBitmap(file); } catch (_) { /* below */ }
+  }
   const u = URL.createObjectURL(file);
   try {
     const im = new Image(); im.decoding = 'async';
@@ -2249,21 +2360,24 @@ async function decodeImg(file) {
 }
 async function importImage(file, how) {
   if (!file) return;
-  if (file.size > 8 * 1024 * 1024) { status('This picture is larger than 8 MB. Please use a smaller one.'); return; }
-  status(how === 'paste' ? 'Picture pasted. Tracing it...' : 'Tracing your picture...');
+  if (S.mode !== 'svg') { setMode('svg', true); if (!S.svg) invalidate(); }
+  if (file.size > 8 * 1024 * 1024) { note('This picture is larger than 8 MB. Please use a smaller one.'); return; }
+  note(how === 'paste' ? 'Picture pasted. Tracing it...' : 'Tracing your picture...');
+  const dims = await imgDims(file);
+  if (dims && dims.w * dims.h > 40e6) { note('This picture has too many pixels. Please use a smaller one.'); return; }
   let im;
-  try { im = await decodeImg(file); } catch (_) { im = null; }
+  try { im = await decodeImg(file, dims); } catch (_) { im = null; }
+  const done = () => { if (im && im.close) { im.close(); im = null; } };
   const iw = im ? im.width || im.naturalWidth : 0, ih = im ? im.height || im.naturalHeight : 0;
-  if (!iw || !ih) { status('This picture could not be read. Try a PNG or JPG file.'); return; }
+  if (!iw || !ih) { done(); note('This picture could not be read. Try a PNG or JPG file.'); return; }
   // at most about 1600 px on the long side: enough for any logo, and quick to trace
   const s = Math.min(1, 1600 / Math.max(iw, ih)), w = Math.max(1, Math.round(iw * s)), h = Math.max(1, Math.round(ih * s));
-  if (w * h < 24 * 24) { status('This picture is too small. Please use a larger one.'); return; }
+  if (w * h < 24 * 24) { done(); note('This picture is too small. Please use a larger one.'); return; }
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true });
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  x.drawImage(im, 0, 0, w, h);
-  if (im.close) im.close();
-  let px; try { px = x.getImageData(0, 0, w, h).data; } catch (_) { status('This picture could not be read. Try a PNG or JPG file.'); return; }
+  try { x.drawImage(im, 0, 0, w, h); } finally { done(); }
+  let px; try { px = x.getImageData(0, 0, w, h).data; } catch (_) { note('This picture could not be read. Try a PNG or JPG file.'); return; }
   c.width = c.height = 0;
   let hsh = 2166136261; for (let i = 0; i < px.length; i += 7) hsh = Math.imul(hsh ^ px[i], 16777619);
   runTrace({ px, w, h, key: w + 'x' + h + ':' + (hsh >>> 0), fgA: null, ghost: null }, how);
@@ -2278,11 +2392,18 @@ function tracer() {
       thin, ringParts, smoothPts, rdp, contours, skeleton, pointAt, trimStart, resample, gsmooth, traceRaster].map(String).join('\n') +
       `\nonmessage = e => { const d = e.data; let r; try { r = traceRaster(d.px, d.w, d.h, d.det); } catch (err) { r = { err: 'fail' }; } postMessage({ id: d.id, r }, r && r.fgA ? [r.fgA.buffer] : []); };`;
     const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-    TW = new Worker(url);
+    try { TW = new Worker(url); } finally { URL.revokeObjectURL(url); }
     TW.onmessage = e => { const f = twWait.get(e.data.id); if (f) { twWait.delete(e.data.id); f(e.data.r); } };
     TW.onerror = () => { twFail = true; TW = null; const fs = [...twWait.values()]; twWait.clear(); fs.forEach(f => f(null)); };
   } catch (_) { twFail = true; TW = null; }
   return TW;
+}
+// a newer picture or detail stops the trace still running: the worker is ended and a fresh one starts
+function traceStop() {
+  if (!TW || !twWait.size) return;
+  try { TW.terminate(); } catch (_) { /* gone */ }
+  TW = null;
+  const fs = [...twWait.values()]; twWait.clear(); fs.forEach(f => f({ err: 'cancel' }));
 }
 // (no worker: the same work here, after the status line has been drawn)
 const traceHere = (R, det) => new Promise(res => setTimeout(() => { try { res(traceRaster(R.px, R.w, R.h, det)); } catch (_) { res({ err: 'fail' }); } }, 60));
@@ -2291,7 +2412,7 @@ function traceAsync(R, det) {
   if (!wk) return traceHere(R, det);
   return new Promise(res => {
     const id = ++twSeq;
-    twWait.set(id, r => res(r || traceHere(R, det)));
+    twWait.set(id, r => res(r || (twFail ? traceHere(R, det) : { err: 'fail' })));
     try { wk.postMessage({ id, px: R.px, w: R.w, h: R.h, det }); } catch (_) { twWait.delete(id); res(traceHere(R, det)); }
   });
 }
@@ -2299,13 +2420,14 @@ async function runTrace(R, how) {
   const seq = ++traceSeq, det = S.det, key = R.key + '|' + det;
   let res = TRC.get(key);
   if (!res) {
-    if (how === 'detail') status('Tracing your picture...');
+    if (how === 'detail') note('Tracing your picture...');
+    traceStop();
     res = await traceAsync(R, det);
     if (res && !res.err) { TRC.set(key, res); if (TRC.size > 12) TRC.delete(TRC.keys().next().value); }
   }
-  if (seq !== traceSeq) return;                                     // a newer picture or detail came in meanwhile
+  if (seq !== traceSeq || (res && res.err === 'cancel')) return;    // a newer picture or detail came in meanwhile
   if (!res || res.err) {
-    status(!res || res.err === 'fail' ? 'This picture could not be traced. Please try another file.'
+    note(!res || res.err === 'fail' ? 'This picture could not be traced. Please try another file.'
       : res.err === 'photo' ? PHOTO : how === 'detail' ? 'Nothing is left at this detail. Move the slider the other way.' : 'No clear shapes found in this picture. Try another file.');
     return;
   }
@@ -2319,14 +2441,16 @@ async function runTrace(R, how) {
   if (!keep) {
     S.sc = items.map(it => ({ c: it.col, s: 100, on: true }));
     // thin lines (a signature, a line drawing) run along their middle, filled shapes round their outline
-    if (!again) S.mid = res.groups.every(g => g.g / Math.max(g.box.x1 - g.box.x0, g.box.y1 - g.box.y0, 1) < .15);
+    // (decided per part, by area: a word in bold letters or a filled icon with a few thin strokes is filled)
+    // (a shared link keeps the way it was made)
+    if (!again && !(S.pendingSvg && S.pendingSvg.img)) { const A = res.groups.reduce((s, g) => s + g.area, 0); S.mid = res.groups.reduce((s, g) => s + g.area * (g.thin || 0), 0) >= .85 * A; }
   }
   let msg = items.length === 1 ? 'Your picture is traced: 1 colour.' : `Your picture is traced: ${items.length} colours.`;
   if (S.pendingSvg && S.pendingSvg.img && S.pendingSvg.n === items.length) { S.sc = S.pendingSvg.props; msg = 'Your file matches the shared design. Its colours are back.'; }
   else if (res.busy) msg = PHOTO;
   S.pendingSvg = null;
   $('#svginfo').textContent = items.length === 1 ? tr('1 colour in this picture, as one part.') : tr(`${items.length} colours in this picture, each one a part.`);
-  status(msg);
+  note(msg);
   sel.clear();
   if (again) { ui(); invalidate(); } else { setMode('svg', true); strike(); }
 }
@@ -2352,7 +2476,19 @@ $('#ghost').addEventListener('change', e => { S.ghost = e.target.checked; invali
 
 /* ---------- a logo in: chosen, dropped or pasted ---------- */
 // an SVG in text: as written by Figma's "Copy as SVG", Illustrator or a code editor
-const SVGTXT = /^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>][\s\S]*<\/svg>\s*$/i;
+// (read in steps, never one pattern over all of it: a long text of comments must not hold the page)
+function svgText(t) {
+  if (!t || t.length > 2e6) return null;
+  let i = 0;
+  for (let k = 0; k < 200; k++) {
+    while (i < t.length && /\s/.test(t[i])) i++;
+    if (t.startsWith('<?xml', i)) { const e = t.indexOf('?>', i); if (e < 0) return null; i = e + 2; continue; }
+    if (t.startsWith('<!--', i)) { const e = t.indexOf('-->', i + 4); if (e < 0) return null; i = e + 3; continue; }
+    if (/^<!DOCTYPE/i.test(t.slice(i, i + 9))) { const e = t.indexOf('>', i); if (e < 0) return null; i = e + 1; continue; }
+    break;
+  }
+  return /^<svg[\s>]/i.test(t.slice(i, i + 5)) && /<\/svg>\s*$/i.test(t.slice(-4096)) ? t.slice(i) : null;
+}
 function svgFromHtml(html) {
   if (!html || !/<svg[\s>]/i.test(html)) return null;
   try { const el = new DOMParser().parseFromString(html, 'text/html').querySelector('svg'); return el ? el.outerHTML : null; } catch (_) { return null; }
@@ -2373,32 +2509,33 @@ function takeData(dt, how) {
   const get = t => { try { return dt.getData(t) || ''; } catch (_) { return ''; } };
   const asSvg = get('image/svg+xml'), plain = get('text/plain'), html = get('text/html');
   if (asSvg && /<svg[\s>]/i.test(asSvg)) { importSvgText(asSvg, how); return true; }
-  if (SVGTXT.test(plain)) { importSvgText(plain.slice(plain.search(/<svg[\s>]/i)), how); return true; }
+  const fromText = svgText(plain); if (fromText) { importSvgText(fromText, how); return true; }
   const fromHtml = svgFromHtml(html); if (fromHtml) { importSvgText(fromHtml, how); return true; }
   for (const f of files) if (takeFile(f, how)) return true;
   return false;
 }
-$('#svgfile').addEventListener('change', e => { const f = e.target.files[0]; if (f && !takeFile(f, 'file')) status('This file cannot be used. Please use an SVG, PNG or JPG file.'); e.target.value = ''; });
+$('#svgfile').addEventListener('change', e => { const f = e.target.files[0]; if (f && !takeFile(f, 'file')) note('This file cannot be used. Please use an SVG, PNG or JPG file.'); e.target.value = ''; });
 // typing in a field keeps its own paste and drop
 const editable = el => !!el && el.nodeType === 1 && (el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button|submit|file|color)$/i.test(el.type)));
 document.addEventListener('paste', e => {
   if (editable(document.activeElement) || editable(e.target)) return;
   if (takeData(e.clipboardData, 'paste')) { e.preventDefault(); return; }
-  if (S.mode === 'svg') status('There is no SVG or picture in the clipboard.');
+  if (S.mode === 'svg') note('There is no SVG or picture in the clipboard.');
 });
 const drop = $('#drop');
 let dragT = 0;
 const dragOn = on => { clearTimeout(dragT); document.body.classList.toggle('dragging', on); drop.classList.toggle('over', on); if (on) dragT = setTimeout(() => dragOn(false), 260); };
-const dragKinds = e => { const t = e.dataTransfer ? [...e.dataTransfer.types] : []; return { files: t.includes('Files'), any: t.includes('Files') || t.includes('text/plain') || t.includes('text/html') || t.includes('image/svg+xml') }; };
+// (text cannot be read before the drop: it may be SVG markup, so it can be dropped, but only a file or an SVG lights the wall)
+const dragKinds = e => { const t = e.dataTransfer ? [...e.dataTransfer.types] : []; const files = t.includes('Files'), svg = t.includes('image/svg+xml'); return { files, glow: files || svg, any: files || svg || t.includes('text/plain') || t.includes('text/html') }; };
 document.addEventListener('dragover', e => {
   const k = dragKinds(e); if (!k.any || (!k.files && editable(e.target))) return;
-  e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dragOn(true);
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (k.glow) dragOn(true);
 });
 document.addEventListener('drop', e => {
   dragOn(false);
   const k = dragKinds(e); if (!k.any || (!k.files && editable(e.target))) return;
   e.preventDefault();
-  if (!takeData(e.dataTransfer, 'drop')) status('This cannot be used here. Drop an SVG, PNG or JPG file.');
+  if (!takeData(e.dataTransfer, 'drop') && k.glow) note('This cannot be used here. Drop an SVG, PNG or JPG file.');
 });
 document.addEventListener('dragend', () => dragOn(false));
 // the paste key as this device writes it (no hint at all on a touch screen, see the CSS)
