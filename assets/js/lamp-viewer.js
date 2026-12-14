@@ -24,6 +24,9 @@ const QUALITY_STEPS = [1, 0.82, 0.68, 0.55, 0.42];   // the last step also drops
 // the opening run through the lamps (landing on ORA)
 const TOUR = ['hexagon', 'free', 'line', 'oval', 'round', 'square'];   // looks, landing on the ring
 const PRESETS = [2700, 3000, 4000];
+// RGB: a few ready colours, the same on every computer (the browser's own picker differs per system); "Custom" still opens it
+const RGB_PRESETS = [['Blue', '#2f6bff'], ['Ice blue', '#5cc8ff'], ['Turquoise', '#16d9c4'], ['Green', '#3bdc5f'],
+  ['Amber', '#ffa126'], ['Red', '#ff3434'], ['Magenta', '#ff3bd4'], ['Violet', '#9050ff']];
 // overview pictures: drawn at this size (about twice their size on screen, so they stay sharp)
 const THUMB_W = 480, THUMB_H = 300;
 const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -633,6 +636,14 @@ class LampViewer {
     this.counter = el('p', 'lv-counter', { 'aria-hidden': 'true' });
     this.hint = el('p', 'lv-hint', { 'aria-hidden': 'true', text: matchMedia('(pointer: coarse)').matches ? 'Drag the lamp to turn it' : 'Drag to turn' });
     this.stage.append(this.canvas, this.prevBtn, this.nextBtn, this.partyBtn, this.counter, this.hint, this.live);
+    // big arrows under the lamp, so it is plain that you can go left and right (chef); they press the small ones
+    for (const [cls, label, d, small] of [['lv-big lv-big-prev', 'Previous lamp', 'M15 5l-7 7 7 7', this.prevBtn], ['lv-big lv-big-next', 'Next lamp', 'M9 5l7 7-7 7', this.nextBtn]]) {
+      const b = el('button', cls, { type: 'button', 'aria-label': label });
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;   // a right angle, no circle (chef)
+      b.addEventListener('click', (e) => { e.stopPropagation(); small.click(); if (e.detail) b.blur(); });   // a mouse or finger press: no glow left behind
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());   // not a drag on the lamp
+      this.stage.append(b);
+    }
 
     // info
     this.info = el('div', 'lv-info');
@@ -806,18 +817,34 @@ class LampViewer {
       b.addEventListener('click', () => this.setColour(key, { kind: 'cct', cct: k, hex: srgbToHex(kelvinToSRGB(k)) }));
       return b;
     });
-    const swatch = el('label', 'lv-swatch');
-    const input = el('input', '', { type: 'color', 'aria-label': `${title} custom colour`, value: this.state[key].hex });
+    // RGB opens a row of ready colours; the last one ("Custom") is the browser's own picker
+    const swatch = el('button', 'lv-swatch', { type: 'button', 'aria-expanded': 'false', 'aria-label': `${title} RGB colours` });
     const dot = el('span', 'lv-swatch-dot', { 'aria-hidden': 'true' });
-    swatch.append(input, dot, el('span', 'lv-swatch-text', { text: 'RGB', 'aria-hidden': 'true' }));
+    swatch.append(dot, el('span', 'lv-swatch-text', { text: 'RGB', 'aria-hidden': 'true' }));
+    const row = el('div', 'lv-rgbrow'); row.hidden = true;
+    const presets = RGB_PRESETS.map(([name, hex]) => {
+      const b = el('button', 'lv-rgbdot', { type: 'button', 'aria-label': name, title: name, 'aria-pressed': 'false' });
+      b.style.background = hex; b.dataset.hex = hex;
+      b.addEventListener('click', () => this.setColour(key, { kind: 'rgb', hex }));
+      return b;
+    });
+    const custom = el('label', 'lv-rgbdot lv-rgbcustom', { title: 'Custom colour' });
+    const input = el('input', '', { type: 'color', 'aria-label': `${title} custom colour`, value: this.state[key].hex });
+    custom.append(input);
     input.addEventListener('input', () => this.setColour(key, { kind: 'rgb', hex: input.value }));
+    row.append(...presets, custom);
+    swatch.addEventListener('click', () => {
+      const open = row.hidden;
+      row.hidden = !open; swatch.setAttribute('aria-expanded', String(open));
+      if (open && this.state[key].kind !== 'rgb') this.setColour(key, { kind: 'rgb', hex: this.lastRgb?.[key] || RGB_PRESETS[0][1] });
+    });
     let rainbow = null;
     if (key === 'up') {
       rainbow = el('button', 'lv-pill lv-rainbow', { type: 'button', 'aria-pressed': 'false', 'aria-label': `${title} rainbow, slowly changing colour`, text: 'Rainbow' });
       rainbow.addEventListener('click', () => this.setColour(key, { kind: 'rainbow', hex: this.state.up.hex }));
     }
-    wrap.append(...buttons, ...(rainbow ? [rainbow] : []), swatch);
-    return { wrap, buttons, input, swatch, dot, rainbow };
+    wrap.append(...buttons, ...(rainbow ? [rainbow] : []), swatch, row);
+    return { wrap, buttons, input, swatch, dot, rainbow, row, presets };
   }
 
   syncUi() {
@@ -842,6 +869,9 @@ class LampViewer {
         b.hidden = !cctOffered(this.lamps[this.index], PRESETS[i]);
       });
       g.swatch.classList.toggle('is-active', c.kind === 'rgb');
+      if (c.kind === 'rgb') (this.lastRgb ||= {})[key] = c.hex;
+      else if (!g.row.hidden) { g.row.hidden = true; g.swatch.setAttribute('aria-expanded', 'false'); }   // a white or rainbow choice closes the colours
+      g.presets.forEach((b) => b.setAttribute('aria-pressed', c.kind === 'rgb' && b.dataset.hex.toLowerCase() === String(c.hex).toLowerCase() ? 'true' : 'false'));
       g.dot.style.background = c.hex;
       if (g.rainbow) g.rainbow.setAttribute('aria-pressed', c.kind === 'rainbow' ? 'true' : 'false');
       if (g.input.value !== c.hex) g.input.value = c.hex;
@@ -2340,17 +2370,10 @@ class LampViewer {
       place.up = { a, x, y };
     }
     if (showDown) {
+      // one fixed place (chef): centred at the bottom, between the big arrows; it no longer follows the lamp,
+      // only its thin line does. Grows upwards when the colours open
       const a = pickBottom(this.anchorPts.down.map(proj));
-      let y = Math.min(barTop - dh, bb + gap), x;
-      if (y >= a[1] + 12) {
-        const right = y < filtersBottom ? filtersLeft - dw - 16 : w - dw - 84;   // keep clear of the picker
-        x = clamp(a[0] - dw / 2, 84, right);
-      } else {
-        // not enough room below: beside the lamp on the right, low, leader still running up
-        y = clamp(a[1] + 12, filtersBottom, barTop - dh);
-        x = Math.min(w - dw - 24, br + gap * 0.6);
-      }
-      place.down = { a, x, y };
+      place.down = { a, x: w / 2 - dw / 2, y: barTop - dh };
     }
     for (const co of [this.upCallout, this.downCallout]) {
       const ld = this.leaders[co.key], P = place[co.key];
@@ -2362,7 +2385,7 @@ class LampViewer {
       // hopping from point to point as the lamp turns
       if (co.x == null) { co.x = P.x; co.y = P.y; }
       if (co.ax == null) { co.ax = P.a[0]; co.ay = P.a[1]; }
-      co.x += (P.x - co.x) * 0.08; co.y += (P.y - co.y) * 0.08;
+      if (co.key === 'down') { co.x = P.x; co.y = P.y; } else { co.x += (P.x - co.x) * 0.08; co.y += (P.y - co.y) * 0.08; }   // the down panel stands still
       co.ax += (P.a[0] - co.ax) * 0.14; co.ay += (P.a[1] - co.ay) * 0.14;
       co.box.style.transform = `translate(${co.x.toFixed(1)}px, ${co.y.toFixed(1)}px)`;
       co.box.style.opacity = String(this.cur.fade);
