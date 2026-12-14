@@ -347,6 +347,37 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
   };
   // little spurs off a junction are thinning noise: cut them, then join what runs straight through a node.
   // A spur into a sharp outer corner can be long, but the shape narrows to nothing along it: that is cut too.
+  // where heavy strokes meet, the thinning can leave a little loop or triangle with no hole inside it (the
+  // letter is filled there): such a knot is one junction
+  const filled = pts => { let cx = 0, cy = 0; for (const q of pts) { cx += q[0]; cy += q[1]; } cx /= pts.length; cy /= pts.length; return !!m0[Math.floor(cy) * w + Math.floor(cx)]; };
+  const contract = (keep, gone) => {
+    const A = nodes[keep], B = nodes[gone];
+    A.x = (A.x + B.x) / 2; A.y = (A.y + B.y) / 2;
+    for (const f of E) {
+      if (f.closed || f.dot) continue;
+      if (f.a === gone) f.a = keep; if (f.b === gone) f.b = keep;
+      if (f.a === keep) f.p[0] = [A.x, A.y]; if (f.b === keep) f.p[f.p.length - 1] = [A.x, A.y];
+    }
+  };
+  for (let guard = 0; guard < 60; guard++) {
+    const n0 = E.length;
+    E = E.filter(e => e.closed || e.a !== e.b || plen(e.p) >= 4 * sPx || !filled(e.p));
+    let did = E.length !== n0;
+    knot: for (let k = 0; k < E.length && !did; k++) {
+      const e = E[k]; if (e.closed || e.a === e.b) continue;
+      const Le = plen(e.p); if (Le > 1.6 * sPx) continue;
+      for (const f of E) {
+        if (f === e || f.closed || f.a === f.b) continue;
+        const Lf = plen(f.p);
+        if (((f.a === e.a && f.b === e.b) || (f.a === e.b && f.b === e.a)) && Le + Lf < 4 * sPx && filled(e.p.concat(f.p))) { E.splice(k, 1); contract(e.a, e.b); did = true; break knot; }
+        const sh = f.a === e.a || f.a === e.b ? f.a : f.b === e.a || f.b === e.b ? f.b : -1; if (sh < 0) continue;
+        const c = f.a === sh ? f.b : f.a, o = sh === e.a ? e.b : e.a;
+        const g = E.find(x => x !== e && x !== f && !x.closed && ((x.a === c && x.b === o) || (x.a === o && x.b === c)));
+        if (g && Le + Lf + plen(g.p) < 4 * sPx && filled(e.p.concat(f.p, g.p))) { E.splice(k, 1); contract(e.a, e.b); did = true; break knot; }
+      }
+    }
+    if (!did) break;
+  }
   for (let pass = 0; pass < 10; pass++) {
     let changed = false;
     const dg = nodes.map(() => 0); for (const e of E) if (!e.closed && !e.dot) { dg[e.a]++; dg[e.b]++; }
@@ -354,44 +385,51 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
       if (e.closed || e.dot || e.a === e.b) return true;
       const j = dg[e.a] === 1 && dg[e.b] >= 3 ? e.b : dg[e.b] === 1 && dg[e.a] >= 3 ? e.a : -1;
       const L = plen(e.p);
-      if (globalThis.SKDBG && j >= 0) globalThis.SKDBG.push({ L: +(L / sPx).toFixed(2), j, d: (() => { const at = [nodes[j].x, nodes[j].y], fp = j === e.a ? e.p : rev(e.p), sd = unit(at, fp[fp.length - 1]); return E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j)).map(f => { const q = f.a === j ? f.p : rev(f.p), od = unit(at, pointAt(q, Math.min(1.5 * sPx, .5 * plen(q)))); return +(sd[0] * od[0] + sd[1] * od[1]).toFixed(2); }); })() });
-      if (j < 0 || L >= 3 * sPx) return true;
+      if (j < 0 || L >= 6 * sPx) return true;
       const fromJ = j === e.a ? e.p : rev(e.p);
+      const others = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j));
+      // an apex (the top of an A, the foot of a V): two legs close together, both running away from this end
+      let apex = false;
+      if (others.length === 2) {
+        const at = [nodes[j].x, nodes[j].y], sd = unit(at, fromJ[fromJ.length - 1]);
+        const od = others.map(f => unit(at, pointAt(f.a === j ? f.p : rev(f.p), Math.min(1.5 * sPx, .5 * plen(f.p)))));
+        // (close together, or the end narrows to the point the legs meet in)
+        apex = od.every(o => o[0] * sd[0] + o[1] * sd[1] < -.6)
+          && ((od[0][0] * od[1][0] + od[0][1] * od[1][1] > .45 && L < 3 * sPx)
+            || (L < 4.5 * sPx && dist(at, fromJ[fromJ.length - 1]) > .9 * L && across(fromJ, L * .75) < .75 * across(fromJ, L * .3)));
+      }
+      if (L >= 3 * sPx && !apex) return true;
       // a stroke that runs straight on past the junction and ends there is real, however short (the stem of an a
       // or a u past its bowl): kept, so the stem stays a stem
-      if (L >= .3 * sPx) {
+      if (L >= .3 * sPx && !apex) {
         const at = [nodes[j].x, nodes[j].y], sd = unit(at, fromJ[fromJ.length - 1]);
-        // (one stroke in line with it and the other across: an apex, where both run nearly in line, is a corner)
+        // (one stroke clearly more in line with it than the other: at an apex, where both run nearly in line, it is a corner)
         const dd = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j)).map(f => {
           const fp = f.a === j ? f.p : rev(f.p), od = unit(at, pointAt(fp, Math.min(1.5 * sPx, .5 * plen(fp))));
           return sd[0] * od[0] + sd[1] * od[1];
         });
-        if (dd.filter(v => v < -.75).length === 1 && dd.filter(v => v < -.5).length === 1) return true;
+        dd.sort((a, b) => a - b);
+        if (dd[0] < -.75 && !(dd[1] < dd[0] + .18)) return true;
       }
       if (L >= .8 * sPx) {
         // a short end where two strokes meet at an angle is the corner they share (the top of an N, the stem
         // of an r above its arch): the two strokes then simply turn into each other
-        const others = E.filter(f => f !== e && !f.closed && !f.dot && (f.a === j || f.b === j));
         let corner = false;
+        const wide = across(fromJ, L * .6) > .62 * sPx;
+        // the stem of a Y keeps its width to its end (an apex narrows from the two legs into it)
+        if (!apex && wide && L >= 1.2 * sPx && across(fromJ, L * .75) >= .8 * across(fromJ, L * .3)) return true;
         if (dg[j] === 3 && others.length === 2 && L < 1.6 * sPx) {
           const at = [nodes[j].x, nodes[j].y], dd = others.map(f => unit(at, pointAt(f.a === j ? f.p : rev(f.p), 1.5 * sPx)));
           corner = dd[0][0] * dd[1][0] + dd[0][1] * dd[1][1] > -.85;
         }
-        if (!corner && across(fromJ, L * .6) > .62 * sPx) return true;
+        if (!corner && !apex && wide) return true;
       }
       dg[e.a]--; dg[e.b]--; changed = true; return false;
     });
     // two junctions a short stroke apart are one crossing (an X thins to two Ys): they become one node
     for (let k = 0; k < E.length; k++) {
       const e = E[k]; if (e.closed || e.dot || e.a === e.b || dg[e.a] < 3 || dg[e.b] < 3 || plen(e.p) > .9 * sPx) continue;
-      const A = nodes[e.a], B = nodes[e.b], keep = e.a, gone = e.b;
-      A.x = (A.x + B.x) / 2; A.y = (A.y + B.y) / 2;
-      E.splice(k, 1);
-      for (const f of E) {
-        if (f.closed || f.dot) continue;
-        if (f.a === gone) f.a = keep; if (f.b === gone) f.b = keep;
-        if (f.a === keep) f.p[0] = [A.x, A.y]; if (f.b === keep) f.p[f.p.length - 1] = [A.x, A.y];
-      }
+      E.splice(k, 1); contract(e.a, e.b);
       changed = true; break;                                           // degrees are counted again next pass
     }
     for (let id = 0; id < nodes.length; id++) {
@@ -422,7 +460,7 @@ function skeleton(mk, w, h, sPx, ox, oy, sc) {
   const partOf = q => comp[(Math.min(h - 1, Math.max(0, Math.floor(q[1])))) * w + Math.min(w - 1, Math.max(0, Math.floor(q[0])))];
   for (const e of E) { const k = partOf(e.p[(e.p.length / 2) | 0]); if (k >= 0) parts[k].long = Math.max(parts[k].long, e.closed ? Infinity : plen(e.p)); }
   parts.forEach((pt, k) => {
-    if (pt.long >= 1.2 * sPx || pt.n < .25 * sPx * sPx) return;
+    if (pt.long >= 1.2 * sPx || pt.n < .5 * sPx * sPx) return;
     E = E.filter(e => partOf(e.p[(e.p.length / 2) | 0]) !== k);
     const [vx, vy, vxy] = pt.cov, ang = .5 * Math.atan2(2 * vxy, vx - vy), tr = vx + vy, dt = Math.sqrt(Math.max(0, (vx - vy) * (vx - vy) / 4 + vxy * vxy));
     E.push({ dot: true, closed: true, a: -1, b: -1, p: [pt.c], c: pt.c, R: Math.sqrt(pt.n / Math.PI), ang, el: Math.sqrt(Math.max(0, tr / 2 + dt)) / Math.max(Math.sqrt(Math.max(0, tr / 2 - dt)), 1e-3) });
@@ -512,6 +550,16 @@ function extendStart(p, e) {
   const u = unit(pointAt(p, Math.min(plen(p) * .5, e * 3 + 1e-3)), p[0]);
   return [[p[0][0] + u[0] * e, p[0][1] + u[1] * e], ...p];
 }
+// a free end: the thinned line hooks into the sharp corner of a slanted cut (the foot of an A, the arm of a K);
+// the last stretch is laid straight on along the way the stroke runs, then lengthened to where the letter ends
+function freeEnd(p, e, gD) {
+  const L = plen(p), d0 = Math.min(1.4 * gD, .3 * L), q = d0 > 0 ? trimStart(p, d0) : null;
+  if (!q || q.length < 2 || plen(q) < 2 * gD) return extendStart(p, e);
+  // (only where the stroke runs straight before it: a curved end, the tail of an e or a c, keeps its curve)
+  const u = unit(pointAt(q, gD), q[0]), u2 = unit(pointAt(q, 2 * gD), pointAt(q, gD)), d = d0 + Math.max(0, e);
+  if (u[0] * u2[0] + u[1] * u2[1] < .97) return extendStart(p, e);
+  return [[q[0][0] + u[0] * d, q[0][1] + u[1] * d], ...q];
+}
 /* a line smoothed along its length (a gaussian of sigma s, in design units), its ends held where they are */
 function resample(p, h, closed) {
   const q = closed ? p.concat([p[0]]) : p, out = [q[0]];
@@ -550,7 +598,7 @@ function gsmooth(p, closed, s) {
 }
 function pieces(sk, dx, dy, tU, gD, rB) {
   const N = sk.nodes.map(n => ({ x: n.x + dx, y: n.y + dy, ends: [] }));
-  const E = sk.edges.map(e => ({ p: e.p.map(q => [q[0] + dx, q[1] + dy]), a: e.a, b: e.b, closed: e.closed, cut: [0, 0], ext: [false, false], link: [null, null] }));
+  const E = sk.edges.map(e => ({ p: e.p.map(q => [q[0] + dx, q[1] + dy]), a: e.a, b: e.b, closed: e.closed, dot: e.dot ? e : null, cut: [0, 0], ext: [false, false], link: [null, null] }));
   E.forEach((e, k) => { if (e.closed) return; N[e.a].ends.push([k, 0]); N[e.b].ends.push([k, 1]); });
   const lnk = (A, B) => { E[A[0]].link[A[1]] = B; E[B[0]].link[B[1]] = A; };
   const Rj = 1.5 * gD, ext = Math.max(0, .5 * gD - .5 * tU);
@@ -592,8 +640,9 @@ function pieces(sk, dx, dy, tU, gD, rB) {
       const q = trimStart(o.p, R2) || [o.p[o.p.length - 1]], tin = unit(pointAt(o.p, Math.min(far, R2 + gD)), q[0]);
       o.R2 = R2;
       const dp = Math.abs(axis[0] * (q[0][1] - S0[1]) - axis[1] * (q[0][0] - S0[0])), sn = Math.max(Math.abs(axis[0] * tin[1] - axis[1] * tin[0]), .35);
-      const dl = (dp - 1.5 * tU) / sn;
-      if (dl > 0) o.head = [[q[0][0] + tin[0] * dl, q[0][1] + tin[1] * dl]]; else o.cut = -dl;
+      // (never past the junction: a stroke that meets the through tube at a slant stops where it would reach it)
+      const dl = Math.min((dp - 1.5 * tU) / sn, Math.max(0, dist(q[0], at) - .5 * tU));
+      if (dl > 0) o.head = [[q[0][0] + tin[0] * dl, q[0][1] + tin[1] * dl]]; else o.cut = Math.min(-dl, 2 * tU, .4 * Math.max(0, Lp - R2));   // (never so far that the stroke is lost)
     }
     for (const o of ops) {
       let p = o.s === 0 ? E[o.k].p : rev(E[o.k].p);
@@ -613,6 +662,7 @@ function pieces(sk, dx, dy, tU, gD, rB) {
   };
   for (let k0 = 0; k0 < E.length; k0++) {
     if (used[k0]) continue;
+    if (E[k0].dot) { used[k0] = 1; out.push(dotPiece(E[k0].dot, dx, dy, tU)); continue; }
     if (E[k0].closed) { used[k0] = 1; add(E[k0].p, true); continue; }
     let k = k0, dir = 0, cyc = false;
     for (let g = 0; g <= E.length; g++) {                             // back to where this chain starts
@@ -635,11 +685,22 @@ function pieces(sk, dx, dy, tU, gD, rB) {
     }
     if (cyc) { add(pts, true); continue; }
     let p = pts;
-    if (sCut) p = trimStart(p, sCut); else if (sExt) p = extendStart(p, ext);
-    if (p) { if (eCut) { const r = trimStart(rev(p), eCut); p = r && rev(r); } else if (eExt) p = rev(extendStart(rev(p), ext)); }
+    if (sCut) p = trimStart(p, sCut); else if (sExt) p = freeEnd(p, ext, gD);
+    if (p) { if (eCut) { const r = trimStart(rev(p), eCut); p = r && rev(r); } else if (eExt) p = rev(freeEnd(rev(p), ext, gD)); }
     if (p && plen(p) > .25 * tU) add(p, false);
   }
   return out;
+}
+/* a dot (the dot of an i, the two of an umlaut): a small ring as big as the dot where the tube leaves a hole in
+   it, else a short piece along the dot's own length (a round dot: just the tube's round end, as big as the dot) */
+function dotPiece(d, dx, dy, tU) {
+  const c = [d.c[0] + dx, d.c[1] + dy], rr = d.R - .5 * tU;
+  if (d.el < 1.6 && rr >= .45 * tU) {
+    const p = []; for (let k = 0; k < 20; k++) { const a = k / 20 * 2 * Math.PI; p.push([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }
+    return { p, closed: true, len: 2 * Math.PI * rr, dot: true };
+  }
+  const L = Math.max(.25 * tU, Math.min(2 * d.R * Math.sqrt(Math.max(d.el, 1)) - tU, 4 * d.R)), u = [Math.cos(d.ang) * L / 2, Math.sin(d.ang) * L / 2];
+  return { p: [[c[0] - u[0], c[1] - u[1]], [c[0] + u[0], c[1] + u[1]]], closed: false, len: L, dot: true };
 }
 /* a line through points as a smooth tube path: each corner is rounded with radius r where the
    straight parts allow it (a quadratic arc from t before the corner to t after) */
@@ -675,8 +736,24 @@ const bezLen = c => { let s = 0, q = c[0]; for (let k = 1; k <= 16; k++) { const
 /* the whole line as one strip: every piece in turn from left to right, each entered from its nearer end, the
    gaps bridged by the same tube (painted over, as a sign maker does, unless the connections are shown lit) */
 function oneStrip(letters, tU, r, gD) {
-  const seq = [], conns = [];
-  if (!letters.length) return { seq, conns };
+  const seq = [], conns = [], dots = [];
+  if (!letters.length) return { seq, conns, dots };
+  // every lit line of the row, to keep the connections off them (a tube laid over a tube cannot lie flat)
+  const segs = [];
+  for (const lt of letters) for (const pc of lt.pcs) { const q = pc.closed ? pc.p.concat([pc.p[0]]) : pc.p; for (let k = 1; k < q.length; k++) segs.push([q[k - 1], q[k]]); }
+  const segD = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2, 0, 1) : 0; return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+  const bez = (c, t) => { const u = 1 - t; return [0, 1].map(j => u * u * u * c[0][j] + 3 * u * u * t * c[1][j] + 3 * u * t * t * c[2][j] + t * t * t * c[3][j]); };
+  // how much of a connection runs on or along a lit line (its own two ends aside)
+  const clash = c => {
+    let bad = 0;
+    for (let k = 1; k < 24; k++) {
+      const q = bez(c, k / 24); if (dist(q, c[0]) < 1.6 * tU || dist(q, c[3]) < 1.6 * tU) continue;
+      let m = Infinity; for (const [a, b] of segs) { const d = segD(q, a, b); if (d < m) m = d; }
+      if (m < 1.6 * tU) bad += 1.6 * tU - m;
+    }
+    return bad;
+  };
+  const yTop = Math.min(...letters.map(l => l.box.y0)), yBot = Math.max(...letters.map(l => l.box.y1));
   let cur = null;
   const tail = (p, back) => { const L = plen(p), d = Math.min(L * .5, Math.max(.6 * gD, tU)); return back ? unit(pointAt(rev(p), d), p[p.length - 1]) : unit(p[0], pointAt(p, d)); };   // the way the tube runs
   letters.forEach((lt, li) => {
@@ -684,7 +761,15 @@ function oneStrip(letters, tU, r, gD) {
     if (!cur) cur = [lt.box.x0 - gD, base];
     // the order and direction of this letter's pieces with the least jumping: every order is tried for a few
     // pieces (a letter rarely has more), the last one should leave low and toward the next letter
-    const pcs = lt.pcs, n = pcs.length, endCost = ex => (target ? .5 * dist(ex, target) : 0) + .25 * Math.max(0, base - ex[1]);
+    // (the dot of an i or an umlaut stays a little piece of its own: the strip does not climb up to it)
+    for (const pc of lt.pcs) if (pc.dot) dots.push(pc);
+    const pcs = lt.pcs.filter(pc => !pc.dot), n = pcs.length, endCost = ex => (target ? .5 * dist(ex, target) : 0) + .25 * Math.max(0, base - ex[1]);
+    // a jump: its length, more for one that has to climb into the letter or cross a lit line on the way
+    const jump = (f, t) => {
+      if (f === cur && !seq.length) return dist(f, t);
+      const c = [f, [f[0] + (t[0] - f[0]) / 3, f[1] + (t[1] - f[1]) / 3], [f[0] + 2 * (t[0] - f[0]) / 3, f[1] + 2 * (t[1] - f[1]) / 3], t];
+      return dist(f, t) + .5 * (Math.max(0, base - gD - f[1]) + Math.max(0, base - gD - t[1])) + 6 * clash(c);
+    };
     const ring = (pc, from, last) => { let bj = 0, bc = Infinity; pc.p.forEach((q, j) => { const c = dist(from, q) + (last ? endCost(q) : 0); if (c < bc) { bc = c; bj = j; } }); return bj; };
     let order = null;
     if (n <= 5) {
@@ -695,10 +780,10 @@ function oneStrip(letters, tU, r, gD) {
         for (let k = 0; k < n; k++) {
           if (used & (1 << k)) continue;
           const pc = pcs[k];
-          if (pc.closed) { const j = ring(pc, from, sq.length === n - 1); sq.push({ k, j }); rec(used | (1 << k), pc.p[j], cost + dist(from, pc.p[j]), sq); sq.pop(); }
+          if (pc.closed) { const j = ring(pc, from, sq.length === n - 1); sq.push({ k, j }); rec(used | (1 << k), pc.p[j], cost + jump(from, pc.p[j]), sq); sq.pop(); }
           else for (const flip of [false, true]) {
             const en = flip ? pc.p[pc.p.length - 1] : pc.p[0], ex = flip ? pc.p[0] : pc.p[pc.p.length - 1];
-            sq.push({ k, flip }); rec(used | (1 << k), ex, cost + dist(from, en), sq); sq.pop();
+            sq.push({ k, flip }); rec(used | (1 << k), ex, cost + jump(from, en), sq); sq.pop();
           }
         }
       };
@@ -709,8 +794,8 @@ function oneStrip(letters, tU, r, gD) {
         let best = null;
         for (const k of left) {
           const pc = pcs[k];
-          if (pc.closed) { const j = ring(pc, from, left.length === 1); const c = dist(from, pc.p[j]); if (!best || c < best.c) best = { c, k, j }; }
-          else { const a = pc.p[0], b = pc.p[pc.p.length - 1], ca = dist(from, a), cb = dist(from, b); if (!best || Math.min(ca, cb) < best.c) best = { c: Math.min(ca, cb), k, flip: cb < ca }; }
+          if (pc.closed) { const j = ring(pc, from, left.length === 1); const c = jump(from, pc.p[j]); if (!best || c < best.c) best = { c, k, j }; }
+          else { const a = pc.p[0], b = pc.p[pc.p.length - 1], ca = jump(from, a), cb = jump(from, b); if (!best || Math.min(ca, cb) < best.c) best = { c: Math.min(ca, cb), k, flip: cb < ca }; }
         }
         left.splice(left.indexOf(best.k), 1); order.push(best);
         const pc = pcs[best.k]; from = pc.closed ? pc.p[best.j] : best.flip ? pc.p[0] : pc.p[pc.p.length - 1];
@@ -729,14 +814,23 @@ function oneStrip(letters, tU, r, gD) {
       if (seq.length) {
         const prev = seq[seq.length - 1], a = prev[prev.length - 1], b = p[0], d = dist(a, b);
         if (d > .2 * tU) {
+          // the plain curve, or one led round below the letters (or over them) when that keeps it off the lit lines
           const u = tail(prev, true), v = tail(p, false), h = clamp(.4 * d, .3 * gD, Math.max(.3 * gD, 3 * r));
-          conns.push([a, [a[0] + u[0] * h, a[1] + u[1] * h], [b[0] - v[0] * h, b[1] - v[1] * h], b]);
+          const cands = [[a, [a[0] + u[0] * h, a[1] + u[1] * h], [b[0] - v[0] * h, b[1] - v[1] * h], b]];
+          for (const y of [base + .5 * gD, base + 1.2 * gD, yBot + .5 * gD, yTop - .6 * gD]) {
+            const ya = y + (y > a[1] ? 1 : -1) * .3 * gD;
+            cands.push([a, [a[0] + .15 * (b[0] - a[0]), ya], [b[0] - .15 * (b[0] - a[0]), ya], b]);
+          }
+          let best = null;
+          for (const c of cands) { const sc = bezLen(c) + 12 * clash(c); if (!best || sc < best.sc) best = { c, sc }; }
+          best.c.bad = clash(best.c) > .5 * tU;              // still on a lit line: kept painted over, even when lit
+          conns.push(best.c);
         }
       }
       seq.push(p); cur = p[p.length - 1];
     }
   });
-  return { seq, conns };
+  return { seq, conns, dots };
 }
 
 let GEO = null, geoKey = '', TUBE = null, tubeKey = '';
@@ -749,7 +843,7 @@ function tubeParams(G) {
 function geom() {
   if (S.mode === 'svg') {
     const sv = S.svg; if (!sv) return null;
-    const tp = tubeParams(sv), side = Math.max(sv.box.x1 - sv.box.x0, sv.box.y1 - sv.box.y0);
+    const tp = tubeParams(sv);
     const key = [S.mid ? 1 : 0, tp.tU.toPrecision(4), tp.rB.toPrecision(4)].join('|');
     if (sv.tk !== key) {
       let len = 0;
@@ -757,7 +851,7 @@ function geom() {
         it.path = it.src; it.len = it.len0 || 0;
         if (S.mid && it.fill) {
           if (it.sk === undefined) { try { it.sk = svgSk(it); } catch (_) { it.sk = null; } }
-          const rS = it.sk ? clamp(tp.rB, .25 * it.sk.g, Math.max(.25 * it.sk.g, .04 * side)) : 0;
+          const rS = it.sk ? clamp(tp.rB, .25 * it.sk.g, it.sk.g) : 0;          // the tube's own bend, as for letters (at most about a stroke)
           const pcs = it.sk ? pieces(it.sk, 0, 0, tp.tU, it.sk.g, rS) : [];
           if (pcs.length) { it.path = pathOf(pcs, rS); it.len = pcs.reduce((s, q) => s + q.len, 0); }
         }
@@ -821,12 +915,14 @@ function geom() {
   const items = [], ext = [];
   for (const row of G0.rows) {
     const letters = row.idx.map(i => G0.items[i]);
-    const { seq, conns } = oneStrip(letters, tp.tU, rB, g);
-    const pcs = seq.map(p => ({ p, closed: false }));
+    const { seq, conns, dots } = oneStrip(letters, tp.tU, rB, g);
+    const pcs = seq.map(p => ({ p, closed: false })).concat(dots);
     const cl = conns.reduce((s, c) => s + bezLen(c), 0);
     len += cl;
     for (const c of conns) for (const q of c) ext.push({ x0: q[0], x1: q[0], y0: q[1], y1: q[1] });
-    const lit = pathOf(pcs, rB, S.lit ? conns : null), dark = S.lit || !conns.length ? null : pathOf([], rB, conns);
+    // (a connection that has to run on a lit line stays painted over even when the connections are lit)
+    const litC = S.lit ? conns.filter(c => !c.bad) : [], darkC = conns.filter(c => !litC.includes(c));
+    const lit = pathOf(pcs, rB, litC), dark = darkC.length ? pathOf([], rB, darkC) : null;
     items.push({ ch: row.text, x: letters[0].x, y: row.y, box: union(letters.map(l => l.box)), path: lit, dark, all: dark ? pathOf(pcs, rB, conns) : lit, line: true });
   }
   TUBE = { kind: 'text', items, box: G0.box, pbox: union([G0.box, ...ext]), font: G0.font, style: 'solid', g, src: G0, strip: true, hasDark: items.some(i => i.dark), len: len / tp.u / 100 };
@@ -1437,6 +1533,8 @@ async function chooseFont(id) {
 }
 
 const langNow = () => (window.nzI18n && nzI18n.lang) || '';
+// "About 4.8 m of neon." (a decimal comma in French and Italian), for the panel and the message alike
+const fmtLen = m => tr(`About ${m < 10 ? m.toFixed(1) : Math.round(m)} m of neon.`).replace(/(\d)\.(\d)/, ['fr', 'it'].includes(langNow()) ? '$1,$2' : '$1.$2');
 /* chips and swatches are built once per layout and then only updated in place: rebuilding them on every
    change would destroy the open colour picker (its popup closes) and cost work on every slider tick */
 function chips() {
@@ -1536,7 +1634,7 @@ function ui() {
   } else $('#size').textContent = '';
   // the neon this design needs: every lit piece and every connection, at the width set
   const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
-  $('#len').textContent = m ? tr(`About ${m < 10 ? m.toFixed(1) : Math.round(m)} m of neon.`).replace(/(\d)\.(\d)/, ['fr', 'it'].includes(langNow()) ? '$1,$2' : '$1.$2') : '';
+  $('#len').textContent = m ? fmtLen(m) : '';
   $('#svgsend').hidden = S.mode !== 'svg';
   document.body.dataset.wall = S.wall;
   stage.setAttribute('aria-label', tr('Preview of your neon sign'));
@@ -1566,7 +1664,9 @@ txt.addEventListener('input', () => {
   if (v !== txt.value) txt.value = v;
   if (emoji) status('Emoji cannot be made as a neon tube. Please use letters, numbers and signs.');
   S.text = v; unGeo(); ensureProps();
-  const f = fontOf(S.font); if (f.id !== 'own') document.fonts.load(`${f.wt} 100px "${f.fam}"`, v).then(() => { unGeo(); invalidate(); }).catch(() => {});
+  // (a letter the font has not loaded yet is measured again once it arrives; otherwise typing stays on the quick picture)
+  const f = fontOf(S.font), fs = `${f.wt} 100px "${f.fam}"`;
+  if (f.id !== 'own' && !document.fonts.check(fs, v)) document.fonts.load(fs, v).then(() => { unGeo(); invalidate(true); }).catch(() => {});
   ui(); invalidate(true);
 });
 $$('#styles [data-style]').forEach(b => b.addEventListener('click', () => { S.style = b.dataset.style; sel.clear(); unGeo(); ui(); invalidate(); }));
@@ -1854,7 +1954,7 @@ function summary() {
   lines.push(tr('Width') + ': ' + S.width + ' cm');
   if (stripOn()) lines.push(tr(S.lit ? 'One strip for the whole word, connections lit' : 'One strip for the whole word'));
   if (S.mode === 'svg' && S.mid) lines.push(tr('Tube along the middle'));
-  if (G && G.len > 0) lines.push(tr(`About ${G.len < 10 ? G.len.toFixed(1) : Math.round(G.len)} m of neon.`));
+  if (G && G.len > 0) lines.push(fmtLen(G.len));
   lines.push(tr('Neon tube') + ': ' + tr(Pp.name) + ' · ' + Pp.size);
   if (cols) lines.push(tr('Colour') + ': ' + cols);
   return lines.join('\n');
@@ -1916,7 +2016,12 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
   if (S.mode === 'svg') { setMode('svg'); status('Open your SVG file to see this design.'); }
   else { ensureProps(); ui(); }
   if (fromLink && S.mode === 'text') ui();
-  strike();
+  // on the main page the sign is drawn once and switches on only when the page says the frame is in view
+  if (document.documentElement.classList.contains('home')) {
+    renderFull();
+    let shown = false;
+    addEventListener('message', e => { if (shown || e.origin !== location.origin || !e.data || e.data.type !== 'nz-show') return; shown = true; strike(); });
+  } else strike();
   // a font arriving later (slow network) re-measures the letters
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', e => {
     const fam = fontOf(S.font).fam;

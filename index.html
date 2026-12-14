@@ -372,10 +372,11 @@ body.menu-open .scrim::after{opacity:1}
    edge. It takes the pointer only after a click (the page scrolls past it as usual). Phones get a picture and a button */
 .studio-sec{padding-bottom:clamp(60px,9vh,120px)}
 .st-box{max-width:1600px;margin:clamp(34px,5vh,60px) auto 0}
-.st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:#0d0a07 url(assets/studio/preview.webp) center/cover no-repeat;
+.st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:#0d0a07 center/cover no-repeat;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent,#000 30px,#000 calc(100% - 30px),transparent),linear-gradient(to bottom,transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
 @media (max-width:1099px){.st-frame{aspect-ratio:4/3}}
+.st-frame.near{background-image:url(assets/studio/preview.webp)}
 .st-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:transparent}
 .st-start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 374px clamp(40px,8%,72px) 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s var(--ease-out)}
 .st-frame.on .st-start{opacity:0;pointer-events:none}
@@ -1582,7 +1583,7 @@ requestAnimationFrame(frame);
     <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
     <p class="ft-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Since 2025 · Made in Switzerland</span></p>
   </div>
-  <p class="build">v75 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v76 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -2877,9 +2878,11 @@ requestAnimationFrame(frame);
     const frame = $('#st-frame'); if (!frame) return;
     const ifr = $('iframe', frame), start = $('.st-start', frame), full = $('#studio .st-full');
     const bigMQ = matchMedia('(min-width: 721px)');
-    let loaded = false, ready = false, leaveT = 0;
+    let loaded = false, ready = false, leaveT = 0, seen = false, shown = false;
     const post = l => { if (ready) try { ifr.contentWindow.postMessage({ type: 'nz-lang', lang: l }, location.origin); } catch (_) { /* gone */ } };
-    const load = () => { if (loaded || !bigMQ.matches) return; loaded = true; ifr.src = ifr.dataset.src; };
+    // the studio loads early but switches its sign on only once the frame is really in view (the blink is seen)
+    const show = () => { if (!ready || !seen || shown) return; shown = true; try { ifr.contentWindow.postMessage({ type: 'nz-show' }, location.origin); } catch (_) { /* gone */ } };
+    const load = () => { if (loaded || !bigMQ.matches) return; loaded = true; frame.classList.add('near'); ifr.src = ifr.dataset.src; };
     const on = v => {
       clearTimeout(leaveT); leaveT = 0;
       if (frame.classList.contains('on') === v) return;
@@ -2887,7 +2890,7 @@ requestAnimationFrame(frame);
     };
     ifr.addEventListener('load', () => {
       if (!loaded) return;                                         // the empty frame's own first load
-      ready = true; post((window.nzI18n && nzI18n.lang) || 'en');
+      ready = true; post((window.nzI18n && nzI18n.lang) || 'en'); show();
       // the pointer inside the frame keeps it on (the page itself gets no events there)
       try { ifr.contentDocument.addEventListener('pointermove', () => { clearTimeout(leaveT); leaveT = 0; }, { passive: true }); } catch (_) { /* not same origin */ }
     });
@@ -2899,7 +2902,7 @@ requestAnimationFrame(frame);
     };
     for (const t of ['pointermove', 'pointerover']) document.addEventListener(t, away, { passive: true });
     new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(); }), { rootMargin: '50% 0px' }).observe(frame);
-    new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) on(false); })).observe(frame);
+    new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) on(false); seen = e.intersectionRatio >= .35; show(); }), { threshold: [0, .35] }).observe(frame);
     addEventListener('nz-lang', e => post(e.detail));
     if (full) for (const t of ['pointerdown', 'focus', 'click']) full.addEventListener(t, () => { try { full.href = 'studio/' + ifr.contentWindow.location.hash; } catch (_) { /* not loaded */ } });
   })();

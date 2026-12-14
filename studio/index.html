@@ -7,10 +7,9 @@
 <meta name="description" content="See your logo or name as a neon sign before it is made.">
 <meta name="theme-color" content="#0f0d0a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..500&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Cinzel:wght@500&family=Tilt+Neon&family=Quicksand:wght@500&family=Neonderthaw&family=Yellowtail&family=Pacifico&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="studio.css?v=3">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="studio-fonts.css?v=4">
+<link rel="stylesheet" href="studio.css?v=4">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -220,7 +219,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=3`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=4`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -250,7 +249,7 @@
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script src="studio.js?v=3"></script>
+<script src="studio.js?v=4"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage
