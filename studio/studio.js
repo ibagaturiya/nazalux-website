@@ -2154,13 +2154,14 @@ fetch('person.svg?v=1').then(r => r.text()).then(t => {
   if (vb) PER.VW = +vb[1];
   const W = PER.VW;
   PER.el.insertAdjacentHTML('afterbegin', `<svg viewBox="-20 -10 ${W + 40} 1040" preserveAspectRatio="none" aria-hidden="true">
-<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14110f"/><stop offset=".5" stop-color="#090807"/><stop offset="1" stop-color="#030303"/></linearGradient>
+<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5e554d"/><stop offset=".55" stop-color="#47403a"/><stop offset="1" stop-color="#36312d"/></linearGradient>
 <radialGradient id="pf"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <filter id="ph" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
 <filter id="ps" x="-10%" y="-5%" width="120%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
 <ellipse cx="${W / 2}" cy="996" rx="${W * .62}" ry="22" fill="url(#pf)"/>
 <path class="rim" fill="none" stroke="#ffc48c" stroke-opacity=".22" stroke-width="10" filter="url(#ph)" d="${d[1]}"/>
 <path fill="url(#pg)" filter="url(#ps)" d="${d[1]}"/>
+<path fill="none" stroke="#a89a8c" stroke-opacity=".45" stroke-width="3" d="${d[1]}"/>
 <path class="hit" fill="transparent" d="${d[1]}"/></svg>`);
   PER.ok = true; placePerson();
 }).catch(() => {});
