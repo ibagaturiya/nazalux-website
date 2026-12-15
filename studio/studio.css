@@ -235,10 +235,11 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px #0f0d0a,0
 .presets button:hover{border-color:var(--line-strong)}
 .presets button b{display:block;font:500 .8rem/1.2 var(--body);color:var(--text)}
 .presets [aria-checked=true]{border-color:var(--sel-b);background:var(--sel-bg);color:var(--warm)}
-.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.walls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .walls button{display:grid;gap:7px;padding:0;border:0;background:none;color:var(--text2);font-size:.75rem}
 .walls .w{height:56px;border-radius:11px;border:1px solid var(--line);position:relative;overflow:hidden}
 .walls .w::after{content:"Aa";position:absolute;inset:0;display:grid;place-items:center;font:400 20px/1 'Tilt Neon',var(--body);color:#ffd9a8;text-shadow:0 0 8px rgba(255,140,60,.9)}
+.walls .wb{background:radial-gradient(ellipse at 50% 55%,rgba(255,150,70,.22),rgba(8,4,2,.7) 75%),url(brick/brick-albedo.webp?v=1) center/96px auto}
 .walls .wd{background:radial-gradient(ellipse at 50% 60%,#2b1d12,#0e0b09)}
 .walls .wc{background:linear-gradient(135deg,#6b6762,#4a4743 60%,#5b5853)}
 .walls .wl{background:linear-gradient(180deg,#ece6dc,#cfc6b8)}

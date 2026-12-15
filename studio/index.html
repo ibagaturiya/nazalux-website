@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="studio-fonts.css?v=4q">
-<link rel="stylesheet" href="studio.css?v=14">
+<link rel="stylesheet" href="studio.css?v=15">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -184,6 +184,7 @@
         </div>
         <div class="lbl" id="wall-l">Wall</div>
         <div class="walls" id="walls" role="radiogroup" aria-labelledby="wall-l">
+          <button type="button" role="radio" data-wall="brick"><span class="w wb" aria-hidden="true"></span><span>Brick</span></button>
           <button type="button" role="radio" data-wall="dark"><span class="w wd" aria-hidden="true"></span><span>Dark wall</span></button>
           <button type="button" role="radio" data-wall="concrete"><span class="w wc" aria-hidden="true"></span><span>Concrete</span></button>
           <button type="button" role="radio" data-wall="day"><span class="w wl" aria-hidden="true"></span><span>Daylight</span></button>
@@ -340,7 +341,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=10`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=11`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -371,7 +372,7 @@
 })();
 </script>
 <script src="nzscript.js?v=1"></script>
-<script src="studio.js?v=17"></script>
+<script src="studio.js?v=18"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage

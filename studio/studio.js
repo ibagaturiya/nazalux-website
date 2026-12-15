@@ -163,7 +163,7 @@ function fromElement(P, c) {                                 // an SVG element's
 
 /* ---------- state ---------- */
 const S = {
-  mode: 'text', text: LOGO_WORD, font: 'nzx', style: 'solid', profile: 's12', width: 120, wall: 'dark',
+  mode: 'text', text: LOGO_WORD, font: 'nzx', style: 'solid', profile: 's12', width: 120, wall: 'brick',
   tc: [], sc: [],                 // per curve: { c: colour id, s: strength 0-100, on }
   lp: [],                         // the NAZALUX logo: its one strip
   strip: true, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
@@ -1719,6 +1719,8 @@ const WALLS = Object.freeze({
   dark: { room: 1, spill: 1, halo: 1, wash: 1, refl: 1, blend: 'lighter', glass: 'dark', vig: [.35, .78] },
   concrete: { room: .95, spill: 1, halo: 1, wash: .95, refl: .8, blend: 'lighter', glass: 'dark', vig: [.3, .7] },
   day: { room: .25, spill: .4, halo: .6, wash: .22, refl: 0, blend: 'screen', glass: 'day', vig: [.08, .26] },
+  // a real brick wall at night: the neon is the light, see brickBase()
+  brick: { room: 1, spill: 1, halo: .55, wash: 1, refl: .7, blend: 'lighter', glass: 'dark', vig: [.3, .72], lit: 1 },
 });
 const wallOf = () => own(WALLS, S.wall) ? WALLS[S.wall] : WALLS.dark;
 let concreteTex = null;
@@ -1751,7 +1753,7 @@ function ellipse(ctx, cx, cy, rx, ry, stops, x0, y0, x1, y1, tight) {
 function wallBg(ctx, fr, wl) {
   const W = fr.W * fr.k, H = fr.H * fr.k;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  const BG = { dark: ['#1a130d', '#0d0a07', '#050403'], concrete: ['#2c2a27', '#181715', '#080807'], day: ['#ece7df', '#d8d1c6', '#b4ab9f'] };
+  const BG = { dark: ['#1a130d', '#0d0a07', '#050403'], concrete: ['#2c2a27', '#181715', '#080807'], day: ['#ece7df', '#d8d1c6', '#b4ab9f'], brick: ['#24150f', '#110a07', '#060403'] };
   const g = own(BG, S.wall) ? BG[S.wall] : BG.dark;
   ctx.fillStyle = g[2]; ctx.fillRect(0, 0, W, H);
   ellipse(ctx, W * .5, H * .4, W * 1.2, H * .9, [[0, g[0]], [.58, g[1]], [1, g[2]]], 0, 0, W, H);
@@ -1769,7 +1771,9 @@ function wallBg(ctx, fr, wl) {
 
 // the wall is only smooth gradients (and the soft concrete): kept at half density and scaled up, one pass a frame
 const BASE = { key: '', c: null, x: null };
-function drawWall(ctx, fr, wl) {
+function drawWall(ctx, fr, wl, F) {
+  if (wl.lit && BRICK.ok) return drawBrick(ctx, fr, F);
+  if (wl.lit) brickLoad();
   const kb = fr.k * .5, w = Math.max(2, Math.round(fr.W * kb)), h = Math.max(2, Math.round(fr.H * kb));
   const key = [w, h, S.wall, Math.round(fr.floor * kb)].join('|');
   if (BASE.key !== key) {
@@ -1781,6 +1785,106 @@ function drawWall(ctx, fr, wl) {
   }
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(BASE.c, 0, 0, fr.W * fr.k, fr.H * fr.k);
+}
+
+/* ---------- the brick wall (Poly Haven "Red Brick 03", CC0: brick/LICENSE.txt) ----------
+   Lit like a real wall at night: a dim warm ambient, and the sign as the light. Once per change (size, sign, floor)
+   brickBase() works out, per pixel at half density, how much of the sign's light each spot of brick sends back:
+   albedo x (normal . direction to the nearest part of the sign) / (that of a flat wall), plus a little rough
+   specular. The joints are darker (albedo x AO) and turn away from the light; the brick edges that face the tube
+   catch a grazing highlight. Every frame the existing light layers (wash, room, spill) are added into one small
+   light buffer, multiplied by that reflectance and added to the wall, so the brick takes the sign's colour and falloff. */
+const BRICK = { a: null, n: null, ok: false, cmW: 120, cmH: 98 };        // one tile = 5 bricks x 14 courses, 24 x 7 cm
+function brickLoad() {
+  if (BRICK.a) return;
+  BRICK.a = 1;
+  const ld = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  Promise.all([ld('brick/brick-albedo.webp?v=1'), ld('brick/brick-nrm-rough.webp?v=1')])
+    .then(([a, n]) => { BRICK.a = a; BRICK.n = n; BRICK.ok = true; invalidate(); })
+    .catch(() => { BRICK.a = null; });
+}
+// the tile at its size on screen (base px), as pixel data; cached per size
+function brickTile(tw, th) {
+  const T = BRICK.tile;
+  if (T && T.w === tw && T.h === th) return T;
+  const c = document.createElement('canvas'); c.width = tw; c.height = th;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(BRICK.a, 0, 0, tw, th); const A = x.getImageData(0, 0, tw, th).data;
+  x.clearRect(0, 0, tw, th); x.drawImage(BRICK.n, 0, 0, tw, th); const N = x.getImageData(0, 0, tw, th).data;
+  return (BRICK.tile = { w: tw, h: th, A, N });
+}
+const BR = { key: '', amb: null, ref: null, lb: null };
+function brickCanvas(c, w, h) { if (!c) { c = document.createElement('canvas'); c.getContext('2d', { alpha: false }); } if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
+function brickBase(fr, F, kb, w, h) {
+  // the scale: the sign's own cm (else a 3 m wide view); the courses sit on the floor line
+  const pc = (F && fin(F.pc) && F.pc > 0 ? F.pc : fr.W / 300) * kb;
+  const tw = Math.max(8, Math.round(BRICK.cmW * pc)), th = Math.max(8, Math.round(BRICK.cmH * pc));
+  const T = brickTile(tw, th), fy = fr.floor * kb;
+  const ox = Math.round((F ? F.cx : fr.W / 2) * kb) - (tw >> 1), oy = Math.round(fy) % th;
+  // the light: the nearest point of the sign's core, a few cm off the wall
+  const sx0 = F ? (F.cx - F.signW * .42) * kb : w * .5, sx1 = F ? (F.cx + F.signW * .42) * kb : w * .5;
+  const sy0 = F ? (F.cy - F.signH * .3) * kb : h * .4, sy1 = F ? (F.cy + F.signH * .3) * kb : h * .4;
+  const hz = 7 * pc, cx = (sx0 + sx1) / 2, cy = (sy0 + sy1) / 2, rr = Math.max(w, h) * .75;
+  BR.amb = brickCanvas(BR.amb, w, h); BR.ref = brickCanvas(BR.ref, w, h);
+  const ax = BR.amb.getContext('2d'), rx = BR.ref.getContext('2d');
+  const IA = ax.createImageData(w, h), IR = rx.createImageData(w, h), da = IA.data, dr = IR.data, A = T.A, N = T.N;
+  const fl = Math.max(2, fr.H * kb * .05);
+  for (let y = 0; y < h; y++) {
+    const ty = ((y - oy) % th + th) % th, ly = Math.min(Math.max(y, sy0), sy1) - y;
+    const below = Math.min(1, Math.max(0, (y - fy) / fl)), flo = below * below * (3 - 2 * below);
+    for (let x = 0; x < w; x++) {
+      const tx = ((x - ox) % tw + tw) % tw, t = (ty * tw + tx) * 4, o = (y * w + x) * 4;
+      const nx = N[t] / 127.5 - 1, ny = N[t + 1] / 127.5 - 1, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), ro = N[t + 2] / 255;
+      const lx = Math.min(Math.max(x, sx0), sx1) - x, il = 1 / Math.sqrt(lx * lx + ly * ly + hz * hz);
+      const Lx = lx * il, Ly = -ly * il, Lz = hz * il;                 // (the normal map is OpenGL: y up)
+      const ndl = nx * Lx + ny * Ly + nz * Lz;
+      let rel = ndl > 0 ? ndl / Math.max(Lz, .3) : 0; if (rel > 2.6) rel = 2.6;
+      const hx = Lx, hy = Ly, hzz = Lz + 1, ih = 1 / Math.sqrt(hx * hx + hy * hy + hzz * hzz);
+      let ndh = (nx * hx + ny * hy + nz * hzz) * ih; ndh = ndh > 0 ? ndh * ndh : 0; ndh *= ndh; ndh *= ndh; ndh *= ndh;   // ^16
+      const sp = (1 - ro) * (1 - ro) * ndh * .5 * (ndl > 0 ? 1 : 0);
+      // the room: a dim warm ambient from above, brighter toward the middle
+      const dx = (x - cx) / rr, dy = (y - cy) / rr, amb = (.12 + .16 * Math.max(0, 1 - dx * dx - dy * dy * 1.6)) * (.7 + .3 * nz + .25 * ny);
+      for (let c = 0; c < 3; c++) {
+        const al = A[t + c] / 255, tint = c === 0 ? 1 : c === 1 ? .8 : .62;
+        const wa = al * amb * tint * (1 - flo * .75), wr = (al * rel + sp) * (1 - flo) + .32 * flo;
+        da[o + c] = wa * 255; dr[o + c] = Math.min(255, wr * .5 * 255);
+      }
+      da[o + 3] = dr[o + 3] = 255;
+    }
+  }
+  ax.putImageData(IA, 0, 0); rx.putImageData(IR, 0, 0);
+  // the floor, as on the other walls
+  const lg = ax.createLinearGradient(0, fy, 0, h);
+  lg.addColorStop(0, 'rgba(5,4,3,0)'); lg.addColorStop(.45, 'rgba(5,4,3,.5)'); lg.addColorStop(1, 'rgba(4,3,2,.85)');
+  ax.fillStyle = lg; ax.fillRect(0, fy, w, h - fy);
+}
+const BRICK_GAIN = 5;                                           // the light buffer x reflectance (stored at half) x this
+function drawBrick(ctx, fr, F) {
+  const kb = Math.min(fr.k * .5, 1), w = Math.max(2, Math.round(fr.W * kb)), h = Math.max(2, Math.round(fr.H * kb));
+  const r = v => F ? Math.round(v * kb) : 0;
+  const key = [w, h, Math.round(fr.floor * kb), F ? Math.round(F.pc * 400) : 0, r(F && F.cx), r(F && F.cy), r(F && F.signW), r(F && F.signH)].join('|');
+  if (BR.key !== key) { brickBase(fr, F, kb, w, h); BR.key = key; }
+  BR.kb = kb;
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(BR.amb, 0, 0, fr.W * fr.k, fr.H * fr.k);
+}
+// the sign's light on the brick: wash, room and spill into one light buffer, times the reflectance, added to the wall
+function lightBrick(ctx, sc, levels) {
+  const { fr } = sc, kb = BR.kb, w = BR.ref.width, h = BR.ref.height, k = fr.k;
+  BR.lb = brickCanvas(BR.lb, w, h); const x = BR.lb.getContext('2d');
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+  x.globalCompositeOperation = 'lighter'; x.imageSmoothingEnabled = true;
+  sc.groups.forEach((g, i) => {
+    if (!g) return; const v = clamp(levels[i], 0, 1); if (!(v > 0)) return;
+    const L = g.washL; if (L) { x.globalAlpha = v; x.drawImage(L.c, L.x * kb, L.y * kb, L.w * kb, L.h * kb); }
+    drawLow(x, g.room, kb, v * 1.15); drawLow(x, g.spill, kb, v);
+  });
+  x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.drawImage(BR.ref, 0, 0);
+  ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  for (let g = BRICK_GAIN; g > 0; g--) { ctx.globalAlpha = Math.min(1, g); ctx.drawImage(BR.lb, 0, 0, fr.W * k, fr.H * k); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 
 /* ---------- the scene: everything that does not change while the sign strikes on ---------- */
@@ -1833,7 +1937,7 @@ function buildScene(fr, groups) {
   sc.conn = null;
   if (G.hasDark || G.hasCable) {
     const cn = pooled(pre + 'conn', W, H);
-    const DK = { dark: ['rgb(24,18,13)', 'rgba(255,236,214,.13)'], concrete: ['rgb(30,29,27)', 'rgba(240,236,230,.13)'], day: ['rgb(58,53,47)', 'rgba(255,255,255,.3)'] }[S.wall] || ['rgb(24,18,13)', 'rgba(255,236,214,.13)'];
+    const DK = { dark: ['rgb(24,18,13)', 'rgba(255,236,214,.13)'], concrete: ['rgb(30,29,27)', 'rgba(240,236,230,.13)'], day: ['rgb(58,53,47)', 'rgba(255,255,255,.3)'], brick: ['rgb(38,23,18)', 'rgba(255,236,214,.13)'] }[S.wall] || ['rgb(24,18,13)', 'rgba(255,236,214,.13)'];
     // the handwriting's umlaut glass is not painted over: a soft, faint band of unlit glass with a faint edge
     if (G.script && wl.glass !== 'day') {
       const GL = S.wall === 'concrete' ? ['rgb(240,236,230)', 'rgb(250,248,244)'] : ['rgb(255,236,214)', 'rgb(255,245,230)'];
@@ -1847,7 +1951,7 @@ function buildScene(fr, groups) {
     }
     // the NAZALUX handwriting: the dark lead-in at a word's start and the electrode at a tube's end, a thin unlit cable
     // (soft, not black: in the glow it reads as a cable, never as a crack or a dark dot)
-    const CB = { dark: ['rgb(70,56,44)', .7], concrete: ['rgb(74,70,64)', .7], day: ['rgb(96,88,79)', .8] }[S.wall] || ['rgb(70,56,44)', .7];
+    const CB = { dark: ['rgb(70,56,44)', .7], concrete: ['rgb(74,70,64)', .7], day: ['rgb(96,88,79)', .8], brick: ['rgb(86,60,48)', .7] }[S.wall] || ['rgb(70,56,44)', .7];
     job(cn.x, M, Math.max(.26 * T, .8), () => CB, 'cable');
     sc.conn = cn.c;
   }
@@ -1921,7 +2025,8 @@ let grainImg = null;
 function composite(ctx, sc, levels, opt = {}) {
   const { fr, F, wl } = sc, k = fr.k, W = fr.W * k, H = fr.H * k;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawWall(ctx, fr, wl);
+  drawWall(ctx, fr, wl, F);
+  const brick = !!(wl.lit && BRICK.ok);
   // a traced picture: the original, faint and grey, behind the sign (on screen only, never in the saved picture)
   if (F && opt.ghost && S.ghost && S.mode === 'svg' && S.svg && S.svg.ras && S.svg.ras.fgA) {
     const R = S.svg.ras, day = S.wall === 'day';
@@ -1935,10 +2040,12 @@ function composite(ctx, sc, levels, opt = {}) {
     // the warm wash on the wall and the pool on the floor
     ctx.globalCompositeOperation = wl.blend;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    sc.groups.forEach((g, i) => {
+    if (brick) lightBrick(ctx, sc, levels);
+    else sc.groups.forEach((g, i) => {
       const L = g && g.washL, v = clamp(levels[i], 0, 1); if (!L || !(v > 0)) return;
       ctx.globalAlpha = v; ctx.drawImage(L.c, L.x * k, L.y * k, L.w * k, L.h * k);
     });
+    ctx.globalCompositeOperation = wl.blend;
     // the reflection on the floor
     sc.groups.forEach((g, i) => { if (!g) return; drawLow(ctx, g.refl, k, levels[i] * .15 * wl.refl); drawLow(ctx, g.reflW, k, levels[i] * .1 * wl.refl); });
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -1949,7 +2056,8 @@ function composite(ctx, sc, levels, opt = {}) {
     ctx.globalCompositeOperation = wl.blend;
     sc.groups.forEach((g, i) => {
       if (!g) return; const v = levels[i];
-      drawLow(ctx, g.room, k, v * wl.room); drawLow(ctx, g.spill, k, v * wl.spill); drawLow(ctx, g.halo, k, v * wl.halo);
+      if (!brick) { drawLow(ctx, g.room, k, v * wl.room); drawLow(ctx, g.spill, k, v * wl.spill); }
+      drawLow(ctx, g.halo, k, v * wl.halo);
     });
     if (sc.conn) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; blit(sc.conn); }
     // the gas column in the tube
@@ -2672,7 +2780,7 @@ const radio = (q, d, v) => {
 };
 const dis = (el, on) => { if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); };
 const sizeH = G => G && G.box ? Math.round(S.width * (G.box.y1 - G.box.y0) / Math.max(1e-3, G.box.x1 - G.box.x0)) : 0;
-const WALLN = { dark: 'Dark wall', concrete: 'Concrete', day: 'Daylight' };
+const WALLN = { dark: 'Dark wall', concrete: 'Concrete', day: 'Daylight', brick: 'Brick' };
 const colLabel = id => id[0] === 'K' ? tr('White') + ' ' + id.slice(1) + ' K' : id[0] === '#' ? tr('Any colour') + ' (RGB ' + id + ')' : tr(NAMES[id] || id);
 function colourText(G) {
   const pr = props().slice(0, G ? G.items.length : 0); if (!pr.length) return '';

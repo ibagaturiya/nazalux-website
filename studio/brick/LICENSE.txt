@@ -1,0 +1,10 @@
+Brick wall texture used by the NAZALUX studio (step 4, "Brick" wall)
+
+Asset:   Red Brick 03 (red_brick_03) by Rob Tuytel
+Source:  Poly Haven, https://polyhaven.com/a/red_brick_03
+License: CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
+
+Made from the 2K JPG maps (diffuse, normal GL, roughness, AO), resized to 1024 px:
+  brick-albedo.webp     diffuse x AO (mortar joints darkened)
+  brick-nrm-rough.webp  R,G = OpenGL normal x,y (z is rebuilt), B = roughness
+One tile = 5 bricks x 14 courses; the studio draws it at 120 x 98 cm (24 x 7 cm per brick incl. mortar).
