@@ -37,10 +37,10 @@ a.nz-lamp:hover .nz-lamp-t b,a.nz-lamp:focus-visible .nz-lamp-t b{color:#fbe8a6}
 .nz-follow{opacity:0;transition:opacity .6s var(--ease-out)}
 .nz-follow.on{opacity:1}
 /* reference overlay: under the big picture, above the moods */
-.nz-ov{margin:14px 0 6px}
+.nz-ov{margin:14px 0 6px;min-width:0;max-width:100%}
 .nz-ov .nz-used-h{text-align:center;margin-bottom:10px}
 .nz-ov .nz-used-list{justify-content:center;flex-wrap:nowrap;gap:14px}
-.pc-back.nz-has-lamps .pc-ov-fig img{max-height:calc(100vh - 420px);max-height:calc(100svh - 420px)}
+.pc-back.nz-has-lamps .pc-ov-fig img{max-height:calc(100vh - 500px);max-height:calc(100svh - 500px)}
 /* overlay */
 .pc-ov-top{align-items:flex-start}
 .nz-ai{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:10px 22px;align-items:center;padding:12px 16px 12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(23,20,15,.7)}
@@ -99,3 +99,5 @@ a.nz-lamp:hover .nz-lamp-t b,a.nz-lamp:focus-visible .nz-lamp-t b{color:#fbe8a6}
 }
 /* upright screens: the corridor lamps sit under the picture, centred like the text there */
 .up-after .nz-side{display:flex;flex-direction:column;align-items:center;text-align:left}
+.up-after .nz-side .nz-lamp{flex-direction:column;width:min(280px,100%);max-width:none}
+.up-after .nz-side .nz-pv{width:100%;aspect-ratio:16/10;min-height:0}
