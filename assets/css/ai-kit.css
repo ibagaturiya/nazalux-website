@@ -4,7 +4,7 @@
 .nz-used-h{margin:0 0 18px;font:400 .62rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
 .nz-used-list{display:flex;flex-wrap:wrap;gap:clamp(16px,1.6vw,28px)}
 .nz-lamp{display:flex;flex-direction:column;width:clamp(260px,17vw,330px);border-radius:12px;overflow:hidden;background:#17140f;color:var(--text);text-decoration:none;transition:background .4s var(--ease-out),box-shadow .4s var(--ease-out)}
-.nz-pv{display:block;flex:none;width:100%;aspect-ratio:16/10;background:#0b0907 var(--pv) center/cover no-repeat;text-decoration:none}
+.nz-pv{display:block;flex:none;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#0b0907}
 .nz-lamp.no-pv .nz-pv{display:none}
 .nz-lamp-t{display:grid;align-content:start;gap:8px;padding:16px 18px 20px}
 .nz-lamp-t b{font:400 clamp(1.3rem,1.5vw,1.6rem)/1.05 var(--display);letter-spacing:-.01em;color:var(--text);transition:color .3s var(--ease-out)}
@@ -17,7 +17,7 @@ a.nz-lamp:hover .nz-lamp-t b,a.nz-lamp:focus-visible .nz-lamp-t b{color:#fbe8a6}
 .nz-strip{padding:clamp(30px,4.5vh,52px) clamp(22px,5vw,88px) clamp(36px,5vh,60px);background:var(--canvas)}
 /* the overlay and the corridor column have less room: picture left, text right */
 .nz-ov .nz-lamp,.nz-side .nz-lamp{flex-direction:row;align-items:stretch;width:auto;max-width:390px}
-.nz-ov .nz-pv,.nz-side .nz-pv{width:132px;height:auto;aspect-ratio:auto;min-height:82px}
+.nz-ov .nz-pv,.nz-side .nz-pv{width:132px;height:auto;aspect-ratio:auto;min-height:82px;align-self:stretch}
 .nz-ov .nz-lamp-t,.nz-side .nz-lamp-t{gap:6px;padding:12px 16px 14px}
 .nz-ov .nz-lamp-t b,.nz-side .nz-lamp-t b{font-size:1.2rem}
 .nz-ov .nz-lamp-n,.nz-ov .nz-lamp-d,.nz-side .nz-lamp-n,.nz-side .nz-lamp-d{font-size:.8rem;line-height:1.4}

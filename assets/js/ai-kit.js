@@ -1,52 +1,26 @@
 /* NAZALUX AI reference kit (15.12.2026)
    - "Lamps used" under every lit picture that references.json knows (grid cards, the reference overlay, chapters,
-     Light it yourself, the corridor): big 3D preview + name + id · size, never on the picture itself (chef)
+     Light it yourself, the corridor): product cards (lamp picture, name, id · size, how many, how), never on the picture
    - in the reference overlay: Copy AI prompt / Planner version / Download (picture + prompt .txt)
    - a tag opens that lamp's shape in the lamp viewer (#katalog)
-   Data: references.json + catalogue.json (built by 02_work/_lab/ai-kit/build_kit.py, our own NZ ids, no supplier codes). */
+   Data: references.json (catalogue.json is for AIs, the page does not load it) + assets/lamp-pv/ (built by 02_work/_lab/ai-kit/build_kit.py, our own NZ ids, no supplier codes). */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
   // "https://x/assets/landing/ch1-lit-p.webp?v=3" -> "landing/ch1-lit"
-  const key = src => { const m = /assets\/(.+?)(?:-p)?\.(?:jpe?g|webp|png)(?:\?|$)/.exec(src || ''); return m ? m[1] : ''; };
+  // (the grid cards show small copies from assets/thumb/: same picture)
+  const key = src => { const m = /assets\/(?:thumb\/)?(.+?)(?:-p)?\.(?:jpe?g|webp|png)(?:\?|$)/.exec(src || ''); return m ? m[1] : ''; };
   let TAGS = new Map(), REF = new Map();
 
-  /* tiny 3D previews: the lamp viewer on this page draws each lamp once (its own model, lit at night) into a picture;
-     every tag of that lamp shows it small, and bigger on hover. No viewer: the tag simply has no picture. */
-  const PV = new Map();      // NZ id -> data URL, or a list of waiting tags
-  let CAT = null;            // catalogue.json lamps (same order as assets/lamps.json)
+  /* lamp pictures: rendered once from the lamp viewer's own 3D models (lit at night) into assets/lamp-pv/<NZ id>.webp
+     (3-7 KB each), loaded lazily like any picture. Nothing is drawn live, so the kit never waits for or slows the 3D viewer
+     (chef: the extras must not slow the page). A lamp without a file simply shows no picture. */
+  const PV_V = 1;
   function previewInto(tag, id) {
-    const v = PV.get(id);
-    if (typeof v === 'string') return v ? put(tag, v) : tag.classList.add('no-pv');
-    if (v) v.push(tag); else { PV.set(id, [tag]); drawSoon(); }
-  }
-  function put(tag, url) {
-    const u = tag.querySelector('.nz-pv'); if (!u) return;
-    tag.style.setProperty('--pv', `url(${url})`); tag.classList.add('has-pv');
-  }
-  let drawing = false;
-  function drawSoon() {
-    if (drawing) return; drawing = true;
-    const t0 = Date.now();
-    const step = () => {
-      const v = $('.lamp-viewer')?._lampViewer;
-      if (!v || !CAT) { if (Date.now() - t0 < 30000) return setTimeout(step, 400); PV.forEach(w => Array.isArray(w) && w.forEach(t => t.classList.add('no-pv'))); drawing = false; return; }
-      const id = [...PV.keys()].find(k => typeof PV.get(k) !== 'string');
-      if (!id) { drawing = false; return; }
-      const waiting = PV.get(id);
-      let url = '';
-      try {
-        const n = CAT.findIndex(c => c.id === id);
-        const lamp = v.catalogue.find(l => l.id === id) || v.catalogue[n];
-        const mi = v.models.findIndex(m => m.variants.includes(lamp));
-        const pic = document.createElement('canvas'); pic.width = 480; pic.height = 300;
-        if (mi >= 0 && v.drawThumb(mi, { pic })) url = pic.toDataURL('image/webp', .85);   // full size: the product cards show it big
-      } catch (e) { /* no picture for this one */ }
-      PV.set(id, url);
-      waiting.forEach(tag => url ? put(tag, url) : tag.classList.add('no-pv'));
-      (window.requestIdleCallback || setTimeout)(step, { timeout: 600 });
-    };
-    setTimeout(step, 1200);
+    const im = tag.querySelector('.nz-pv'); if (!im) return;
+    im.onload = () => tag.classList.add('has-pv');
+    im.onerror = () => tag.classList.add('no-pv');
+    im.src = `assets/lamp-pv/${id}.webp?v=${PV_V}`;
   }
 
   /* "Lamps used" UNDER a picture (chef: not on the image, no chip look; then: "not a list but previews with image and
@@ -69,7 +43,7 @@
       // count and how are English sentences from references.json; the page translates them (i18n keys)
       const count = t.count && t.count !== '1' ? cap(t.count) : '';
       const more = kind === 'card' ? '' : (count ? '<span class="nz-lamp-n"></span>' : '') + (t.how ? '<span class="nz-lamp-d"></span>' : '');
-      a.innerHTML = '<u class="nz-pv" aria-hidden="true"></u><span class="nz-lamp-t"><b></b><small data-noi18n></small>' + more + '</span>';
+      a.innerHTML = '<img class="nz-pv" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="nz-lamp-t"><b></b><small data-noi18n></small>' + more + '</span>';
       a.dataset.nz = t.id;
       previewInto(a, t.id);
       // the lamp word (Ring, Line …) is translated by the page; id and size stay as they are
@@ -125,12 +99,10 @@
       const phone = matchMedia('(max-aspect-ratio: 1/1)'), after = $('.up-after');
       const place = () => (phone.matches && after ? after : upCopy).append(el);
       phone.addEventListener('change', place); place();
-      const lit = $('img.up-lit', up);
-      let q = 0;
-      const sync = () => { q = 0; el.classList.toggle('on', +getComputedStyle(lit).opacity > .6); };
-      const ask = () => { if (!q) q = requestAnimationFrame(sync); };
-      addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
-      setInterval(ask, 700);
+      // the page itself marks the corridor .lit (on .up-pin) when the lit picture shows: follow that class, no style reads
+      const pin = up.closest('.up-pin');
+      const sync = () => el.classList.toggle('on', !pin || pin.classList.contains('lit'));
+      if (pin) new MutationObserver(sync).observe(pin, { attributes: true, attributeFilter: ['class'] });
       sync();
     }
   }
@@ -192,14 +164,25 @@
     return true;
   }
 
-  fetch('catalogue.json?v=1').then(r => r.json()).then(d => { CAT = d.lamps; }).catch(() => {});
-  fetch('references.json?v=3').then(r => r.json()).then(data => {
-    for (const r of data.references) for (const [img, list] of Object.entries(r.tags)) {
-      // each lamp of a picture gets how many hang in this room and how, for its product card
-      const k = key(img); TAGS.set(k, list.map(t => { const l = r.lamps.find(x => x.id === t.id) || {}; return { ...t, count: l.count, how: l.how }; })); REF.set(k, r);
-    }
-    tagPage();
-    // the overlay is made by the page script; wait for it if needed
-    if (!tagOverlay()) { const mo = new MutationObserver(() => { if (tagOverlay()) mo.disconnect(); }); mo.observe(document.body, { childList: true }); }
-  }).catch(() => { /* no kit: the page works as before */ });
+  /* start late (chef: the website must not get slower): nothing is fetched at page start. The two JSON files load the
+     first time a part with lit pictures comes near the screen (corridor, Light it yourself, chapters, projects). */
+  let started = false;
+  function start() {
+    if (started) return; started = true;
+    fetch('references.json?v=3').then(r => r.json()).then(data => {
+      for (const r of data.references) for (const [img, list] of Object.entries(r.tags)) {
+        // each lamp of a picture gets how many hang in this room and how, for its product card
+        const k = key(img); TAGS.set(k, list.map(t => { const l = r.lamps.find(x => x.id === t.id) || {}; return { ...t, count: l.count, how: l.how }; })); REF.set(k, r);
+      }
+      tagPage();
+      // the overlay is made by the page script; wait for it if needed
+      if (!tagOverlay()) { const mo = new MutationObserver(() => { if (tagOverlay()) mo.disconnect(); }); mo.observe(document.body, { childList: true }); }
+    }).catch(() => { /* no kit: the page works as before */ });
+  }
+  const near = $$('.up-pin, #try, article.ch, .pc-card');
+  if (!near.length || !window.IntersectionObserver) start();
+  else {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '100% 0px' });
+    near.forEach(n => io.observe(n));
+  }
 })();
