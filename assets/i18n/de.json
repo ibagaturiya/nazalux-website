@@ -367,8 +367,6 @@
 "Neon studio": "Neon-Studio",
 "Your logo <em>in neon.</em>": "Ihr Logo <em>in Neon.</em>",
 "Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made.": "Tippen Sie Ihren Namen ein oder laden Sie Ihr Logo hinein, wählen Sie Röhre und Farben, und sehen Sie es leuchten, bevor es gefertigt wird.",
-"Click to start designing": "Zum Gestalten klicken",
-"Tap to start designing": "Zum Gestalten tippen",
 "Open full screen": "Vollbild öffnen",
 "Open the studio": "Studio öffnen",
 "Neon studio: design your sign": "Neon-Studio: Ihr Schild gestalten",
@@ -480,5 +478,6 @@
 "For planners: short prompt": "Für Planer: kurzer Prompt",
 "Surface line": "Aufbaulinie",
 "Recessed line": "Einbaulinie",
-"Free-form line": "Freiform-Linie"
+"Free-form line": "Freiform-Linie",
+"Start designing": "Gestalten beginnen"
 }

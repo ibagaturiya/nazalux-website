@@ -389,14 +389,9 @@ body.menu-open .scrim::after{opacity:1}
 @media (max-width:1099px){.st-frame{aspect-ratio:4/3}}
 .st-frame.near{background-image:url(assets/studio/preview.webp?v=2)}
 .st-frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:transparent}
-.st-start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 470px 118px 0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .45s var(--ease-out)}
-.st-frame.on .st-start{opacity:0;pointer-events:none}
-.st-pill{display:inline-flex;align-items:center;gap:11px;padding:14px 24px;border-radius:999px;border:1px solid var(--line-strong);background:rgba(15,13,10,.66);color:var(--text);font:500 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 10px 34px rgba(0,0,0,.35);transition:border-color .35s var(--ease-out),color .35s var(--ease-out),box-shadow .35s var(--ease-out)}
-.st-pill i{width:7px;height:7px;border-radius:50%;background:#ffd9a8;box-shadow:0 0 6px 1px rgba(255,154,69,.9)}
-.st-start:hover .st-pill,.st-start:focus-visible .st-pill{border-color:#ffc58a;color:#ffe2c4;box-shadow:0 0 5px 1px rgba(255,170,90,.5),0 0 16px 3px rgba(255,122,48,.22),0 10px 34px rgba(0,0,0,.35)}
-.st-start:focus-visible{outline:none}
-.st-tap{display:none}
-@media (hover:none){.st-click{display:none}.st-tap{display:inline}}
+.st-start{position:absolute;inset:0;border:0;background:none;cursor:default;-webkit-tap-highlight-color:transparent}   /* invisible: keeps the wheel on the page until the first click, which it hands on to the studio (chef: no pill over its buttons) */
+.st-frame.on .st-start{pointer-events:none}
+.st-start:focus-visible{outline:1px solid var(--line-strong);outline-offset:-6px}
 .st-full{display:flex;width:max-content;margin:16px auto 0}
 .st-phone,.st-open{display:none}
 /* neon examples above the studio: photos of real signs in a sideways row (trackpad, Shift+wheel, swipe, arrow keys),
@@ -421,9 +416,9 @@ body.menu-open .scrim::after{opacity:1}
 .st-ex-b:focus-visible img{transform:scale(1.025)}
 .st-ex-it figcaption{margin:13px 0 0 6px;font:400 .62rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);transition:color .3s var(--ease-out)}
 .st-ex-b:focus-visible+figcaption{color:var(--accent)}
-.st-ex-arr{position:absolute;top:calc(4px + var(--st-ex-h) / 2 - 24px);width:48px;height:48px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(15,13,10,.6);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:opacity .35s var(--ease-out),border-color .3s var(--ease-out),color .3s var(--ease-out)}
-.st-ex-arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.st-ex-arr:hover,.st-ex-arr:focus-visible{border-color:#ffc58a;color:#ffe2c4;outline:none}
+/* plain glowing < > like the project arrows (chef): no circle */
+.st-ex-arr{position:absolute;top:calc(4px + var(--st-ex-h) / 2 - 44px);width:64px;height:88px;border:0;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer;opacity:.75;filter:drop-shadow(0 0 6px rgba(251,232,166,.35));transition:opacity .3s var(--ease-out),color .3s var(--ease-out)}
+.st-ex-arr svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .st-ex-arr:disabled{opacity:0;pointer-events:none}
 .st-ex-prev{left:clamp(14px,2.4vw,48px)}.st-ex-next{right:clamp(14px,2.4vw,48px)}
 @media (hover:none),(max-width:720px){.st-ex-arr{display:none}}
@@ -1567,7 +1562,7 @@ requestAnimationFrame(frame);
     <div class="st-box">
         <div class="st-frame" id="st-frame">
           <iframe title="Neon studio: design your sign" data-src="studio/?embed=1&amp;home=1" loading="lazy" allow="clipboard-write" tabindex="-1"></iframe>
-          <button class="st-start" type="button"><span class="st-pill"><i aria-hidden="true"></i><span class="st-click">Click to start designing</span><span class="st-tap">Tap to start designing</span></span></button>
+          <button class="st-start" type="button" aria-label="Start designing"></button>
         </div>
         <a class="textlink st-full" href="studio/"><span>Open full screen</span><span aria-hidden="true" style="border:0">↗</span></a>
         <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp?v=2" width="800" height="500" alt="" loading="lazy" decoding="async"></a>
@@ -3206,7 +3201,17 @@ requestAnimationFrame(frame);
       // the pointer inside the frame keeps it on (the page itself gets no events there)
       try { ifr.contentDocument.addEventListener('pointermove', () => { clearTimeout(leaveT); leaveT = 0; }, { passive: true }); } catch (_) { /* not same origin */ }
     });
-    start.addEventListener('click', () => { load(); on(true); try { ifr.contentWindow.focus(); } catch (_) { /* not loaded */ } });
+    start.addEventListener('click', e => {
+      load(); on(true);
+      try {
+        ifr.contentWindow.focus();
+        // the first click also does what it was aimed at in the studio (same origin), so it is never a lost click
+        if (ready && e.detail) {
+          const r = ifr.getBoundingClientRect(), el = ifr.contentDocument.elementFromPoint(e.clientX - r.left, e.clientY - r.top);
+          if (el && el !== ifr.contentDocument.documentElement && el !== ifr.contentDocument.body) { if (el.focus) el.focus(); el.click(); }
+        }
+      } catch (_) { /* not loaded */ }
+    });
     // any pointer movement on the page itself means the pointer is outside the frame
     const away = e => {
       if (frame.contains(e.target)) { clearTimeout(leaveT); leaveT = 0; return; }   // over the frame itself (its edge)
@@ -3241,7 +3246,7 @@ requestAnimationFrame(frame);
       if (row.scrollLeft < W * .5) row.scrollLeft += W; else if (row.scrollLeft > W * 1.5) row.scrollLeft -= W;
       pos = row.scrollLeft;
     };
-    const SPEED = 26;                                      // px per second: calm, the eye can follow
+    const SPEED = 26;                                      // px per second: calm, the eye can follow; the signs flow to the right (chef)
     let restUntil = 0, inView = false, over = false, last = 0, af = 0, settle = 0;
     const rest = (ms = 3500) => { restUntil = performance.now() + ms; };
     const moving = () => !reducedMQ.matches && inView && !over && !document.hidden && lb.hidden !== false && performance.now() > restUntil && !row.matches(':focus-within');
@@ -3250,7 +3255,7 @@ requestAnimationFrame(frame);
       const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
       if (moving()) {
         if (Math.abs(row.scrollLeft - pos) > 2) pos = row.scrollLeft;   // someone moved it meanwhile: carry on from there
-        pos += SPEED * dt; row.scrollLeft = pos;
+        pos -= SPEED * dt; row.scrollLeft = pos;
         if (W && (pos > W * 1.5 || pos < W * .5)) wrap();
       } else last = 0;
       if (inView) af = requestAnimationFrame(tick);
@@ -3264,7 +3269,8 @@ requestAnimationFrame(frame);
     row.addEventListener('scroll', () => { if (!moving()) { clearTimeout(settle); settle = setTimeout(wrap, 180); } }, { passive: true });
     addEventListener('resize', () => { W = 0; requestAnimationFrame(() => { W = setW(); wrap(); }); }, { passive: true });
     const step = d => { rest(5000); row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' }); };
-    prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+    // the right arrow moves the signs to the right, the left arrow to the left (chef)
+    prev.addEventListener('click', () => step(1)); next.addEventListener('click', () => step(-1));
     if (!lb) return;
     document.body.append(lb);                                        // out of the section, so nothing on the page sits above it
     const big = $('img', lb), cap = $('.st-lb-cap', lb), x = $('.st-lb-x', lb);
@@ -3482,7 +3488,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=33`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=34`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
