@@ -82,7 +82,6 @@ function loopCusps(d, h = 26, w = 24) {
 const FONTS = [
   { id: 'nzx', fam: 'Tilt Neon', wt: 400, style: 'solid', label: 'NAZALUX', logo: true },   // the logo itself (see LOGO_D), any other text in its handwriting
   { id: 'tilt', fam: 'Tilt Neon', wt: 400, style: 'solid', mono: true },
-  { id: 'quick', fam: 'Quicksand', wt: 500, style: 'solid', mono: true },
   { id: 'neon', fam: 'Neonderthaw', wt: 400, style: 'solid', mono: true },
   { id: 'yell', fam: 'Yellowtail', wt: 400, style: 'solid' },
   { id: 'paci', fam: 'Pacifico', wt: 400, style: 'solid' },        // joined script: round each letter would cross its neighbours
