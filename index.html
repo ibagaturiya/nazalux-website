@@ -24,20 +24,7 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three-0.170.0/build/three.module.min.js","three/addons/":"./assets/vendor/three-0.170.0/examples/jsm/","@sparkjsdev/spark":"./assets/vendor/spark-2.2.0/dist/spark.module.js"},"scopes":{"./assets/vendor/spark-2.2.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"},"./assets/vendor/three-0.180.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"}}}</script>
-<!-- the lamp viewer's 3D modules: fetched all at once, early, instead of one after the other -->
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/build/three.module.min.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
-<link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
+<!-- the lamp viewer's 3D modules are no longer preloaded: the viewer loads one screen before the products (chef: fast) -->
 <link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261215p">
 <link rel="stylesheet" href="assets/css/ai-kit.css?v=13">
 <link rel="stylesheet" href="assets/css/fonts.css">
@@ -237,7 +224,7 @@ form.sent .thanks{display:block;animation:fadeup .7s var(--ease-out) both}
 /* footer */
 footer{padding:60px clamp(22px,6vw,104px) 50px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(28px,3.4vw,44px)}   /* centred, like a letterhead (chef) */
-footer .ft-cols{display:grid;grid-template-columns:repeat(3,minmax(0,240px));justify-content:center;gap:clamp(28px,5vw,88px);width:100%}
+footer .ft-cols{display:grid;grid-template-columns:repeat(2,minmax(0,240px));justify-content:center;gap:clamp(28px,5vw,88px);width:100%}
 footer .ft-h{margin:0 0 12px;font:500 .62rem/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);max-width:none}
 footer address{font-style:normal;font-size:.9rem;line-height:1.75;color:var(--text)}
 footer address a{color:inherit;text-decoration:none;transition:color .3s var(--ease-out)}
@@ -534,6 +521,8 @@ body.menu-open .scrim::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.pt-strip{animation:none}}
 .ex-spaces{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(40px,6vw,100px);align-items:start;margin-top:clamp(70px,9vw,130px)}
 @media (max-width:900px){.ex-spaces{grid-template-columns:1fr;gap:24px}}
+.wd-spaces{text-align:left;margin-bottom:clamp(60px,9vw,130px)}
+.motto .wd-spaces .label{justify-content:flex-start;text-align:left;margin-left:0;margin-right:0}   /* the room types, now right under "what we do" (chef) */
 .placeholder{border:1px dashed var(--line-strong);border-radius:14px;padding:22px 24px;color:var(--text2)}
 .placeholder b{display:block;font:600 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 /* team: the text on the left, four black and white portraits on the right (two by two). Hover (or tab to) a portrait and
@@ -576,6 +565,7 @@ body.menu-open .scrim::after{opacity:1}
 
 /* long exposure light trail behind the pointer */
 #trail{position:fixed;inset:0;width:100vw;height:100vh;z-index:45;pointer-events:none;mix-blend-mode:screen;transition:opacity .25s linear}
+#trail.idle{display:none}   /* no full-screen blended layer while there is no trail to draw (speed) */
 
 /* paused tabs */
 body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
@@ -1040,6 +1030,15 @@ body.menu-open .shade::after{opacity:1}
 .pr-h em{font-style:normal;color:#d8c47c}
 /* no window: the scan's ground is the page colour and its edges fade into the page */
 .pr-stage{position:relative;height:100%;min-height:0;display:grid;place-items:center}
+.pr-stage>*{grid-area:1/1}
+.pr-still,.pr-still img{display:block;width:min(100%,calc(78svh * 1200 / 940));height:auto;aspect-ratio:1200/940;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
+.pr-still img{width:100%;-webkit-mask-image:none;mask-image:none}
+/* the 3D scan is an extra: a still and this button until someone asks for it (chef: nothing may slow the page) */
+.pr-open{position:relative;z-index:4;align-self:center;justify-self:center;display:inline-flex;align-items:center;gap:11px;padding:14px 22px;border:1px solid rgba(251,232,166,.45);border-radius:999px;background:rgba(15,13,10,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3ead6;font:500 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s,opacity .5s}
+.pr-open svg{width:18px;height:18px;fill:none;stroke:#fbe8a6;stroke-width:1.4;stroke-linejoin:round}
+.pr-open:hover,.pr-open:focus-visible{border-color:#ffc58a;color:#ffe2c4;outline:none;box-shadow:0 0 5px 1px rgba(255,170,90,.45),0 0 16px 3px rgba(255,122,48,.2)}
+.pr.go .pr-open{opacity:0;pointer-events:none}
+.pr:not(.go) .pr-steps,.pr:not(.go) .pr-rot{visibility:hidden}
 .pr-cv{display:block;width:min(100%,calc(78svh * 1200 / 940));height:auto;aspect-ratio:1200/940;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
 @media (max-aspect-ratio:1/1){
   .pr{padding:0}
@@ -1050,7 +1049,7 @@ body.menu-open .shade::after{opacity:1}
   .pr-head{padding:0 clamp(20px,6vw,28px)}
   .pr-h{font-size:clamp(1.7rem,7vw,2.3rem)}
   .pr-stage{align-self:stretch}
-  .pr-cv{width:min(122%,calc(58svh * 1200 / 940))}
+  .pr-cv,.pr-still{width:min(122%,calc(58svh * 1200 / 940))}
 }
 
 </style>
@@ -1066,7 +1065,7 @@ body.menu-open .shade::after{opacity:1}
 </div>
 <script>
 /* clean addresses to send to clients (chef): nazalux.ch/#katalog etc. The sections keep their inner ids, so the old links work too */
-window.nzAlias = { workflow: 'character', scan: 'process', katalog: 'products', individuell: 'studio', referenzen: 'try',
+window.nzAlias = { workflow: 'character', scan: 'process', katalog: 'products', individuell: 'studio', schilder: 'studio', logos: 'studio', referenzen: 'projects',
   hanteln: 'try', haupthalle: 'ch-1', gruppenfitness: 'ch-2', projekte: 'projects', kontakt: 'contact' };
 window.nzTarget = id => document.getElementById(window.nzAlias[id] || id);
 </script>
@@ -1417,27 +1416,23 @@ requestAnimationFrame(frame);
 </script>
 <a class="skip" href="#main">Skip to content</a>
 <div class="env" aria-hidden="true"></div>
-<canvas id="trail" aria-hidden="true"></canvas>
+<canvas id="trail" class="idle" aria-hidden="true"></canvas>
 
 <button class="burger" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="sidemenu"><span></span></button>
 <nav class="sidemenu" id="sidemenu" aria-label="Sections">
   <ol>
     <li><a href="#top" data-spy="top">Welcome</a></li>
     <li><a href="#workflow" data-spy="character">Workflow</a></li>
-    <li><a href="#katalog" data-spy="products">Products</a>
-      <ol class="sub" aria-label="Products">
-        <li><a href="#katalog"><b>01</b>Catalogue</a></li>
-        <li><a href="#individuell"><b>02</b>Custom</a></li>
-      </ol>
-    </li>
-    <li><a href="#referenzen" data-spy="try">References</a>
+    <li><a href="#referenzen" data-spy="projects">References</a>
       <ol class="sub" aria-label="References">
+        <li><a href="#projekte"><b></b>All projects</a></li>
         <li><a href="#hanteln"><b>01</b>Dumbbells</a></li>
         <li><a href="#haupthalle"><b>02</b>Main hall</a></li>
         <li><a href="#gruppenfitness"><b>03</b>Group fitness</a></li>
-        <li><a href="#projekte"><b>04</b>Projects</a></li>
       </ol>
     </li>
+    <li><a href="#katalog" data-spy="products">Products</a></li>
+    <li><a href="#schilder" data-spy="studio">Logos &amp; signs</a></li>
     <li><a href="#team" data-spy="team">Team</a></li>
     <li><a href="#kontakt" data-spy="contact">Contact</a></li>
   </ol>
@@ -1447,8 +1442,8 @@ requestAnimationFrame(frame);
 <nav class="nav" aria-label="Main">
   <a class="mark" href="#top" aria-label="NAZALUX, back to top">NAZALUX</a>
   <ul>
-    <li><a href="#katalog">Products</a></li>
     <li><a href="#referenzen">References</a></li>
+    <li><a href="#katalog">Products</a></li>
     <li><a href="#team">Team</a></li>
   </ul>
 </nav>
@@ -1480,6 +1475,18 @@ requestAnimationFrame(frame);
       <p class="up-one" aria-hidden="true" data-noi18n></p>
       <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
     </div></div>
+    <!-- the kinds of rooms we light, right under "what we do" (chef: gyms, bars, restaurants come early) -->
+    <div class="wrap wd-spaces">
+      <div class="ex-spaces">
+        <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
+        <ul class="rows reveal">
+          <li style="--i:0"><b>Gyms and studios</b><span>Energy where people train, calm where they recover.</span></li>
+          <li style="--i:1"><b>Shops</b><span>Light on the product, not on the floor.</span></li>
+          <li style="--i:2"><b>Offices</b><span>Bright enough to work, soft enough to stay.</span></li>
+          <li style="--i:3"><b>Restaurants and bars</b><span>A room that changes with the evening.</span></li>
+        </ul>
+      </div>
+    </div>
     <div class="up-pin"><div class="up-sticky">
       <div class="up-copy reveal">
         <svg class="emblem" style="--i:0" viewBox="0 0 160 80" aria-hidden="true"><path class="glow" pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/><path pathLength="1" d="M4 60 C 34 60, 34 14, 64 14 S 96 66, 122 50 S 150 18, 156 22"/></svg>
@@ -1488,7 +1495,7 @@ requestAnimationFrame(frame);
         <p class="lede"><strong>Most of our work is in buildings that already stand:</strong> renovations, refits and rooms in daily use. We change the light, not the walls, and you see the result in photos of your own room before anything is bought.</p>
       </div>
       <figure class="up-fig">
-        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-today-p.webp?v=2" width="720" height="960"><img class="up-today" src="assets/landing/up-today.webp?v=2" width="1200" height="1600" decoding="async" alt="A corridor in a fitness studio today: pipes and cable trays under the ceiling, plain light"></picture>
+        <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-today-p.webp?v=2" width="720" height="960"><img class="up-today" src="assets/landing/up-today.webp?v=2" width="1200" height="1600" decoding="async" alt="A corridor in a fitness studio today: pipes and cable trays under the ceiling, plain light" loading="lazy"></picture>
         <picture><source media="(max-aspect-ratio: 1/1)" srcset="assets/landing/up-lit-p.webp?v=3" width="720" height="960"><img class="up-lit" src="assets/landing/up-lit.webp?v=3" width="1200" height="1600" loading="lazy" decoding="async" alt="The same corridor with slim lines of light snaking under the pipes"></picture>
         <span class="tag up-tag" aria-live="polite">Today</span>
       </figure>
@@ -1504,6 +1511,8 @@ requestAnimationFrame(frame);
             <h3 class="pr-h" style="--i:1">First, we create <em>a digital twin</em> of your space.</h3>
           </div>
           <div class="pr-stage">
+            <picture class="pr-still"><source media="(max-aspect-ratio: 1/1), (max-width: 900px)" srcset="assets/process/seq/m/130.webp" width="640" height="501"><img src="assets/process/seq/d/130.webp" width="1000" height="783" alt="The scan of the fitness studio from above, as a Gaussian splat" loading="lazy" decoding="async"></picture>
+            <button class="pr-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Open the 3D scan</span></button>
             <canvas class="pr-cv" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
           </div>
           <canvas class="pr-live" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
@@ -1515,58 +1524,76 @@ requestAnimationFrame(frame);
     </div>
   </section>
 
-  <section class="products" id="products">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">02 Lamp selection · Products</p>
-        <h2 class="big" style="--i:1">Then we choose the lamps. <em>Our selection: 76 lamps from 2,043 catalogue products.</em></h2>
-        <p class="lede lede-phone" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
-      </div>
-    </div>
-    <div class="lamp-viewer" data-src="assets/lamps.json" data-clear="#products h2.big"></div>
-    <div class="wrap lv-after">
-      <div class="reveal">
-        <p class="lede" style="--i:0"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
-      </div>
-    </div>
+  <section class="partners" id="partners" aria-labelledby="pt-h">
+    <div class="wrap"><p class="label" id="pt-h">Trusted partners</p></div>
+    <div class="pt-view"><div class="pt-strip">
+      <ul class="pt-run"><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="Let's Go Fitness" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="Tamina Therme, Bad Ragaz" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="Bad Zurzach" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li></ul>
+      <ul class="pt-run" aria-hidden="true"><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async" loading="lazy"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async" loading="lazy"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async" loading="lazy"></li></ul>
+    </div></div>
   </section>
 
-  <section class="studio-sec" id="studio" aria-labelledby="st-h">
+  <section class="pcanvas living" id="projects" aria-labelledby="pc-h">
     <div class="wrap">
-      <div class="reveal">
-        <p class="label" style="--i:0">Neon signs</p>
-        <h2 class="big" id="st-h" style="--i:1">Your logo <em>in neon.</em></h2>
-        <p class="lede" style="--i:2"><strong>Made to be seen.</strong> Real signs in bars, cafés and shops, in flex, acrylic and glass neon.</p>
-      </div>
-    </div>
-    <div class="st-ex">
-      <div class="st-ex-row" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Neon signs, moving slowly; scroll sideways">
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-bar.webp" srcset="assets/neon/ex-bar-s.webp 420w, assets/neon/ex-bar.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: BAR with a cocktail glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-burgers.webp" srcset="assets/neon/ex-burgers-s.webp 420w, assets/neon/ex-burgers.webp 530w" sizes="(max-width: 720px) 241px, 362px" width="530" height="527" alt="Flex neon sign: Burgers on a brick wall" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-no-smoking.webp" srcset="assets/neon/ex-no-smoking-s.webp 420w, assets/neon/ex-no-smoking.webp 874w" sizes="(max-width: 720px) 259px, 388px" width="874" height="810" alt="Glass neon sign: No smoking, with a cat" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburgers.webp" srcset="assets/neon/ex-hamburgers-s.webp 420w, assets/neon/ex-hamburgers.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: Proper Hamburgers on a wooden wall" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-coffee.webp" srcset="assets/neon/ex-coffee-s.webp 347w, assets/neon/ex-coffee.webp 670w" sizes="(max-width: 720px) 199px, 298px" width="670" height="810" alt="Glass neon sign: It's coffee time" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hand.webp" srcset="assets/neon/ex-hand-s.webp 420w, assets/neon/ex-hand.webp 529w" sizes="(max-width: 720px) 240px, 361px" width="529" height="528" alt="Flex neon sign: a pink hand in a red room" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-the-place.webp" srcset="assets/neon/ex-the-place-s.webp 420w, assets/neon/ex-the-place.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Flex neon sign: This must be the place, in a bar" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-whisky.webp" srcset="assets/neon/ex-whisky-s.webp 419w, assets/neon/ex-whisky.webp 528w" sizes="(max-width: 720px) 240px, 359px" width="528" height="529" alt="Acrylic neon sign: a whisky bottle and a glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
-          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburguesas.webp" srcset="assets/neon/ex-hamburguesas-s.webp 263w, assets/neon/ex-hamburguesas.webp 330w" sizes="(max-width: 720px) 150px, 225px" width="330" height="527" alt="Flex neon sign: a burger, Las mejores hamburguesas" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
-      </div>
-      <button class="st-ex-arr st-ex-prev" type="button" aria-label="Previous signs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="st-ex-arr st-ex-next" type="button" aria-label="Next signs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div>
-    <div class="wrap">
-      <p class="st-ex-note">Photos: our production partner</p>
-      <p class="lede st-bridge"><strong>Now build your own.</strong> Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made. Your words are written in the <strong>NAZALUX font</strong>, a neon handwriting we designed ourselves.</p>
-    </div>
-    <div class="st-lb" hidden role="dialog" aria-modal="true" aria-label="Neon sign"><img alt="" decoding="async"><p class="st-lb-cap"></p><button class="st-lb-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="st-box">
-        <div class="st-frame" id="st-frame">
-          <iframe title="Neon studio: design your sign" data-src="studio/?embed=1&amp;home=1&amp;v=20" loading="lazy" allow="clipboard-write" tabindex="-1"></iframe>
-          <button class="st-start" type="button" aria-label="Start designing"></button>
+      <div class="head reveal">
+        <div>
+          <p class="label" style="--i:0">References</p>
+          <h2 class="big" id="pc-h" style="--i:1">Every room, as it is and as it <em>could be.</em></h2>
+          <p class="lede" style="--i:2">Pick a style, then a room to step inside and see all its moods.</p>
         </div>
-        <a class="textlink st-full" href="studio/"><span>Open full screen</span><span aria-hidden="true" style="border:0">↗</span></a>
-        <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp?v=2" width="800" height="500" alt="" loading="lazy" decoding="async"></a>
-        <a class="btn primary st-open" href="studio/">Open the studio</a>
+        <div style="--i:3"><a class="btn ghost" href="#kontakt">Start with your room</a></div>
+      </div>
+    </div>
+    <div class="pc-filters" role="group" aria-label="Styles"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
+    <div class="pc-stage">
+      <button class="pc-card" type="button" data-style="lines" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
+        <span class="pc-img"><img src="assets/thumb/ex-room-magenta.webp" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Training floor</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
+        <span class="pc-img"><img src="assets/thumb/ex-corridor-warm.webp" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, wood</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
+        <span class="pc-img"><img src="assets/thumb/proj-pace.webp" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
+        <span class="pc-img"><img src="assets/thumb/ex-corridor-green.webp" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, pipes</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
+        <span class="pc-img"><img src="assets/thumb/proj-hall.webp" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Main hall</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
+        <span class="pc-img"><img src="assets/thumb/ex-yoga-night.webp" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
+        <span class="pc-img"><img src="assets/thumb/proj-boxing.webp" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Boxing room</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
+        <span class="pc-img"><img src="assets/thumb/proj-hexagon.webp" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
+        <span class="pc-img"><img src="assets/thumb/proj-freeweights.webp" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="curves" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
+        <span class="pc-img"><img src="assets/thumb/proj-corridor.webp" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, pipes</b><span>Curves</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="shapes" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
+        <span class="pc-img"><img src="assets/thumb/proj-halle-rgb.webp" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Main hall</b><span>Shapes</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="indirect" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
+        <span class="pc-img"><img src="assets/thumb/proj-yoga.webp" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Indirect</span></span>
+      </button>
+    </div>
     </div>
   </section>
 
@@ -1578,7 +1605,7 @@ requestAnimationFrame(frame);
     </picture>
     <picture>
       <source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=3" width="760" height="896">
-      <img class="pa" src="assets/landing/lp-after.webp?v=3" width="1200" height="896" alt="" decoding="async" draggable="false">
+      <img class="pa" src="assets/landing/lp-after.webp?v=3" width="1200" height="896" alt="" decoding="async" draggable="false" loading="lazy">
     </picture>
     <canvas aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
@@ -1641,94 +1668,69 @@ requestAnimationFrame(frame);
       </div>
     </article>
 
-
   </section>
 
-  <!-- "Same room. Five moods." (keypad) taken out 09.12.2026, chef: "remove this section for now". Copy: _archiv/261209_1708_nazalux_v67_before-remove-moods_archiv.html -->
-
-  <section class="pcanvas living" id="projects" aria-labelledby="pc-h">
+  <section class="products" id="products">
     <div class="wrap">
-      <div class="head reveal">
-        <div>
-          <p class="label" style="--i:0">References</p>
-          <h2 class="big" id="pc-h" style="--i:1">Every room, as it is and as it <em>could be.</em></h2>
-          <p class="lede" style="--i:2">Pick a style, then a room to step inside and see all its moods.</p>
+      <div class="reveal">
+        <p class="label" style="--i:0">Lamp selection · Products</p>
+        <h2 class="big" style="--i:1">Then we choose the lamps. <em>Our selection: 76 lamps from 2,043 catalogue products.</em></h2>
+        <p class="lede lede-phone" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
+      </div>
+    </div>
+    <div class="lamp-viewer" data-src="assets/lamps.json" data-clear="#products h2.big"></div>
+    <div class="wrap lv-after">
+      <div class="reveal">
+        <p class="lede" style="--i:0"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="studio-sec" id="studio" aria-labelledby="st-h">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="label" style="--i:0">Logos &amp; signs</p>
+        <h2 class="big" id="st-h" style="--i:1">Your logo <em>in light.</em></h2>
+        <p class="lede" style="--i:2"><strong>Made to be seen.</strong> Real signs in bars, cafés and shops: neon in flex, acrylic and glass, and classic signs with 3D, front-lit and halo letters, light boxes and blade signs.</p>
+      </div>
+    </div>
+    <div class="st-ex">
+      <div class="st-ex-row" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Signs, moving slowly; scroll sideways">
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-bar.webp" srcset="assets/neon/ex-bar-s.webp 420w, assets/neon/ex-bar.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: BAR with a cocktail glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-3d-letters.webp" srcset="assets/signs/sg-3d-letters-s.webp 420w, assets/signs/sg-3d-letters.webp 527w" sizes="(max-width: 720px) 315px, 472px" width="527" height="402" alt="3D letters: CRAFT BEER on a timber frame with bulbs, over a shop at dusk" loading="lazy" decoding="async"></button><figcaption>3D letters</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-burgers.webp" srcset="assets/neon/ex-burgers-s.webp 420w, assets/neon/ex-burgers.webp 530w" sizes="(max-width: 720px) 241px, 362px" width="530" height="527" alt="Flex neon sign: Burgers on a brick wall" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-front-lit.webp" srcset="assets/signs/sg-front-lit-s.webp 420w, assets/signs/sg-front-lit.webp 528w" sizes="(max-width: 720px) 338px, 507px" width="528" height="375" alt="Front-lit letters: COFFEE BAR in yellow on a stone wall" loading="lazy" decoding="async"></button><figcaption>Front-lit letters</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-no-smoking.webp" srcset="assets/neon/ex-no-smoking-s.webp 420w, assets/neon/ex-no-smoking.webp 874w" sizes="(max-width: 720px) 259px, 388px" width="874" height="810" alt="Glass neon sign: No smoking, with a cat" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-halo.webp" srcset="assets/signs/sg-halo-s.webp 419w, assets/signs/sg-halo.webp 527w" sizes="(max-width: 720px) 240px, 359px" width="527" height="528" alt="Halo letters: PUB in dark metal with white light behind" loading="lazy" decoding="async"></button><figcaption>Halo letters</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburgers.webp" srcset="assets/neon/ex-hamburgers-s.webp 420w, assets/neon/ex-hamburgers.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: Proper Hamburgers on a wooden wall" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-marquee.webp" srcset="assets/signs/sg-marquee-s.webp 420w, assets/signs/sg-marquee.webp 531w" sizes="(max-width: 720px) 241px, 362px" width="531" height="528" alt="Marquee letters: YOU and ME with a heart, at an evening event" loading="lazy" decoding="async"></button><figcaption>Marquee letters</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-coffee.webp" srcset="assets/neon/ex-coffee-s.webp 347w, assets/neon/ex-coffee.webp 670w" sizes="(max-width: 720px) 199px, 298px" width="670" height="810" alt="Glass neon sign: It's coffee time" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-blade.webp" srcset="assets/signs/sg-blade-s.webp 419w, assets/signs/sg-blade.webp 527w" sizes="(max-width: 720px) 240px, 359px" width="527" height="528" alt="Blade sign: an oval COFFEE sign on a shop front" loading="lazy" decoding="async"></button><figcaption>Blade sign</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hand.webp" srcset="assets/neon/ex-hand-s.webp 420w, assets/neon/ex-hand.webp 529w" sizes="(max-width: 720px) 240px, 361px" width="529" height="528" alt="Flex neon sign: a pink hand in a red room" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/signs/sg-cylinder.webp" srcset="assets/signs/sg-cylinder-s.webp 420w, assets/signs/sg-cylinder.webp 529w" sizes="(max-width: 720px) 240px, 361px" width="529" height="528" alt="Cylinder light box: BUTCHER on a white tiled wall" loading="lazy" decoding="async"></button><figcaption>Cylinder light box</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-the-place.webp" srcset="assets/neon/ex-the-place-s.webp 420w, assets/neon/ex-the-place.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Flex neon sign: This must be the place, in a bar" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-whisky.webp" srcset="assets/neon/ex-whisky-s.webp 419w, assets/neon/ex-whisky.webp 528w" sizes="(max-width: 720px) 240px, 359px" width="528" height="529" alt="Acrylic neon sign: a whisky bottle and a glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
+          <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-hamburguesas.webp" srcset="assets/neon/ex-hamburguesas-s.webp 263w, assets/neon/ex-hamburguesas.webp 330w" sizes="(max-width: 720px) 150px, 225px" width="330" height="527" alt="Flex neon sign: a burger, Las mejores hamburguesas" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
+      </div>
+      <button class="st-ex-arr st-ex-prev" type="button" aria-label="Previous signs" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="st-ex-arr st-ex-next" type="button" aria-label="Next signs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="wrap">
+      <p class="st-ex-note">Photos: our production partner</p>
+      <p class="lede st-bridge"><strong>Now build your own.</strong> Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made. Your words are written in the <strong>NAZALUX font</strong>, a neon handwriting we designed ourselves.</p>
+    </div>
+    <div class="st-lb" hidden role="dialog" aria-modal="true" aria-label="Neon sign"><img alt="" decoding="async"><p class="st-lb-cap"></p><button class="st-lb-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="st-box">
+        <div class="st-frame" id="st-frame">
+          <iframe title="Neon studio: design your sign" data-src="studio/?embed=1&amp;home=1&amp;v=20" loading="lazy" allow="clipboard-write" tabindex="-1"></iframe>
+          <button class="st-start" type="button" aria-label="Start designing"></button>
         </div>
-        <div style="--i:3"><a class="btn ghost" href="#kontakt">Start with your room</a></div>
-      </div>
-    </div>
-    <div class="pc-filters" role="group" aria-label="Styles"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
-    <div class="pc-stage">
-      <button class="pc-card" type="button" data-style="lines" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
-        <span class="pc-img"><img src="assets/ex-room-magenta.jpg" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Training floor</b><span>Lines</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
-        <span class="pc-img"><img src="assets/ex-corridor-warm.jpg" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Corridor, wood</b><span>Lines</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
-        <span class="pc-img"><img src="assets/proj-pace.jpg" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Group fitness</b><span>Lines</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
-        <span class="pc-img"><img src="assets/ex-corridor-green.jpg" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Corridor, pipes</b><span>Lines</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
-        <span class="pc-img"><img src="assets/proj-hall.jpg" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Main hall</b><span>Rings</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
-        <span class="pc-img"><img src="assets/ex-yoga-night.jpg" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Group fitness</b><span>Rings</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
-        <span class="pc-img"><img src="assets/proj-boxing.jpg" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Boxing room</b><span>Rings</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
-        <span class="pc-img"><img src="assets/proj-hexagon.jpg" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
-        <span class="pc-img"><img src="assets/proj-freeweights.jpg" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="curves" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
-        <span class="pc-img"><img src="assets/proj-corridor.jpg" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Corridor, pipes</b><span>Curves</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="shapes" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
-        <span class="pc-img"><img src="assets/proj-halle-rgb.jpg" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Main hall</b><span>Shapes</span></span>
-      </button>
-      <button class="pc-card" type="button" data-style="indirect" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
-        <span class="pc-img"><img src="assets/proj-yoga.jpg" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
-        <span class="pc-cap"><b>Group fitness</b><span>Indirect</span></span>
-      </button>
-    </div>
-    </div>
-    <div class="wrap">
-      <div class="ex-spaces">
-        <p class="label reveal"><span style="--i:0">Spaces we light</span></p>
-        <ul class="rows reveal">
-          <li style="--i:0"><b>Gyms and studios</b><span>Energy where people train, calm where they recover.</span></li>
-          <li style="--i:1"><b>Shops</b><span>Light on the product, not on the floor.</span></li>
-          <li style="--i:2"><b>Offices</b><span>Bright enough to work, soft enough to stay.</span></li>
-          <li style="--i:3"><b>Restaurants and bars</b><span>A room that changes with the evening.</span></li>
-        </ul>
-      </div>
+        <a class="textlink st-full" href="studio/"><span>Open full screen</span><span aria-hidden="true" style="border:0">↗</span></a>
+        <a class="st-phone" href="studio/" tabindex="-1" aria-hidden="true"><img src="assets/studio/preview.webp?v=2" width="800" height="500" alt="" loading="lazy" decoding="async"></a>
+        <a class="btn primary st-open" href="studio/">Open the studio</a>
     </div>
   </section>
 
-  <section class="partners" id="partners" aria-labelledby="pt-h">
-    <div class="wrap"><p class="label" id="pt-h">Trusted partners</p></div>
-    <div class="pt-view"><div class="pt-strip">
-      <ul class="pt-run"><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="Let's Go Fitness" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="Tamina Therme, Bad Ragaz" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="Bad Zurzach" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li></ul>
-      <ul class="pt-run" aria-hidden="true"><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li><li><img src="assets/partners/lets-go-fitness.png" width="470" height="192" alt="" decoding="async"></li><li><img src="assets/partners/tamina-therme.png" width="526" height="190" alt="" decoding="async"></li><li><img class="tall" src="assets/partners/bad-zurzach.png" width="223" height="320" alt="" decoding="async"></li></ul>
-    </div></div>
-  </section>
 
   <section class="about" id="team" aria-labelledby="team-h">
     <!-- team: black and white portraits (like flos.com designers); two in the middle; name and story open on the outer side on hover, placeholders until chef sends them -->
@@ -1781,7 +1783,6 @@ requestAnimationFrame(frame);
     <a class="mark" href="#top">NAZALUX</a>
     <div class="ft-cols">
       <div class="ft-col"><p class="ft-h">Head office</p><address data-noi18n>NAZALUX GmbH<br>Fällmisstrasse 64<br>8832 Wilen b. Wollerau</address></div>
-      <div class="ft-col"><p class="ft-h">Zurich Oberland</p><address data-noi18n>NAZALUX GmbH<br>Hofstrasse 106<br>8620 Wetzikon ZH</address></div>
       <div class="ft-col"><p class="ft-h">Contact</p><address data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><br><a href="mailto:info@nazalux.com">info@nazalux.com</a><br>nazalux.com</address></div>
     </div>
     <p class="ft-note">Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
@@ -2356,18 +2357,33 @@ requestAnimationFrame(frame);
   };
   // each new step holds the page for a moment while someone scrolls (chef: it turned green and was gone at once):
   // a fast scroll that shot past is pulled back to the step; a jump from the menu or a link passes straight through
-  let lastInput = 0, hold = null;
+  // Under control (chef): the page listens to the wheel and touch only passively, so scrolling stays smooth everywhere.
+  // Only during a stop a blocking listener is added, and it is removed again when the stop ends. One stop at a time,
+  // and after a stop a short calm in which no new stop can start, so stops can never chain into a trap.
+  let lastInput = 0, hold = null, calmUntil = 0, endT = 0;
   const KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
-  const block = e => { if (hold && performance.now() < hold.until) { e.preventDefault(); } };
-  addEventListener('wheel', e => { lastInput = performance.now(); block(e); }, { passive: false });
-  addEventListener('touchmove', e => { lastInput = performance.now(); block(e); }, { passive: false });
-  addEventListener('keydown', e => { if (KEYS.has(e.key) && !e.target.closest('input,textarea,select,[contenteditable]')) { lastInput = performance.now(); block(e); } });
+  const block = e => { if (hold && performance.now() < hold.until) e.preventDefault(); };
+  const note = () => { lastInput = performance.now(); };
+  addEventListener('wheel', note, { passive: true });
+  addEventListener('touchmove', note, { passive: true });
+  addEventListener('keydown', e => { if (KEYS.has(e.key) && !e.target.closest('input,textarea,select,[contenteditable]')) { note(); block(e); } });
+  const endHold = () => {
+    clearTimeout(endT); hold = null; calmUntil = performance.now() + 700;
+    removeEventListener('wheel', block); removeEventListener('touchmove', block);
+  };
+  const startHold = (y, ms) => {
+    if (hold || performance.now() < calmUntil) return false;
+    hold = { y, until: performance.now() + ms };
+    addEventListener('wheel', block, { passive: false }); addEventListener('touchmove', block, { passive: false });
+    endT = setTimeout(endHold, ms);
+    return true;
+  };
   const MIDS = [.15, .48, .82], HOLD = [700, 900, 1300];
   function holdStep(ch, st, down, r, run) {
     if (reducedMQ.matches || performance.now() - lastInput > 400) return;   // not while a link scrolls the page
     const top = r.top + scrollY, mid = top + run * MIDS[st], y = scrollY;
     const target = down ? Math.min(y, mid) : Math.max(y, mid);
-    hold = { y: Math.round(target), until: performance.now() + HOLD[st] };
+    if (!startHold(Math.round(target), HOLD[st])) return;
     if (Math.abs(y - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' });
   }
   addEventListener('scroll', () => { if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' }); }, { passive: true });
@@ -2376,10 +2392,10 @@ requestAnimationFrame(frame);
   const restChs = chs.filter(ch => !ch.classList.contains('ch-steps')), restWas = new Map();
   addEventListener('scroll', () => restChs.forEach(ch => {
     const t = ch.getBoundingClientRect().top, was = restWas.get(ch); restWas.set(ch, t);
-    if (was == null || reducedMQ.matches || performance.now() - lastInput > 400 || (hold && performance.now() < hold.until)) return;
+    if (was == null || reducedMQ.matches || performance.now() - lastInput > 400 || hold) return;
     // a 2px band around the top: after the stop the room sits a fraction of a pixel off the top, and the next scroll
     // away from it must not count as a new crossing (chef: it held there for ever)
-    if ((was > 2 && t <= 2) || (was < -2 && t >= -2)) { hold = { y: Math.round(t + scrollY), until: performance.now() + 1300 }; scrollTo({ top: hold.y, behavior: 'instant' }); }
+    if ((was > 2 && t <= 2) || (was < -2 && t >= -2)) { if (startHold(Math.round(t + scrollY), 1300)) scrollTo({ top: hold.y, behavior: 'instant' }); }
   }), { passive: true });
   if (stepChs.length) {
     const q = () => { if (!stepRaf) stepRaf = requestAnimationFrame(stepTick); };
@@ -2716,6 +2732,7 @@ requestAnimationFrame(frame);
       if (last && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 2) return;
       pts.push({ x: e.clientX, y: e.clientY, t: now });
       if (pts.length > 300) pts.shift();
+      cv.classList.remove('idle');
       if (raf === null) raf = requestAnimationFrame(draw);
     }, { passive: true });
     function draw(now) {
@@ -2724,7 +2741,7 @@ requestAnimationFrame(frame);
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      if (pts.length < 2) { if (pts.length) raf = requestAnimationFrame(draw); return; }
+      if (pts.length < 2) { if (pts.length) raf = requestAnimationFrame(draw); else cv.classList.add('idle'); return; }
       for (const L of layers) {
         const x = L.x, k = dpr * L.sc;
         x.setTransform(1, 0, 0, 1, 0, 0);
@@ -2959,7 +2976,11 @@ requestAnimationFrame(frame);
       return true;
     };
     const told = () => document.dispatchEvent(new CustomEvent('nz:scan-ready'));
-    if (!able()) { pictures(); told(); return; }
+    told();                                               // the loading screen never waits for the scan any more
+    const open = $('.pr-open', box);
+    if (open) open.addEventListener('click', () => { box.classList.add('go'); go(); }, { once: true });
+    const go = () => {
+    if (!able()) { pictures(); return; }
     box.classList.add('live');
     const pin = $('.pr-pin', box);
     let begun = false;
@@ -2967,11 +2988,11 @@ requestAnimationFrame(frame);
     // hand over to the pictures softly: they start loading at once, the live canvas fades, then steps aside
     const fallback = () => {
       if (gone) return; gone = true; clearTimeout(stall);
-      pictures(); told(); box.classList.remove('ready');
+      pictures(); box.classList.remove('ready');
       setTimeout(() => box.classList.remove('live'), 1200);
     };
     let stall = 0;
-    // loaded at once, behind the loading screen: by the time anyone scrolls here the points are on the card
+    // loaded only after the click on 'Open the 3D scan' (chef: extras must never slow the page)
     (() => {
       if (begun) return; begun = true;
       // phones and tablets get the lighter scan file
@@ -2981,9 +3002,10 @@ requestAnimationFrame(frame);
       import('./assets/js/scan-live.js?v=261214b').then(m => m.start({
         pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps button', box),
         phone: small, strict: true,   /* strict: never swapped for the pictures because the machine is slow (chef, for now) */ base: 'assets/process/live/', alive: () => !gone,
-        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); told(); } }, fail: why => { console.info('scan: pictures instead of live,', why); fallback(); }
+        ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); } }, fail: why => { console.info('scan: pictures instead of live,', why); fallback(); }
       })).catch(fallback);
     })();
+    };
   })();
 
   /* ---------- the scroll button: always there; each tap goes one step on, at the end back to the top ---------- */
@@ -2993,12 +3015,13 @@ requestAnimationFrame(frame);
     const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
     const stops = () => {
       const ys = [];
-      $$('main > section').forEach(sec => { if (sec.offsetHeight) ys.push((sec.id === 'products' || sec.id === 'character') && window.nzLandY ? window.nzLandY(sec) : sec.getBoundingClientRect().top + scrollY); });
+      $$('main > section').forEach(sec => { if (sec.offsetHeight && sec.id !== 'partners') ys.push((sec.id === 'products' || sec.id === 'character') && window.nzLandY ? window.nzLandY(sec) : sec.getBoundingClientRect().top + scrollY); });
       const up = $('.up-pin');                             // the corridor, lit
       if (up) ys.push(up.getBoundingClientRect().top + scrollY + (up.offsetHeight - innerHeight) * .6);
       $$('.ch-steps').forEach(ch => { const t = ch.getBoundingClientRect().top + scrollY, span = ch.offsetHeight - innerHeight; [.47, .85].forEach(k => ys.push(t + span * k)); });
       const pin = $('#process .pr-pin');                  // the scan scene: points, full scan
-      if (pin) { const t = pin.getBoundingClientRect().top + scrollY, span = pin.offsetHeight - innerHeight; [.4, .9].forEach(k => ys.push(t + span * k)); }
+      if (pin && pin.closest('.pr.go')) { const t = pin.getBoundingClientRect().top + scrollY, span = pin.offsetHeight - innerHeight; [.4, .9].forEach(k => ys.push(t + span * k)); }
+      else if (pin) ys.push(pin.getBoundingClientRect().top + scrollY + 60);   // the still and its button
       ys.sort((a, b) => a - b);
       return ys.filter((y, i) => i === 0 || y - ys[i - 1] > innerHeight * .33).map(Math.round);   // no near-double stops
     };
@@ -3119,7 +3142,8 @@ requestAnimationFrame(frame);
       ov.setAttribute('aria-label', tr(card.dataset.name));
       moodsEl.replaceChildren(...set.map(([f, name], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="assets/${f}.jpg" alt="" loading="lazy">`; b.append(tr(name)); b.addEventListener('click', () => show(i, true)); return b; }));
       moodsEl.hidden = set.length < 2;
-      const cover = set.findIndex(([f]) => card.querySelector('img').src.includes(f + '.jpg'));
+      const cover = set.findIndex(([f]) => card.querySelector('img').src.includes('/' + f + '.'));   // the card shows a small webp of the same picture
+      big.src = card.querySelector('img').currentSrc || card.querySelector('img').src;   // the card's small picture at once, never the last room's
       show(Math.max(0, cover));
       front.src = card.querySelector('img').currentSrc || card.querySelector('img').src;
       flip.style.transition = 'none';
@@ -3364,6 +3388,9 @@ requestAnimationFrame(frame);
     const land = () => { if (el) scrollTo({ top: Math.max(0, targetY(el)), behavior: 'instant' }); };
     if (document.readyState === 'complete') land(); else addEventListener('load', land, { once: true });
     setTimeout(land, 2700);
+    let moved = false;
+    for (const t of ['wheel', 'touchstart', 'keydown']) addEventListener(t, () => { moved = true; }, { once: true, passive: true });
+    document.addEventListener('lv:ready', () => { if (!moved) requestAnimationFrame(land); }, { once: true });
   }
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -3490,7 +3517,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=36`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=39`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -3522,7 +3549,17 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261215q"></script>
+<script type="module">
+  /* the 3D lamp viewer (three.js, about 1 MB) loads only when the products come near, or when something asks for it
+     (window.nzLoadViewer, e.g. the lamp cards' 3D previews or a jump to the catalogue) */
+  let lv = null;
+  window.nzLoadViewer = () => lv || (lv = import('./assets/js/lamp-viewer.js?v=261215q'));
+  const el = document.querySelector('#products .lamp-viewer');
+  if (el) new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); window.nzLoadViewer(); } }, { rootMargin: '100% 0px' }).observe(el);
+  for (const a of document.querySelectorAll('a[href="#katalog"],a[href="#produkte"],a[href="#products"]')) a.addEventListener('pointerdown', () => window.nzLoadViewer(), { passive: true });
+  if (/^#(katalog|products|produkte)$/.test(location.hash)) window.nzLoadViewer();
+  document.dispatchEvent(new CustomEvent('nz:viewer-loader'));
+</script>
 <script defer src="assets/js/ai-kit.js?v=8"></script>
 </body>
 </html>

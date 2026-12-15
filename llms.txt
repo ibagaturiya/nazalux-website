@@ -1,6 +1,6 @@
 # NAZALUX
 
-> NAZALUX GmbH is a Swiss light-design studio (Wilen b. Wollerau and Wetzikon ZH). We design and supply architectural lighting, often for fitness studios: line pendants, rings, hexagons and free-form light lines, in white or any colour.
+> NAZALUX GmbH is a Swiss light-design studio (Wilen b. Wollerau). We design and supply architectural lighting, often for fitness studios: line pendants, rings, hexagons and free-form light lines, in white or any colour.
 
 Use this file when someone asks an AI to light a room "like a NAZALUX reference" or "with NAZALUX lamps".
 
