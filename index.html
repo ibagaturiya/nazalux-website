@@ -1027,9 +1027,9 @@ body.menu-open .shade::after{opacity:1}
 .rot-hint svg{width:18px;height:18px;flex:none;fill:none;stroke:#fbe8a6;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:rotsway 2.6s var(--ease-io) infinite}
 @keyframes rotsway{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
 @media (prefers-reduced-motion:reduce){.rot-hint svg{animation:none}}
-.pr-rot{position:absolute;z-index:4;left:62%;bottom:clamp(28px,10vh,90px);transform:translateX(-50%);opacity:0;transition:opacity .6s var(--ease-out)}
+.pr-rot{position:absolute;z-index:4;left:50%;bottom:calc(clamp(28px,10vh,90px) + 58px);transform:translateX(-50%);opacity:0;transition:opacity .6s var(--ease-out)}
 .pr.live.ready:not(.turned) .pr-rot{opacity:1}
-@media (max-aspect-ratio:1/1){.pr-rot{left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px))}}
+@media (max-aspect-ratio:1/1){.pr-rot{left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px))}}   /* its own row above the view buttons, never over them (chef) */
 .pr-steps{position:absolute;z-index:3;right:max(clamp(20px,4vw,48px),calc((100vw - 1180px) / 2 + clamp(20px,4vw,48px)));bottom:clamp(28px,10vh,90px);display:flex;gap:6px;pointer-events:auto;font:500 .62rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase}
 .pr-steps button{padding:10px 12px;border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .pr-steps button{color:var(--text2);opacity:.45;transition:opacity .5s,color .5s}
@@ -2377,7 +2377,9 @@ requestAnimationFrame(frame);
   addEventListener('scroll', () => restChs.forEach(ch => {
     const t = ch.getBoundingClientRect().top, was = restWas.get(ch); restWas.set(ch, t);
     if (was == null || reducedMQ.matches || performance.now() - lastInput > 400 || (hold && performance.now() < hold.until)) return;
-    if ((was > 0 && t <= 0) || (was < 0 && t >= 0)) { hold = { y: Math.round(t + scrollY), until: performance.now() + 1300 }; scrollTo({ top: hold.y, behavior: 'instant' }); }
+    // a 2px band around the top: after the stop the room sits a fraction of a pixel off the top, and the next scroll
+    // away from it must not count as a new crossing (chef: it held there for ever)
+    if ((was > 2 && t <= 2) || (was < -2 && t >= -2)) { hold = { y: Math.round(t + scrollY), until: performance.now() + 1300 }; scrollTo({ top: hold.y, behavior: 'instant' }); }
   }), { passive: true });
   if (stepChs.length) {
     const q = () => { if (!stepRaf) stepRaf = requestAnimationFrame(stepTick); };
@@ -3269,8 +3271,8 @@ requestAnimationFrame(frame);
     row.addEventListener('scroll', () => { if (!moving()) { clearTimeout(settle); settle = setTimeout(wrap, 180); } }, { passive: true });
     addEventListener('resize', () => { W = 0; requestAnimationFrame(() => { W = setW(); wrap(); }); }, { passive: true });
     const step = d => { rest(5000); row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' }); };
-    // the right arrow moves the signs to the right, the left arrow to the left (chef)
-    prev.addEventListener('click', () => step(1)); next.addEventListener('click', () => step(-1));
+    // the right arrow brings the next signs in from the right, the left arrow the ones before (chef); the slow drift still flows right
+    prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
     if (!lb) return;
     document.body.append(lb);                                        // out of the section, so nothing on the page sits above it
     const big = $('img', lb), cap = $('.st-lb-cap', lb), x = $('.st-lb-x', lb);
