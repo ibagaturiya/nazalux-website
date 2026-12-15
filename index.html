@@ -39,6 +39,7 @@
 <link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
 <link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
 <link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261215p">
+<link rel="stylesheet" href="assets/css/ai-kit.css?v=5">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 :root{
@@ -3481,7 +3482,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=31`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=33`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -3514,5 +3515,6 @@ requestAnimationFrame(frame);
 })();
 </script>
 <script type="module" src="assets/js/lamp-viewer.js?v=261215q"></script>
+<script defer src="assets/js/ai-kit.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,3091 @@
+{
+"name": "NAZALUX lamp catalogue",
+"about": "https://nazalux.com/llms.txt",
+"updated": "2026-12-15",
+"note": "NAZALUX own lamp ids. Sizes in mm, light in lumen and Kelvin. Every lamp can also be made to glow in any colour (RGB).",
+"count": 76,
+"lamps": [
+{
+"id": "NZ-RP01-G",
+"name": "NZ-RP01-G Ring pendant, 34 × 34 mm profile, grid / louver, low glare",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+34,
+34
+],
+"diametersMm": [
+600,
+900,
+1200
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 80,
+"lumen": 7200,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-LP11-M",
+"name": "NZ-LP11-M Line pendant, 51.2 × 75 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51.2,
+75
+],
+"lengthsMm": [
+1200
+],
+"lengthNote": "custom lengths possible"
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3600,
+"lumenPerMetre": 3000,
+"white": {
+"cctK": [
+2700,
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"textured",
+"black"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-O2U",
+"name": "NZ-LP03-O2U Line pendant, 50 × 76 mm profile, clear lens, double row, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "clear lens, double row",
+"beamDeg": 60,
+"beamOptions": [
+"60°",
+"75°"
+],
+"lumen": 3750,
+"upLight": {
+"lumen": 1550,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-OU",
+"name": "NZ-LP03-OU Line pendant, 50 × 76 mm profile, clear lens, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "clear lens",
+"beamDeg": 75,
+"lumen": 3750,
+"upLight": {
+"lumen": 1550,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-PU",
+"name": "NZ-LP03-PU Line pendant, 50 × 76 mm profile, prismatic, low glare, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 90,
+"lumen": 2750,
+"upLight": {
+"lumen": 1440,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-MU",
+"name": "NZ-LP03-MU Line pendant, 50 × 76 mm profile, matt diffuser, soft, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 3000,
+"upLight": {
+"lumen": 1500,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-O2",
+"name": "NZ-LP03-O2 Line pendant, 50 × 76 mm profile, clear lens, double row",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "clear lens, double row",
+"beamDeg": 60,
+"beamOptions": [
+"60°",
+"75°"
+],
+"lumen": 3750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-O",
+"name": "NZ-LP03-O Line pendant, 50 × 76 mm profile, clear lens",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "clear lens",
+"beamDeg": 75,
+"lumen": 3750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-P",
+"name": "NZ-LP03-P Line pendant, 50 × 76 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 90,
+"lumen": 2750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP03-M",
+"name": "NZ-LP03-M Line pendant, 50 × 76 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+76
+],
+"lengthsMm": [
+1114
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 3000,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP10-OU",
+"name": "NZ-LP10-OU Line pendant, 22 × 80 mm profile, clear lens, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+22,
+80
+],
+"lengthsMm": [
+1200
+]
+},
+"optic": "clear lens",
+"beamDeg": 40,
+"lumen": 3600,
+"upLight": {
+"lumen": 1320,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+2700,
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"white",
+"black",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP10-O",
+"name": "NZ-LP10-O Line pendant, 22 × 80 mm profile, clear lens",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+22,
+80
+],
+"lengthsMm": [
+1200
+]
+},
+"optic": "clear lens",
+"beamDeg": 40,
+"lumen": 3600,
+"white": {
+"cctK": [
+2700,
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"white",
+"black",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-FP01-M",
+"name": "NZ-FP01-M Free-form line pendant, 15 × 45 mm profile, matt diffuser, soft",
+"shape": "free-form line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+15,
+45
+],
+"length": "free length, bends down to Ø 450 mm"
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 120,
+"lumenPerMetre": 780,
+"white": {
+"cctK": [
+2700,
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+90
+],
+"bodyFinish": [
+"textured",
+"black"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "free"
+},
+{
+"id": "NZ-RP02-M",
+"name": "NZ-RP02-M Ring pendant, 20 × 20 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+20,
+20
+],
+"diametersMm": [
+450,
+600,
+900,
+1200
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1280,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-RP03-M",
+"name": "NZ-RP03-M Ring pendant, 30 × 30 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+30,
+30
+],
+"diametersMm": [
+450,
+600,
+900,
+1200
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1550,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-RP04-M",
+"name": "NZ-RP04-M Ring pendant, 30 × 35 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+30,
+35
+],
+"diametersMm": [
+450,
+600,
+900,
+1200,
+1500
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2850,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-RP05-M",
+"name": "NZ-RP05-M Ring pendant, 50 × 75 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+75
+],
+"diametersMm": [
+450,
+600,
+900,
+1000,
+1200
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1850,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-RP06-M",
+"name": "NZ-RP06-M Ring pendant, 75 × 75 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+75,
+75
+],
+"diametersMm": [
+450,
+600,
+900,
+1000,
+1200
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2075,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-RP07-M",
+"name": "NZ-RP07-M Ring pendant, 100 × 75 mm profile, matt diffuser, soft",
+"shape": "ring",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+100,
+75
+],
+"diametersMm": [
+450,
+600,
+900,
+1000,
+1200
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2594,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "ring"
+},
+{
+"id": "NZ-QP01-M",
+"name": "NZ-QP01-M Square pendant, 20 × 20 mm profile, matt diffuser, soft",
+"shape": "square",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+20,
+20
+],
+"outlinesMm": [
+[
+450,
+450
+],
+[
+600,
+600
+],
+[
+1000,
+1000
+],
+[
+1200,
+1200
+]
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1300,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "square"
+},
+{
+"id": "NZ-QP02-M",
+"name": "NZ-QP02-M Square pendant, 30 × 30 mm profile, matt diffuser, soft",
+"shape": "square",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+30,
+30
+],
+"outlinesMm": [
+[
+450,
+450
+],
+[
+600,
+600
+],
+[
+1000,
+1000
+],
+[
+1200,
+1200
+]
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1550,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "square"
+},
+{
+"id": "NZ-QP03-M",
+"name": "NZ-QP03-M Square pendant, 50 × 75 mm profile, matt diffuser, soft",
+"shape": "square",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+75
+],
+"outlinesMm": [
+[
+450,
+450
+],
+[
+600,
+600
+],
+[
+900,
+900
+],
+[
+1000,
+1000
+],
+[
+1200,
+1200
+]
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 1850,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "square"
+},
+{
+"id": "NZ-EP01-M",
+"name": "NZ-EP01-M Rectangle pendant, 50 × 75 mm profile, matt diffuser, soft",
+"shape": "rectangle",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+75
+],
+"outlinesMm": [
+[
+1000,
+450
+],
+[
+1000,
+600
+],
+[
+1200,
+450
+],
+[
+1200,
+600
+]
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2810,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "rect"
+},
+{
+"id": "NZ-OP01-M",
+"name": "NZ-OP01-M Oval pendant, 50 × 75 mm profile, matt diffuser, soft",
+"shape": "oval",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+75
+],
+"outlinesMm": [
+[
+1000,
+450
+],
+[
+1000,
+600
+],
+[
+1200,
+450
+],
+[
+1200,
+600
+]
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2850,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "oval"
+},
+{
+"id": "NZ-HP01-M",
+"name": "NZ-HP01-M Hexagon pendant, 50 × 75 mm profile, matt diffuser, soft",
+"shape": "hexagon",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+75
+],
+"cornerToCornerMm": [
+600,
+900,
+1000
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 110,
+"lumen": 2810,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "hexagon"
+},
+{
+"id": "NZ-LP05-P",
+"name": "NZ-LP05-P Line pendant, 51 × 67 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+67
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP05-M",
+"name": "NZ-LP05-M Line pendant, 51 × 67 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+67
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3260,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP06-P",
+"name": "NZ-LP06-P Line pendant, 51 × 65 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+65
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP06-M",
+"name": "NZ-LP06-M Line pendant, 51 × 65 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+65
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 85,
+"lumen": 2750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP07-P",
+"name": "NZ-LP07-P Line pendant, 51 × 41 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+41
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2900,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP07-M",
+"name": "NZ-LP07-M Line pendant, 51 × 41 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+51,
+41
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3050,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR05-P",
+"name": "NZ-LR05-P Line recessed, 67 × 41 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+67,
+41
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2920,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR05-M",
+"name": "NZ-LR05-M Line recessed, 67 × 41 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+67,
+41
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3050,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP08-V",
+"name": "NZ-LP08-V Line pendant, 35 × 37 mm profile, choice of optic (grid, lens or wall washer)",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+37
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "choice of optic (grid, lens or wall washer)",
+"beamDeg": 24,
+"lumen": 2670,
+"white": {
+"cctK": [
+2700,
+3000,
+3500,
+4000,
+5000,
+6000,
+6500
+],
+"tunable": "2700–6500 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR06-V",
+"name": "NZ-LR06-V Line recessed, 46 × 33 mm profile, choice of optic (grid, lens or wall washer)",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+46,
+33
+],
+"lengthsMm": [
+1220,
+1520
+]
+},
+"optic": "choice of optic (grid, lens or wall washer)",
+"beamDeg": 24,
+"lumen": 2660,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-C",
+"name": "NZ-LP01-C Line pendant, 35 × 72 mm profile, crystal louver, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "crystal louver, low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°"
+],
+"lumen": 2234,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-S",
+"name": "NZ-LP01-S Line pendant, 35 × 72 mm profile, silicone lens, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "silicone lens, soft",
+"beamDeg": 105,
+"lumen": 1740,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-M",
+"name": "NZ-LP01-M Line pendant, 35 × 72 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 1655,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-O",
+"name": "NZ-LP01-O Line pendant, 35 × 72 mm profile, clear lens",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208
+]
+},
+"optic": "clear lens",
+"beamDeg": 75,
+"beamOptions": [
+"35×75°",
+"50×50°",
+"diamond 50°"
+],
+"lumen": 2190,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-K",
+"name": "NZ-LP01-K Line pendant, 35 × 72 mm profile, cone louver, very low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "cone louver, very low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°"
+],
+"lumen": 2200,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-L",
+"name": "NZ-LP01-L Line pendant, 35 × 72 mm profile, louver lens, narrow beam, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "louver lens, narrow beam, low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°",
+"50°",
+"35×75°",
+"50×50°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-W",
+"name": "NZ-LP01-W Line pendant, 35 × 72 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 90,
+"asymmetric": "wall washer, asymmetric",
+"lumen": 1830,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP01-G",
+"name": "NZ-LP01-G Line pendant, 35 × 72 mm profile, grid / louver, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+35,
+72
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 15,
+"beamOptions": [
+"15°",
+"30°",
+"45°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-C",
+"name": "NZ-LR01-C Line recessed, 55 × 73 mm profile, crystal louver, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "crystal louver, low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-S",
+"name": "NZ-LR01-S Line recessed, 55 × 73 mm profile, silicone lens, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "silicone lens, soft",
+"beamDeg": 105,
+"lumen": 1800,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-M",
+"name": "NZ-LR01-M Line recessed, 55 × 73 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 1500,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-O",
+"name": "NZ-LR01-O Line recessed, 55 × 73 mm profile, clear lens",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222
+]
+},
+"optic": "clear lens",
+"beamDeg": 75,
+"beamOptions": [
+"35×75°",
+"50×50°",
+"diamond 50°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-K",
+"name": "NZ-LR01-K Line recessed, 55 × 73 mm profile, cone louver, very low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "cone louver, very low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-L",
+"name": "NZ-LR01-L Line recessed, 55 × 73 mm profile, louver lens, narrow beam, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "louver lens, narrow beam, low glare",
+"beamDeg": 24,
+"beamOptions": [
+"24°",
+"38°",
+"50°",
+"35×75°",
+"50×50°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-W",
+"name": "NZ-LR01-W Line recessed, 55 × 73 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 90,
+"asymmetric": "wall washer, asymmetric",
+"lumen": 1780,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR01-G",
+"name": "NZ-LR01-G Line recessed, 55 × 73 mm profile, grid / louver, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+55,
+73
+],
+"lengthsMm": [
+1222,
+1522
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 15,
+"beamOptions": [
+"15°",
+"30°",
+"45°"
+],
+"lumen": 2240,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP09-GU",
+"name": "NZ-LP09-GU Line pendant, 55 × 93 mm profile, grid / louver, low glare, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+55,
+93
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 12,
+"beamOptions": [
+"12°",
+"24°"
+],
+"lumen": 3100,
+"upLight": {
+"lumen": 1040,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP09-G",
+"name": "NZ-LP09-G Line pendant, 55 × 93 mm profile, grid / louver, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+55,
+93
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 12,
+"beamOptions": [
+"12°",
+"24°"
+],
+"lumen": 4520,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP04-P",
+"name": "NZ-LP04-P Line pendant, 50 × 85 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+85
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2930,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP04-M",
+"name": "NZ-LP04-M Line pendant, 50 × 85 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+85
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3350,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP04-L",
+"name": "NZ-LP04-L Line pendant, 50 × 85 mm profile, louver lens, narrow beam, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+85
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "louver lens, narrow beam, low glare",
+"beamDeg": 12,
+"beamOptions": [
+"12°",
+"24°",
+"38°",
+"50°",
+"35×70°"
+],
+"lumen": 2670,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP04-W",
+"name": "NZ-LP04-W Line pendant, 50 × 85 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+50,
+85
+],
+"lengthsMm": [
+1208,
+1508
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 90,
+"asymmetric": "wall washer, asymmetric",
+"lumen": 2180,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR04-P",
+"name": "NZ-LR04-P Line recessed, 70 × 85 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+70,
+85
+],
+"lengthsMm": [
+1229,
+1529
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 2860,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR04-M",
+"name": "NZ-LR04-M Line recessed, 70 × 85 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+70,
+85
+],
+"lengthsMm": [
+1229
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 3200,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR04-L",
+"name": "NZ-LR04-L Line recessed, 70 × 85 mm profile, louver lens, narrow beam, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+70,
+85
+],
+"lengthsMm": [
+1229,
+1529
+]
+},
+"optic": "louver lens, narrow beam, low glare",
+"beamDeg": 12,
+"beamOptions": [
+"12°",
+"24°",
+"38°",
+"50°",
+"35×70°"
+],
+"lumen": 2670,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR04-W",
+"name": "NZ-LR04-W Line recessed, 70 × 85 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+70,
+85
+],
+"lengthsMm": [
+1229,
+1529
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 90,
+"asymmetric": "wall washer, asymmetric",
+"lumen": 1980,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP02-PU",
+"name": "NZ-LP02-PU Line pendant, 75 × 90 mm profile, prismatic, low glare, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+75,
+90
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 4860,
+"upLight": {
+"lumen": 2800,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP02-MU",
+"name": "NZ-LP02-MU Line pendant, 75 × 90 mm profile, matt diffuser, soft, up + down light",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+75,
+90
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 4400,
+"upLight": {
+"lumen": 2230,
+"beamDeg": 110
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP02-P",
+"name": "NZ-LP02-P Line pendant, 75 × 90 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+75,
+90
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 3800,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LP02-M",
+"name": "NZ-LP02-M Line pendant, 75 × 90 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+75,
+90
+],
+"lengthsMm": [
+1215,
+1515
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 4470,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR02-P",
+"name": "NZ-LR02-P Line recessed, 91 × 90 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+91,
+90
+],
+"lengthsMm": [
+1229,
+1529
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 4030,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR02-M",
+"name": "NZ-LR02-M Line recessed, 91 × 90 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+91,
+90
+],
+"lengthsMm": [
+1229,
+1529
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 4470,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR03-P",
+"name": "NZ-LR03-P Line recessed, 125 × 90 mm profile, prismatic, low glare",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+125,
+90
+],
+"lengthsMm": [
+1248,
+1548
+]
+},
+"optic": "prismatic, low glare",
+"beamDeg": 85,
+"lumen": 4080,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LR03-M",
+"name": "NZ-LR03-M Line recessed, 125 × 90 mm profile, matt diffuser, soft",
+"shape": "line",
+"mounting": "recessed",
+"size": {
+"profileMm": [
+125,
+90
+],
+"lengthsMm": [
+1248,
+1548
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 105,
+"lumen": 4410,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": "2700–4000 K"
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS04-W",
+"name": "NZ-LS04-W Line surface, 15 × 17 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+15,
+17
+],
+"lengthRangeMm": [
+305,
+2405
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 25,
+"asymmetric": "25° asymmetric",
+"lumen": 1920,
+"lumenPerMetre": 1600,
+"white": {
+"cctK": [
+2700,
+3000,
+3500,
+4000,
+5000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"bodyFinish": [
+"silver",
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS03-W",
+"name": "NZ-LS03-W Line surface, 26.5 × 15 mm profile, asymmetric, wall washer",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+26.5,
+15
+],
+"lengthRangeMm": [
+603,
+2403
+]
+},
+"optic": "asymmetric, wall washer",
+"beamDeg": 30,
+"asymmetric": "30–165°, asymmetric asymmetric 15° or double asymmetric 25°",
+"lumen": 2340,
+"lumenPerMetre": 1950,
+"white": {
+"cctK": [
+2700,
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"bodyFinish": [
+"silver",
+"black",
+"white"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS01-O",
+"name": "NZ-LS01-O Line surface, 25.5 × 35.3 mm profile, clear lens",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+25.5,
+35.3
+],
+"lengthsMm": [
+1207
+]
+},
+"optic": "clear lens",
+"beamDeg": 30,
+"asymmetric": "30°, wall grazer",
+"lumen": 2500,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS02-O",
+"name": "NZ-LS02-O Line surface, 29.5 × 39.5 mm profile, clear lens",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+29.5,
+39.5
+],
+"lengthsMm": [
+1207
+]
+},
+"optic": "clear lens",
+"beamDeg": 9,
+"asymmetric": "9°, wall grazer",
+"lumen": 2450,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS01-G",
+"name": "NZ-LS01-G Line surface, 25.5 × 35.3 mm profile, grid / louver, low glare",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+25.5,
+35.3
+],
+"lengthsMm": [
+1207
+]
+},
+"optic": "grid / louver, low glare",
+"beamDeg": 25,
+"asymmetric": "25°, wall grazer",
+"lumen": 1940,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-LS01-E",
+"name": "NZ-LS01-E Line surface, 25.5 × 35.3 mm profile, extruded lens",
+"shape": "line",
+"mounting": "surface",
+"size": {
+"profileMm": [
+25.5,
+35.3
+],
+"lengthsMm": [
+1207
+]
+},
+"optic": "extruded lens",
+"beamDeg": 18,
+"asymmetric": "18°, wall grazer",
+"lumen": 1750,
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "line"
+},
+{
+"id": "NZ-TP01-MU",
+"name": "NZ-TP01-MU Round tube pendant, 63.4 × 63.4 mm profile, matt diffuser, soft, up + down light",
+"shape": "round tube",
+"mounting": "pendant",
+"size": {
+"profileMm": [
+63.4,
+63.4
+],
+"lengthRangeMm": [
+600,
+2400
+]
+},
+"optic": "matt diffuser, soft",
+"beamDeg": 180,
+"lumen": 1570,
+"upLight": {
+"lumen": 1570,
+"beamDeg": 180
+},
+"white": {
+"cctK": [
+3000,
+4000
+],
+"tunable": null
+},
+"colour": "any colour possible (RGB), ask NAZALUX",
+"cri": [
+80,
+90
+],
+"bodyFinish": [
+"black",
+"white",
+"silver"
+],
+"viewer": "https://nazalux.com/#katalog",
+"viewerShape": "round"
+}
+]
+}
