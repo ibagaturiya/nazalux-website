@@ -116,7 +116,7 @@ textarea{display:block;width:100%;height:78px;resize:none;background:rgba(0,0,0,
 textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 1px rgba(196,175,101,.35)}
 textarea::placeholder{color:rgba(170,161,146,.5)}
 .field .cnt{position:absolute;right:12px;bottom:9px;font:400 .68rem/1 var(--code);color:var(--text2);pointer-events:none}
-.quick{display:flex;flex-wrap:nowrap;gap:6px;margin-top:10px;align-items:center;overflow:hidden}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .quick em{flex:none;font-style:normal;font-size:.75rem;color:var(--text2);margin-right:2px}
 .quick button{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text2);font-size:.78rem}
 .quick button:hover{border-color:var(--line-strong);color:var(--text)}
@@ -467,3 +467,13 @@ body[data-wall=day] .lang{color:#4a4238;border-color:rgba(60,48,34,.35);box-shad
 body[data-wall=day] .full{color:#4a4238;text-shadow:none}
 @media (max-width:720px){.embed .panel{top:auto;right:0;bottom:0}.embed .full{top:12px;left:16px}.embed .pills{right:12px}}
 @media (prefers-reduced-motion:reduce){body{animation:none}*{transition-duration:.01ms!important}.prog .cur b{box-shadow:0 0 0 4px rgba(255,150,70,.12)}}
+
+/* the size step: a 175 cm person beside the sign (drag along the floor; only the figure itself takes the pointer) */
+#person{position:fixed;left:0;top:0;z-index:5;width:0;height:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s var(--ease-out),visibility 0s .5s;will-change:transform}
+#person.on{opacity:1;visibility:visible;transition:opacity .5s var(--ease-out),visibility 0s}
+#person svg{display:block;width:100%;height:100%;overflow:visible}
+#person .hit{pointer-events:visiblePainted;fill:transparent;cursor:grab;touch-action:none}
+#person.drag .hit{cursor:grabbing}
+#person.day .rim{display:none}
+#person .phint{position:absolute;left:50%;bottom:100%;margin-bottom:10px;transform:translateX(-50%);white-space:nowrap;color:rgba(239,232,218,.62);font-size:.74rem;text-shadow:var(--tshadow);opacity:0;transition:opacity .6s var(--ease-out);pointer-events:none}
+#person.hint .phint{opacity:1}

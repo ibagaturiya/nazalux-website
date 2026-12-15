@@ -1583,12 +1583,20 @@ const BX = G => G.pbox || G.box;
 function fit(G, area) {
   if (!G || !G.box || !G.items.length) return null;
   const b = G.box, dw = Math.max(b.x1 - b.x0, 1e-3), dh = Math.max(b.y1 - b.y0, 1e-3);
-  const s = Math.min(area.w * .82 / dw, area.h * .56 / dh);
+  let s = Math.min(area.w * .82 / dw, area.h * .56 / dh), cy = area.y + area.h * .45, hz = null;
+  const cx = area.x + area.w / 2;
+  // the size step: the room at true scale beside a 175 cm person (the floor low, the sign hung at about eye height)
+  if (area.person && fin(s) && s > 0) {
+    const cmU = dw / S.width, hcm = dh / cmU, mid = Math.max(150, hcm / 2 + 25);
+    hz = area.y + area.h * .9;
+    const room = hz - (area.y + area.h * .05);
+    s = Math.min(s, room / Math.max(195, mid + hcm / 2) / cmU, area.w * .7 / dw);
+    cy = hz - mid * s * cmU;
+  }
   if (!fin(s) || s <= 0) return null;
-  const cx = area.x + area.w / 2, cy = area.y + area.h * .45;
   const signW = Math.max(dw, dh * 1e-3) * s, signH = dh * s;
   const T = Math.max(.7, P().w / 10 * signW / S.width);           // the width the client set is the sign's width
-  return { s, ox: cx - (b.x0 + b.x1) / 2 * s, oy: cy - (b.y0 + b.y1) / 2 * s, T, U: Math.sqrt(T * signW / 123), signW, signH, cx, cy, top: cy - signH / 2, bottom: cy + signH / 2 };
+  return { s, ox: cx - (b.x0 + b.x1) / 2 * s, oy: cy - (b.y0 + b.y1) / 2 * s, T, U: Math.sqrt(T * signW / 123), signW, signH, cx, cy, top: cy - signH / 2, bottom: cy + signH / 2, hz, pc: signW / S.width };
 }
 
 /* ---------- canvases ---------- */
@@ -1779,7 +1787,7 @@ function drawWall(ctx, fr, wl) {
 function buildScene(fr, groups) {
   const G = geom(), F = fit(G, fr.area), wl = wallOf(), pre = fr.pre || '';
   const sc = { fr, F, G, wl, groups: [] };
-  const hz = F ? Math.min(fr.H * .95, Math.max(fr.area.y + fr.area.h * .76, F.bottom + fr.H * .05)) : fr.H * .7;
+  const hz = F && F.hz != null ? F.hz : F ? Math.min(fr.H * .95, Math.max(fr.area.y + fr.area.h * .76, F.bottom + fr.H * .05)) : fr.H * .7;
   fr.floor = F ? Math.min(hz - fr.H * .08, Math.max(fr.area.y + fr.area.h * .62, F.cy)) : fr.H * .56;
   sc.hz = hz;
   if (!F) return sc;
@@ -2012,7 +2020,8 @@ function frameNow(kq = 1) {
   const W = innerWidth, H = innerHeight;
   let k = Math.min(window.devicePixelRatio || 1, kCap);
   k = Math.min(k, Math.sqrt(6e6 / (W * H)));                     // a sane ceiling for huge screens
-  return { W, H, k: k * kq, area: signArea(W, H) };
+  const area = signArea(W, H); area.person = S.step === 4;          // (only on screen: the saved picture has its own area)
+  return { W, H, k: k * kq, area };
 }
 function sizeCanvases(fr) {
   const w = Math.round(fr.W * fr.k), h = Math.round(fr.H * fr.k);
@@ -2138,7 +2147,68 @@ function rrect(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 let HL = [];                                                       // the pieces the check line points at
+/* ---------- the size step: a 175 cm person beside the sign, at true scale (a DOM SVG, never in the saved picture) ---------- */
+const PER = { el: $('#person'), on: false, fx: null, h: 0, w: 0, x: 0, y: 0, hint: false, ok: false, VW: 269 };
+fetch('person.svg?v=1').then(r => r.text()).then(t => {
+  const vb = /viewBox="0 0 ([\d.]+) 1000"/.exec(t), d = /\sd="([^"]+)"/.exec(t); if (!d) return;
+  if (vb) PER.VW = +vb[1];
+  const W = PER.VW;
+  PER.el.insertAdjacentHTML('afterbegin', `<svg viewBox="-20 -10 ${W + 40} 1040" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14110f"/><stop offset=".5" stop-color="#090807"/><stop offset="1" stop-color="#030303"/></linearGradient>
+<radialGradient id="pf"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="ph" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="ps" x="-10%" y="-5%" width="120%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
+<ellipse cx="${W / 2}" cy="996" rx="${W * .62}" ry="22" fill="url(#pf)"/>
+<path class="rim" fill="none" stroke="#ffc48c" stroke-opacity=".22" stroke-width="10" filter="url(#ph)" d="${d[1]}"/>
+<path fill="url(#pg)" filter="url(#ps)" d="${d[1]}"/>
+<path class="hit" fill="transparent" d="${d[1]}"/></svg>`);
+  PER.ok = true; placePerson();
+}).catch(() => {});
+function placePerson() {
+  const sc = SCENE, F = sc && sc.F, on = PER.ok && S.step === 4 && !!F && F.hz != null;
+  if (on !== PER.on) {
+    PER.on = on; PER.el.classList.toggle('on', on);
+    if (on && !PER.hint) { PER.hint = true; PER.el.classList.add('hint'); setTimeout(() => PER.el.classList.remove('hint'), 5000); }
+  }
+  if (!on) return;
+  const A = sc.fr.area, h = 175 * F.pc, w = h * (PER.VW + 40) / 1000, hh = h * 1040 / 1000;
+  let fx = PER.fx;
+  if (fx == null) {                                               // first: beside the sign, on its left if there is room
+    let x = F.cx - F.signW / 2 - w * .7;
+    if (x < A.x + w * .55) x = F.cx + F.signW / 2 + w * .7;
+    if (x > A.x + A.w - w * .55) x = A.x + A.w * .14;
+    fx = (x - A.x) / A.w;
+  }
+  const x = A.x + clamp(fx, 0, 1) * A.w;
+  PER.x = clamp(x, A.x + w * .3, A.x + A.w - w * .3); PER.A = A;
+  if (Math.abs(h - PER.h) > .2) { PER.h = h; PER.w = w; PER.el.style.width = w.toFixed(1) + 'px'; PER.el.style.height = hh.toFixed(1) + 'px'; }
+  PER.y = F.hz - h * 1010 / 1000;
+  PER.el.style.transform = `translate3d(${(PER.x - w / 2).toFixed(1)}px,${PER.y.toFixed(1)}px,0)`;
+  PER.el.classList.toggle('day', S.wall === 'day');
+  const t = PER.el.querySelector('.phint');
+  if (t) {                                                        // the hint stays inside the screen
+    const m = tr('Drag the person to compare'); if (t.textContent !== m) t.textContent = m;
+    const hw = t.offsetWidth / 2, sh = clamp(PER.x, 10 + hw, innerWidth - 10 - hw) - PER.x;
+    t.style.transform = `translateX(calc(-50% + ${sh.toFixed(1)}px))`;
+  }
+}
+{
+  let d0 = null;
+  PER.el.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.hit')) return;
+    e.preventDefault(); d0 = { x: e.clientX, px: PER.x };
+    PER.el.classList.add('drag'); PER.el.classList.remove('hint');
+    try { PER.el.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ }
+  });
+  PER.el.addEventListener('pointermove', e => {
+    if (!d0 || !PER.A) return;
+    PER.fx = (d0.px + e.clientX - d0.x - PER.A.x) / PER.A.w; placePerson();
+  });
+  const up = () => { d0 = null; PER.el.classList.remove('drag'); };
+  PER.el.addEventListener('pointerup', up); PER.el.addEventListener('pointercancel', up);
+}
 function drawOver() {
+  placePerson();
   const k = FR ? FR.k : 1;
   octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, over.width, over.height);
   const sc = SCENE; if (!sc || !sc.F) return;
@@ -2576,11 +2646,11 @@ function showStep(focus) {
 }
 function go(n, sub, focus = true) {
   n = clamp(n | 0, 1, 5);
-  const changed = n !== S.step || !!sub !== !!S.sub;
+  const changed = n !== S.step || !!sub !== !!S.sub, prevStep = S.step;
   S.step = n; S.sub = sub ? 1 : 0; visited.add(n);
   if (changed && shortOn) shortOn = false;
   const cur = showStep(focus && changed);
-  if (changed) drawOver();
+  if (changed) { if ((n === 4) !== (prevStep === 4)) invalidate(); else drawOver(); }
   if (changed && cur) { const pb = cur.querySelector('.pbody'); if (pb) pb.scrollTop = 0; }
   if (n === 2) requestAnimationFrame(fitFonts);
   ui(); saveHash();
@@ -2740,7 +2810,7 @@ txt.addEventListener('input', () => {
   clearTimeout(tileT); tileT = setTimeout(tilesText, 150);
   ui(); invalidate(true);
 });
-$$('#quick [data-ex]').forEach(b => b.addEventListener('click', () => { txt.value = b.dataset.ex === 'Welcome' ? tr('Welcome') : b.dataset.ex; txt.dispatchEvent(new Event('input', { bubbles: true })); }));
+$$('#quick [data-ex]').forEach(b => b.addEventListener('click', () => { txt.value = b.dataset.ex === 'Welcome' ? tr('Welcome') : b.dataset.ex; txt.dispatchEvent(new Event('input', { bubbles: true })); if (b.dataset.font) chooseFont(b.dataset.font); }));   // each example in the font that reads best for it
 
 /* ---------- step 2 ---------- */
 $$('#styles [data-style]').forEach(b => b.addEventListener('click', () => {
