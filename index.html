@@ -247,8 +247,8 @@ footer p{margin:0;color:var(--text2);font-size:.9rem;max-width:62ch}
 footer .mark{font-size:1.15rem;letter-spacing:.32em}
 /* the site's own small print: version, last update, copyright, designer; tiny, in the bottom right corner */
 footer{position:relative}
-footer .build{position:absolute;right:clamp(12px,1.6vw,24px);bottom:10px;margin:0;max-width:none;font:400 .56rem/1 var(--mono);letter-spacing:.08em;color:var(--text2);opacity:.45;white-space:nowrap}
-@media (max-width:560px){footer .build{left:clamp(12px,4vw,22px);white-space:normal;line-height:1.5;text-align:right}footer{padding-bottom:64px}}
+footer .build{position:absolute;right:clamp(12px,1.6vw,24px);bottom:10px;margin:0;max-width:none;font:400 .74rem/1 var(--mono);letter-spacing:.06em;color:var(--text2);opacity:.75;white-space:nowrap}   /* readable (chef) */
+@media (max-width:560px){footer .build{position:static;margin:18px auto 0;white-space:normal;line-height:1.6;text-align:center}footer{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}}   /* centred, clear of the request button and the scroll arrow */
 
 /* bold lead words in body copy */
 strong{font-weight:600;color:var(--text)}
@@ -978,20 +978,11 @@ body.menu-open .shade::after{opacity:1}
 .up-one-src{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .up-one .w{display:inline-block;white-space:nowrap}
 .up-one .lt{display:inline-block;opacity:var(--v,0);filter:blur(calc((1 - var(--v,0)) * 14px));transform:translateY(calc((1 - var(--v,0)) * .16em))}   /* --v per letter, set by the scroll */
-.up-intro .label,.up-intro .up-sub,.up-intro .up-steps{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
+.up-intro .label,.up-intro .up-sub{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
 .up-intro.on .label{opacity:1;transform:none;filter:none}
 .up-intro.on2 .up-sub{opacity:1;transform:none;filter:none}
-.up-intro .up-steps{pointer-events:none;visibility:hidden;transition-property:opacity,transform,filter,visibility}
-.up-intro.on2 .up-steps{opacity:1;transform:none;filter:none;transition-delay:.25s;pointer-events:auto;visibility:visible}
-@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub,.up-intro .up-steps{transition:none}}
+@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub{transition:none}}
 .up-sub{margin:30px auto 0;max-width:46ch;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.6;color:var(--text2)}
-.up-steps{display:flex;justify-content:center;flex-wrap:wrap;gap:14px clamp(24px,4vw,56px);margin:40px 0 0;padding:0;list-style:none;font:400 .68rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text)}
-.up-steps li,.up-steps .up-go{display:inline-flex;align-items:center}
-.up-steps .up-go{color:inherit;text-decoration:none;border-bottom:1px solid transparent;padding-bottom:3px;margin-bottom:-4px;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
-.up-steps .up-go:hover,.up-steps .up-go:focus-visible{border-bottom-color:var(--accent);color:var(--accent);outline:none}
-.up-steps b{font-weight:400;color:var(--accent);margin-right:10px}
-@media (max-width:720px){.up-steps{flex-direction:column;align-items:flex-start;width:max-content;margin-left:auto;margin-right:auto;gap:16px}}   /* five steps: one clean column on phones */
-.up-steps svg{width:22px;height:22px;margin-right:12px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .up-pin{width:100%;height:220vh;position:relative}
 .up-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(380px,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);width:100%;max-width:1440px;margin:0 auto;padding:clamp(70px,9vh,96px) clamp(20px,4vw,48px) clamp(20px,4vh,40px);text-align:left}
 .up-copy .emblem{margin:0 0 28px}
@@ -1492,7 +1483,6 @@ requestAnimationFrame(frame);
       <p class="up-one-src">Designed, planned, delivered, installed: <em>your light from a single team.</em></p>
       <p class="up-one" aria-hidden="true" data-noi18n></p>
       <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
-      <ol class="up-steps"><li><a class="up-go" href="#scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><path d="M7.5 12h9"/><path d="M9 9l3-1.6L15 9v6l-3 1.6L9 15z" opacity=".55"/></svg><b>01</b>Scan</a></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4M4 20l4.6-1.2"/></svg><b>02</b>Design</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><b>03</b>Light concept</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9M7.8 5.2l8.5 4.6"/></svg><b>04</b>Lamps delivered</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9l-9.3 9.3a2 2 0 0 1-2.8-2.8l9.3-9.3"/><path d="M14.5 5.5l2-2 4 4-2 2"/></svg><b>05</b>Installed by us</li></ol>
     </div></div>
     <div class="up-pin"><div class="up-sticky">
       <div class="up-copy reveal">
@@ -1554,7 +1544,7 @@ requestAnimationFrame(frame);
       </div>
     </div>
     <div class="st-ex">
-      <div class="st-ex-row" tabindex="0" role="region" aria-label="Neon signs, scroll sideways">
+      <div class="st-ex-row" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Neon signs, moving slowly; scroll sideways">
           <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-bar.webp" srcset="assets/neon/ex-bar-s.webp 420w, assets/neon/ex-bar.webp 527w" sizes="(max-width: 720px) 240px, 360px" width="527" height="527" alt="Acrylic neon sign: BAR with a cocktail glass" loading="lazy" decoding="async"></button><figcaption>Acrylic neon</figcaption></figure>
           <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-burgers.webp" srcset="assets/neon/ex-burgers-s.webp 420w, assets/neon/ex-burgers.webp 530w" sizes="(max-width: 720px) 241px, 362px" width="530" height="527" alt="Flex neon sign: Burgers on a brick wall" loading="lazy" decoding="async"></button><figcaption>Flex neon</figcaption></figure>
           <figure class="st-ex-it"><button class="st-ex-b" type="button"><img src="assets/neon/ex-no-smoking.webp" srcset="assets/neon/ex-no-smoking-s.webp 420w, assets/neon/ex-no-smoking.webp 874w" sizes="(max-width: 720px) 259px, 388px" width="874" height="810" alt="Glass neon sign: No smoking, with a cat" loading="lazy" decoding="async"></button><figcaption>Glass neon</figcaption></figure>
@@ -1570,7 +1560,7 @@ requestAnimationFrame(frame);
     </div>
     <div class="wrap">
       <p class="st-ex-note">Photos: our production partner</p>
-      <p class="lede st-bridge"><strong>Now build your own.</strong> Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made.</p>
+      <p class="lede st-bridge"><strong>Now build your own.</strong> Type your name or drop in your logo, pick the tube and colours, and see it glow before it is made. Your words are written in the <strong>NAZALUX font</strong>, a neon handwriting we designed ourselves.</p>
     </div>
     <div class="st-lb" hidden role="dialog" aria-modal="true" aria-label="Neon sign"><img alt="" decoding="async"><p class="st-lb-cap"></p><button class="st-lb-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="st-box">
@@ -2385,6 +2375,14 @@ requestAnimationFrame(frame);
     if (Math.abs(y - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' });
   }
   addEventListener('scroll', () => { if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' }); }, { passive: true });
+  // Main hall (chef): a quick stop too. When a scroll by hand carries its top across the top of the screen,
+  // the page rests on the whole room while it lights up; a menu jump or a link passes straight through
+  const restChs = chs.filter(ch => !ch.classList.contains('ch-steps')), restWas = new Map();
+  addEventListener('scroll', () => restChs.forEach(ch => {
+    const t = ch.getBoundingClientRect().top, was = restWas.get(ch); restWas.set(ch, t);
+    if (was == null || reducedMQ.matches || performance.now() - lastInput > 400 || (hold && performance.now() < hold.until)) return;
+    if ((was > 0 && t <= 0) || (was < 0 && t >= 0)) { hold = { y: Math.round(t + scrollY), until: performance.now() + 1300 }; scrollTo({ top: hold.y, behavior: 'instant' }); }
+  }), { passive: true });
   if (stepChs.length) {
     const q = () => { if (!stepRaf) stepRaf = requestAnimationFrame(stepTick); };
     addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); stepTick();
@@ -2997,7 +2995,7 @@ requestAnimationFrame(frame);
     const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
     const stops = () => {
       const ys = [];
-      $$('main > section').forEach(sec => { if (sec.offsetHeight) ys.push(sec.id === 'products' && window.nzLandY ? window.nzLandY(sec) : sec.getBoundingClientRect().top + scrollY); });
+      $$('main > section').forEach(sec => { if (sec.offsetHeight) ys.push((sec.id === 'products' || sec.id === 'character') && window.nzLandY ? window.nzLandY(sec) : sec.getBoundingClientRect().top + scrollY); });
       const up = $('.up-pin');                             // the corridor, lit
       if (up) ys.push(up.getBoundingClientRect().top + scrollY + (up.offsetHeight - innerHeight) * .6);
       $$('.ch-steps').forEach(ch => { const t = ch.getBoundingClientRect().top + scrollY, span = ch.offsetHeight - innerHeight; [.47, .85].forEach(k => ys.push(t + span * k)); });
@@ -3225,19 +3223,54 @@ requestAnimationFrame(frame);
   (() => {
     const box = $('#studio .st-ex'); if (!box) return;
     const row = $('.st-ex-row', box), prev = $('.st-ex-prev', box), next = $('.st-ex-next', box), lb = $('#studio .st-lb');
-    const ends = () => { const m = row.scrollWidth - row.clientWidth; prev.disabled = row.scrollLeft < 8; next.disabled = row.scrollLeft > m - 8; };
-    let raf = 0;
-    row.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; ends(); }); }, { passive: true });
-    addEventListener('resize', ends, { passive: true });
-    const step = d => row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' });
+    // an endless carousel (chef): the signs twice more behind the first ones, the row starts on the middle set and
+    // jumps back by one set width when it drifts too far, so there is never an end. It moves slowly by itself and
+    // rests while someone hovers, touches, scrolls, uses the arrows or the keys, and for a while after
+    const items = $$('.st-ex-it', row);
+    for (let k = 0; k < 2; k++) items.forEach(it => {
+      const c = it.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.classList.add('st-ex-clone');
+      $$('button', c).forEach(b => b.tabIndex = -1); row.append(c);
+    });
+    row.style.scrollSnapType = 'none';                     // free movement: snapping would fight the slow drift
+    prev.disabled = next.disabled = false;
+    const setW = () => { const c = $('.st-ex-clone', row); return c ? c.offsetLeft - items[0].offsetLeft : 0; };
+    let W = 0, pos = 0;
+    const wrap = () => {
+      W = setW(); if (!W) return;
+      if (row.scrollLeft < W * .5) row.scrollLeft += W; else if (row.scrollLeft > W * 1.5) row.scrollLeft -= W;
+      pos = row.scrollLeft;
+    };
+    const SPEED = 26;                                      // px per second: calm, the eye can follow
+    let restUntil = 0, inView = false, over = false, last = 0, af = 0, settle = 0;
+    const rest = (ms = 3500) => { restUntil = performance.now() + ms; };
+    const moving = () => !reducedMQ.matches && inView && !over && !document.hidden && lb.hidden !== false && performance.now() > restUntil && !row.matches(':focus-within');
+    const tick = now => {
+      af = 0;
+      const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+      if (moving()) {
+        if (Math.abs(row.scrollLeft - pos) > 2) pos = row.scrollLeft;   // someone moved it meanwhile: carry on from there
+        pos += SPEED * dt; row.scrollLeft = pos;
+        if (W && (pos > W * 1.5 || pos < W * .5)) wrap();
+      } else last = 0;
+      if (inView) af = requestAnimationFrame(tick);
+    };
+    const run = () => { if (!af && inView) { last = 0; af = requestAnimationFrame(tick); } };
+    new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) { if (!W) { W = setW(); row.scrollLeft = W; pos = W; } run(); } }, { rootMargin: '100px 0px' }).observe(row);
+    row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') over = true; });
+    row.addEventListener('pointerleave', () => { over = false; rest(1200); });
+    for (const t of ['pointerdown', 'wheel', 'touchstart', 'keydown']) row.addEventListener(t, () => rest(), { passive: true });
+    // after a hand-made scroll has settled, quietly move back into the middle set
+    row.addEventListener('scroll', () => { if (!moving()) { clearTimeout(settle); settle = setTimeout(wrap, 180); } }, { passive: true });
+    addEventListener('resize', () => { W = 0; requestAnimationFrame(() => { W = setW(); wrap(); }); }, { passive: true });
+    const step = d => { rest(5000); row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' }); };
     prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
-    ends();
     if (!lb) return;
     document.body.append(lb);                                        // out of the section, so nothing on the page sits above it
     const big = $('img', lb), cap = $('.st-lb-cap', lb), x = $('.st-lb-x', lb);
     let from = null, t = 0;
     const close = () => {
       if (lb.hidden || !lb.classList.contains('on')) return;
+      rest(2500);
       lb.classList.remove('on'); document.documentElement.style.overflow = '';
       clearTimeout(t); t = setTimeout(() => { lb.hidden = true; big.removeAttribute('src'); }, reducedMQ.matches ? 0 : 400);
       if (from) from.focus({ preventScroll: true });
@@ -3448,7 +3481,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=30`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=31`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
