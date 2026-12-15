@@ -38,7 +38,7 @@
 <link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
 <link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightUniformsLib.js" crossorigin>
 <link rel="modulepreload" href="./assets/vendor/three-0.170.0/examples/jsm/lights/RectAreaLightTexturesLib.js" crossorigin>
-<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261214h">
+<link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261215p">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 :root{
@@ -197,8 +197,6 @@ h2.big em{font-style:normal;color:#d8c47c}
 .ct-lead-svg circle{fill:#d8c47c}
 .ct-mapbox{grid-column:1/-1;position:relative;isolation:isolate;margin:clamp(20px,3vw,40px) 0 0;height:clamp(320px,52vh,560px);border-radius:20px;overflow:hidden;border:1px solid var(--line-strong);background:#14110c}
 .ct-leaf{position:absolute;inset:0;background:#14110c}
-.ct-leaf .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.78) contrast(1.15) sepia(.22)}
-.ct-leaf .leaflet-container,.ct-leaf.leaflet-container{background:#14110c;font:inherit}
 .ct-mapbox::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px rgba(10,8,5,.75);border-radius:inherit}
 .ct-pin{position:relative;width:18px;height:18px}
 .ct-pin::before,.ct-pin::after{content:"";position:absolute;inset:0;border-radius:50%;background:#fbe8a6;box-shadow:0 0 14px 4px rgba(251,232,166,.6),0 0 40px 10px rgba(216,196,124,.3)}
@@ -230,13 +228,23 @@ form.sent .thanks{display:block;animation:fadeup .7s var(--ease-out) both}
 .thanks h3{font:400 2.2rem/1.15 var(--display);font-style:normal;margin:0 0 12px}
 .thanks p{color:var(--text2);margin:0}
 @media (max-width:900px){.contact .wrap{grid-template-columns:1fr}}
+.contact .wrap.ct-next{display:block;margin-bottom:clamp(60px,10vh,130px)}
+.ct-slogan{margin:0;font:400 clamp(2.8rem,7.4vw,7rem)/1 var(--display);letter-spacing:-.04em}
+.ct-slogan em{font-style:normal;color:#d8c47c}
 @media (max-width:520px){.two{grid-template-columns:1fr}}
 
 /* footer */
 footer{padding:60px clamp(22px,6vw,104px) 50px;border-top:1px solid var(--line)}
-footer .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:30px;flex-wrap:wrap}
+footer .wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(28px,3.4vw,44px)}   /* centred, like a letterhead (chef) */
+footer .ft-cols{display:grid;grid-template-columns:repeat(3,minmax(0,240px));justify-content:center;gap:clamp(28px,5vw,88px);width:100%}
+footer .ft-h{margin:0 0 12px;font:500 .62rem/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);max-width:none}
+footer address{font-style:normal;font-size:.9rem;line-height:1.75;color:var(--text)}
+footer address a{color:inherit;text-decoration:none;transition:color .3s var(--ease-out)}
+footer address a:hover,footer address a:focus-visible{color:var(--accent);outline:none}
+footer .ft-note{font-size:.78rem;max-width:58ch}
+@media (max-width:720px){footer .ft-cols{grid-template-columns:1fr;gap:26px}}
 footer p{margin:0;color:var(--text2);font-size:.9rem;max-width:62ch}
-footer .mark{font-size:1rem}
+footer .mark{font-size:1.15rem;letter-spacing:.32em}
 /* the site's own small print: version, last update, copyright, designer; tiny, in the bottom right corner */
 footer{position:relative}
 footer .build{position:absolute;right:clamp(12px,1.6vw,24px);bottom:10px;margin:0;max-width:none;font:400 .56rem/1 var(--mono);letter-spacing:.08em;color:var(--text2);opacity:.45;white-space:nowrap}
@@ -274,8 +282,8 @@ strong{font-weight:600;color:var(--text)}
    centred, so it moves down by half the new height and the items above Examples stay exactly where they were */
 .sidemenu > ol{transition:transform .5s var(--ease-out)}
 .sidemenu .sub{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:24px;height:0;overflow:hidden;opacity:0;transition:height .5s var(--ease-out),opacity .35s var(--ease-out)}
-body.in-ch .sidemenu .sub{height:72px;overflow:visible;opacity:1;transition:height .5s var(--ease-out),opacity .45s var(--ease-out) .1s}
-body.in-ch .sidemenu > ol{transform:translateY(36px)}
+.sidemenu li.open > .sub{height:calc(var(--n,2) * 24px);overflow:visible;opacity:1;transition:height .5s var(--ease-out),opacity .45s var(--ease-out) .1s}
+.sidemenu > ol{transform:translateY(calc(var(--subh,0px) / 2))}
 .sidemenu .sub a{display:flex;align-items:center;gap:10px;height:24px;padding:0 0 0 18px;font:400 .62rem/1 var(--mono);letter-spacing:.16em;opacity:.4}
 .sidemenu .sub a b{font-weight:400;color:var(--text2)}
 .sidemenu .sub a::before{left:4px;width:4px;height:4px;margin-top:-2px}
@@ -459,29 +467,30 @@ body.menu-open .scrim::after{opacity:1}
 .pc-ov-nav:focus-visible,.st-ex-arr:focus-visible,.lamp-viewer .lv-arrow:focus-visible,.hd-cue.moved:focus-visible{outline:none;opacity:1;color:#fbe8a6;filter:var(--arrow-glow)}
 /* projects: one canvas, the rooms float; a click opens one with all its moods */
 .pcanvas{padding-bottom:clamp(60px,8vw,110px)}
+.pcanvas > .wrap{max-width:none}   /* heading, chips and grid share one left edge */
 .pcanvas .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}
-.pc-stage{position:relative;aspect-ratio:13/8;margin:clamp(30px,4vw,60px) calc(clamp(12px,1.6vw,32px) - clamp(22px,6vw,104px)) 0}   /* the whole width of the window: the collection of all our projects (chef) */
-.pc-card{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:calc(var(--w) * 1%);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
-  transform:translate3d(calc(var(--mx,0) * var(--d) * 18px),calc(var(--my,0) * var(--d) * 14px),0);transition:transform .9s var(--ease-out);z-index:calc(1 + var(--i))}
-.pc-float{display:block;animation:pcfloat calc(8s + var(--i) * 1.3s) var(--ease-io) infinite alternate;animation-delay:calc(var(--i) * -1.7s)}
-@keyframes pcfloat{0%{transform:translateY(-9px) rotate(-.5deg)}100%{transform:translateY(9px) rotate(.5deg)}}
-.pc-img{display:block;aspect-ratio:var(--ar);border-radius:10px;overflow:hidden;background:#1a1610;box-shadow:0 30px 80px -30px rgba(0,0,0,.85);transition:box-shadow .5s var(--ease-out),transform .6s var(--ease-out)}
-.pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out),filter .5s var(--ease-out);filter:saturate(.92) brightness(.92)}
-.pc-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 2px 0}
-.pc-cap b{font:400 clamp(1rem,1.3vw,1.25rem)/1.1 var(--display);letter-spacing:-.01em;color:var(--text)}
-.pc-cap span{font:400 .62rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
-.pc-card:hover,.pc-card:focus-visible{z-index:20;outline:none}
-.pc-card:hover .pc-img,.pc-card:focus-visible .pc-img{transform:scale(1.06);box-shadow:0 0 0 1px rgba(251,232,166,.8),0 0 22px rgba(255,236,170,.55),0 0 70px rgba(244,208,120,.45),0 0 170px rgba(232,190,96,.32),0 40px 90px -30px rgba(0,0,0,.9)}   /* a strong warm glow (chef) */
-.pc-card:hover .pc-img img,.pc-card:focus-visible .pc-img img{transform:scale(1.05);filter:saturate(1.08) brightness(1.08)}
-.pc-card:hover .pc-cap b,.pc-card:focus-visible .pc-cap b{color:#fbe8a6;text-shadow:0 0 14px rgba(251,232,166,.55)}
-.pc-card:hover .pc-cap,.pc-card:focus-visible .pc-cap{transform:translateY(8px)}
-.pc-cap{transition:transform .6s var(--ease-out)}
-@media (max-width:720px){
-  .pc-stage{aspect-ratio:auto;height:calc((100vw - 40px) * 3);margin:clamp(30px,4vw,60px) 0 0}
-  .pc-card{left:calc(var(--px) * 1%);top:calc(var(--py) * 1%);width:calc(var(--pw) * 1%);transform:none}
-  .pc-cap{flex-direction:column;align-items:flex-start;gap:5px;padding-top:8px}.pc-cap span{font-size:.54rem;letter-spacing:.12em}
-}
-@media (prefers-reduced-motion:reduce){.pc-float{animation:none}.pc-card{transition:none}}
+/* references (chef: luxury, professional, calm, not wobbly): style chips, then an even grid; the card flip stays */
+.pc-filters{display:flex;flex-wrap:wrap;gap:10px;margin:clamp(30px,4vw,52px) 0 0}
+.pc-filters button{padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;background:none;color:var(--text2);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .3s var(--ease-out),border-color .3s var(--ease-out),background .3s var(--ease-out)}
+.pc-filters button:hover,.pc-filters button:focus-visible{color:var(--text);border-color:var(--accent);outline:none}
+.pc-filters button[aria-pressed="true"]{color:#14110b;background:var(--accent);border-color:var(--accent)}
+.pc-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,56px) clamp(18px,2vw,36px);margin-top:clamp(26px,3vw,44px)}
+.pc-card{display:block;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;opacity:1;transform:none;transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
+.pc-card[hidden]{display:none}
+.pc-card.in{animation:pcin .6s var(--ease-out) both;animation-delay:calc(var(--k,0) * 45ms)}
+@keyframes pcin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pc-img{display:block;aspect-ratio:4/3;overflow:hidden;background:#1a1610;transition:box-shadow .5s var(--ease-out)}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out),filter .6s var(--ease-out);filter:saturate(.9) brightness(.9)}
+.pc-cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 0;border-top:1px solid transparent}
+.pc-cap b{font:400 clamp(1.05rem,1.25vw,1.3rem)/1.15 var(--display);letter-spacing:-.01em;color:var(--text);transition:color .4s var(--ease-out)}
+.pc-cap span{font:400 .6rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+.pc-card:focus-visible{outline:none}
+.pc-card:hover .pc-img,.pc-card:focus-visible .pc-img{box-shadow:0 0 0 1px rgba(251,232,166,.85),0 0 26px rgba(255,236,170,.4),0 0 80px rgba(244,208,120,.28)}
+.pc-card:hover .pc-img img,.pc-card:focus-visible .pc-img img{transform:scale(1.04);filter:saturate(1.05) brightness(1.04)}
+.pc-card:hover .pc-cap b,.pc-card:focus-visible .pc-cap b{color:#fbe8a6}
+@media (max-width:1100px){.pc-stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.pc-stage{grid-template-columns:1fr}.pc-filters{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(0px - clamp(22px,6vw,104px));padding-bottom:6px}.pc-filters button{flex:none}}
+@media (prefers-reduced-motion:reduce){.pc-card.in{animation:none}}
 /* the room, up close */
 .pc-ov{position:fixed;inset:0;z-index:80;perspective:2400px;background:rgba(10,8,5,0);transition:background .6s var(--ease-out)}
 /* a click turns the card over: its back is the project page (chef) */
@@ -540,6 +549,7 @@ body.menu-open .scrim::after{opacity:1}
 .tm-intro{grid-column:1;grid-row:1/3;padding-right:clamp(6px,1.6vw,30px);transition:opacity .45s var(--ease-out)}
 .tm-intro .big{font-size:clamp(1.9rem,3.2vw,3.3rem)}
 .tm-intro .placeholder{margin-top:clamp(20px,3vw,34px)}
+.tm-lede{margin:clamp(20px,3vw,34px) 0 0;max-width:44ch;color:var(--text2);font-size:clamp(1rem,1.1vw,1.1rem);line-height:1.7}
 .tm{margin:0;outline:none}
 .tm-img{overflow:hidden;background:#151413}
 .tm img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1);transition:transform 1.2s var(--ease-out)}
@@ -906,16 +916,6 @@ body.menu-open .shade::after{opacity:1}
 }
 
 /* offer card: the last stop of the landing */
-.offer-card{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;padding:0;overflow:hidden}
-.oc-bg{position:absolute;inset:0;margin:0}
-.oc-bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.95)}
-.oc-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,13,10,.96) 0%,rgba(15,13,10,.7) 38%,rgba(15,13,10,.1) 75%),linear-gradient(180deg,var(--canvas) 0%,rgba(15,13,10,0) 22%)}
-.oc-bg .tag{position:absolute;right:16px;top:96px;z-index:2}
-.oc{position:relative;z-index:2;padding:clamp(120px,18vh,200px) clamp(22px,6vw,104px) clamp(70px,12vh,140px);max-width:900px}
-.oc .lede{color:#e4dccb}
-.oc-chips{list-style:none;padding:0;margin:30px 0 0;display:flex;flex-wrap:wrap;gap:10px}
-.oc-chips li{font:400 .72rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);border:1px solid rgba(196,175,101,.45);border-radius:999px;padding:11px 15px;background:rgba(12,10,7,.5);backdrop-filter:blur(6px)}
-.oc .ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:34px}
 
 
 /* phones: the menu button moves up into the top bar, clear of captions and buttons */
@@ -968,22 +968,30 @@ body.menu-open .shade::after{opacity:1}
 .motto:has(.pr){flex-direction:column;justify-content:center;overflow-x:clip}
 /* upgrade: the corridor today, then lit; the headline's second half and the text come with the light (chef: the one picture that explains what we do) */
 .up-intro-pin{width:100%;height:190vh;height:190svh;position:relative}
-.up-intro{position:sticky;top:0;width:100%;max-width:1180px;height:100vh;height:100svh;margin:0 auto;padding:0 clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.up-intro{position:sticky;top:0;width:100%;max-width:1640px;height:100vh;height:100svh;margin:0 auto;padding:0 clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .up-intro .label{justify-content:center}.up-intro .label::before{display:none}
-.up-one{margin:0;font:400 clamp(2.3rem,5.6vw,5.4rem)/1.04 var(--display);letter-spacing:-.035em;max-width:20ch}
+.up-one{margin:0;font:400 clamp(2.1rem,3.9vw,4.6rem)/1.08 var(--display);letter-spacing:-.035em}
+.up-one .l1{display:block}
+.up-one em{display:block}
+@media (min-width:900px){.up-one .l1{white-space:nowrap}}   /* line 1 on one row (chef); phones may wrap */
 .up-one em{font-style:normal;color:#d8c47c}
 .up-one-src{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .up-one .w{display:inline-block;white-space:nowrap}
-.up-one .lt{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(.16em);transition:opacity .9s var(--ease-out),filter 1.1s var(--ease-out),transform 1.1s var(--ease-out);transition-delay:calc(var(--k) * 32ms)}
-.up-intro.on .up-one .lt{opacity:1;filter:blur(0);transform:none}
+.up-one .lt{display:inline-block;opacity:var(--v,0);filter:blur(calc((1 - var(--v,0)) * 14px));transform:translateY(calc((1 - var(--v,0)) * .16em))}   /* --v per letter, set by the scroll */
 .up-intro .label,.up-intro .up-sub,.up-intro .up-steps{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
 .up-intro.on .label{opacity:1;transform:none;filter:none}
-.up-intro.on .up-sub{opacity:1;transform:none;filter:none;transition-delay:var(--after,1.6s)}
-.up-intro.on .up-steps{opacity:1;transform:none;filter:none;transition-delay:calc(var(--after,1.6s) + .35s)}
+.up-intro.on2 .up-sub{opacity:1;transform:none;filter:none}
+.up-intro .up-steps{pointer-events:none;visibility:hidden;transition-property:opacity,transform,filter,visibility}
+.up-intro.on2 .up-steps{opacity:1;transform:none;filter:none;transition-delay:.25s;pointer-events:auto;visibility:visible}
 @media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub,.up-intro .up-steps{transition:none}}
 .up-sub{margin:30px auto 0;max-width:46ch;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.6;color:var(--text2)}
 .up-steps{display:flex;justify-content:center;flex-wrap:wrap;gap:14px clamp(24px,4vw,56px);margin:40px 0 0;padding:0;list-style:none;font:400 .68rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text)}
+.up-steps li,.up-steps .up-go{display:inline-flex;align-items:center}
+.up-steps .up-go{color:inherit;text-decoration:none;border-bottom:1px solid transparent;padding-bottom:3px;margin-bottom:-4px;transition:border-color .3s var(--ease-out),color .3s var(--ease-out)}
+.up-steps .up-go:hover,.up-steps .up-go:focus-visible{border-bottom-color:var(--accent);color:var(--accent);outline:none}
 .up-steps b{font-weight:400;color:var(--accent);margin-right:10px}
+@media (max-width:720px){.up-steps{flex-direction:column;align-items:flex-start;width:max-content;margin-left:auto;margin-right:auto;gap:16px}}   /* five steps: one clean column on phones */
+.up-steps svg{width:22px;height:22px;margin-right:12px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .up-pin{width:100%;height:220vh;position:relative}
 .up-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(380px,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);width:100%;max-width:1440px;margin:0 auto;padding:clamp(70px,9vh,96px) clamp(20px,4vw,48px) clamp(20px,4vh,40px);text-align:left}
 .up-copy .emblem{margin:0 0 28px}
@@ -1035,9 +1043,11 @@ body.menu-open .shade::after{opacity:1}
 .pr-rot{position:absolute;z-index:4;left:62%;bottom:clamp(28px,10vh,90px);transform:translateX(-50%);opacity:0;transition:opacity .6s var(--ease-out)}
 .pr.live.ready:not(.turned) .pr-rot{opacity:1}
 @media (max-aspect-ratio:1/1){.pr-rot{left:50%;bottom:calc(130px + env(safe-area-inset-bottom,0px))}}
-.pr-steps{position:absolute;z-index:3;right:max(clamp(20px,4vw,48px),calc((100vw - 1180px) / 2 + clamp(20px,4vw,48px)));bottom:clamp(28px,10vh,90px);display:flex;gap:18px;pointer-events:none;font:500 .62rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase}
-.pr-steps span{color:var(--text2);opacity:.45;transition:opacity .5s,color .5s}
-.pr-steps span.on{opacity:1;color:var(--accent)}
+.pr-steps{position:absolute;z-index:3;right:max(clamp(20px,4vw,48px),calc((100vw - 1180px) / 2 + clamp(20px,4vw,48px)));bottom:clamp(28px,10vh,90px);display:flex;gap:6px;pointer-events:auto;font:500 .62rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase}
+.pr-steps button{padding:10px 12px;border:0;background:none;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.pr-steps button{color:var(--text2);opacity:.45;transition:opacity .5s,color .5s}
+.pr-steps button:hover,.pr-steps button:focus-visible{opacity:1;color:var(--text);outline:none}
+.pr-steps button.on{opacity:1;color:var(--accent)}
 .pr-label{font:400 .76rem/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0}
 .pr-h{font:400 clamp(2rem,3.6vw,3.1rem)/1.08 var(--display);letter-spacing:-.025em;margin:14px 0 0;max-width:14ch}
 .pr-h em{font-style:normal;color:#d8c47c}
@@ -1067,6 +1077,12 @@ body.menu-open .shade::after{opacity:1}
   <div class="nz-vig"></div>
   <div class="nz-grain g1"></div><div class="nz-grain g2"></div>
 </div>
+<script>
+/* clean addresses to send to clients (chef): nazalux.ch/#katalog etc. The sections keep their inner ids, so the old links work too */
+window.nzAlias = { workflow: 'character', scan: 'process', katalog: 'products', individuell: 'studio', referenzen: 'try',
+  hanteln: 'try', haupthalle: 'ch-1', gruppenfitness: 'ch-2', projekte: 'projects', kontakt: 'contact' };
+window.nzTarget = id => document.getElementById(window.nzAlias[id] || id);
+</script>
 <script>
 /* loading screen (neon sign): waits until the lamp window is compiled and drawn once, so it is ready when you reach it;
    runs on the clock, so a busy computer skips frames but never stretches it (opens at most ~5.3 s after the start) */
@@ -1244,16 +1260,16 @@ const wash = nz.querySelector('.nz-wash'), pool = nz.querySelector('.nz-pool');
 
 // cold start of an old neon, one part after the other: na, then za, then lux; each with all-or-nothing strike bursts
 // and a flutter before it catches and warms up
-const FLICK = [
-  [[0, 0], [180, .9], [215, 0], [300, .25], [340, .5], [370, .3], [410, .6], [450, 1]],
-  [[650, .85], [680, 0], [820, .35], [855, .12], [900, .6], [940, .2], [1060, 1]],
-  [[1250, .85], [1280, 0], [1560, .3], [1595, .15], [1630, .4], [1670, .2], [1720, .75], [1760, 0], [2180, .9], [2220, 0], [2290, 1]],
+const FLICK = [   // (chef: faster start) the same strike pattern at about half its old pace; every step lasts at least two frames
+  [[0, 0], [81, .9], [114, 0], [147, .25], [180, .5], [213, .3], [246, .6], [279, 1]],
+  [[292, .85], [325, 0], [369, .35], [402, .12], [435, .6], [468, .2], [501, 1]],
+  [[562, .85], [595, 0], [702, .3], [735, .15], [768, .4], [801, .2], [834, .75], [867, 0], [981, .9], [1014, 0], [1047, 1]],
 ];
 const level = (steps, t) => { let v = 0; for (const [at, l] of steps) if (t >= at) v = l; return v; };
 const firstFull = FLICK.map((f) => f.find(([, l]) => l === 1)[0]);
 // everything on the clock: the tube is laid out in DRAW ms; the sign strikes when the lamp window is ready, at WAIT ms
 // at the latest; the page opens OPEN ms after the strike (when both sections run steady)
-const DRAW = 1700, WAIT = 3000, OPEN = 2830;
+const DRAW = 1100, WAIT = 1100, OPEN = 1250;   // ~2.4 s in all (chef); it no longer waits for the lamp window or the scan, they load on behind
 let t0 = performance.now(), litAt = 0, ready = false, nextBlink = 0, blink = null, opened = false, egg = 1;
 // first visit (no language kept yet), or ?pick in the address: once the sign has run, it goes out and four rings ask
 // for the language; the one you click glows up, the sign strikes again and the page opens in that language
@@ -1353,7 +1369,7 @@ function choose(l, b) {
   try { const pr = window.nzI18n && window.nzI18n.set(l); if (pr && pr.then) pr.then(done, done); else done(); } catch (_) { done(); }
   setTimeout(done, 1800);                                              // never wait long for the words
 }
-// the loading screen waits for the lamp viewer and the scan's points (both capped by WAIT), so neither pops in later
+// (the loading screen used to wait for the lamp viewer and the scan; both sit far below the first screen and now load on behind)
 let lvOk = false, scanOk = !document.getElementById('process');
 const both = () => { ready = lvOk && scanOk; };
 document.addEventListener('lv:ready', () => { lvOk = true; both(); });
@@ -1384,7 +1400,7 @@ function frame(now) {
   let total = 0;
   sections.forEach((s, i) => {
     let v = t < 0 ? 0 : RM ? ease(Math.min(1, t / 700)) : CALM ? ease(Math.max(0, Math.min(1, (t - i * 260) / 600))) : level(FLICK[i], t);
-    if (!CALM && v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 1600));   // warming up
+    if (!CALM && v > 0 && t >= firstFull[i]) v *= 0.78 + 0.22 * ease(Math.min(1, (t - firstFull[i]) / 700));   // warming up
     if (blink && blink.i === i) v *= level(blink.steps, now - blink.at);
     v *= egg;                                                       // the easter egg's overload
     if (outAt) v *= relitAt && now >= relitAt ? (CALM ? ease(Math.min(1, (now - relitAt) / 450)) : level(RELIT, now - relitAt))
@@ -1420,31 +1436,37 @@ requestAnimationFrame(frame);
 <nav class="sidemenu" id="sidemenu" aria-label="Sections">
   <ol>
     <li><a href="#top" data-spy="top">Welcome</a></li>
-    <li><a href="#character" data-spy="character">Upgrade</a></li>
-    <li><a href="#products" data-spy="products">Products</a></li>
-    <li><a href="#try" data-spy="try">Examples</a>
-      <ol class="sub" aria-label="Rooms">
-        <li><a href="#ch-1"><b>02</b>Main hall</a></li>
-        <li><a href="#ch-2"><b>03</b>Group fitness</a></li>
-        <li><a href="#projects"><b>04</b>Projects</a></li>
+    <li><a href="#workflow" data-spy="character">Workflow</a></li>
+    <li><a href="#katalog" data-spy="products">Products</a>
+      <ol class="sub" aria-label="Products">
+        <li><a href="#katalog"><b>01</b>Catalogue</a></li>
+        <li><a href="#individuell"><b>02</b>Custom</a></li>
+      </ol>
+    </li>
+    <li><a href="#referenzen" data-spy="try">References</a>
+      <ol class="sub" aria-label="References">
+        <li><a href="#hanteln"><b>01</b>Dumbbells</a></li>
+        <li><a href="#haupthalle"><b>02</b>Main hall</a></li>
+        <li><a href="#gruppenfitness"><b>03</b>Group fitness</a></li>
+        <li><a href="#projekte"><b>04</b>Projects</a></li>
       </ol>
     </li>
     <li><a href="#team" data-spy="team">Team</a></li>
-    <li><a href="#contact" data-spy="contact">Contact</a></li>
+    <li><a href="#kontakt" data-spy="contact">Contact</a></li>
   </ol>
-  <p class="menu-foot">Light concepts, shown in photos of your real room. <a href="#contact">Request one</a></p>
+  <p class="menu-foot">Light concepts, shown in photos of your real room. <a href="#kontakt">Request one</a></p>
 </nav>
 
 <nav class="nav" aria-label="Main">
   <a class="mark" href="#top" aria-label="NAZALUX, back to top">NAZALUX</a>
   <ul>
-    <li><a href="#products">Products</a></li>
-    <li><a href="#try">Examples</a></li>
+    <li><a href="#katalog">Products</a></li>
+    <li><a href="#referenzen">References</a></li>
     <li><a href="#team">Team</a></li>
   </ul>
 </nav>
 <a class="lang" href="?pick" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
-<a class="side-cta" href="#contact"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
+<a class="side-cta" href="#kontakt"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-wall"></div><div class="hd-floor"></div>
@@ -1457,7 +1479,7 @@ requestAnimationFrame(frame);
     <p class="kick">NAZALUX · Light design</p><p class="hd-note" data-noi18n aria-hidden="true"></p>
     <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its</span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its</span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its</span></span><span class="hd-sr"> character.</span><span class="hd-neo" aria-hidden="true"></span></h1>
   </div>
-  <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="hd-cue" href="#workflow"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="hd-grain g1"></div><div class="hd-grain g2"></div>
 </header>
 
@@ -1470,7 +1492,7 @@ requestAnimationFrame(frame);
       <p class="up-one-src">Designed, planned, delivered, installed: <em>your light from a single team.</em></p>
       <p class="up-one" aria-hidden="true" data-noi18n></p>
       <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
-      <ol class="up-steps"><li><b>01</b>Design</li><li><b>02</b>Light concept</li><li><b>03</b>Lamps delivered</li><li><b>04</b>Installed by us</li></ol>
+      <ol class="up-steps"><li><a class="up-go" href="#scan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V5.5A1.5 1.5 0 0 1 5.5 4h3M15.5 4h3A1.5 1.5 0 0 1 20 5.5v3M20 15.5v3a1.5 1.5 0 0 1-1.5 1.5h-3M8.5 20h-3A1.5 1.5 0 0 1 4 18.5v-3"/><path d="M7.5 12h9"/><path d="M9 9l3-1.6L15 9v6l-3 1.6L9 15z" opacity=".55"/></svg><b>01</b>Scan</a></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L15.6 5a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 6.6l3.4 3.4M4 20l4.6-1.2"/></svg><b>02</b>Design</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17h6M10 20h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-1.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><b>03</b>Light concept</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9M7.8 5.2l8.5 4.6"/></svg><b>04</b>Lamps delivered</li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0 4.9 4.9l-9.3 9.3a2 2 0 0 1-2.8-2.8l9.3-9.3"/><path d="M14.5 5.5l2-2 4 4-2 2"/></svg><b>05</b>Installed by us</li></ol>
     </div></div>
     <div class="up-pin"><div class="up-sticky">
       <div class="up-copy reveal">
@@ -1492,16 +1514,16 @@ requestAnimationFrame(frame);
       <div class="pr-pin">
         <div class="pr-sticky">
           <div class="pr-head reveal">
-            <p class="pr-label" style="--i:0">How we work · Fitness studio, Zurich Oberland</p>
+            <p class="pr-label" style="--i:0">01 Scan · Fitness studio, Zurich Oberland</p>
             <h3 class="pr-h" style="--i:1">First, we create <em>a digital twin</em> of your space.</h3>
           </div>
           <div class="pr-stage">
-            <canvas class="pr-cv" role="img" aria-label="The 3D scan of the floor, turning as you scroll: first points, then the full scan in colour"></canvas>
+            <canvas class="pr-cv" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
           </div>
-          <canvas class="pr-live" role="img" aria-label="The 3D scan of the floor, turning as you scroll: first as points, then as the full scan in colour"></canvas>
+          <canvas class="pr-live" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
           <p class="pr-hint" aria-hidden="true">Loading the scan</p>
           <p class="rot-hint pr-rot" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18.2 2.8v3.9h-3.9M5.8 21.2v-3.9h3.9"/></svg><span>Drag to rotate</span></p>
-          <div class="pr-steps" aria-hidden="true"><span class="on">Points</span><span>3D scan</span></div>
+          <div class="pr-steps" role="group" aria-label="Views"><button type="button" class="on" data-at=".18">Point cloud</button><button type="button" data-at=".86">Gaussian splat</button></div>
         </div>
       </div>
     </div>
@@ -1510,12 +1532,12 @@ requestAnimationFrame(frame);
   <section class="products" id="products">
     <div class="wrap">
       <div class="reveal">
-        <p class="label" style="--i:0">Products</p>
-        <h2 class="big" style="--i:1">76 lamps, hand-picked <em>from 2,043 catalogue products.</em></h2>
+        <p class="label" style="--i:0">02 Lamp selection · Products</p>
+        <h2 class="big" style="--i:1">Then we choose the lamps. <em>Our selection: 76 lamps from 2,043 catalogue products.</em></h2>
         <p class="lede lede-phone" style="--i:2"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
       </div>
     </div>
-    <div class="lamp-viewer" data-src="assets/lamps.json"></div>
+    <div class="lamp-viewer" data-src="assets/lamps.json" data-clear="#products h2.big"></div>
     <div class="wrap lv-after">
       <div class="reveal">
         <p class="lede" style="--i:0"><strong>Look up and build your lamp.</strong> Pick the shape and the mounting, then the light direction, the body colour and the LED cover our catalogue has, and set the brightness and colour of the light above and below.</p>
@@ -1585,7 +1607,7 @@ requestAnimationFrame(frame);
     <p class="kick">Examples · Light it yourself</p>
     <h2 id="lp-h">The room as it is. <em>The light</em> we gave it.</h2>
     <p class="offer">The free weight area today, in plain daylight. Move across it and the light we designed for it comes on: a hexagon grid on the ceiling, a green line along the mirror. No walls moved.</p>
-    <div class="ctas"><a class="btn primary" href="#contact">Request a light concept</a><a class="textlink" href="#project"><span>More rooms</span><span aria-hidden="true" style="border:0">↓</span></a></div>
+    <div class="ctas"><a class="btn primary" href="#kontakt">Request a light concept</a><a class="textlink" href="#project"><span>More rooms</span><span aria-hidden="true" style="border:0">↓</span></a></div>
   </div>
 </section>
 
@@ -1642,38 +1664,64 @@ requestAnimationFrame(frame);
     <div class="wrap">
       <div class="head reveal">
         <div>
-          <p class="label" style="--i:0">Projects · Fitness studio, Zurich Oberland</p>
+          <p class="label" style="--i:0">References</p>
           <h2 class="big" id="pc-h" style="--i:1">Every room, as it is and as it <em>could be.</em></h2>
-          <p class="lede" style="--i:2">Pick a room to step inside and see its moods.</p>
+          <p class="lede" style="--i:2">Pick a style, then a room to step inside and see all its moods.</p>
         </div>
-        <div style="--i:3"><a class="btn ghost" href="#contact">Start with your room</a></div>
+        <div style="--i:3"><a class="btn ghost" href="#kontakt">Start with your room</a></div>
       </div>
     </div>
+    <div class="pc-filters" role="group" aria-label="Styles"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
     <div class="pc-stage">
-        <button class="pc-card" type="button" style="--x:1;--y:3;--w:38;--px:2;--py:1;--pw:70;--ar:16/9;--d:1.0;--i:0" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/ex-room-magenta.jpg" alt="A training floor with columns, lit in magenta lines" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Training floor</b><span>5 moods</span></span></span>
-        </button>
-        <button class="pc-card" type="button" style="--x:41;--y:0;--w:33;--px:42;--py:19;--pw:56;--ar:4/3;--d:0.6;--i:1" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/proj-halle-rgb.jpg" alt="The main hall with orange, blue and green light lines on the ceiling" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Main hall</b><span>2 moods</span></span></span>
-        </button>
-        <button class="pc-card" type="button" style="--x:77;--y:52;--w:20;--px:4;--py:24;--pw:34;--ar:3/4;--d:1.3;--i:2" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/proj-boxing.jpg" alt="A wood panelled boxing room with a single black ring light over the bag" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Boxing room</b><span>One view</span></span></span>
-        </button>
-        <button class="pc-card" type="button" style="--x:2;--y:48;--w:32;--px:6;--py:45;--pw:58;--ar:4/3;--d:0.8;--i:3" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/ex-yoga-night.jpg" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Group fitness</b><span>3 moods</span></span></span>
-        </button>
-        <button class="pc-card" type="button" style="--x:37;--y:45;--w:36;--px:30;--py:70;--pw:62;--ar:4/3;--d:1.1;--i:4" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/proj-hexagon.jpg" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Free weights</b><span>2 moods</span></span></span>
-        </button>
-        <button class="pc-card" type="button" style="--x:78;--y:4;--w:19;--px:66;--py:48;--pw:32;--ar:3/4;--d:0.7;--i:5" data-name="Corridors" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-green&quot;, &quot;Green&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]">
-          <span class="pc-float"><span class="pc-img"><img src="assets/proj-corridor.jpg" alt="A corridor lit green by a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
-          <span class="pc-cap"><b>Corridors</b><span>4 moods</span></span></span>
-        </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
+        <span class="pc-img"><img src="assets/ex-room-magenta.jpg" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Training floor</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
+        <span class="pc-img"><img src="assets/ex-corridor-warm.jpg" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, wood</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
+        <span class="pc-img"><img src="assets/proj-pace.jpg" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
+        <span class="pc-img"><img src="assets/ex-corridor-green.jpg" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, pipes</b><span>Lines</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
+        <span class="pc-img"><img src="assets/proj-hall.jpg" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Main hall</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
+        <span class="pc-img"><img src="assets/ex-yoga-night.jpg" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="rings" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
+        <span class="pc-img"><img src="assets/proj-boxing.jpg" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Boxing room</b><span>Rings</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
+        <span class="pc-img"><img src="assets/proj-hexagon.jpg" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
+        <span class="pc-img"><img src="assets/proj-freeweights.jpg" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="curves" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
+        <span class="pc-img"><img src="assets/proj-corridor.jpg" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Corridor, pipes</b><span>Curves</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="shapes" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
+        <span class="pc-img"><img src="assets/proj-halle-rgb.jpg" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Main hall</b><span>Shapes</span></span>
+      </button>
+      <button class="pc-card" type="button" data-style="indirect" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
+        <span class="pc-img"><img src="assets/proj-yoga.jpg" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
+        <span class="pc-cap"><b>Group fitness</b><span>Indirect</span></span>
+      </button>
+    </div>
     </div>
     <div class="wrap">
       <div class="ex-spaces">
@@ -1702,7 +1750,7 @@ requestAnimationFrame(frame);
       <div class="tm-intro">
         <p class="label">Team</p>
         <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
-        <div class="placeholder"><b>Placeholder</b>Two or three sentences about NAZALUX: who is behind it, where you work, and why light.</div>
+        <p class="tm-lede">Founded in 2025 and based in the Zurich Oberland, Switzerland. We are an interdisciplinary team from design, 3D visualisation and lighting technology. Together we give everyday spaces their character: we design the light, show it in photos of your own room and install it.</p>
       </div>
       <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">CEO</span><h3 data-noi18n>Loris</h3><p>Your project as a whole, from the first call to the finished room: talk to Loris.</p></figcaption></figure>
       <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><span class="ph">CFO</span><h3 data-noi18n>Fabio</h3><p>Offers, budgets and invoices: Fabio keeps the numbers clear.</p></figcaption></figure>
@@ -1711,25 +1759,12 @@ requestAnimationFrame(frame);
     </div>
   </section>
 
-  <section class="offer-card" id="next" aria-labelledby="next-h">
-    <figure class="oc-bg" aria-hidden="true">
-      <picture><source media="(max-width: 720px)" srcset="assets/landing/lp-after-p.webp?v=3" width="760" height="896"><img src="assets/landing/lp-after.webp?v=3" width="1200" height="896" loading="lazy" decoding="async" alt=""></picture>
-      <span class="tag">Visualisation</span>
-    </figure>
-    <div class="oc reveal">
+  <section class="contact living" id="contact" aria-labelledby="next-h">
+    <!-- the slogan opens the contact page (chef): just the line, nothing more -->
+    <div class="wrap ct-next reveal">
       <p class="label" style="--i:0">Your turn</p>
-      <h2 class="big" id="next-h" style="--i:1">Your room is <em>next.</em></h2>
-      <p class="lede" style="--i:2">We draw the light into photos of your own room, and into a plan your electrician can build from.</p>
-      <ul class="oc-chips" style="--i:3">
-        <li>Your real room, shown lit</li>
-        <li>A plan your electrician can build from</li>
-        <li>Nothing ordered until you have seen it</li>
-      </ul>
-      <div class="ctas" style="--i:4"><a class="btn primary" href="#contact">Request a light concept</a><a class="textlink" href="#products"><span>Build your lamp</span></a></div>
+      <h2 class="ct-slogan" id="next-h" style="--i:1">Your room is <em>next.</em></h2>
     </div>
-  </section>
-
-  <section class="contact living" id="contact">
     <div class="wrap">
       <div class="reveal ct-where">
         <svg class="emblem" style="--i:0" viewBox="0 0 160 110" aria-hidden="true"><rect class="glow" pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path class="glow" pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/><rect pathLength="1" x="56" y="31" width="48" height="48" rx="12"/><path pathLength="1" d="M56 31 L18 6 M104 31 L142 6 M56 79 L18 104 M104 79 L142 104"/></svg>
@@ -1749,7 +1784,7 @@ requestAnimationFrame(frame);
         <div class="ct-leaf" role="img" aria-label="Map of Switzerland that zooms in to Fällmisstrasse 64, Wilen b. Wollerau"></div>
         <div class="ct-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Swiss made</span></div>
         <a class="ct-open" href="https://www.google.com/maps/search/?api=1&amp;query=F%C3%A4llmisstrasse%2064%2C%208832%20Wilen%20b.%20Wollerau%2C%20Switzerland" target="_blank" rel="noopener">Open in maps</a>
-        <p class="ct-attr" data-noi18n>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+        <p class="ct-attr" data-noi18n>© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
       </figure
     </div>
   </section>
@@ -1758,10 +1793,15 @@ requestAnimationFrame(frame);
 <footer>
   <div class="wrap">
     <a class="mark" href="#top">NAZALUX</a>
-    <p>Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
+    <div class="ft-cols">
+      <div class="ft-col"><p class="ft-h">Head office</p><address data-noi18n>NAZALUX GmbH<br>Fällmisstrasse 64<br>8832 Wilen b. Wollerau</address></div>
+      <div class="ft-col"><p class="ft-h">Zurich Oberland</p><address data-noi18n>NAZALUX GmbH<br>Hofstrasse 106<br>8620 Wetzikon ZH</address></div>
+      <div class="ft-col"><p class="ft-h">Contact</p><address data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><br><a href="mailto:info@nazalux.com">info@nazalux.com</a><br>nazalux.com</address></div>
+    </div>
+    <p class="ft-note">Images marked Visualisation are design proposals, rendered into photos of real rooms.</p>
     <p class="ft-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Since 2025 · Made in Switzerland</span></p>
   </div>
-  <p class="build">v78 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX, Zurich, Switzerland · designed by Ivan Bagaturiya</p>
+  <p class="build">v78 · updated <time id="upd" datetime="2026-12-07">07.12.2026</time> · © 2026 NAZALUX GmbH, Switzerland · designed by Ivan Bagaturiya</p>
 </footer>
 
 <script>
@@ -2322,9 +2362,29 @@ requestAnimationFrame(frame);
       if (r.top < vh * 2) $$('img', ch).forEach(im => { im.loading = 'eager'; });
       const p = run > 0 ? -r.top / run : 0;
       const st = String(p < .3 ? 0 : p < .65 ? 1 : 2);
-      if (ch.dataset.s !== st) { ch.dataset.s = st; chTag(ch); }
+      if (ch.dataset.s !== st) {
+        const was = ch.dataset.s; ch.dataset.s = st; chTag(ch);
+        if (was != null) holdStep(ch, +st, +st > +was, r, run);
+      }
     });
   };
+  // each new step holds the page for a moment while someone scrolls (chef: it turned green and was gone at once):
+  // a fast scroll that shot past is pulled back to the step; a jump from the menu or a link passes straight through
+  let lastInput = 0, hold = null;
+  const KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
+  const block = e => { if (hold && performance.now() < hold.until) { e.preventDefault(); } };
+  addEventListener('wheel', e => { lastInput = performance.now(); block(e); }, { passive: false });
+  addEventListener('touchmove', e => { lastInput = performance.now(); block(e); }, { passive: false });
+  addEventListener('keydown', e => { if (KEYS.has(e.key) && !e.target.closest('input,textarea,select,[contenteditable]')) { lastInput = performance.now(); block(e); } });
+  const MIDS = [.15, .48, .82], HOLD = [700, 900, 1300];
+  function holdStep(ch, st, down, r, run) {
+    if (reducedMQ.matches || performance.now() - lastInput > 400) return;   // not while a link scrolls the page
+    const top = r.top + scrollY, mid = top + run * MIDS[st], y = scrollY;
+    const target = down ? Math.min(y, mid) : Math.max(y, mid);
+    hold = { y: Math.round(target), until: performance.now() + HOLD[st] };
+    if (Math.abs(y - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' });
+  }
+  addEventListener('scroll', () => { if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' }); }, { passive: true });
   if (stepChs.length) {
     const q = () => { if (!stepRaf) stepRaf = requestAnimationFrame(stepTick); };
     addEventListener('scroll', q, { passive: true }); addEventListener('resize', q); stepTick();
@@ -2347,25 +2407,6 @@ requestAnimationFrame(frame);
     b.addEventListener('contextmenu', e => e.preventDefault());
   });
 
-  // numbered rail: shown while the chapters are on screen, the dot follows the room in view
-  const chapters = $('#projects') || $('#project'), railLinks = $$('.sidemenu .sub a'), railTo = [...chs, $('#projects')].filter(Boolean);   // the rooms, then the projects canvas
-  let railRaf = null, inCh = null, railOn = -1;
-  function rail() {
-    railRaf = null;
-    const vh = innerHeight, r = chapters.getBoundingClientRect();
-    const first = chs[0].getBoundingClientRect();
-    const show = first.top < vh * 0.5 && r.bottom > vh * 0.5;
-    if (show !== inCh) { document.body.classList.toggle('in-ch', show); inCh = show; }
-    let cur = 0;
-    railTo.forEach((ch, i) => { if (ch.getBoundingClientRect().top <= vh * 0.5) cur = i; });
-    if (cur !== railOn) {
-      railOn = cur;
-      railLinks.forEach((a, i) => { a.classList.toggle('on', i === cur); if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-    }
-  }
-  addEventListener('scroll', () => { if (railRaf === null) railRaf = requestAnimationFrame(rail); }, { passive: true });
-  addEventListener('resize', () => { if (railRaf === null) railRaf = requestAnimationFrame(rail); });
-  rail();
 
   /* ---------- keypad: one room, five moods, each sweeps in from the ceiling ---------- */
   const kpImgs = $$('.kp-stage img'), kpBtns = $$('.kp-keys button'), kpTag = $('#kp-tag'), kpFlash = $('.kp-flash');
@@ -2568,6 +2609,24 @@ requestAnimationFrame(frame);
   const spyLinks = $$('.sidemenu a[data-spy]');
   const spyTargets = spyLinks.map(a => document.getElementById(a.dataset.spy)).filter(Boolean);
   let spyRaf = null;
+  // second level (chef): a section's sub list opens as soon as the section is reached, or at once on a click,
+  // and its dot follows the part on screen
+  const subs = $$('.sidemenu .sub').map(ol => {
+    const li = ol.parentElement, links = $$('a', ol), to = links.map(a => window.nzTarget(a.getAttribute('href').slice(1)));
+    ol.style.setProperty('--n', links.length);
+    return { li, links, to, h: links.length * 24 };
+  });
+  const sideEl = $('.sidemenu');
+  let forced = null, forcedUntil = 0;
+  const openSub = li => {
+    let h = 0;
+    subs.forEach(sb => { const o = sb.li === li; sb.li.classList.toggle('open', o); if (o) h = sb.h; });
+    sideEl.style.setProperty('--subh', h + 'px');
+  };
+  spyLinks.forEach(a => a.addEventListener('click', () => {
+    const li = a.parentElement;
+    if (subs.some(sb => sb.li === li)) { forced = li; forcedUntil = performance.now() + 1600; openSub(li); }
+  }));
   function spy() {
     spyRaf = null;
     const mid = innerHeight * 0.4;
@@ -2578,7 +2637,18 @@ requestAnimationFrame(frame);
       a.classList.toggle('on', on);
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
+    // while a click's scroll is under way, the clicked section's list stays open
+    const curLink = spyLinks.find(a => a.dataset.spy === cur.id);
+    openSub(performance.now() < forcedUntil ? forced : (curLink ? curLink.parentElement : null));
+    const half = innerHeight * 0.5;
+    subs.forEach(sb => {
+      const open = sb.li.classList.contains('open');
+      let k = -1;
+      if (open) { k = 0; sb.to.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= half) k = i; }); }
+      sb.links.forEach((a, i) => { a.classList.toggle('on', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    });
   }
+  addEventListener('resize', () => { if (spyRaf === null) spyRaf = requestAnimationFrame(spy); });
   addEventListener('scroll', () => { if (spyRaf === null) spyRaf = requestAnimationFrame(spy); }, { passive: true });
   spy();
 
@@ -2764,7 +2834,7 @@ requestAnimationFrame(frame);
       for (let c = 0; c < 4; c++) next();
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
-    const steps = $$('.pr-steps span', box);
+    const steps = $$('.pr-steps button', box);
     const stepsOn = () => { const t = want / (N - 1) >= .62; steps[0].classList.toggle('on', !t); steps[1].classList.toggle('on', t); };
     let go = false;
     return () => {                                         // the pictures: used where the live scan cannot run
@@ -2778,6 +2848,13 @@ requestAnimationFrame(frame);
     };
   })();
 
+
+  /* the two view names under the scan are buttons: each scrolls to where that view shows */
+  $$('.pr-steps button').forEach(b => b.addEventListener('click', () => {
+    const pin = b.closest('.pr-pin'); if (!pin) return;
+    const top = pin.getBoundingClientRect().top + scrollY, run = pin.offsetHeight - innerHeight;
+    scrollTo({ top: Math.round(top + run * +b.dataset.at), behavior: reducedMQ.matches ? 'instant' : 'smooth' });
+  }));
 
   /* ---------- what we do: the big line, letter by letter out of a blur, while the page rests on it ---------- */
   (() => {
@@ -2793,22 +2870,38 @@ requestAnimationFrame(frame);
         for (const c of part) { const s = document.createElement('span'); s.className = 'lt'; s.style.setProperty('--k', k++); s.textContent = c; w.append(s); }
         parent.append(w);
       });
+      const l1 = document.createElement('span'); l1.className = 'l1'; out.append(l1);
       src.childNodes.forEach(n => {
-        if (n.nodeType === 3) add(n.data, out);
+        if (n.nodeType === 3) { if (n.data.trim()) add(n.data.trim(), l1); }
         else if (n.nodeType === 1) { const e = document.createElement(n.tagName.toLowerCase()); add(n.textContent, e); out.append(e); }
       });
-      box.style.setProperty('--after', (k * 0.032 + 0.5).toFixed(2) + 's');
+      letters = $$('.lt', out); last = -1;
+      check();
     };
-    build();
-    addEventListener('nz-lang', build);
-    let on = null, raf = 0;
-    const check = () => {
+    let letters = [], last = -1;
+    let on = null, on2 = null, raf = 0;
+    // the scroll writes the line (chef): from the moment the section comes up until the page rests on it,
+    // the letters come out of the blur one after the other; scrolling back up takes them away again
+    function check() {
       raf = 0;
       const r = pin.getBoundingClientRect(), v = innerHeight;
-      // on once the line is well in view; off again only when it is fully gone below, so it plays again coming down
-      const now = on ? r.top < v : r.top < v * 0.45;
-      if (now !== on) { on = now; box.classList.toggle('on', now); }
-    };
+      const p = RM ? 1 : Math.max(0, Math.min(1, (v * 0.75 - r.top) / (v * 1.05)));
+      const nowOn = p > 0;
+      if (nowOn !== on) { on = nowOn; box.classList.toggle('on', nowOn); }
+      const nowOn2 = p >= 0.92;
+      if (nowOn2 !== on2) { on2 = nowOn2; box.classList.toggle('on2', nowOn2); }
+      const q = Math.round(p * 400);
+      if (q === last) return; last = q;
+      const n = letters.length, span = 0.35;
+      letters.forEach((el, k) => {
+        const a = (k / Math.max(1, n - 1)) * (1 - span);
+        const t = Math.max(0, Math.min(1, (p - a) / span));
+        el.style.setProperty('--v', (t * t * (3 - 2 * t)).toFixed(3));
+      });
+    }
+    const RM = reducedMQ.matches;
+    build();
+    addEventListener('nz-lang', build);
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
     addEventListener('resize', check); check();
   })();
@@ -2857,10 +2950,11 @@ requestAnimationFrame(frame);
     const able = () => {
       if (ask === 'pictures') return false;
       if (ask === 'live') return true;
+      // no speed or memory checks for now (chef): a slow machine keeps the live scan.
+      // Still the pictures for "reduce motion", data saver and 2G (those are the visitor's choice / the line, not the machine)
       if (reducedMQ.matches) return false;
       const c = navigator.connection;
       if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return false;
-      if (navigator.deviceMemory && (navigator.deviceMemory < 4 || (navigator.hardwareConcurrency || 8) < 4)) return false;   // Chromium tells; Safari does not, the speed check decides there
       try {
         const gl = document.createElement('canvas').getContext('webgl2');
         if (!gl) return false;
@@ -2886,10 +2980,11 @@ requestAnimationFrame(frame);
       if (begun) return; begun = true;
       // phones and tablets get the lighter scan file
       const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 1100;
-      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 15000);   // a stalled download: pictures (counted from page load, beside the lamps)
+      // a download that hangs (never fails, never arrives): the pictures after 30 s. Not a speed test: a slow machine has loaded long before
+      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 30000);
       import('./assets/js/scan-live.js?v=261214b').then(m => m.start({
-        pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps span', box),
-        phone: small, strict: ask === 'live', base: 'assets/process/live/', alive: () => !gone,
+        pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps button', box),
+        phone: small, strict: true,   /* strict: never swapped for the pictures because the machine is slow (chef, for now) */ base: 'assets/process/live/', alive: () => !gone,
         ready: () => { if (!gone) { clearTimeout(stall); box.classList.add('ready'); told(); } }, fail: why => { console.info('scan: pictures instead of live,', why); fallback(); }
       })).catch(fallback);
     })();
@@ -2981,10 +3076,17 @@ requestAnimationFrame(frame);
     const stage = $('#projects .pc-stage'); if (!stage) return;
     new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $$('img', stage).forEach(im => { im.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '0px 0px 1500px 0px' }).observe(stage);
     const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
-    if (!coarseMQ.matches && !reducedMQ.matches) {
-      stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); stage.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); stage.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3)); });
-      stage.addEventListener('pointerleave', () => { stage.style.setProperty('--mx', 0); stage.style.setProperty('--my', 0); });
-    }
+    // style chips: only the cards of that style; they come in one after the other
+    const chips = $$('#projects .pc-filters button');
+    chips.forEach(b => b.addEventListener('click', () => {
+      const f = b.dataset.f; let k = 0;
+      chips.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      $$('.pc-card', stage).forEach(c => {
+        const show = f === 'all' || c.dataset.style === f;
+        c.hidden = !show; c.classList.remove('in');
+        if (show) { c.style.setProperty('--k', k++); void c.offsetWidth; c.classList.add('in'); }
+      });
+    }));
     const ov = document.createElement('div');
     ov.className = 'pc-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `<div class="pc-flip"><div class="pc-face pc-front"><img alt=""></div><div class="pc-face pc-back"><div class="pc-ov-top"><div><p class="label"></p><h3 class="pc-ov-title"></h3></div><button class="pc-ov-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3056,66 +3158,29 @@ requestAnimationFrame(frame);
     ov.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50 && set.length > 1) show(at + (dx < 0 ? 1 : -1), true); });
   })();
 
-  /* ---------- contact map: Switzerland, then in to Wilen b. Wollerau (Leaflet + OpenStreetMap, loaded only when near) ---------- */
+  /* ---------- contact map: Switzerland, then a smooth flight in to Wilen b. Wollerau (MapLibre vector map, OpenFreeMap tiles,
+     every tile of the flight loaded before it fades in: assets/js/contact-map.js). The gold leader runs from the address to the pin ---------- */
   (() => {
     const box = $('#contact .ct-leaf'); if (!box) return;
-    const HERE = [47.19252, 8.72754], CH = [[45.82, 5.96], [47.81, 10.49]];
-    const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    let started = false, map = null, flown = false, seen = false, ready = null;
-    const load = () => new Promise((res, rej) => {
-      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/vendor/leaflet-1.9.4/dist/leaflet.css'; document.head.append(css);
-      const js = document.createElement('script'); js.src = 'assets/vendor/leaflet-1.9.4/dist/leaflet.js'; js.onload = res; js.onerror = rej; document.head.append(js);
-    });
-    // the streets around Wilen are fetched before the flight, so the zoom runs on tiles already there
-    const prefetch = () => {
-      const [lat, lon] = HERE, w = box.clientWidth, h = box.clientHeight, jobs = [];
-      for (const z of [8, 10, 12, 13, 14, 15]) {
-        const n = 2 ** z, r = lat * Math.PI / 180;
-        const cx = (lon + 180) / 360 * n, cy = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
-        const hx = Math.ceil(w / 512) + 1, hy = Math.ceil(h / 512) + 1;
-        for (let x = Math.floor(cx) - hx; x <= Math.floor(cx) + hx; x++) for (let y = Math.floor(cy) - hy; y <= Math.floor(cy) + hy; y++) {
-          jobs.push(new Promise(res => { const im = new Image(); im.crossOrigin = ''; im.onload = im.onerror = res; im.src = TILE.replace('{z}', z).replace('{x}', x).replace('{y}', y); }));
-        }
-      }
-      return Promise.race([Promise.all(jobs), new Promise(res => setTimeout(res, 3500))]);
+    const sec = $('#contact'), addr = $('#contact .ct-addr h2');
+    const svgL = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgL.setAttribute('class', 'ct-lead-svg'); svgL.setAttribute('aria-hidden', 'true');
+    svgL.innerHTML = '<path/><circle r="3"/>'; sec.append(svgL);
+    let last = null;
+    // the leader: from beside the address straight down into the map, then across to the pin
+    const lead = pt => {
+      if (pt) last = pt; if (!last || !addr) return;
+      const s0 = sec.getBoundingClientRect(), a = addr.getBoundingClientRect(), b = box.getBoundingClientRect();
+      const px = b.left + last.x - s0.left, py = b.top + last.y - s0.top;
+      const ax = a.left - s0.left, x = Math.max(6, ax - 22), y0 = a.top - s0.top + a.height * .5;
+      const inMap = px > b.left - s0.left + 8 && px < b.right - s0.left - 8 && py > b.top - s0.top + 8 && py < b.bottom - s0.top - 8;
+      svgL.style.visibility = inMap ? '' : 'hidden';
+      svgL.querySelector('path').setAttribute('d', `M${ax - 8} ${y0}H${x}V${py}H${px - 12}`);
+      const c = svgL.querySelector('circle'); c.setAttribute('cx', ax - 8); c.setAttribute('cy', y0);
     };
-    const fly = () => {
-      if (!map || flown || !seen) return; flown = true;
-      Promise.all([ready, new Promise(res => setTimeout(res, reducedMQ.matches ? 0 : 700))])
-        .then(() => map.flyTo(HERE, 15, { duration: reducedMQ.matches ? 0 : 3.6, easeLinearity: .25 }));
-    };
-    const start = () => {
-      if (started) return; started = true;
-      load().then(() => {
-        const L = window.L;
-        map = L.map(box, { zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: !coarseMQ.matches, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0, fadeAnimation: true });
-        map.fitBounds(CH, { padding: [24, 24] });
-        L.tileLayer(TILE, { maxZoom: 18, crossOrigin: '', updateWhenIdle: false, updateWhenZooming: true, keepBuffer: 4 }).addTo(map);
-        L.marker(HERE, { icon: L.divIcon({ className: '', html: '<div class="ct-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), keyboard: false }).addTo(map);
-        ready = prefetch();
-        // the leader: from under the address straight down into the map, then across to the pin
-        const sec = $('#contact'), addr = $('#contact .ct-addr h2');
-        const svgL = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svgL.setAttribute('class', 'ct-lead-svg'); svgL.setAttribute('aria-hidden', 'true');
-        svgL.innerHTML = '<path/><circle r="3"/>'; sec.append(svgL);
-        const lead = () => {
-          const s0 = sec.getBoundingClientRect(), a = addr.getBoundingClientRect(), b = box.getBoundingClientRect(), pt = map.latLngToContainerPoint(HERE);
-          const px = b.left + pt.x - s0.left, py = b.top + pt.y - s0.top;
-          const ax = a.left - s0.left, x = Math.max(6, ax - 22), y0 = a.top - s0.top + a.height * .5;
-          const inMap = px > b.left - s0.left + 8 && px < b.right - s0.left - 8 && py > b.top - s0.top + 8 && py < b.bottom - s0.top - 8;
-          svgL.style.visibility = inMap ? '' : 'hidden';
-          svgL.querySelector('path').setAttribute('d', `M${ax - 8} ${y0}H${x}V${py}H${px - 12}`);
-          const c = svgL.querySelector('circle'); c.setAttribute('cx', ax - 8); c.setAttribute('cy', y0);
-        };
-        map.on('move zoom', lead); addEventListener('resize', lead);
-        map.on('moveend', () => { if (flown) { lead(); setTimeout(() => svgL.classList.add('on'), 150); } });
-        lead();
-        fly();
-      }).catch(() => box.classList.add('no-map'));
-    };
-    // start well before the map is on screen; fly once half of it is in view
-    new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) start(); }, { rootMargin: '0px 0px 1200px 0px' }).observe(box);
-    const io = new IntersectionObserver(es => es.forEach(e => { seen = e.intersectionRatio >= .5; if (seen) { start(); fly(); } }), { threshold: [0, .5, .8] });
-    io.observe(box);
+    addEventListener('resize', () => lead());
+    import('./assets/js/contact-map.js')
+      .then(m => m.mountContactMap(box, { onFail: () => box.classList.add('no-map'), onMove: lead, onLand: pt => { lead(pt); setTimeout(() => svgL.classList.add('on'), 150); } }))
+      .catch(() => box.classList.add('no-map'));
   })();
 
   /* ---------- neon studio: the studio framed on the page (computers); phones get a picture and a button ----------
@@ -3219,6 +3284,11 @@ requestAnimationFrame(frame);
         return end - sTop + navH <= vh ? end - vh : sTop - navH;
       }
     }
+    // Workflow / What we do: land where the line is fully written and the steps are in (the end of its sticky run), not at its first blurred letters (chef)
+    if (el.id === 'character') {
+      const pin = el.querySelector('.up-intro-pin');
+      if (pin) return pin.getBoundingClientRect().top + scrollY + pin.offsetHeight - vh - 2;
+    }
     if (el.offsetHeight >= vh * .95) return top;
     return top - (nav ? nav.offsetHeight : 0) + 1;
   }
@@ -3246,12 +3316,19 @@ requestAnimationFrame(frame);
     };
     a.raf = requestAnimationFrame(frame);
   }
+  // a clean address opened from outside (#katalog): land like a click would, again once the loader has opened and pictures settled
+  if (window.nzAlias[location.hash.slice(1)]) {
+    const el = window.nzTarget(location.hash.slice(1));
+    const land = () => { if (el) scrollTo({ top: Math.max(0, targetY(el)), behavior: 'instant' }); };
+    if (document.readyState === 'complete') land(); else addEventListener('load', land, { once: true });
+    setTimeout(land, 2700);
+  }
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const id = a.getAttribute('href').slice(1);
-    const el = id ? document.getElementById(id) : null;
+    const el = id ? window.nzTarget(id) : null;
     if (!el) return;
     e.preventDefault();
     glide(el);
@@ -3371,7 +3448,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=20`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=30`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -3403,6 +3480,6 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261215c"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261215q"></script>
 </body>
 </html>

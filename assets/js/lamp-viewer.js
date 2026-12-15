@@ -310,11 +310,12 @@ function resolveLook(look, models, current, prefer) {
   const cands = look.models.filter((i) => models[i].variants[0].mounting === s.mount);
   if (!cands.length) s.mount = models[look.models[0]].variants[0].mounting;
   const pool = cands.length ? cands : look.models.filter((i) => models[i].variants[0].mounting === s.mount);
-  const w = { kind: 8, up: 4, body: 2 };
+  const w = { kind: 8, up: 4, body: 2, r360: 6 };
   if (prefer && w[prefer]) w[prefer] = 16;
   const score = (i) => {
     const m = models[i];
-    return (kindsOf(m).includes(s.kind) ? w.kind : 0) + (s.up && m.canUp ? w.up : 0) + (m.bodies.includes(s.body) ? w.body : 0) + (i === current ? 1 : 0);
+    return (kindsOf(m).includes(s.kind) ? w.kind : 0) + (s.up && m.canUp ? w.up : 0) + (m.bodies.includes(s.body) ? w.body : 0)
+      + (s.r360 != null && !!m.is360 === s.r360 ? w.r360 : 0) + (i === current ? 1 : 0);
   };
   const best = [...pool].sort((a, b) => score(b) - score(a) || seriesRank(models[a]) - seriesRank(models[b]) || a - b)[0];
   const m = models[best];
@@ -325,6 +326,7 @@ function resolveLook(look, models, current, prefer) {
   s.up = m.up;
   if (m.bodies.includes(s.body)) m.body = s.body;
   s.body = m.body;
+  s.r360 = !!m.is360;
   return best;
 }
 
@@ -724,15 +726,19 @@ class LampViewer {
     // the picker for the look on screen, step by step: mounting, light, body colour, LED cover
     // (the shape is the look itself: the arrows and the overview change it)
     const pick = (key, v, prefer) => { if (this.looks[this.lookIdx].state[key] !== v) this.chooseLook({ [key]: v }, prefer); };
-    this.mountGroup = this.makeChoiceGroup('01 · Mounting', [['pendant', 'Pendant'], ['surface', 'Surface'], ['recessed', 'Recessed']], (v) => pick('mount', v, 'mount'));
-    this.dirGroup = this.makeChoiceGroup('02 · Light', [['down', 'Down'], ['both', 'Up + down']], (v) => pick('up', v === 'both', 'up'));
-    this.bodyGroup = this.makeChoiceGroup('03 · Body', [['white', 'White'], ['silver', 'Silver'], ['black', 'Black']], (v) => pick('body', v, 'body'));
+    // every option of every lamp is always there; what this shape does not have is greyed out, and a click on it
+    // goes to the nearest shape that has it (chef, 15.12.2026)
+    this.shapeGroup = this.makeShapeGroup('01 · Shape');
+    this.mountGroup = this.makeChoiceGroup('02 · Mounting', [['pendant', 'Pendant'], ['surface', 'Surface'], ['recessed', 'Recessed']], (v) => this.pickOption('mount', v));
+    this.dirGroup = this.makeChoiceGroup('03 · Light', [['down', 'Down'], ['both', 'Up + down'], ['r360', '360°']], (v) => this.pickOption('dir', v));
+    this.bodyGroup = this.makeChoiceGroup('04 · Body', [['white', 'White'], ['silver', 'Silver'], ['black', 'Black']], (v) => this.pickOption('body', v));
+    this.bodyGroup.buttons.forEach((b) => { const sw = el('span', 'lv-body-dot', { 'aria-hidden': 'true' }); sw.style.background = BODY_FINISH[b.dataset.v].hex; b.prepend(sw); });
     // covers this model comes with (grid, lens dots, diffuser...): rebuilt per model
     this.coverWrap = el('div', 'lv-group lv-filter lv-covers', { role: 'group', 'aria-label': 'Cover' });
     const filters = el('div', 'lv-filters');
     g1.classList.add('lv-filter', 'lv-room');
-    g1.prepend(el('span', 'lv-label', { text: '05 · Room', 'aria-hidden': 'true' }));
-    filters.append(el('p', 'lv-picker-title', { text: 'Configure the lamp' }), this.mountGroup.wrap, this.dirGroup.wrap, this.bodyGroup.wrap, this.coverWrap, g1);
+    g1.prepend(el('span', 'lv-label', { text: '06 · Room', 'aria-hidden': 'true' }));
+    filters.append(el('p', 'lv-picker-title', { text: 'Configure the lamp' }), this.shapeGroup.wrap, this.mountGroup.wrap, this.dirGroup.wrap, this.bodyGroup.wrap, this.coverWrap, g1);
 
     this.filtersEl = filters;
     this.buildOverview();
@@ -763,31 +769,110 @@ class LampViewer {
 
 
 
-  syncCovers() {
-    const look = this.looks[this.lookIdx], st = look.state;
-    const all = lookOptions(look, this.models), here = lookOptions(look, this.models, st.mount);
-    const inMount = look.models.map((i) => this.models[i]).filter((m) => m.variants[0].mounting === st.mount);
-    this.mountGroup.buttons.forEach((b) => {
-      b.setAttribute('aria-pressed', b.dataset.v === st.mount ? 'true' : 'false');
-      b.hidden = !all.mounts.includes(b.dataset.v);
+  // what a shape offers: for an option, the mountings it comes in on that shape (none: greyed out)
+  offerOf(li) {
+    const look = this.looks[li], ms = look.models.map((i) => this.models[i]);
+    const byMount = (test) => MOUNT_ORDER.filter((mt) => ms.some((m) => m.variants[0].mounting === mt && test(m)));
+    return {
+      mount: (v) => (byMount(() => true).includes(v) ? [v] : []),
+      kind: (v) => byMount((m) => kindsOf(m).includes(v)),
+      body: (v) => byMount((m) => m.bodies.includes(v)),
+      dir: (v) => byMount((m) => (v === 'both' ? m.canUp : v === 'r360' ? m.is360 : !m.is360)),
+    };
+  }
+
+  // a click on an option: here if this shape has it (in this mounting if it can), else on the nearest shape that has it
+  pickOption(key, v) {
+    const n = this.looks.length;
+    const order = [0];
+    for (let d = 1; d < n; d++) order.push(d, -d);
+    for (const d of order) {
+      const li = (this.lookIdx + d + n) % n;
+      const mounts = this.offerOf(li)[key](v);
+      if (!mounts.length) continue;
+      const look = this.looks[li];
+      const patch = {};
+      if (key === 'mount') patch.mount = v;
+      else if (!mounts.includes(look.state.mount)) patch.mount = mounts[0];
+      if (key === 'kind') patch.kind = v;
+      else if (key === 'body') patch.body = v;
+      else if (key === 'dir') { patch.up = v === 'both'; patch.r360 = v === 'r360'; }
+      const prefer = key === 'dir' ? (v === 'both' ? 'up' : 'r360') : key;
+      if (d === 0) {
+        const st = look.state;
+        if (Object.keys(patch).every((k) => st[k] === patch[k])) return;
+        this.chooseLook(patch, prefer);
+      } else {
+        if (this.introTimers && this.introTimers.length) this.stopIntro();
+        Object.assign(look.state, patch);
+        this.setLamp(this.lookModel(li, prefer), d > 0 ? 1 : -1);
+      }
+      return;
+    }
+  }
+
+  goShape(li) {
+    if (li === this.lookIdx) return;
+    if (this.introTimers && this.introTimers.length) this.stopIntro();
+    const n = this.looks.length, fwd = (li - this.lookIdx + n) % n;
+    this.setLamp(this.lookModel(li), fwd <= n / 2 ? 1 : -1);
+  }
+
+  // the shapes as small outline drawings, the one on screen marked
+  makeShapeGroup(title) {
+    const wrap = el('div', 'lv-group lv-filter lv-shapes', { role: 'group', 'aria-label': title.replace(/^\d+ · /, '') });
+    wrap.append(el('span', 'lv-label', { text: title, 'aria-hidden': 'true' }));
+    const ICON = {
+      line: '<path d="M3 12h18"/>',
+      round: '<rect x="2.5" y="10" width="19" height="4" rx="2"/>',
+      ring: '<circle cx="12" cy="12" r="8"/>',
+      square: '<rect x="4" y="4" width="16" height="16" rx="3.5"/>',
+      rect: '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/>',
+      oval: '<rect x="2.5" y="7" width="19" height="10" rx="5"/>',
+      hexagon: '<path d="M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z"/>',
+      free: '<path d="M5 15c-2-4 1-9 6-8 3 .6 3 3 6 2.5 3-.5 4 3.5 1.5 6S13 17 10 18s-4 .5-5-3z"/>',
+    };
+    const buttons = this.looks.map((lk, li) => {
+      const b = el('button', 'lv-shape', { type: 'button', 'aria-pressed': 'false', title: lk.name });
+      b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[lk.id] || ICON.rect}</svg>`;
+      b.append(el('span', '', { text: lk.name }));
+      b.addEventListener('click', () => this.goShape(li));
+      return b;
     });
-    // LED cover: grid, matt or open, as the look comes with it here; the covers behind each in its tooltip
-    this.coverWrap.replaceChildren(el('span', 'lv-label', { text: '04 · LED cover', 'aria-hidden': 'true' }));
-    for (const k of here.kinds) {
-      const names = [...new Set(inMount.flatMap((m) => m.covers).filter((c) => coverKindOf(c) === k).map(coverLabel))];
-      const b = el('button', 'lv-pill', { type: 'button', 'aria-pressed': k === st.kind ? 'true' : 'false', text: KIND_NAMES[k], title: names.join(', ') });
-      b.addEventListener('click', () => { if (st.kind !== k) this.chooseLook({ kind: k }, 'kind'); });
+    wrap.append(...buttons);
+    return { wrap, buttons };
+  }
+
+  syncCovers() {
+    const look = this.looks[this.lookIdx], st = look.state, offer = this.offerOf(this.lookIdx);
+    const m = this.models[this.index];
+    const NA = 'Not on this shape: a click goes to a lamp that has it';
+    const mark = (b, has, on) => {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.hidden = false;
+      b.classList.toggle('is-na', !has);
+      if (has) b.removeAttribute('title'); else b.title = NA;
+    };
+    this.shapeGroup.buttons.forEach((b, li) => b.setAttribute('aria-pressed', li === this.lookIdx ? 'true' : 'false'));
+    this.mountGroup.buttons.forEach((b) => mark(b, offer.mount(b.dataset.v).length > 0, b.dataset.v === st.mount));
+    const dirNow = m.is360 ? 'r360' : st.up ? 'both' : 'down';
+    this.dirGroup.buttons.forEach((b) => mark(b, offer.dir(b.dataset.v).length > 0, b.dataset.v === dirNow));
+    this.bodyGroup.buttons.forEach((b) => mark(b, offer.body(b.dataset.v).length > 0, b.dataset.v === st.body));
+    // LED cover: grid, matt and open always; the covers behind each in its tooltip
+    const inMount = look.models.map((i) => this.models[i]).filter((x) => x.variants[0].mounting === st.mount);
+    this.coverWrap.replaceChildren(el('span', 'lv-label', { text: '05 · LED cover', 'aria-hidden': 'true' }));
+    for (const k of KIND_ORDER) {
+      const has = offer.kind(k).length > 0;
+      const b = el('button', 'lv-pill', { type: 'button', text: KIND_NAMES[k] });
+      mark(b, has, k === st.kind);
+      if (has) {
+        const names = [...new Set(inMount.flatMap((x) => x.covers).filter((c) => coverKindOf(c) === k).map(coverLabel))];
+        if (names.length) b.title = names.join(', ');
+      }
+      b.addEventListener('click', () => this.pickOption('kind', k));
       this.coverWrap.append(b);
     }
     this.coverWrap.hidden = false;
-    this.dirGroup.buttons.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === 'both') === !!st.up ? 'true' : 'false'));
-    this.dirGroup.buttons[0].textContent = here.is360 ? 'All round (360°)' : 'Down';
-    this.dirGroup.buttons[1].hidden = !here.canUp;
-    const bodies = new Set(inMount.flatMap((m) => m.bodies));
-    this.bodyGroup.buttons.forEach((b) => {
-      b.setAttribute('aria-pressed', b.dataset.v === st.body ? 'true' : 'false');
-      b.hidden = !bodies.has(b.dataset.v);               // only the finishes the catalogue offers
-    });
   }
 
   // the same model with another cover or up light: rebuild it in place with a soft fade, no slide
@@ -859,9 +944,10 @@ class LampViewer {
       if (open && this.state[key].kind !== 'rgb') this.setColour(key, { kind: 'rgb', hex: this.lastRgb?.[key] || RGB_PRESETS[0][1] });
     });
     let rainbow = null;
-    if (key === 'up') {
+    {
+      // rainbow for every lamp: down light and up light (chef, 15.12.2026)
       rainbow = el('button', 'lv-pill lv-rainbow', { type: 'button', 'aria-pressed': 'false', 'aria-label': `${title} rainbow, slowly changing colour`, text: 'Rainbow' });
-      rainbow.addEventListener('click', () => this.setColour(key, { kind: 'rainbow', hex: this.state.up.hex }));
+      rainbow.addEventListener('click', () => this.setColour(key, { kind: 'rainbow', hex: this.state[key].hex }));
     }
     wrap.append(...buttons, ...(rainbow ? [rainbow] : []), swatch, row);
     return { wrap, buttons, input, swatch, dot, rainbow, row, presets };
@@ -2152,8 +2238,17 @@ class LampViewer {
       this.downCol.copy(this.downTarget);
       this.upCol.copy(this.upTarget);
     } else {
-      this.downTarget.set(s.down.hex);
-      const pairs = [[this.downCol, this.downTarget]];
+      const pairs = [];
+      if (s.down.kind === 'rainbow') {
+        // the down light runs slowly through the colour wheel too
+        this.slowAnim = true;
+        this.rainDT = (this.rainDT || 0) + dt * (this.reduced ? 1 / 40 : 1 / 9);
+        this.downTarget.setHSL(this.rainDT % 1, 1, 0.5, THREE.SRGBColorSpace);
+        this.downCol.lerp(this.downTarget, 1 - Math.exp(-dt * 6));
+      } else {
+        this.downTarget.set(s.down.hex);
+        pairs.push([this.downCol, this.downTarget]);
+      }
       if (s.up.kind === 'rainbow') {
         // up light runs slowly through the colour wheel
         this.slowAnim = true;
@@ -2423,7 +2518,10 @@ class LampViewer {
       const a = pickTop(this.anchorPts.up.map(proj));
       const hr = this.hint.getBoundingClientRect(), cr = this.calloutsEl.getBoundingClientRect();
       const under = hr.height && getComputedStyle(this.hint).opacity !== '0' ? hr.bottom - cr.top + 12 : 16;   // just under the "drag to turn" pill
-      place.up = { a, x: w / 2 - uw / 2, y: Math.max(16, under) };
+      // and never over the page's headline above the window (the page pulls the window up under it): data-clear names it
+      const clr = this.root.dataset.clear && document.querySelector(this.root.dataset.clear);
+      const below = clr ? clr.getBoundingClientRect().bottom - cr.top + 18 : 0;
+      place.up = { a, x: w / 2 - uw / 2, y: Math.max(16, under, below) };
     }
     if (showDown) {
       // one fixed place (chef): centred at the bottom, between the big arrows; it no longer follows the lamp,
