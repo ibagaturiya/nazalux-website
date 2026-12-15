@@ -2050,6 +2050,10 @@ const grainPats = new WeakMap();
 let grainImg = null;
 function composite(ctx, sc, levels, opt = {}) {
   const { fr, F, wl } = sc, k = fr.k, W = fr.W * k, H = fr.H * k;
+  // on screen the tube (gas column, glass, connections) goes to its own layer opt.front, which stands 7 cm off the
+  // wall when the view is tilted; the saved picture draws everything into one canvas, in the same order
+  const fc = opt.front || ctx;
+  if (opt.front) { fc.setTransform(1, 0, 0, 1, 0, 0); fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1; fc.clearRect(0, 0, fc.canvas.width, fc.canvas.height); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawWall(ctx, fr, wl, F);
   const brick = !!(wl.lit && BRICK.ok);
@@ -2075,9 +2079,9 @@ function composite(ctx, sc, levels, opt = {}) {
     // the reflection on the floor
     sc.groups.forEach((g, i) => { if (!g) return; drawLow(ctx, g.refl, k, levels[i] * .15 * wl.refl); drawLow(ctx, g.reflW, k, levels[i] * .1 * wl.refl); });
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    const bx = sc.box, blit = c => { if (bx.w > 0 && bx.h > 0) ctx.drawImage(c, bx.x, bx.y, bx.w, bx.h, bx.x, bx.y, bx.w, bx.h); };
+    const bx = sc.box, blit = (c, to = ctx) => { if (bx.w > 0 && bx.h > 0) to.drawImage(c, bx.x, bx.y, bx.w, bx.h, bx.x, bx.y, bx.w, bx.h); };
     blit(sc.under);
-    if (wl.glass === 'day') blit(sc.glass);
+    if (wl.glass === 'day') blit(sc.glass, fc);
     // the light: room, spill, halo
     ctx.globalCompositeOperation = wl.blend;
     sc.groups.forEach((g, i) => {
@@ -2085,12 +2089,12 @@ function composite(ctx, sc, levels, opt = {}) {
       if (!brick) { drawLow(ctx, g.room, k, v * wl.room); drawLow(ctx, g.spill, k, v * wl.spill); }
       drawLow(ctx, g.halo, k, v * wl.halo);
     });
-    if (sc.conn) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; blit(sc.conn); }
+    if (sc.conn) { fc.globalCompositeOperation = 'source-over'; fc.globalAlpha = 1; blit(sc.conn, fc); }
     // the gas column in the tube
-    ctx.globalCompositeOperation = 'source-over';
-    sc.groups.forEach((g, i) => { if (!g || !(levels[i] > 0)) return; ctx.globalAlpha = Math.min(1, levels[i]); blit(g.body); });
-    ctx.globalAlpha = 1;
-    if (wl.glass !== 'day') blit(sc.glass);
+    fc.globalCompositeOperation = 'source-over';
+    sc.groups.forEach((g, i) => { if (!g || !(levels[i] > 0)) return; fc.globalAlpha = Math.min(1, levels[i]); blit(g.body, fc); });
+    fc.globalAlpha = 1;
+    if (wl.glass !== 'day') blit(sc.glass, fc);
   }
   // vignette, and the grain for the saved picture (on screen the grain is the main page's CSS layer over the canvas)
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -2140,6 +2144,7 @@ function shortCheck(G, Pp = P()) {
 /* ---------- on screen ---------- */
 const stage = $('#stage'), sctx = stage.getContext('2d', { alpha: false });
 const over = $('#over'), octx = over.getContext('2d');
+const tubeC = $('#tube'), tctx = tubeC.getContext('2d');
 const panel = $('#panel');
 let FR = null, SCENE = null, anim = 0, fullT = 0, rafQ = 0, quickQ = false;
 
@@ -2161,6 +2166,7 @@ function sizeCanvases(fr) {
   const w = Math.round(fr.W * fr.k), h = Math.round(fr.H * fr.k);
   if (stage.width !== w || stage.height !== h) { stage.width = w; stage.height = h; }
   if (over.width !== w || over.height !== h) { over.width = w; over.height = h; }
+  if (tubeC.width !== w || tubeC.height !== h) { tubeC.width = w; tubeC.height = h; }
 }
 const allIdx = () => { const G = geom(); return G ? G.items.map((_, i) => i) : []; };
 // if a canvas cannot be made (Safari's canvas memory is full), give every layer back and draw at a lower density
@@ -2178,19 +2184,22 @@ function renderFull() {
   safely(() => {
     FR = frameNow(); sizeCanvases(FR);
     SCENE = buildScene(FR, [allIdx()]);
-    composite(sctx, SCENE, [1], { ghost: true });
+    composite(sctx, SCENE, [1], { ghost: true, front: tctx });
   });
   drawOver();
 }
-const PREV = { c: document.createElement('canvas') }; PREV.x = PREV.c.getContext('2d', { alpha: false });
+const PREV = { c: document.createElement('canvas'), t: document.createElement('canvas') }; PREV.x = PREV.c.getContext('2d', { alpha: false }); PREV.tx = PREV.t.getContext('2d');
 // draw a scene at a lower density into PREV, then scale it up onto the stage
 function viaPrev(sc, levels) {
   const w = Math.round(sc.fr.W * sc.fr.k), h = Math.round(sc.fr.H * sc.fr.k);
-  if (PREV.c.width !== w || PREV.c.height !== h) { PREV.c.width = w; PREV.c.height = h; }
-  composite(PREV.x, sc, levels, { ghost: true });
-  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalCompositeOperation = 'source-over'; sctx.globalAlpha = 1;
-  sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
-  sctx.drawImage(PREV.c, 0, 0, stage.width, stage.height);
+  if (PREV.c.width !== w || PREV.c.height !== h) { PREV.c.width = PREV.t.width = w; PREV.c.height = PREV.t.height = h; }
+  composite(PREV.x, sc, levels, { ghost: true, front: PREV.tx });
+  for (const [x, c] of [[sctx, PREV.c], [tctx, PREV.t]]) {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    if (x === tctx) x.clearRect(0, 0, tubeC.width, tubeC.height);
+    x.drawImage(c, 0, 0, x.canvas.width, x.canvas.height);
+  }
 }
 function renderQuick() {                                      // while a slider moves: half the pixels, then the full picture
   stopAnim();
@@ -2380,14 +2389,118 @@ function drawOver() {
   }
   octx.restore();
 }
+/* ---------- the tilt: drag the wall and the view turns a little round the sign (up to 18° sideways, 8° up and
+   down), then eases back after a short rest. Only CSS transforms on the layers already drawn (no redraw per frame):
+   #plane turns the wall, the tube layer and its pick layer stand 7 cm in front of it (translateZ, scaled back so the
+   front view is unchanged), so the tube shifts against its shadow and its light on the wall. ---------- */
+const VIEW = $('#view'), PLANE = $('#plane'), TMAX = { y: 18, x: 8 }, DEG = Math.PI / 180;
+const TL = { ux: 0, uy: 0, ry: 0, rx: 0, on: false, raf: 0, backT: 0, dev: null, used: false };
+const soft = (u, m) => m * Math.tanh(u / m);                        // a soft end stop, never a hard one
+// the smallest zoom that keeps the visible screen (V: not what the panel covers) filled by the turned wall:
+// no frame and no gap at the edges
+function tiltCover(W, H, ox, oy, P, ry, rx, V) {
+  const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+  const C = [[-ox, -oy], [W - ox, -oy], [W - ox, H - oy], [-ox, H - oy]];
+  const quad = s => C.map(([x, y]) => { x *= s; y *= s; const z1 = -x * sy, x1 = x * cy, y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx, f = P / Math.max(1, P - z2); return [x1 * f, y2 * f]; });
+  const inside = (q, [px, py]) => { let sg = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = q[i], [bx, by] = q[(i + 1) % 4], c = (bx - ax) * (py - ay) - (by - ay) * (px - ax); if (c * sg < 0) return false; if (c) sg = Math.sign(c); } return true; };
+  const T = [[V.x0 - ox, V.y0 - oy], [V.x1 - ox, V.y0 - oy], [V.x1 - ox, V.y1 - oy], [V.x0 - ox, V.y1 - oy]], ok = s => { const q = quad(s); return T.every(p => inside(q, p)); };
+  let lo = 1, hi = 2;
+  if (ok(1)) return 1;
+  for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; }
+  return hi * 1.004;
+}
+function tiltApply() {
+  TL.ry = soft(TL.uy, TMAX.y); TL.rx = soft(TL.ux, TMAX.x);
+  const on = Math.abs(TL.ry) > .03 || Math.abs(TL.rx) > .03;
+  if (!on) {
+    if (TL.on) { TL.on = false; VIEW.classList.remove('tilt'); for (const el of [VIEW, PLANE, tubeC, over]) el.removeAttribute('style'); }
+    return;
+  }
+  const W = innerWidth, H = innerHeight, F = SCENE && SCENE.F;
+  const ox = F ? F.cx : W / 2, oy = F ? F.cy : H / 2, P = Math.max(W, H) * 1.6;
+  const pr = panel.getBoundingClientRect(), V = { x0: 0, y0: 0, x1: W, y1: H };   // (the panel is near opaque: no need to fill behind it)
+  if (W > 720) { if (pr.left > W * .4 && pr.top < H * .2 && pr.bottom > H * .8) V.x1 = Math.min(W, pr.left + 24); }
+  else if (!panel.classList.contains('closed') && pr.top > H * .25) V.y1 = Math.min(H, pr.top + 24);
+  const d = F && F.pc > 0 ? clamp(7 * F.pc, 4, 90) : 24;            // the tube's 7 cm stand-off, at the sign's scale
+  const s = tiltCover(W, H, ox, oy, P, TL.ry * DEG, TL.rx * DEG, V), o = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
+  if (!TL.on) { TL.on = true; VIEW.classList.add('tilt'); }
+  VIEW.style.perspective = P.toFixed(0) + 'px'; VIEW.style.perspectiveOrigin = o;
+  PLANE.style.transformOrigin = o;
+  PLANE.style.transform = `rotateX(${TL.rx.toFixed(3)}deg) rotateY(${TL.ry.toFixed(3)}deg) scale(${s.toFixed(4)})`;
+  const f = `translateZ(${d.toFixed(1)}px) scale(${((P - d) / P).toFixed(5)})`;
+  for (const el of [tubeC, over]) { el.style.transformOrigin = o; el.style.transform = f; }
+}
+function tiltBack(delay) {                                         // let go: after a short rest it eases back
+  clearTimeout(TL.backT); cancelAnimationFrame(TL.raf);
+  TL.backT = setTimeout(() => {
+    let t0 = performance.now();
+    const step = now => {
+      const k = Math.exp(-(now - t0) / (RM.matches ? 60 : 420)); t0 = now;
+      TL.ux *= k; TL.uy *= k;
+      if (Math.abs(TL.ux) < .02 && Math.abs(TL.uy) < .02) { TL.ux = TL.uy = 0; tiltApply(); TL.raf = 0; TL.backT = 0; if (TL.dev) TL.dev.x = TL.dev.y = 0; return; }
+      tiltApply(); TL.raf = requestAnimationFrame(step);
+    };
+    TL.raf = requestAnimationFrame(step);
+  }, delay);
+}
+const tiltSet = (ux, uy) => {
+  TL.ux = ux; TL.uy = uy;
+  if (!TL.raf) TL.raf = requestAnimationFrame(() => { TL.raf = 0; tiltApply(); });
+};
+addEventListener('resize', () => { if (TL.on) tiltApply(); });
+// a small hint, once: shown a few seconds in, if the toast is free and the wall was never dragged
+try { TL.used = localStorage.getItem('nzx-tilt') === '1'; } catch (_) { /* storage blocked */ }
+setTimeout(() => {
+  if (TL.used || $('#status').classList.contains('on')) return;
+  TL.used = true; try { localStorage.setItem('nzx-tilt', '1'); } catch (_) { /* blocked */ }
+  status('Drag the wall to tilt');
+}, 4500);
+/* phones: a small tilt with the phone itself, only where it needs no permission (not on iOS, which would ask) */
+if (matchMedia('(pointer:coarse)').matches && !RM.matches && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+  addEventListener('deviceorientation', e => {
+    if (e.beta == null || e.gamma == null || down) return;
+    if (!TL.dev) { TL.dev = { b: e.beta, g: e.gamma, x: 0, y: 0 }; return; }
+    const D = TL.dev, ty = clamp((e.gamma - D.g) * .35, -7, 7), tx = clamp(-(e.beta - D.b) * .25, -3.5, 3.5);
+    D.y += (ty - D.y) * .12; D.x += (tx - D.x) * .12;               // smooth out the sensor's jitter
+    D.g += (e.gamma - D.g) * .004; D.b += (e.beta - D.b) * .004;     // and slowly take a new resting hold
+    if (TL.backT || Math.abs(D.y - TL.uy) + Math.abs(D.x - TL.ux) < .05) return;
+    tiltSet(D.x, D.y);
+  });
+}
+
 /* tap on the sign = a shortcut, never the only way: it picks that part and opens the colours with it.
-   Tap on the empty wall = the whole sign again. */
+   Tap on the empty wall = the whole sign again. A drag (more than a few px) turns the view instead. */
 let down = null;
-over.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+over.addEventListener('pointerdown', e => {
+  if (e.button > 0) return;
+  down = { x: e.clientX, y: e.clientY, ux: TL.ux, uy: TL.uy, id: e.pointerId, drag: false };
+  clearTimeout(TL.backT); TL.backT = 0; cancelAnimationFrame(TL.raf); TL.raf = 0;
+});
+over.addEventListener('pointermove', e => {
+  if (!down || e.pointerId !== down.id) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!down.drag) {
+    if (Math.hypot(dx, dy) < 8) return;
+    down.drag = true; over.classList.add('grabbing');
+    try { over.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ }
+    if (!TL.used) { TL.used = true; try { localStorage.setItem('nzx-tilt', '1'); } catch (_) { /* blocked */ } }
+  }
+  const u = 26 / Math.max(260, Math.min(innerWidth, 900));         // degrees per px: half a screen is about the full turn
+  tiltSet(down.ux - dy * u * .7, down.uy + dx * u);
+});
+const tiltEnd = e => {
+  if (!down || e.pointerId !== down.id) return false;
+  const was = down.drag; down = null; over.classList.remove('grabbing');
+  if (was || TL.on) tiltBack(was ? 1500 : 2500);
+  return was;
+};
+over.addEventListener('pointercancel', tiltEnd);
 over.addEventListener('pointerup', e => {
-  if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { down = null; return; }
-  down = null;
-  const i = hit(e.clientX, e.clientY), multi = e.shiftKey || e.ctrlKey || e.metaKey;
+  if (!down) return;
+  if (tiltEnd(e)) return;
+  // while tilted, offsetX/Y are the point on the (turned) sign layer itself
+  const px = TL.on ? e.offsetX : e.clientX, py = TL.on ? e.offsetY : e.clientY;
+  const i = hit(px, py), multi = e.shiftKey || e.ctrlKey || e.metaKey;
   if (i < 0) { if (!multi && sel.size) { sel.clear(); drawOver(); ui(); } return; }
   if (multi) { sel.has(i) ? sel.delete(i) : sel.add(i); }
   else { sel.clear(); sel.add(i); }

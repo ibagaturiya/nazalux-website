@@ -17,8 +17,18 @@ body{margin:0;overflow:hidden;background:#0e0b09;color:var(--text);font:400 .95r
 button,input,select,textarea{font:inherit;color:inherit}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-#stage,#over{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block}
-#over{touch-action:manipulation;cursor:pointer}
+#stage,#tube,#over{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block}
+#tube{pointer-events:none}
+#over{touch-action:none;cursor:grab}
+.embed #over{touch-action:pan-y pinch-zoom}   /* framed on the main page: an up-down swipe still scrolls the page, a sideways drag tilts */
+#over.grabbing{cursor:grabbing}
+/* the tilt (drag the wall): #view holds the perspective, #plane turns; the tube and its pick layer sit 7 cm in front.
+   At rest nothing is transformed (the straight front view, pixel for pixel); the transforms are set only while tilted */
+#view{position:fixed;inset:0;overflow:hidden;background:#0e0b09}
+body[data-wall=day] #view{background:#8d8378}
+#plane{position:absolute;inset:0;transform-style:preserve-3d}
+#view.tilt #plane{will-change:transform}
+#view.tilt #tube,#view.tilt #over{will-change:transform}
 /* the main page's grain, the same two moving layers as its hero, over the picture (cheap: the compositor blends it). No z-index, so it blends with the canvas below */
 .grain{position:fixed;inset:-12%;pointer-events:none;background:url(../assets/grain.png);background-size:256px;animation:st-grain .25s steps(6) infinite}
 .grain.g1{mix-blend-mode:screen;opacity:.07}
@@ -369,6 +379,26 @@ body[data-wall=day] .tapnote{color:#5a5146;text-shadow:none}
   .draft{margin-bottom:6px}
   .check{margin-bottom:8px}
   .nav button{height:44px}
+}
+/* very short (the frame on the main page at about 660 px): step 1 keeps its text field and examples in view,
+   above the footer: one-line choice cards, a lower field, the footer without the draft line */
+@media (min-width:721px) and (max-height:760px){
+  .phead{padding-top:9px}
+  .prog{margin-top:6px}
+  .shead{padding-top:8px}
+  .shead h2{font-size:1.28rem}
+  .pbody{padding-top:10px;padding-bottom:6px}
+  .choice button{grid-template-columns:auto 1fr;align-items:center;column-gap:10px;padding:7px 10px}
+  .choice .ic{width:28px;height:28px;margin:0}
+  .choice button>span:not(.ic){display:none}
+  .choice~.m-text>.lbl:first-child,.choice~.m-svg>.lbl:first-child{margin-top:12px}
+  .lbl{margin-top:12px}
+  textarea{height:54px;padding-top:9px;padding-bottom:9px;font-size:1.05rem}
+  .quick{margin-top:8px;gap:5px}.quick button{padding:4px 10px}
+  .pfoot{padding:8px 14px 10px}
+  .draft{display:none}
+  .check{height:28px;margin-bottom:7px}
+  .nav button{height:42px}
 }
 
 /* daylight: the header reads dark on the light wall */
