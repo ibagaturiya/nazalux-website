@@ -173,6 +173,9 @@ const S = {
   det: 50, ghost: false,          // a traced picture: its detail (0-100), and the original shown faintly behind
   own: null,                      // { fam, name, style }
   pendingSvg: null,               // colours from a shared link, waiting for the client's own file
+  tube: 'auto',                   // 'auto' (NAZALUX picks, see autoTube) or a profile id; S.profile is the tube in use
+  step: 1, sub: 0,                // the panel's step (1-5) and whether its "More options" page is open
+  file: '',                       // the logo's file name
 };
 const sel = new Set();
 const P = () => PROFILES.find(p => p.id === S.profile) || PROFILES[1];
@@ -1978,9 +1981,9 @@ function composite(ctx, sc, levels, opt = {}) {
    a separate lit piece shorter than one cut length (or than twice the tube's width) cannot be made, nor a closed
    ring smaller than the tightest bend. Every mode lists its pieces in item.chk ({ len, ring } in design units). */
 let SHORT = [], shortOn = false;
-function shortCheck(G) {
+function shortCheck(G, Pp = P()) {
   if (!G || !G.box || !G.items || !G.items.length) return [];
-  const Pp = P(), mmU = 10 * S.width / Math.max(G.box.x1 - G.box.x0, 1e-3);      // mm of the real sign per design unit
+  const mmU = 10 * S.width / Math.max(G.box.x1 - G.box.x0, 1e-3);      // mm of the real sign per design unit
   const minMm = Math.max(Pp.cutMm || 0, 2 * Pp.w), out = [];
   G.items.forEach((it, i) => {
     for (const c of it.chk || []) {
@@ -2128,48 +2131,66 @@ function hit(x, y) {
   });
   return best;
 }
+// a part's name, as on its chip and its tag on the sign
+const nameOf = i => { const G = geom(), it = G && G.items[i]; return !it ? '' : G.kind === 'text' ? it.ch.replace(/\s*\n\s*/g, ' ') : String(i + 1); };
+function rrect(c, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+let HL = [];                                                       // the pieces the check line points at
 function drawOver() {
   const k = FR ? FR.k : 1;
   octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, over.width, over.height);
   const sc = SCENE; if (!sc || !sc.F) return;
-  const { F, G } = sc, pad = F.T / 2 + 7;
-  // the pieces the check flags (while its note in the panel is hovered or tapped): a soft orange band round each
-  if (shortOn && SHORT.length) {
+  const { F, G } = sc, pad = F.T / 2 + 10;
+  // the pieces the check line means (while it is hovered, or after "Show"): a soft orange band round each
+  if (shortOn && HL.length) {
     octx.save(); octx.setTransform(k * F.s, 0, 0, k * F.s, k * F.ox, k * F.oy); octx.lineCap = octx.lineJoin = 'round';
-    const ps = SHORT.map(c => c.path || (c.pc && (c.pp || (c.pp = pathOf([c.pc], 0))))).filter(Boolean);
+    const ps = HL.map(c => c.path || (c.pc && (c.pp || (c.pp = pathOf([c.pc], 0))))).filter(Boolean);
     octx.shadowColor = 'rgba(255,140,50,.9)'; octx.shadowBlur = 12 * k; octx.strokeStyle = 'rgba(255,164,92,.8)'; octx.lineWidth = (F.T + 16) / F.s;
     for (const p of ps) octx.stroke(p);
     octx.shadowBlur = 0; octx.globalCompositeOperation = 'destination-out'; octx.strokeStyle = '#000'; octx.lineWidth = (F.T + 5) / F.s;
     for (const p of ps) octx.stroke(p);
     octx.restore();
   }
-  if (!sel.size) return;
-  octx.setTransform(k, 0, 0, k, 0, 0);
-  octx.strokeStyle = 'rgba(255,226,196,.75)'; octx.lineWidth = 1.25; octx.lineCap = 'round';
-  octx.shadowColor = 'rgba(0,0,0,.7)'; octx.shadowBlur = 3;
+  if (!sel.size || S.step !== 3) return;                         // (the halo belongs to the colour step)
+  // the picked part: a soft dashed gold halo, with its name on a small tag
+  octx.save(); octx.setTransform(k, 0, 0, k, 0, 0);
+  const one = sel.size === 1;
   for (const i of sel) {
     const it = G.items[i]; if (!it) continue;
     const b = it.box, x0 = F.ox + b.x0 * F.s - pad, x1 = F.ox + b.x1 * F.s + pad, y0 = F.oy + b.y0 * F.s - pad, y1 = F.oy + b.y1 * F.s + pad;
-    const l = Math.min(10, (x1 - x0) / 3, (y1 - y0) / 3);
-    octx.beginPath();
-    octx.moveTo(x0, y0 + l); octx.lineTo(x0, y0); octx.lineTo(x0 + l, y0);
-    octx.moveTo(x1 - l, y0); octx.lineTo(x1, y0); octx.lineTo(x1, y0 + l);
-    octx.moveTo(x1, y1 - l); octx.lineTo(x1, y1); octx.lineTo(x1 - l, y1);
-    octx.moveTo(x0 + l, y1); octx.lineTo(x0, y1); octx.lineTo(x0, y1 - l);
-    octx.stroke();
+    rrect(octx, x0, y0, x1 - x0, y1 - y0, Math.min(28, (y1 - y0) / 3));
+    octx.setLineDash([]); octx.lineWidth = 7; octx.strokeStyle = 'rgba(255,190,120,.06)'; octx.stroke();
+    octx.setLineDash([6, 5]); octx.lineWidth = 1.5; octx.strokeStyle = 'rgba(255,214,160,.72)';
+    octx.shadowColor = 'rgba(255,160,80,.35)'; octx.shadowBlur = 14; octx.stroke(); octx.shadowBlur = 0;
+    if (!one) continue;
+    const name = nameOf(i); if (!name) continue;
+    octx.setLineDash([]);
+    octx.font = '500 11.5px Geist, system-ui, sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
+    const tw = Math.min(octx.measureText(name).width, 220) + 20, cx = (x0 + x1) / 2, ty = Math.max(14, y0);
+    rrect(octx, cx - tw / 2, ty - 11, tw, 22, 11);
+    octx.fillStyle = '#2a2016'; octx.fill(); octx.lineWidth = 1; octx.strokeStyle = 'rgba(255,197,138,.4)'; octx.stroke();
+    octx.fillStyle = '#ffe2c4'; octx.fillText(name.length > 26 ? name.slice(0, 25) + '…' : name, cx, ty + .5);
   }
+  octx.restore();
 }
+/* tap on the sign = a shortcut, never the only way: it picks that part and opens the colours with it.
+   Tap on the empty wall = the whole sign again. */
 let down = null;
 over.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 over.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { down = null; return; }
   down = null;
   const i = hit(e.clientX, e.clientY), multi = e.shiftKey || e.ctrlKey || e.metaKey;
-  if (i < 0) { if (!multi) sel.clear(); }
-  else if (multi) { sel.has(i) ? sel.delete(i) : sel.add(i); }
-  else if (sel.size === 1 && sel.has(i)) sel.clear();
+  if (i < 0) { if (!multi && sel.size) { sel.clear(); drawOver(); ui(); } return; }
+  if (multi) { sel.has(i) ? sel.delete(i) : sel.add(i); }
   else { sel.clear(); sel.add(i); }
-  drawOver(); ui();
+  tipDone();
+  if (panel.classList.contains('closed')) setSheet(true);
+  drawOver();
+  if (S.step !== 3 || S.sub) go(3, false, false); else ui();
+  if (!multi) status(tf('“{n}” selected · now tap a colour', { n: nameOf(i) }), null, true);
 });
 
 /* ---------- controls ---------- */
@@ -2189,56 +2210,142 @@ function setProp(key, v, quick) {
   for (const i of targets()) pr[i][key] = v;
   ui(); invalidate(quick);
 }
-let statusT = 0;
-function status(msg) { const el = $('#status'); el.textContent = msg ? tr(msg) : ''; clearTimeout(statusT); if (msg) statusT = setTimeout(() => { el.textContent = ''; }, 6000); }
+// a template from the dictionaries: tf('Next: {step}', { step: … })
+const tf = (k, v) => tr(k).replace(/\{(\w+)\}/g, (_, x) => v[x] != null ? v[x] : '');
 
+/* ---------- messages: toasts over the stage (never in the panel, so nothing in it moves) ---------- */
+let statusT = 0;
+function toast(text, act) {
+  const el = $('#status'), sp = el.querySelector('span'), b = el.querySelector('button');
+  clearTimeout(statusT);
+  if (!text) { el.classList.remove('on'); return; }
+  sp.textContent = text;
+  b.hidden = !act;
+  if (act) { b.textContent = act.label; b.onclick = () => { toast(''); act.fn(); }; }
+  const pr = panel.getBoundingClientRect();
+  if (innerWidth <= 720) { el.style.left = '50%'; el.style.top = 'auto'; el.style.bottom = Math.round(innerHeight - pr.top + 12) + 'px'; }
+  else { const right = pr.left > innerWidth * .4 ? pr.left : innerWidth; el.style.left = Math.round(right / 2) + 'px'; el.style.top = ''; el.style.bottom = ''; }
+  el.classList.add('on');
+  statusT = setTimeout(() => el.classList.remove('on'), 6000);
+}
+function status(msg, act, done) { toast(msg ? (done ? msg : tr(msg)) : '', act); }
+
+/* ---------- step 2: the font tiles, each with the client's own text ---------- */
+const FNAME = { nzx: 'NAZALUX handwriting', tilt: 'Tilt Neon', neon: 'Neonderthaw', yell: 'Yellowtail', paci: 'Pacifico', jos: 'Josefin' };
+const fontLabel = () => S.font === 'own' && S.own ? S.own.name : S.font === 'nzx' ? tr(FNAME.nzx) : FNAME[S.font] || S.font;
+const sampleText = () => {
+  const l = (S.text.split('\n').find(x => x.trim()) || '').trim(), g = graphemes(l).map(x => x[1]);
+  return g.length ? g.slice(0, 12).join('') + (g.length > 12 ? '…' : '') : 'Café Luna';
+};
+// the client's text in the NAZALUX handwriting, as a little line (the logo itself for "nazalux")
+function nzSample() {
+  const L = logoBase(), logo = { d: L.d, box: L.box };
+  const t = sampleText().replace('…', '');
+  if (t.toLowerCase() === LOGO_WORD || !(window.NZSCRIPT && NZSCRIPT.glyphs)) return logo;
+  try {
+    const r = NZS.line(t, 0, 0, { n: 0 }, {}), f = v => v.map(x => +x.toFixed(1)).join(' ');
+    let d = '', b = null;
+    for (const segs of [...r.chains, ...r.extras.flatMap(x => x.lit)]) {
+      if (!segs || !segs.length) continue;
+      const e = NZS.extent(segs); b = b ? union([b, e]) : e;
+      d += `M${f(segs[0].p0)}` + segs.map(s => `C${f(s.c1)} ${f(s.c2)} ${f(s.p3)}`).join('');
+    }
+    return d && b ? { d, box: b } : logo;
+  } catch (_) { return logo; }
+}
 function fontButtons() {
   const box = $('#fonts'); box.textContent = '';
-  const list = FONTS.slice(); if (S.own) list.push({ id: 'own', fam: S.own.fam, wt: 400, label: S.own.name });
-  for (const f of list) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.font = f.id; b.setAttribute('data-noi18n', '');
-    b.title = f.id === 'jos' ? f.fam : f.label || f.fam;
-    if (f.logo) {                                                  // the chip shows the logo's own line
-      const L = logoBase(), bx = L.box, p = 12;
-      b.className = 'logo'; b.setAttribute('aria-label', f.label);
-      b.innerHTML = `<svg viewBox="${bx.x0 - p} ${bx.y0 - p} ${bx.x1 - bx.x0 + 2 * p} ${bx.y1 - bx.y0 + 2 * p}" aria-hidden="true"><path d="${L.d}"/></svg>`;
+  const mk = f => {
+    const b = document.createElement('button'), n = document.createElement('span');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.font = f.id;
+    n.className = 'n';
+    if (f.logo) {
+      b.className = 'nz';
+      b.innerHTML = '<svg class="s" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path/></svg>';
+      n.textContent = FNAME.nzx;
+      b.setAttribute('aria-label', FNAME.nzx);
     } else {
-      b.textContent = f.label || f.fam;
-      b.style.fontFamily = `"${f.fam}", sans-serif`; b.style.fontWeight = f.wt;
+      const s = document.createElement('span');
+      s.className = 's'; s.setAttribute('data-noi18n', ''); s.setAttribute('aria-hidden', 'true');
+      s.style.fontFamily = `"${f.fam}", sans-serif`; s.style.fontWeight = f.wt;
+      b.appendChild(s);
+      n.textContent = f.id === 'own' ? f.label : FNAME[f.id] || f.fam; n.setAttribute('data-noi18n', '');
+      b.setAttribute('aria-label', n.textContent); b.setAttribute('data-noi18n', '');
     }
-    if (f.id === 'own') b.className = 'own';
+    b.appendChild(n);
     b.addEventListener('click', () => chooseFont(f.id));
+    return b;
+  };
+  for (const f of FONTS) box.appendChild(mk(f));
+  if (S.own) box.appendChild(mk({ id: 'own', fam: S.own.fam, wt: 400, label: S.own.name }));
+  else {                                                           // "+ Your own font": opens the file picker
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'add';
+    b.innerHTML = '<span class="s" aria-hidden="true" data-noi18n>+</span><span class="n">Your own font</span>';
+    b.addEventListener('click', () => $('#fontfile').click());
     box.appendChild(b);
+  }
+  tilesText();
+}
+function tilesText() {
+  const t = sampleText();
+  for (const s of $$('#fonts [data-font] span.s')) s.textContent = t;
+  const svg = $('#fonts .nz svg');
+  if (svg) {
+    const L = nzSample(), b = L.box, h = Math.max(b.y1 - b.y0, 40), p = h * .12;
+    svg.setAttribute('viewBox', `${b.x0 - p} ${b.y0 - p} ${b.x1 - b.x0 + 2 * p} ${b.y1 - b.y0 + 2 * p}`);
+    svg.style.strokeWidth = (h * .075).toFixed(2);
+    svg.firstChild.setAttribute('d', L.d);
   }
   fitFonts();
 }
-// every name fits its chip: a long one is set a little smaller (once its font is in, and when the panel opens)
+// every sample fits its tile: a long one is set smaller (once its font is in, and when the step opens)
 function fitFonts() {
-  for (const b of $$('#fonts button:not(.logo):not(.own)')) {
-    b.style.fontSize = '';
-    if (!b.clientWidth) continue;
-    const cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3;
-    let s = parseFloat(cs.fontSize);
-    const wide = () => { meas.font = `${cs.fontWeight} ${s}px ${cs.fontFamily}`; return meas.measureText(b.textContent).width > room; };
-    for (let g = 0; g < 14 && s > 11 && wide(); g++) s -= 1;
-    if (s !== parseFloat(cs.fontSize)) b.style.fontSize = s + 'px';
+  for (const s of $$('#fonts [data-font] span.s')) {
+    s.style.fontSize = '';
+    const b = s.parentElement; if (!b.clientWidth) continue;
+    const cs = getComputedStyle(s), room = b.clientWidth - 16;
+    let px = parseFloat(cs.fontSize); const base = px;
+    const wide = () => { meas.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`; return meas.measureText(s.textContent).width > room; };
+    for (let g = 0; g < 24 && px > 9 && wide(); g++) px -= 1;
+    if (px !== base) s.style.fontSize = px + 'px';
   }
 }
+let tileT = 0;
 async function loadFont(f) {
   if (f.id === 'own') return;
   try { await Promise.race([document.fonts.load(`${f.wt} 100px "${f.fam}"`, S.text || 'Hello'), new Promise(r => setTimeout(r, 3000))]); } catch (_) { /* fallback font */ }
 }
+// fonts that are only built one way: the other line style stays in place, greyed, with the reason
+function lineFix() {
+  if (S.mode !== 'text') return null;
+  if (S.font === 'nzx') return { style: 'solid', why: 'The NAZALUX handwriting is always one line.' };
+  if (S.font === 'jos') return { style: 'outline', why: 'We always build this font outlined.' };
+  if (S.font === 'paci') return { style: 'solid', why: 'We always build this font as one line.' };
+  return null;
+}
+let userStyle = 'solid';
+// each word of the text as [first letter index, letters] (the lettering's parts are letters, the handwriting's are words)
+const wordSpans = () => { const at = []; let li = 0; for (const l of S.text.split('\n').slice(0, 3)) for (const w of l.split(/\s+/).filter(Boolean)) { const n = letterCount(w); if (n) { at.push([li, n]); li += n; } } return at; };
 async function chooseFont(id) {
-  const f = fontOf(id), was = logoOn();
-  S.font = f.id; S.style = f.style || 'solid';
+  const f = fontOf(id), was = logoOn(), wasScript = S.font === 'nzx';
+  if (f.id !== S.font) sel.clear();                              // the parts change (words, letters)
+  S.font = f.id;
+  // the colours go along: a word's colour onto its letters, or a word takes its first letter's colour
+  if (!was && !logoOn() && S.tc.length && wasScript !== (S.font === 'nzx')) {
+    const ws = wordSpans(), tc = S.tc, at = i => Object.assign({}, tc[Math.min(i, tc.length - 1)]);
+    if (wasScript) { const out = []; ws.forEach(([s, n], wi) => { for (let k = 0; k < n; k++) out[s + k] = at(wi); }); if (out.length) S.tc = out.slice(0, 40); }
+    else if (ws.length) S.tc = ws.map(([s]) => at(s));
+  }
+  const fx = lineFix();
+  S.style = fx ? fx.style : f.id === 'own' ? (S.own && S.own.style) || 'solid' : userStyle;
   presetSwitch(was);
   await loadFont(f); unGeo(); ensureProps(); ui(); invalidate(); scriptNote();
 }
 // letters the handwriting does not have yet are left out, with a short note
 function scriptNote() {
   if (!scriptOn()) return;
-  const G = geom(); if (G && G.missing && G.missing.length) status(tr('Not in our handwriting yet, left out:') + ' ' + G.missing.join(' '));
+  const G = geom(); if (G && G.missing && G.missing.length) status(tr('Not in our handwriting yet, left out:') + ' ' + G.missing.join(' '), null, true);
 }
 // in and out of the logo: its colour and strength go along (the logo is one part; text starts with it on every letter)
 function presetSwitch(was) {
@@ -2251,23 +2358,21 @@ function presetSwitch(was) {
 const langNow = () => (window.nzI18n && nzI18n.lang) || '';
 // "About 4.8 m of neon." (a decimal comma in French and Italian), for the panel and the message alike
 const fmtLen = m => tr(`About ${m < 10 ? m.toFixed(1) : Math.round(m)} m of neon.`).replace(/(\d)\.(\d)/, ['fr', 'it'].includes(langNow()) ? '$1,$2' : '$1.$2');
-// the same number, alone, for the big figure in the panel ("5.7", "5,7")
-const fmtNum = m => { const s = m < 10 ? m.toFixed(1) : String(Math.round(m)); return ['fr', 'it'].includes(langNow()) ? s.replace('.', ',') : s; };
-/* chips and swatches are built once per layout and then only updated in place: rebuilding them on every
-   change would destroy the open colour picker (its popup closes) and cost work on every slider tick */
+
+/* ---------- step 3: applies to, the 7 named colours, the white tone ---------- */
 function chips() {
   const G = geom(), box = $('#chips'), pr = props();
-  const sig = [langNow(), G ? G.kind : '', G && G.strip ? 'strip' : '', G ? G.items.map(it => it.ch || '').join('\u0001') : '', G ? G.items.length : 0].join('|');
+  const sig = [S.mode, G ? G.kind : '', G && G.strip ? 'strip' : '', G ? G.items.map(it => it.ch || '').join('\u0001') : '', G ? G.items.length : 0].join('|');
   if (box.dataset.sig !== sig) {
     box.dataset.sig = sig; box.textContent = '';
     const all = document.createElement('button');
-    all.type = 'button'; all.className = 'all'; all.textContent = 'All';
+    all.type = 'button'; all.className = 'all'; all.textContent = S.mode === 'svg' ? 'Whole logo' : 'Whole sign';
     all.addEventListener('click', () => { sel.clear(); drawOver(); ui(); });
     box.appendChild(all);
     if (G) G.items.forEach((it, i) => {
-      const b = document.createElement('button');
+      const b = document.createElement('button'), lb = nameOf(i);
       b.type = 'button'; b.setAttribute('data-noi18n', ''); b.dataset.i = i;
-      b.textContent = G.kind === 'text' ? (it.ch.length > 16 ? it.ch.slice(0, 15) + '…' : it.ch) : String(i + 1);
+      b.append(document.createElement('i'), document.createTextNode(lb.length > 16 ? lb.slice(0, 15) + '…' : lb));
       b.addEventListener('click', e => {
         if (e.shiftKey || e.ctrlKey || e.metaKey) { sel.has(i) ? sel.delete(i) : sel.add(i); }
         else if (sel.size === 1 && sel.has(i)) sel.clear();
@@ -2281,116 +2386,344 @@ function chips() {
   if (!G) return;
   for (const b of box.querySelectorAll('[data-i]')) {
     const i = +b.dataset.i, it = G.items[i], c = pr[i]; if (!it) continue;
-    b.setAttribute('aria-label', (G.kind === 'text' ? it.ch : '#' + (i + 1)) + ' · ' + (c ? colName(c.c) : ''));
+    b.setAttribute('aria-label', nameOf(i) + ' · ' + (c ? colName(c.c) : ''));
     b.setAttribute('aria-pressed', String(sel.has(i)));
-    if (c) { b.style.setProperty('--c', toHex(rgbOf(c.c))); b.style.setProperty('--o', c.on ? .3 + .7 * c.s / 100 : .12); }
+    if (c) { b.style.setProperty('--c', toHex(rgbOf(c.c))); b.style.setProperty('--o', c.on ? .35 + .65 * c.s / 100 : .15); }
   }
 }
-function swatches() {
-  const Pp = P(), box = $('#swatches'), pr = props(), tg = targets();
-  const cur = tg.length && tg.every(i => pr[i] && pr[i].c === pr[tg[0]].c) ? pr[tg[0]].c : null;
-  const sig = Pp.id + '|' + langNow();
-  if (box.dataset.sig !== sig) {
-    box.dataset.sig = sig; box.textContent = '';
-    const row = (title, ids) => {
-      const r = document.createElement('div'); r.className = 'swrow';
-      if (title) { const s = document.createElement('small'); s.textContent = title; r.appendChild(s); }
-      for (const id of ids) {
-        const b = document.createElement('button'), c = rgbOf(id);
-        b.type = 'button'; b.className = 'sw'; b.setAttribute('data-noi18n', ''); b.dataset.c = id;
-        b.style.setProperty('--c', toHex(c)); b.style.setProperty('--g', rgba(c, .55));
-        b.title = colName(id); b.setAttribute('aria-label', colName(id));
-        b.addEventListener('click', () => setProp('c', id));
-        r.appendChild(b);
-      }
-      box.appendChild(r);
-    };
-    if (Pp.cols.length) row('', Pp.cols);
-    row(tr(Pp.tunable ? 'White · tunable white also made' : 'White'), Pp.whites.map(k => 'K' + k));
-    if (Pp.rgb) {
-      const r = document.createElement('div'); r.className = 'swrow';
-      const l = document.createElement('label'); l.className = 'rgb';
-      const inp = document.createElement('input'); inp.type = 'color'; inp.value = '#ff4fa0';
-      inp.setAttribute('aria-label', 'RGB');
-      inp.addEventListener('input', () => setProp('c', inp.value.toLowerCase(), true));
-      inp.addEventListener('change', () => invalidate(false));
-      const t = document.createElement('span'); t.textContent = 'RGB'; t.setAttribute('data-noi18n', '');
-      l.append(inp, t); r.appendChild(l); box.appendChild(r);
-    }
+const COLS = [['white', 'White'], ['yellow', 'Yellow'], ['orange', 'Orange'], ['red', 'Red'], ['green', 'Green'], ['blue', 'Blue'], ['rgb', 'Any colour']];
+const TONES = [2700, 4000, 6000];
+const famOf = id => !id ? null : id[0] === 'K' ? 'white' : id[0] === '#' ? 'rgb' : id;
+const S12 = PROFILES.find(p => p.id === 's12');
+// the tube the colours are offered for: with "NAZALUX picks" every colour of the standard tube
+const availP = () => S.tube === 'auto' ? S12 : P();
+const canMake = (Pp, fam) => fam === 'white' ? Pp.whites.length > 0 : fam === 'rgb' ? !!Pp.rgb : Pp.cols.includes(fam);
+const canMakeId = (Pp, id) => canMake(Pp, famOf(id));
+let lastK = 2700;
+function buildSwatches() {
+  const box = $('#swatches'); if (box.childElementCount) return;
+  for (const [id, name] of COLS) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.c = id; if (id === 'rgb') b.className = 'rgb';
+    b.innerHTML = `<span class="d" aria-hidden="true"></span><span class="t">${name}</span>`;
+    if (own(NAMED, id)) b.style.setProperty('--c', toHex(NAMED[id]));
+    b.addEventListener('click', () => pickColour(id));
+    box.appendChild(b);
   }
-  for (const b of box.querySelectorAll('.sw')) b.setAttribute('aria-pressed', String(cur === b.dataset.c));
-  const l = box.querySelector('.rgb');
-  if (l) {
-    const isRgb = !!(cur && cur[0] === '#'); l.classList.toggle('on', isRgb);
-    const inp = l.querySelector('input');
-    if (isRgb && document.activeElement !== inp && inp.value.toLowerCase() !== cur) inp.value = cur;
-  }
+  const inp = document.createElement('input');
+  inp.type = 'color'; inp.id = 'rgbpick'; inp.value = '#ff4fa0'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
+  inp.addEventListener('input', () => setProp('c', inp.value.toLowerCase(), true));
+  inp.addEventListener('change', () => invalidate(false));
+  box.appendChild(inp);
+  $$('#tones [data-k]').forEach(b => { b.style.setProperty('--c', toHex(white(+b.dataset.k))); b.addEventListener('click', () => pickTone(+b.dataset.k)); });
 }
-function setRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
-function ui() {
-  ensureProps();
-  const pr = props(), tg = targets(), f = tg.length ? pr[tg[0]] : null, Pp = P();
-  // radio groups: the checked one is the single tab stop, arrow keys move inside the group
-  const radio = (q, d, v) => $$(q).forEach(b => { const c = b.dataset[d] === v; b.setAttribute('aria-checked', String(c)); b.tabIndex = c ? 0 : -1; });
-  radio('#fonts [data-font]', 'font', S.font); radio('#styles [data-style]', 'style', S.style); radio('#walls [data-wall]', 'wall', S.wall);
-  radio('#fills [data-fill]', 'fill', S.mid ? 'middle' : 'outline');
-  const lg = logoOn(), scr = scriptOn();
-  $('#stripbox').hidden = S.style !== 'solid' || lg || scr;
-  $('#style-l').hidden = $('#styles').hidden = lg || scr;         // the logo and its handwriting are always a tube along the line
-  $('#dotsbox').hidden = !(S.mode === 'text' && S.font === 'nzx' && !lg); $('#nodots').checked = !!S.nodots;
-  $('#wordhint').hidden = !scr;
-  $('#strip').checked = !!S.strip; $('#lit').checked = !!S.lit; $('#litrow').hidden = !S.strip;
-  $('#striphint').hidden = !stripOn() && !lg;
-  const str = $('#str'), on = $('#on');
-  if (f) { str.value = f.s; on.checked = tg.some(i => pr[i].on); }
-  str.disabled = on.disabled = !f;
-  $('#strv').textContent = (f ? f.s : 0) + '%'; setRange(str);
-  $('#prof').value = S.profile;
-  $('#profinfo').textContent = tr(BEND[Pp.bend]) + ' ' + tr(`Tightest bend: ${Pp.bendMm} mm across.`);
-  const wid = $('#wid'); wid.value = S.width; setRange(wid);
-  $('#widv').textContent = S.width + ' cm';
-  const G = geom();
-  if (G && G.box) {
-    const h = Math.round(S.width * (G.box.y1 - G.box.y0) / Math.max(1e-3, G.box.x1 - G.box.x0));
-    $('#size').textContent = tr(`About ${S.width} x ${h} cm (outer size).`);
-  } else $('#size').textContent = '';
-  // pieces too small for this tube at this size: a calm note (hover or tap it to see them on the sign)
-  SHORT = shortCheck(G);
-  const sw = $('#shortw');
-  if (SHORT.length) {
-    const names = [...new Set(SHORT.map(c => String(c.label)))], n = SHORT.length;
-    sw.textContent = tr(n === 1 ? `1 piece is too small for this tube at ${S.width} cm` : `${n} pieces are too small for this tube at ${S.width} cm`) +
-      ' (' + names.slice(0, 3).join(', ') + (names.length > 3 ? ', …' : '') + '). ' + tr('Make the sign bigger or choose a finer tube.');
-    sw.hidden = false;
-  } else { sw.hidden = true; sw.textContent = ''; if (shortOn) { shortOn = false; sw.classList.remove('on'); } }
-  // the neon this design needs: every lit piece and every connection, at the width set
-  const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
-  $('#lenbox').hidden = !m;
-  $('#lennum').textContent = m ? '~' + fmtNum(m) + ' m' : '';
-  const ras = !!(S.svg && S.svg.ras);
-  $('#svgsend').hidden = S.mode !== 'svg' || ras; $('#imgsend').hidden = S.mode !== 'svg' || !ras;
-  $('#imgbox').hidden = !ras; $('#svghint').hidden = ras;
-  const det = $('#det'); det.value = S.det; setRange(det); $('#detv').textContent = S.det; $('#ghost').checked = !!S.ghost;
-  document.body.dataset.wall = S.wall;
-  stage.setAttribute('aria-label', tr('Preview of your neon sign'));
-  chips(); swatches();
+function pickColour(id) {
+  const b = $(`#swatches [data-c="${id}"]`);
+  if (b && b.getAttribute('aria-disabled') === 'true') { status('Crossed out: not made in this tube.'); return; }
+  const Pp = availP();
+  if (id === 'white') setProp('c', nearWhite(Pp, lastK));
+  else if (id === 'rgb') {
+    const inp = $('#rgbpick');
+    setProp('c', inp.value.toLowerCase());
+    try { if (inp.showPicker) inp.showPicker(); else inp.click(); } catch (_) { try { inp.click(); } catch (e) { /* no picker */ } }
+  } else setProp('c', id);
+}
+function pickTone(K) {
+  if ($('#tones').getAttribute('aria-disabled') === 'true') return;
+  lastK = K; setProp('c', nearWhite(availP(), K));
+}
+function swatches(cur) {
+  const Pp = availP(), fam = famOf(cur);
+  let crossed = false;
+  for (const b of $$('#swatches [data-c]')) {
+    const id = b.dataset.c, ok = canMake(Pp, id), on = fam === id;
+    b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!fam && id === 'white') ? 0 : -1;
+    if (ok) b.removeAttribute('aria-disabled'); else { b.setAttribute('aria-disabled', 'true'); crossed = true; }
+    b.title = ok ? '' : tr('Crossed out: not made in this tube.');
+    if (id === 'white') b.style.setProperty('--c', toHex(white(fam === 'white' ? +cur.slice(1) : lastK)));
+  }
+  const inp = $('#rgbpick');
+  if (fam === 'rgb' && document.activeElement !== inp && inp.value.toLowerCase() !== cur) inp.value = cur;
+  const hint = $('#colhint');
+  hint.textContent = crossed ? tr('Crossed out: not made in this tube.') : fam === 'rgb' ? tr('RGB tube: changes colour by remote, pink and purple too.') : '';
+  // the white tone: Warm / Neutral / Cool, only while white is picked
+  const tones = $('#tones'), isW = fam === 'white';
+  if (isW) { tones.removeAttribute('aria-disabled'); lastK = +cur.slice(1); } else tones.setAttribute('aria-disabled', 'true');
+  const k = isW ? TONES.reduce((a, t) => Math.abs(t - lastK) < Math.abs(a - lastK) ? t : a) : TONES.reduce((a, t) => Math.abs(t - lastK) < Math.abs(a - lastK) ? t : a);
+  $$('#tones [data-k]').forEach(b => { const c = +b.dataset.k === k; b.setAttribute('aria-checked', String(c)); b.tabIndex = c && isW ? 0 : -1; });
 }
 
-// tabs
+/* ---------- step 4: the tube (NAZALUX picks by default; the client can choose on the "More options" page) ---------- */
+const TUBE_MAIN = [['s6', 'Fine · 6 mm', 'for small signs and fine lettering', 1.6], ['s12', 'Standard · 12 mm', 'right for almost everything', 3.2],
+  ['s16', 'Bold · 16 mm', 'for big signs, seen from far', 4.4], ['r23', 'Round · Ø 23 mm', 'glows all round, e.g. hanging in a window', 6]];
+function buildTubes() {
+  const box = $('#tubes'); if (box.childElementCount) return;
+  const add = (id, title, sub, w, extra) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.tube = id;
+    if (extra) { b.hidden = true; b.dataset.extra = '1'; }
+    b.innerHTML = (id === 'auto' ? '<svg viewBox="0 0 54 24" aria-hidden="true"><text x="2" y="17">auto</text></svg>'
+      : `<svg viewBox="0 0 54 24" aria-hidden="true"><path d="M3 16c10-12 20-12 26-4s14 8 22-4" stroke-width="${w}" style="filter:drop-shadow(0 0 ${(2 + w / 2).toFixed(1)}px rgba(255,140,60,.8))"/></svg>`) +
+      '<div><span class="tt"></span><small></small></div>' + (id === 'auto' ? '<em>recommended</em>' : '');
+    b.querySelector('.tt').textContent = title;
+    if (sub) b.querySelector('small').textContent = sub; else b.querySelector('small').remove();
+    b.addEventListener('click', () => setTube(id));
+    box.appendChild(b);
+  };
+  add('auto', 'NAZALUX picks the right one', '', 0);
+  for (const t of TUBE_MAIN) add(...t);
+  for (const p of PROFILES) if (!TUBE_MAIN.some(t => t[0] === p.id)) add(p.id, p.name + ' · ' + p.size, BEND[p.bend], Math.max(1, p.w / 4), true);
+}
+const snapCols = Pp => { let moved = false; for (const arr of [S.tc, S.sc, S.tl, S.lp]) for (const c of arr) { const n = nearest(Pp, c.c); if (n !== c.c) { c.c = n; moved = true; } } return moved; };
+function setTube(id) {
+  S.tube = id;
+  if (id !== 'auto') { S.profile = id; if (snapCols(P())) status('Some colours are not made in this tube. They now show the closest one.'); }
+  ui(); invalidate();
+}
+$('#tall').addEventListener('click', () => { $$('#tubes [data-extra]').forEach(b => { b.hidden = false; }); $('#tall').hidden = true; });
+/* "NAZALUX picks the right one": the standard tube, unless pieces are shorter than its cut length; then the finest
+   tube that clears them and still makes every colour used. None: the standard tube, and the check line says so. */
+let autoFix = 0, autoShort = [];
+function autoTube() {
+  autoFix = 0; autoShort = [];
+  if (S.tube !== 'auto') { if (S.profile !== S.tube && PROFILES.some(p => p.id === S.tube)) S.profile = S.tube; return; }
+  const G = geom();
+  let pickP = S12;
+  if (G && G.items && G.items.length) {
+    // (only real letter strokes count: dots, accents and short end pieces we adjust at the bench, the tube stays)
+    const s0 = shortCheck(G, S12);
+    if (hardOf(G, s0).length) {
+      const used = props().slice(0, G.items.length).map(c => c.c);
+      const cands = PROFILES.filter(p => p.id !== 's12' && p.id !== 'r23' && used.every(c => canMakeId(p, c)))
+        .sort((a, b) => a.w - b.w || (a.bend === 'side' ? -1 : 1) - (b.bend === 'side' ? -1 : 1));
+      const ok = cands.find(p => !hardOf(G, shortCheck(G, p)).length);
+      if (ok) { pickP = ok; autoFix = s0.length; autoShort = s0; }
+    }
+  }
+  if (S.profile !== pickP.id) { S.profile = pickP.id; snapCols(pickP); }
+}
+
+/* ---------- the check line (footer): ok / we adjust small details / too small ---------- */
+const MINOR = /^(the dots? on|the accent on|the bar on|a dot|the ring of|the stroke of)$/;
+const isMinor = c => !!((c.pc && c.pc.dot) || (c.label && typeof c.label === 'object' && MINOR.test(c.label.k)));
+// the real letter strokes among the short pieces: in a font's letters, a short piece beside a long one (an accent, a
+// dot, an end) is a small detail; a letter made only of short pieces is not. Logos and the handwriting: by their labels.
+function hardOf(G, list) {
+  if (!list.length) return [];
+  const letters = !!(G && G.kind === 'text' && !G.script && !G.strip && !G.logo), cnt = new Map();
+  for (const c of list) cnt.set(c.i, (cnt.get(c.i) || 0) + 1);
+  return list.filter(c => !isMinor(c) && !(letters && G.items[c.i] && (G.items[c.i].chk || []).length > cnt.get(c.i)));
+}
+let checkSt = 'ok';
+function checkLine() {
+  const el = $('#check'), t = $('#checkt'), b = $('#checkb'), G = geom();
+  let st = 'ok', txt = '', btn = '';
+  HL = [];
+  if (S.step === 5 && S.mode === 'svg' && S.svg) { st = 'attach'; txt = tr('Please attach your logo file to the message.'); }
+  else if (!G || !G.items || !G.items.length) st = 'none';
+  else if (!SHORT.length && !autoFix) txt = tr('Can be made as shown.');
+  else {
+    const hard = hardOf(G, SHORT);
+    if (hard.length) {
+      st = 'block'; HL = hard; btn = tr('Make it bigger');
+      txt = tf(hard.length === 1 ? '{n} part too small for neon at {w} cm' : '{n} parts too small for neon at {w} cm', { n: hard.length, w: S.width });
+    } else {
+      const n = SHORT.length || autoFix;
+      st = 'adj'; HL = SHORT.length ? SHORT : autoShort; btn = tr('Show');
+      txt = tf(n === 1 ? 'Can be made · we adjust {n} small detail' : 'Can be made · we adjust {n} small details', { n });
+    }
+  }
+  if (!HL.length && shortOn) shortOn = false;
+  el.className = 'check ' + st + (shortOn ? ' on' : '');
+  t.textContent = txt; b.hidden = !btn; b.textContent = btn; checkSt = st;
+}
+const hlNames = () => { const names = [...new Set(HL.map(c => String(c.label)))]; return names.slice(0, 4).join(', ') + (names.length > 4 ? ', …' : ''); };
+function setShort(v) { if (shortOn === v) return; shortOn = v && HL.length > 0; $('#check').classList.toggle('on', shortOn); drawOver(); }
+// the smallest width (in 5 cm steps) at which the real letter strokes clear the tube's cut length and bend
+function bigger() {
+  const G = geom(); if (!G || !G.box) return;
+  const Pp = P(), mmU = 10 * S.width / Math.max(G.box.x1 - G.box.x0, 1e-3), minMm = Math.max(Pp.cutMm || 0, 2 * Pp.w);
+  let need = S.width;
+  for (const c of hardOf(G, SHORT)) {
+    if (c.short && c.len > 0) need = Math.max(need, S.width * minMm / (c.len * mmU));
+    if (c.tight && c.ring > 0) need = Math.max(need, S.width * Pp.bendMm / (c.ring * mmU));
+  }
+  const w = clamp(Math.ceil(need * 1.03 / 5) * 5, 30, 300);
+  S.width = w === S.width ? clamp(w + 5, 30, 300) : w;
+  setShort(false); ui(); invalidate();
+}
+{
+  const ck = $('#check');
+  ck.addEventListener('mouseenter', () => { if (checkSt === 'adj' || checkSt === 'block') setShort(true); });
+  ck.addEventListener('mouseleave', () => setShort(false));
+  $('#checkb').addEventListener('click', () => {
+    if (checkSt === 'block') { bigger(); return; }
+    if (checkSt === 'adj') { setShort(true); status(tr('We adjust these small details:') + ' ' + hlNames(), null, true); }
+  });
+}
+
+/* ---------- the steps ---------- */
+const STEPN = ['Text', 'Style', 'Colour', 'Size', 'Send'];
+let visited = new Set([1]);
+function showStep(focus) {
+  let cur = null;
+  for (const sec of $$('#steps .step')) {
+    const on = +sec.dataset.step === S.step && sec.hasAttribute('data-sub') === !!S.sub;
+    sec.hidden = !on; if (on) cur = sec;
+  }
+  if (cur && focus) { const h = cur.querySelector('h2'); if (h) try { h.focus({ preventScroll: true }); } catch (_) { h.focus(); } }
+  return cur;
+}
+function go(n, sub, focus = true) {
+  n = clamp(n | 0, 1, 5);
+  const changed = n !== S.step || !!sub !== !!S.sub;
+  S.step = n; S.sub = sub ? 1 : 0; visited.add(n);
+  if (changed && shortOn) shortOn = false;
+  const cur = showStep(focus && changed);
+  if (changed) drawOver();
+  if (changed && cur) { const pb = cur.querySelector('.pbody'); if (pb) pb.scrollTop = 0; }
+  if (n === 2) requestAnimationFrame(fitFonts);
+  ui(); saveHash();
+}
+$$('#prog [data-go], .sum [data-go]').forEach(b => b.addEventListener('click', () => { if (panel.classList.contains('closed')) setSheet(true); go(+b.dataset.go); }));
+$$('.more[data-sub]').forEach(b => b.addEventListener('click', () => go(+b.dataset.sub, true)));
+$$('.subback').forEach(b => b.addEventListener('click', () => go(+b.dataset.back)));
+$('#back').addEventListener('click', () => { if (S.sub) go(S.step); else if (S.step > 1) go(S.step - 1); });
+$('#next').addEventListener('click', () => go(S.step >= 4 ? 5 : S.step + 1));
+$('#sendnow').addEventListener('click', () => go(5));
+
+/* ---------- the panel, brought up to date (nothing is inserted or removed: things are greyed, with a reason) ---------- */
+function setRange(el) { const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+const radio = (q, d, v) => {
+  const bs = $$(q); let any = false;
+  bs.forEach(b => { const c = b.dataset[d] === v; b.setAttribute('aria-checked', String(c)); b.tabIndex = c ? 0 : -1; any = any || c; });
+  if (!any && bs[0]) bs[0].tabIndex = 0;
+};
+const dis = (el, on) => { if (on) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); };
+const sizeH = G => G && G.box ? Math.round(S.width * (G.box.y1 - G.box.y0) / Math.max(1e-3, G.box.x1 - G.box.x0)) : 0;
+const WALLN = { dark: 'Dark wall', concrete: 'Concrete', day: 'Daylight' };
+const colLabel = id => id[0] === 'K' ? tr('White') + ' ' + id.slice(1) + ' K' : id[0] === '#' ? tr('Any colour') + ' (RGB ' + id + ')' : tr(NAMES[id] || id);
+function colourText(G) {
+  const pr = props().slice(0, G ? G.items.length : 0); if (!pr.length) return '';
+  const lit = pr.filter(c => c.on && c.s > 0);
+  const all = [...new Set(lit.map(c => colLabel(c.c)))];
+  if (all.length <= 1) return all[0] || tr('off');
+  const lab = c => c.on && c.s > 0 ? colLabel(c.c) : tr('off');
+  if (G.kind !== 'text') return pr.map((c, i) => nameOf(i) + ': ' + lab(c)).join(', ');
+  // lettering: neighbours in the same colour go together ("Café: Green, Luna: Blue", not letter by letter)
+  const perLetter = !scriptOn() && !stripOn(), wb = new Set(perLetter ? wordSpans().map(w => w[0]) : []), runs = [];
+  pr.forEach((c, i) => { const l = lab(c), r = runs[runs.length - 1]; if (r && r.l === l) r.n += (!perLetter || wb.has(i) ? ' ' : '') + nameOf(i); else runs.push({ l, n: nameOf(i) }); });
+  return runs.map(r => r.n + ': ' + r.l).join(', ');
+}
+let thumbOf = null;
+function drawThumb(G) {
+  if (!G || !G.box || thumbOf === S.svg && thumbOf.tm === S.mid) return;
+  thumbOf = S.svg; if (S.svg) S.svg.tm = S.mid;
+  const c = $('#thumb'), x = c.getContext('2d'), b = G.box, s = 74 / Math.max(b.x1 - b.x0, b.y1 - b.y0, 1e-3);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#f4efe6'; x.fillRect(0, 0, c.width, c.height);
+  x.setTransform(s, 0, 0, s, 46 - s * (b.x0 + b.x1) / 2, 46 - s * (b.y0 + b.y1) / 2);
+  x.lineWidth = 2.6 / s; x.strokeStyle = '#3a2a1c'; x.lineCap = x.lineJoin = 'round';
+  for (const it of G.items) { const p = it.all || it.path; if (p) try { x.stroke(p); } catch (_) { /* odd path */ } }
+}
+let tipSeen = false;
+try { tipSeen = localStorage.getItem('nzx-tip') === '1'; } catch (_) { /* storage blocked */ }
+function tipDone() { if (tipSeen) return; tipSeen = true; try { localStorage.setItem('nzx-tip', '1'); } catch (_) { /* blocked */ } $('#tapnote').hidden = true; }
+
+function ui() {
+  ensureProps();
+  const prof0 = S.profile;
+  autoTube();
+  if (S.profile !== prof0) { ensureProps(); invalidate(); }
+  const pr = props(), tg = targets(), f = tg.length ? pr[tg[0]] : null, G = geom(), svgMode = S.mode === 'svg', ras = !!(S.svg && S.svg.ras);
+  panel.dataset.mode = S.mode;
+  panel.classList.toggle('nologo', svgMode && !S.svg);
+  panel.classList.toggle('haslogo', !!S.svg);
+  radio('#modes [data-mode]', 'mode', S.mode);
+  // step 1
+  const n = txt.value.length; $('#cnt').textContent = n + ' / 40';
+  if (S.svg) {
+    const k = S.svg.items.length;
+    $('#fname').textContent = S.file || tr('Your logo');
+    $('#fstat').textContent = ras ? tf(k === 1 ? 'Traced · {n} colour' : 'Traced · {n} colours', { n: k }) : tf(k === 1 ? 'Loaded · {n} line' : 'Loaded · {n} lines', { n: k });
+    drawThumb(G);
+  }
+  const det = $('#det'); det.value = S.det; setRange(det); det.disabled = !ras; dis(det, !ras);
+  const dh = $('#dethint'); dh.textContent = tr(ras ? 'For production we will need your original file later.' : 'SVG is taken over exactly.'); dh.classList.toggle('why', !ras);
+  for (const [id, row] of [['#ghost', '#ghostrow'], ['#ghost2', '#ghostrow2']]) { $(id).setAttribute('aria-checked', String(!!S.ghost)); dis($(id), !ras); dis($(row), !ras); }
+  // step 2
+  radio('#fonts [data-font]', 'font', S.font); radio('#fills [data-fill]', 'fill', S.mid ? 'middle' : 'outline');
+  const fx = lineFix(), lh = $('#linehint');
+  if (fx && S.style !== fx.style) S.style = fx.style;
+  radio('#styles [data-style]', 'style', S.style);
+  $$('#styles [data-style]').forEach(b => dis(b, !!fx && b.dataset.style !== fx.style));
+  lh.textContent = tr(fx ? fx.why : 'One line looks light, outlined looks bold.'); lh.classList.toggle('why', !!fx);
+  $('#fillhint').textContent = tr(S.mid ? 'Filled shapes get one tube through their middle.' : 'Filled shapes get a tube round their edge.');
+  const jv = !S.strip ? 'sep' : S.lit ? 'lit' : 'dark', jWhy = S.font === 'nzx' ? 'The NAZALUX handwriting joins each word by itself.' : S.style !== 'solid' ? 'Only with One line.' : '';
+  radio('#join [data-join]', 'join', jv);
+  $$('#join [data-join]').forEach(b => dis(b, !!jWhy));
+  const jh = $('#joinhint'); jh.textContent = tr(jWhy || 'Joined means one piece per word, in one colour.'); jh.classList.toggle('why', !!jWhy);
+  // step 3
+  const cur = tg.length && tg.every(i => pr[i] && pr[i].c === pr[tg[0]].c) ? pr[tg[0]].c : null;
+  chips(); swatches(cur);
+  $('#colfor').textContent = sel.size ? tg.map(nameOf).join(', ') : tr(svgMode ? 'Whole logo' : 'Whole sign');
+  const str = $('#str'), off = $('#off');
+  if (f) str.value = f.s;
+  str.disabled = !f; dis(off, !f);
+  off.setAttribute('aria-checked', String(!!f && !tg.some(i => pr[i].on)));
+  $('#strv').textContent = (f ? f.s : 0) + '%'; setRange(str);
+  // step 4
+  const wid = $('#wid'); wid.value = S.width; setRange(wid);
+  $('#widv').textContent = S.width + ' cm';
+  const h = sizeH(G); $('#hgt').textContent = h ? tf('wide · {h} cm high', { h }) : '';
+  radio('#presets [data-w]', 'w', String(S.width)); radio('#walls [data-wall]', 'wall', S.wall); radio('#tubes [data-tube]', 'tube', S.tube);
+  const xt = $(`#tubes [data-tube="${S.tube}"][data-extra]`); if (xt) { $$('#tubes [data-extra]').forEach(b => { b.hidden = false; }); $('#tall').hidden = true; }
+  const m = G && fin(G.len) && G.len > 0 ? G.len : 0;
+  $('#neonm').textContent = (m ? fmtLen(m) + ' ' + tr('Also goes into your message to us.') + ' ' : '') +
+    (S.tube === 'auto' ? tr('Now:') + ' ' + tr(P().name) + ' · ' + P().size + '.' : '');
+  // More options: how many things differ from the default there
+  const badge = (k, v) => { const b = $(`.more[data-sub="${k}"] .badge`); b.hidden = !v; if (v) b.textContent = tf('{n} changed', { n: v }); };
+  badge(1, S.ghost ? 1 : 0);
+  badge(2, svgMode ? (S.ghost ? 1 : 0) : (S.strip ? 1 : 0) + (S.font === 'own' ? 1 : 0));
+  const prn = pr.slice(0, G ? G.items.length : 0);
+  badge(3, (prn.some(c => c.s !== 100) ? 1 : 0) + (prn.some(c => !c.on) ? 1 : 0));
+  badge(4, S.tube !== 'auto' ? 1 : 0);
+  // step 5 and the draft line
+  const what = svgMode ? (S.svg ? S.file || tr('Your logo') : tr('My logo')) : (S.text.trim() ? S.text.trim().replace(/\s*\n\s*/g, ' / ') : '–');
+  const sizeT = h ? `${S.width} × ${h} cm` : `${S.width} cm`;
+  $('#sum1').textContent = what;
+  $('#sum2').textContent = svgMode ? tr(S.mid ? 'As middle line' : 'As outline') : fontLabel() + ' · ' + tr(S.style === 'outline' ? 'Outlined' : 'One line') + (stripOn() ? ' · ' + tr(S.lit ? 'Joined, all lit' : 'Joined, links dark') : '');
+  $('#sum3').textContent = colourText(G) || '–';
+  $('#sum4').textContent = sizeT + ' · ' + tr(WALLN[S.wall]);
+  $('#draft').textContent = [what, svgMode ? '' : fontLabel(), sizeT].filter(Boolean).join(' · ');
+  const c0 = prn.find(c => c.on && c.s > 0); $('#draftdot').style.setProperty('--c', toHex(c0 ? rgbOf(c0.c) : [90, 80, 70]));
+  // the short-piece check, then the progress line and the footer
+  SHORT = shortCheck(G);
+  checkLine();
+  const def = JSON.parse(DEFAULTS), hasC = svgMode ? !!S.svg : !!S.text.trim();
+  const differs = { 2: S.font !== def.font || S.style !== 'solid' || !!S.strip || !!S.mid, 3: prn.some(c => c.c !== defCol(P()) || c.s !== 100 || !c.on), 4: S.width !== def.width || S.wall !== def.wall || S.tube !== 'auto', 5: false };
+  $$('#prog [data-go]').forEach(b => {
+    const k = +b.dataset.go, isCur = k === S.step, done = !isCur && (k === 1 ? hasC : visited.has(k) || differs[k]);
+    b.classList.toggle('cur', isCur); b.classList.toggle('done', done);
+    if (isCur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  $('#prog .fill').style.width = ((S.step - 1) / 4 * 80) + '%';
+  const back = $('#back'), next = $('#next'), send = $('#sendnow');
+  back.disabled = S.step === 1 && !S.sub;
+  next.classList.toggle('gone', S.step === 5); next.classList.toggle('wide', S.step === 4);
+  send.classList.toggle('out', S.step >= 4);
+  $('#nextt').textContent = S.step < 5 ? tf('Next: {step}', { step: tr(STEPN[S.step]) }) : '';
+  $('#tapnote').hidden = tipSeen || S.mode !== 'text';
+  document.body.dataset.wall = S.wall;
+  stage.setAttribute('aria-label', tr('Preview of your neon sign'));
+}
+
+/* ---------- step 1: what lights up ---------- */
 function setMode(m, quiet) {
   S.mode = m; sel.clear();
-  $('#tab-text').setAttribute('aria-selected', String(m === 'text')); $('#tab-svg').setAttribute('aria-selected', String(m === 'svg'));
-  $('#tab-text').tabIndex = m === 'text' ? 0 : -1; $('#tab-svg').tabIndex = m === 'svg' ? 0 : -1;
-  $('#p-text').hidden = m !== 'text'; $('#p-svg').hidden = m !== 'svg';
-  if (m === 'svg' && !S.svg && !quiet) status('Choose your logo to start: SVG, PNG or JPG.');
   ui(); if (!quiet) invalidate();
 }
-$('#tab-text').addEventListener('click', () => setMode('text'));
-$('#tab-svg').addEventListener('click', () => setMode('svg'));
-$('.tabs').addEventListener('keydown', e => {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const m = S.mode === 'text' ? 'svg' : 'text'; setMode(m); $('#tab-' + m).focus();
-});
+$$('#modes [data-mode]').forEach(b => b.addEventListener('click', () => { if (S.mode !== b.dataset.mode) setMode(b.dataset.mode); }));
+$('#other').addEventListener('click', () => $('#svgfile').click());
 
 const txt = $('#txt');
 txt.value = S.text;
@@ -2404,47 +2737,68 @@ txt.addEventListener('input', () => {
   // (a letter the font has not loaded yet is measured again once it arrives; otherwise typing stays on the quick picture)
   const f = fontOf(S.font), fs = `${f.wt} 100px "${f.fam}"`;
   if (f.id !== 'own' && !document.fonts.check(fs, v)) document.fonts.load(fs, v).then(() => { unGeo(); invalidate(true); }).catch(() => {});
+  clearTimeout(tileT); tileT = setTimeout(tilesText, 150);
   ui(); invalidate(true);
 });
-$$('#styles [data-style]').forEach(b => b.addEventListener('click', () => { S.style = b.dataset.style; sel.clear(); unGeo(); ui(); invalidate(); }));
-$$('#walls [data-wall]').forEach(b => b.addEventListener('click', () => { S.wall = b.dataset.wall; ui(); invalidate(); }));
+$$('#quick [data-ex]').forEach(b => b.addEventListener('click', () => { txt.value = b.dataset.ex === 'Welcome' ? tr('Welcome') : b.dataset.ex; txt.dispatchEvent(new Event('input', { bubbles: true })); }));
+
+/* ---------- step 2 ---------- */
+$$('#styles [data-style]').forEach(b => b.addEventListener('click', () => {
+  if (b.getAttribute('aria-disabled') === 'true') return;
+  S.style = userStyle = b.dataset.style; sel.clear(); unGeo(); ui(); invalidate();
+}));
 $$('#fills [data-fill]').forEach(b => b.addEventListener('click', () => { S.mid = b.dataset.fill === 'middle'; ui(); invalidate(); }));
-$('#strip').addEventListener('change', e => { S.strip = e.target.checked; sel.clear(); ensureProps(); ui(); invalidate(); });
-$('#lit').addEventListener('change', e => { S.lit = e.target.checked; ui(); invalidate(); });
-$('#nodots').addEventListener('change', e => { S.nodots = e.target.checked; ui(); invalidate(); });
-{
-  const sw = $('#shortw'), setShort = v => { if (shortOn === v) return; shortOn = v; sw.classList.toggle('on', v); drawOver(); };
-  sw.addEventListener('mouseenter', () => setShort(true));
-  sw.addEventListener('mouseleave', () => setShort(false));
-  sw.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') setShort(!shortOn); });
-  sw.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShort(!shortOn); } });
-  sw.addEventListener('blur', () => setShort(false));
-}
-for (const g of ['#fonts', '#styles', '#walls', '#fills']) $(g).addEventListener('keydown', e => {
-  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
-  const bs = $$(g + ' button'), i = bs.indexOf(document.activeElement); if (i < 0) return;
-  e.preventDefault(); const n = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length]; n.focus(); n.click();
-});
+$$('#join [data-join]').forEach(b => b.addEventListener('click', () => {
+  if (b.getAttribute('aria-disabled') === 'true') return;
+  S.strip = b.dataset.join !== 'sep'; S.lit = b.dataset.join === 'lit'; sel.clear(); ensureProps(); ui(); invalidate();
+}));
+for (const id of ['#ghost', '#ghost2']) $(id).addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') return; S.ghost = !S.ghost; ui(); invalidate(); });
+
+/* ---------- step 3 ---------- */
 $('#str').addEventListener('input', e => { const v = +e.target.value; setRange(e.target); $('#strv').textContent = v + '%'; setProp('s', v, true); });
 $('#str').addEventListener('change', () => invalidate(false));
-$('#on').addEventListener('change', e => setProp('on', e.target.checked));
+$('#off').addEventListener('click', e => { if (e.currentTarget.getAttribute('aria-disabled') === 'true') return; setProp('on', e.currentTarget.getAttribute('aria-checked') === 'true'); });
+
+/* ---------- step 4 ---------- */
 $('#wid').addEventListener('input', e => { S.width = clamp(+e.target.value, 30, 300); ui(); invalidate(true); });
 $('#wid').addEventListener('change', () => invalidate(false));
-const prof = $('#prof');
-for (const p of PROFILES) { const o = document.createElement('option'); o.value = p.id; o.textContent = `${p.name} · ${p.size}`; prof.appendChild(o); }
-prof.addEventListener('change', () => {
-  S.profile = prof.value; const Pp = P(); let moved = false;
-  for (const arr of [S.tc, S.sc]) for (const c of arr) { const n = nearest(Pp, c.c); if (n !== c.c) { c.c = n; moved = true; } }
-  if (moved) status('Some colours are not made in this tube. They now show the closest one.');
-  ui(); invalidate();
+$$('#presets [data-w]').forEach(b => b.addEventListener('click', () => { S.width = +b.dataset.w; ui(); invalidate(); }));
+$$('#walls [data-wall]').forEach(b => b.addEventListener('click', () => { S.wall = b.dataset.wall; ui(); invalidate(); }));
+
+// radio groups: the checked one is the single tab stop, arrow keys move inside the group (past greyed ones)
+panel.addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const g = e.target.closest && e.target.closest('[role=radiogroup]'); if (!g || e.target.getAttribute('role') !== 'radio') return;
+  const bs = $$('[role=radio]', g).filter(b => !b.hidden && b.getAttribute('aria-disabled') !== 'true'), i = bs.indexOf(e.target); if (i < 0) return;
+  e.preventDefault(); const nx = bs[(i + (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? bs.length - 1 : 1)) % bs.length]; nx.focus(); nx.click();
 });
 
-// the panel opens and closes
-$('#sheet').addEventListener('click', () => {
-  const closed = panel.classList.toggle('closed');
-  $('#sheet').setAttribute('aria-expanded', String(!closed));
-  if (!closed) fitFonts();
+// the panel folds (header chevron; on a phone the handle: tap it, or drag it down and up)
+function setSheet(open) {
+  panel.classList.toggle('closed', !open);
+  for (const b of [$('#sheet'), $('#grab')]) { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Collapse' : 'Expand'); }
+  if (open) requestAnimationFrame(fitFonts);
   invalidate();
+}
+$('#sheet').addEventListener('click', () => setSheet(panel.classList.contains('closed')));
+{
+  const g = $('#grab'); let y0 = null, dragged = false;
+  g.addEventListener('pointerdown', e => { y0 = e.clientY; dragged = false; try { g.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ } });
+  g.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 30) { dragged = true; setSheet(dy < 0); } });
+  g.addEventListener('click', () => { if (dragged) { dragged = false; return; } setSheet(panel.classList.contains('closed')); });
+}
+
+/* ---------- start over (with Undo for a few seconds) ---------- */
+$('#restart').addEventListener('click', () => {
+  const snap = Object.assign({}, S, { tc: S.tc.map(c => Object.assign({}, c)), sc: S.sc.map(c => Object.assign({}, c)), tl: S.tl.map(c => Object.assign({}, c)), lp: S.lp.map(c => Object.assign({}, c)) });
+  const vis = new Set(visited), us = userStyle;
+  Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], lp: [], pendingSvg: null, det: 50, ghost: false });
+  userStyle = 'solid'; sel.clear(); visited = new Set([1]);
+  txt.value = S.text; unGeo(); tilesText(); go(1); strike();
+  status('Started over.', { label: tr('Undo'), fn: () => {
+    Object.assign(S, snap); visited = vis; userStyle = us; sel.clear();
+    txt.value = S.text; unGeo(); tilesText(); go(S.step, false); invalidate();
+  } });
 });
 
 /* ---------- your own font ---------- */
@@ -2582,9 +2936,9 @@ async function importSvg(file, how) {
   if (!file) return;
   if (S.mode !== 'svg') { setMode('svg', true); if (!S.svg) invalidate(); }
   if (file.size > 2 * 1024 * 1024) { note('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
-  importSvgText(await file.text(), how);
+  importSvgText(await file.text(), how, file.name);
 }
-function importSvgText(text, how) {
+function importSvgText(text, how, name) {
   if (S.mode !== 'svg') { setMode('svg', true); if (!S.svg) invalidate(); }
   if (text.length > 2 * 1024 * 1024) { note('This file is larger than 2 MB. Please use a simpler SVG.'); return; }
   if (!/<svg[\s>]/i.test(text)) { note('This is not an SVG file. Please export your logo as SVG.'); return; }
@@ -2631,8 +2985,7 @@ function importSvgText(text, how) {
     S.sc = items.map(it => ({ c: it.col, s: 100, on: true }));
     if (S.pendingSvg && S.pendingSvg.n === items.length && !S.pendingSvg.img) { S.sc = S.pendingSvg.props; note('Your file matches the shared design. Its colours are back.'); }
     else note(items.length >= 400 ? 'Your logo has many parts. The first 400 are shown.' : CAME[how] || '');
-    S.pendingSvg = null;
-    $('#svginfo').textContent = items.length === 1 ? tr('1 tube in this logo.') : tr(`${items.length} tubes in this logo.`);
+    S.pendingSvg = null; S.file = name || tr('Pasted logo') + '.svg'; thumbOf = null;
     sel.clear(); setMode('svg', true); strike();
   } catch (err) {
     host.textContent = '';
@@ -2709,7 +3062,7 @@ async function importImage(file, how) {
   let px; try { px = x.getImageData(0, 0, w, h).data; } catch (_) { note('This picture could not be read. Try a PNG or JPG file.'); return; }
   c.width = c.height = 0;
   let hsh = 2166136261; for (let i = 0; i < px.length; i += 7) hsh = Math.imul(hsh ^ px[i], 16777619);
-  runTrace({ px, w, h, key: w + 'x' + h + ':' + (hsh >>> 0), fgA: null, ghost: null }, how);
+  runTrace({ px, w, h, key: w + 'x' + h + ':' + (hsh >>> 0), fgA: null, ghost: null, name: file.name && file.name !== 'image.png' ? file.name : tr('Pasted picture') }, how);
 }
 // the worker: its source is the tracer's own text and the skeleton's helpers, so both sides run the same code
 let TW = null, twFail = false, twSeq = 0;
@@ -2777,8 +3130,7 @@ async function runTrace(R, how) {
   let msg = items.length === 1 ? 'Your picture is traced: 1 colour.' : `Your picture is traced: ${items.length} colours.`;
   if (S.pendingSvg && S.pendingSvg.img && S.pendingSvg.n === items.length) { S.sc = S.pendingSvg.props; msg = 'Your file matches the shared design. Its colours are back.'; }
   else if (res.busy) msg = PHOTO;
-  S.pendingSvg = null;
-  $('#svginfo').textContent = items.length === 1 ? tr('1 colour in this picture, as one part.') : tr(`${items.length} colours in this picture, each one a part.`);
+  S.pendingSvg = null; S.file = R.name || S.file; thumbOf = null;
   note(msg);
   sel.clear();
   if (again) { ui(); invalidate(); } else { setMode('svg', true); strike(); }
@@ -2797,11 +3149,10 @@ function ghostOf(R, day) {
   return (R.ghost[key] = c);
 }
 $('#det').addEventListener('input', e => {
-  S.det = clamp(+e.target.value, 0, 100); setRange(e.target); $('#detv').textContent = S.det;
+  S.det = clamp(+e.target.value, 0, 100); setRange(e.target);
   clearTimeout(detT); detT = setTimeout(() => { if (RAS) runTrace(RAS, 'detail'); }, 350);
   saveHash();
 });
-$('#ghost').addEventListener('change', e => { S.ghost = e.target.checked; invalidate(); });
 
 /* ---------- a logo in: chosen, dropped or pasted ---------- */
 // an SVG in text: as written by Figma's "Copy as SVG", Illustrator or a code editor
@@ -2876,10 +3227,10 @@ const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,
 const packArr = a => a.every(v => v === a[0]) ? a[0] : a;
 function designState() {
   const G = geom(), n = G ? G.items.length : 0, pr = props().slice(0, n);
-  const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, w: S.width, l: S.wall,
+  const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, u: S.tube, st: S.step, w: S.width, l: S.wall,
     c: packArr(pr.map(c => c.c)), s: packArr(pr.map(c => c.s)), o: packArr(pr.map(c => c.on ? 1 : 0)) };
   if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
-  if (scriptOn() && S.nodots) o.q = 1;                          // the NAZALUX handwriting without dots (c/s/o are per word)
+  if (scriptOn()) o.q = S.nodots ? 1 : 0;                       // the NAZALUX handwriting (c/s/o are per word)
   if (logoOn()) o.r = 'logo';                                   // the preset: the NAZALUX logo, one part
   else { o.n = n; if (S.mid) o.x = 1; }
   // a traced picture is not in the link (as an SVG is not): only that it was one, and its detail
@@ -2892,7 +3243,7 @@ const link = () => pageUrl() + '#d=' + b64(JSON.stringify(designState()));
 let hashT = 0;
 function saveHash() { clearTimeout(hashT); hashT = setTimeout(() => { try { history.replaceState(null, '', '#d=' + b64(JSON.stringify(designState()))); } catch (_) { /* file:// or blocked */ } }, 400); }
 // a damaged or hand-made link never breaks the page: anything odd falls back to the default design
-const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, width: S.width, wall: S.wall, strip: false, lit: false, mid: false, nodots: false });
+const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, tube: 'auto', step: 1, sub: 0, width: S.width, wall: S.wall, strip: false, lit: false, mid: false, nodots: false });
 function restore() {
   try { return restoreFrom(); }
   catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], lp: [], pendingSvg: null }); return false; }
@@ -2902,6 +3253,11 @@ function restoreFrom() {
   let o; try { o = JSON.parse(unb64(m[1])); } catch (_) { return false; }
   if (!o || o.v !== 1) return false;
   if (PROFILES.some(p => p.id === o.p)) S.profile = o.p;
+  // the tube: new links say whether NAZALUX picks it ('auto'); an older link named one, which stays (the standard one = auto)
+  if (typeof o.u === 'string') S.tube = o.u === 'auto' || PROFILES.some(p => p.id === o.u) ? o.u : 'auto';
+  else S.tube = PROFILES.some(p => p.id === o.p) && o.p !== 's12' ? o.p : 'auto';
+  if (S.tube !== 'auto') S.profile = S.tube;
+  if (fin(o.st)) S.step = clamp(Math.round(o.st), 1, 5);
   if (fin(o.w)) S.width = clamp(Math.round(o.w / 5) * 5, 30, 300);
   if (own(WALLS, o.l)) S.wall = o.l;
   const Pp = P(), arr = (v, n) => Array.isArray(v) ? v.slice(0, n) : Array(n).fill(v);
@@ -2914,7 +3270,8 @@ function restoreFrom() {
       else S.font = FONTS.some(f => f.id === o.f) ? o.f : 'tilt';   // (links from before the logo have no NAZALUX chip)
     }
     S.style = o.y === 'outline' && !logoOn() ? 'outline' : 'solid';
-    S.strip = o.j === 1; S.lit = S.strip && o.k === 1; S.nodots = o.q === 1;
+    S.strip = o.j === 1; S.lit = S.strip && o.k === 1; S.nodots = false;   // (the handwriting has no dots any more: no switch)
+    { const fx = lineFix(); if (fx) S.style = fx.style; }
     if (logoOn()) S.lp = mk(1);
     else if (scriptOn() && o.q == null && (o.j === 1 || o.n === Math.min(letterCount(S.text), 40))) {
       // a link from before the handwriting: NAZALUX text was then drawn per letter (or per line, as one strip).
@@ -2947,18 +3304,22 @@ const MSG = {
 };
 const curLang = () => { let l = window.nzI18n && nzI18n.lang; if (!l) { try { l = localStorage.getItem('nzx-lang'); } catch (e) { /* blocked */ } } return MSG[l] ? l : 'en'; };
 function summary() {
-  const Pp = P(), G = geom(), pr = props().slice(0, G ? G.items.length : 0);
-  const cols = [...new Set(pr.filter(c => c.on && c.s > 0).map(c => c.c[0] === '#' ? 'RGB ' + c.c : colName(c.c)))].join(', ');
+  const Pp = P(), G = geom(), h = sizeH(G);
   const lines = [];
-  if (S.mode === 'text') lines.push(tr('Text') + ': ' + S.text.replace(/\n/g, ' / '));
-  else lines.push(tr(S.svg && S.svg.ras ? 'Logo: my picture file, attached to this message.' : 'Logo: my SVG file, attached to this message.'));
-  lines.push(tr('Width') + ': ' + S.width + ' cm');
-  if (stripOn()) lines.push(tr(S.lit ? 'One strip for the whole word, connections lit' : 'One strip for the whole word'));
-  if (scriptOn() && S.nodots) lines.push(tr('Without dots'));
-  if (S.mode === 'svg' && S.mid) lines.push(tr('Tube along the middle'));
+  if (S.mode === 'text') {
+    lines.push(tr('Text') + ': ' + S.text.replace(/\n/g, ' / '));
+    lines.push(tr('Font') + ': ' + fontLabel());
+    lines.push(tr('Light line') + ': ' + tr(S.style === 'outline' ? 'Outlined' : 'One line') + (stripOn() ? ' · ' + tr(S.lit ? 'Joined, all lit' : 'Joined, links dark') : ''));
+  } else {
+    lines.push(tr(S.svg && S.svg.ras ? 'Logo: my picture file, attached to this message.' : 'Logo: my SVG file, attached to this message.') + (S.file ? ' (' + S.file + ')' : ''));
+    lines.push(tr('Please attach your logo file to the message.'));
+    lines.push(tr('Filled areas in the logo') + ': ' + tr(S.mid ? 'As middle line' : 'As outline'));
+  }
+  const cols = colourText(G); if (cols) lines.push(tr('Colour') + ': ' + cols);
+  lines.push(tr('Size') + ': ' + (h ? `${S.width} × ${h} cm` : `${S.width} cm`));
+  lines.push(tr('Wall') + ': ' + tr(WALLN[S.wall]));
+  lines.push(tr('Neon tube') + ': ' + (S.tube === 'auto' ? tr('NAZALUX picks the right one') + ' (' + tr(Pp.name) + ' · ' + Pp.size + ')' : tr(Pp.name) + ' · ' + Pp.size));
   if (G && G.len > 0) lines.push(fmtLen(G.len));
-  lines.push(tr('Neon tube') + ': ' + tr(Pp.name) + ' · ' + Pp.size);
-  if (cols) lines.push(tr('Colour') + ': ' + cols);
   return lines.join('\n');
 }
 function fillSend() {
@@ -2969,13 +3330,13 @@ function fillSend() {
   $$('[data-ct="mail"]').forEach(a => { a.href = 'mailto:info@nazalux.com?subject=' + enc(m.subj) + '&body=' + enc(body); });
 }
 for (const a of $$('[data-ct]')) { a.addEventListener('pointerdown', fillSend); a.addEventListener('focus', fillSend); a.addEventListener('click', fillSend); }
-$('#copy').addEventListener('click', async () => {
+$$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   const l = link();
   try { await navigator.clipboard.writeText(l); status('Link copied.'); }
-  catch (_) { status('Copy this link: ') ; $('#status').textContent += l; }
-});
+  catch (_) { status(tr('Copy this link: ') + l, null, true); }
+}));
 $('#strike').addEventListener('click', strike);
-$('#dl').addEventListener('click', () => {
+$$('[data-dl]').forEach(b => b.addEventListener('click', () => {
   const G = geom(); if (!G || !G.items.length) { status('There is nothing to save yet.'); return; }
   const fr = { W: 1600, H: 1000, k: 1.5, area: { x: 0, y: 40, w: 1600, h: 940 } };
   const c = document.createElement('canvas'); c.width = fr.W * fr.k; c.height = fr.H * fr.k;
@@ -2991,7 +3352,7 @@ $('#dl').addEventListener('click', () => {
     status('Picture saved.');
   };
   if (c.toBlob) c.toBlob(done, 'image/png'); else done(null);
-});
+}));
 
 /* ---------- the language button: one tap, the next language ---------- */
 $('.lang').addEventListener('click', e => {
@@ -3000,7 +3361,7 @@ $('.lang').addEventListener('click', e => {
   const L = ['en', 'de', 'fr', 'it'], l = L[(L.indexOf(nzI18n.lang) + 1) % L.length];
   nzI18n.set(l);
 });
-addEventListener('nz-lang', () => { ui(); fillSend(); });
+addEventListener('nz-lang', () => { ui(); fillSend(); requestAnimationFrame(fitFonts); });
 
 let rsT = 0;
 addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => invalidate(), 150); });
@@ -3010,12 +3371,14 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
 (async () => {
   const fromLink = restore();
   txt.value = S.text;
-  fontButtons();
+  if (!lineFix()) userStyle = S.style;
+  buildSwatches(); buildTubes(); fontButtons();
+  visited.add(S.step); showStep(false);
   grainImg = new Image(); grainImg.src = '../assets/grain.png';
   const g = new Promise(r => { grainImg.onload = grainImg.onerror = r; setTimeout(r, 2500); });
   await Promise.all([loadFont(fontOf(S.font)), g, document.fonts.load('500 13px Geist').catch(() => {})]);
   unGeo();
-  if (S.mode === 'svg') { setMode('svg'); status(S.pendingSvg && S.pendingSvg.img ? 'Open your logo picture to see this design.' : 'Open your SVG file to see this design.'); }
+  if (S.mode === 'svg') { setMode('svg'); note(S.pendingSvg && S.pendingSvg.img ? 'Open your logo picture to see this design.' : 'Open your SVG file to see this design.'); }
   else { ensureProps(); ui(); }
   if (fromLink && S.mode === 'text') { ui(); scriptNote(); }
   // on the main page the sign is drawn once and switches on only when the page says the frame is in view
@@ -3025,7 +3388,7 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
     addEventListener('message', e => { if (shown || e.origin !== location.origin || !e.data || e.data.type !== 'nz-show') return; shown = true; strike(); });
   } else strike();
   // a font arriving later (slow network) re-measures the letters (and the chips' names)
-  if (document.fonts.ready) document.fonts.ready.then(fitFonts).catch(() => {});
+  if (document.fonts.ready) document.fonts.ready.then(() => { tilesText(); }).catch(() => {});
   document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', e => {
     fitFonts();
     const fam = fontOf(S.font).fam;

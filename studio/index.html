@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f0d0a'/%3E%3Crect x='17' y='17' width='30' height='30' rx='8' fill='none' stroke='%23c4af65' stroke-width='3'/%3E%3Cpath d='M17 17 7 7M47 17l10-10M17 47 7 57M47 47l10 10' stroke='%23c4af65' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="studio-fonts.css?v=4q">
-<link rel="stylesheet" href="studio.css?v=8">
+<link rel="stylesheet" href="studio.css?v=11">
 <script>/* ?embed=1: framed on the main page, without the page header */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]home=1(&|$)/.test(location.search)) document.documentElement.classList.add('home');   /* home=1: the main page has its own "Open full screen" under the frame */</script>
 </head>
 <body>
@@ -25,105 +25,209 @@
   <p class="intro">See your logo or name as a neon sign before it is made.</p>
 </header>
 
-<aside class="panel" id="panel" aria-label="Controls">
-  <button class="sheet" id="sheet" type="button" aria-expanded="true" aria-controls="pbody"><span>Controls</span><i aria-hidden="true"></i></button>
-  <div class="pbody" id="pbody">
-    <div class="tabs" role="tablist" aria-label="Start from">
-      <button type="button" role="tab" id="tab-text" aria-selected="true" aria-controls="p-text">Your text</button>
-      <button type="button" role="tab" id="tab-svg" aria-selected="false" aria-controls="p-svg" tabindex="-1">Your logo</button>
-    </div>
+<p class="tapnote" id="tapnote" hidden>Tip: tap a word on the sign to colour it on its own.</p>
+<div class="pills">
+  <button type="button" class="pill" id="strike"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.2 1.6v2.8H9.4"/></svg><span>Switch on again</span></button>
+  <button type="button" class="pill" data-dl><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11"/></svg><span>Save picture</span></button>
+  <button type="button" class="pill" data-copy><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.6 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7l1.3-1.2"/></svg><span>Copy link</span></button>
+</div>
+<div class="toast" id="status" role="status" aria-live="polite" data-noi18n><i aria-hidden="true"></i><span></span><button type="button" hidden></button></div>
 
-    <section id="p-text" role="tabpanel" aria-labelledby="tab-text">
-      <label class="lbl" for="txt">Text</label>
-      <textarea id="txt" rows="2" maxlength="40" placeholder="Your name" spellcheck="false" autocomplete="off">nazalux</textarea>
-      <div class="lbl" id="font-l">Font</div>
-      <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="font-l"></div>
-      <div class="opts" id="dotsbox" hidden>
-        <label class="tog"><input type="checkbox" id="nodots"><span class="knob" aria-hidden="true"></span><span>Without dots</span></label>
+<aside class="panel" id="panel" aria-label="Your sign in 5 steps" data-mode="text">
+  <button class="grab" id="grab" type="button" aria-label="Collapse" aria-expanded="true" aria-controls="steps"><i aria-hidden="true"></i></button>
+  <div class="phead">
+    <span>Your sign in 5 steps</span>
+    <button type="button" class="restart" id="restart">Start over</button>
+    <button type="button" class="chev" id="sheet" aria-expanded="true" aria-controls="steps" aria-label="Collapse"><i aria-hidden="true"></i></button>
+  </div>
+  <nav class="prog" id="prog" aria-label="Your sign in 5 steps">
+    <span class="fill" aria-hidden="true"></span>
+    <button type="button" data-go="1"><b aria-hidden="true"><em data-noi18n>1</em><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.3 4.6-5"/></svg></b><span>Text</span></button>
+    <button type="button" data-go="2"><b aria-hidden="true"><em data-noi18n>2</em><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.3 4.6-5"/></svg></b><span>Style</span></button>
+    <button type="button" data-go="3"><b aria-hidden="true"><em data-noi18n>3</em><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.3 4.6-5"/></svg></b><span>Colour</span></button>
+    <button type="button" data-go="4"><b aria-hidden="true"><em data-noi18n>4</em><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.3 4.6-5"/></svg></b><span>Size</span></button>
+    <button type="button" data-go="5"><b aria-hidden="true"><em data-noi18n>5</em><svg viewBox="0 0 12 12"><path d="M2.5 6.4l2.4 2.3 4.6-5"/></svg></b><span>Send</span></button>
+  </nav>
+
+  <div class="steps" id="steps">
+    <!-- 1 Text -->
+    <section class="step" data-step="1">
+      <div class="shead"><div class="k">Step 1 of 5</div><h2 tabindex="-1">What should light up?</h2><p>Lettering or your logo.</p></div>
+      <div class="pbody">
+        <div class="choice" id="modes" role="radiogroup" aria-label="What should light up?">
+          <button type="button" role="radio" data-mode="text"><span class="ic" aria-hidden="true" data-noi18n>Aa</span><strong>Lettering</strong><span>Name, word or sentence</span></button>
+          <button type="button" role="radio" data-mode="svg"><span class="ic" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg></span><strong>My logo</strong><span>Picture or SVG file</span></button>
+        </div>
+        <div class="m-text">
+          <div class="lbl"><label for="txt">Your text</label><small>New line: Enter</small></div>
+          <div class="field"><textarea id="txt" rows="2" maxlength="40" placeholder="e.g. Café Luna" spellcheck="false" autocomplete="off">nazalux</textarea><span class="cnt" id="cnt" data-noi18n aria-hidden="true"></span></div>
+          <div class="quick" id="quick"><em>Examples:</em><button type="button" data-ex="Open" data-noi18n>Open</button><button type="button" data-ex="Bar" data-noi18n>Bar</button><button type="button" data-ex="Coffee" data-noi18n>Coffee</button><button type="button" data-ex="Welcome">Welcome</button></div>
+        </div>
+        <div class="m-svg">
+          <div class="lbl"><span>Your file</span></div>
+          <label class="drop" id="drop">
+            <input class="vh" type="file" id="svgfile" accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
+            <strong class="dk">Drop your logo here</strong>
+            <strong class="dt">Choose your logo</strong>
+            <span>or choose a file · SVG, PNG, JPG</span>
+            <span class="kbd">or paste it with <kbd data-noi18n>Ctrl+V</kbd></span>
+          </label>
+          <div class="file" id="filerow">
+            <canvas class="th" id="thumb" width="92" height="92" aria-hidden="true"></canvas>
+            <div><strong id="fname" data-noi18n></strong><span id="fstat" data-noi18n></span></div>
+            <button type="button" id="other">Other file</button>
+          </div>
+          <p class="hint hl note" id="logonote" aria-live="polite"></p>
+          <div class="traced">
+            <div class="lbl"><label for="det">How closely should we trace it?</label></div>
+            <input type="range" id="det" min="0" max="100" step="5" value="50" aria-describedby="dethint">
+            <div class="ends" aria-hidden="true"><span>simple</span><span>detailed</span></div>
+            <p class="hint hl" id="dethint" data-noi18n></p>
+            <button type="button" class="more" data-sub="1"><span>More options</span><em>Show picture behind</em><span class="badge" data-noi18n hidden></span><i aria-hidden="true"></i></button>
+          </div>
+        </div>
       </div>
-      <label class="filebtn"><input class="vh" type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><span class="plus" aria-hidden="true">+</span><span>Use your own font</span></label>
-      <div class="lbl" id="style-l">Tube</div>
-      <div class="seg" id="styles" role="radiogroup" aria-labelledby="style-l">
-        <button type="button" role="radio" data-style="solid" aria-checked="true">Along each letter</button>
-        <button type="button" role="radio" data-style="outline" aria-checked="false">Round each letter</button>
-      </div>
-      <div class="opts" id="stripbox">
-        <label class="tog"><input type="checkbox" id="strip"><span class="knob" aria-hidden="true"></span><span>One strip for the whole word</span></label>
-        <label class="tog" id="litrow" hidden><input type="checkbox" id="lit"><span class="knob" aria-hidden="true"></span><span>Show connections lit</span></label>
+    </section>
+    <section class="step sub" data-step="1" data-sub hidden>
+      <div class="shead"><button type="button" class="subback" data-back="1"><i aria-hidden="true"></i><span>Back to Text</span></button><h2 tabindex="-1">More options</h2><p>Not needed. We check every sign before we build it.</p></div>
+      <div class="pbody">
+        <div class="row" id="ghostrow"><div><strong id="ghost-l">Show my picture behind</strong><span>For comparing, not built</span></div><button type="button" class="sw" role="switch" id="ghost" aria-checked="false" aria-labelledby="ghost-l"></button></div>
       </div>
     </section>
 
-    <section id="p-svg" role="tabpanel" aria-labelledby="tab-svg" hidden>
-      <label class="drop" id="drop">
-        <input class="vh" type="file" id="svgfile" accept=".svg,.png,.jpg,.jpeg,.webp,.gif,image/svg+xml,image/png,image/jpeg,image/webp,image/gif">
-        <strong class="dk">Drop your logo here</strong>
-        <strong class="dt">Choose your logo</strong>
-        <span>or choose a file: SVG, PNG, JPG</span>
-        <span class="kbd">or paste it with <kbd data-noi18n>Ctrl+V</kbd></span>
-      </label>
-      <p class="hint note" id="logonote" aria-live="polite"></p>
-      <p class="hint" id="svghint">Every line and shape becomes one tube.</p>
-      <p class="hint" id="svginfo"></p>
-      <div id="imgbox" hidden>
-        <p class="hint">Works best with clear, flat logos. For production we still need your original file.</p>
-        <div class="lbl"><label for="det">Detail</label><output id="detv" for="det" data-noi18n>50</output></div>
-        <input type="range" id="det" min="0" max="100" step="5" value="50">
-        <div class="opts"><label class="tog"><input type="checkbox" id="ghost"><span class="knob" aria-hidden="true"></span><span>Show original</span></label></div>
+    <!-- 2 Style -->
+    <section class="step" data-step="2" hidden>
+      <div class="shead"><div class="k">Step 2 of 5</div><h2 tabindex="-1">Which style?</h2><p>Tap one, the sign shows it at once.</p></div>
+      <div class="pbody needs">
+        <p class="empty">Choose your logo first</p>
+        <div class="m-text">
+          <div class="lbl" id="font-l">Font</div>
+          <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="font-l"></div>
+          <div class="lbl" id="style-l">Light line</div>
+          <div class="pair" id="styles" role="radiogroup" aria-labelledby="style-l">
+            <button type="button" role="radio" data-style="solid" aria-describedby="linehint"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M10 32 24 4l14 28M15 22h18" stroke-width="2.6"/></svg><div><strong>One line</strong><span>like handwriting</span></div></button>
+            <button type="button" role="radio" data-style="outline" aria-describedby="linehint"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 33 20 3h8l14 30h-7l-3-7H16l-3 7zM18.5 20h11L24 8z" stroke-width="1.8"/></svg><div><strong>Outlined</strong><span>round each letter</span></div></button>
+          </div>
+          <p class="hint hl" id="linehint" data-noi18n></p>
+        </div>
+        <div class="m-svg">
+          <div class="lbl" id="fill-l">Filled areas in the logo</div>
+          <div class="pair" id="fills" role="radiogroup" aria-labelledby="fill-l">
+            <button type="button" role="radio" data-fill="outline"><svg viewBox="0 0 48 36" aria-hidden="true"><circle cx="24" cy="18" r="14" stroke-width="1.8"/><circle cx="24" cy="18" r="8" stroke-width="1.8"/></svg><div><strong>As outline</strong><span>tube round the edge</span></div></button>
+            <button type="button" role="radio" data-fill="middle"><svg viewBox="0 0 48 36" aria-hidden="true"><circle cx="24" cy="18" r="11" stroke-width="2.8"/></svg><div><strong>As middle line</strong><span>tube through the middle</span></div></button>
+          </div>
+          <p class="hint hl" id="fillhint" data-noi18n></p>
+        </div>
+        <button type="button" class="more" data-sub="2"><span>More options</span><em class="m-text">Joining, own font</em><em class="m-svg">Show picture behind</em><span class="badge" data-noi18n hidden></span><i aria-hidden="true"></i></button>
       </div>
-      <div class="lbl" id="fill-l">Filled shapes</div>
-      <div class="seg" id="fills" role="radiogroup" aria-labelledby="fill-l">
-        <button type="button" role="radio" data-fill="outline" aria-checked="true">Tube round the outline</button>
-        <button type="button" role="radio" data-fill="middle" aria-checked="false">Tube along the middle</button>
+    </section>
+    <section class="step sub" data-step="2" data-sub hidden>
+      <div class="shead"><button type="button" class="subback" data-back="2"><i aria-hidden="true"></i><span>Back to Style</span></button><h2 tabindex="-1">More options</h2><p>Not needed. We check every sign before we build it.</p></div>
+      <div class="pbody">
+        <div class="m-text">
+          <div class="lbl" id="join-l">Letters</div>
+          <div class="pair three" id="join" role="radiogroup" aria-labelledby="join-l">
+            <button type="button" role="radio" data-join="sep" aria-describedby="joinhint"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 26c0-12 12-12 12 0M28 26c0-12 12-12 12 0" stroke-width="2.4"/></svg><strong>Separate</strong></button>
+            <button type="button" role="radio" data-join="dark" aria-describedby="joinhint"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 26c0-12 12-12 12 0M28 26c0-12 12-12 12 0" stroke-width="2.4"/><path class="off" d="M18 26c2 4 8 4 10 0" stroke-width="2.4"/></svg><strong>Joined, links dark</strong></button>
+            <button type="button" role="radio" data-join="lit" aria-describedby="joinhint"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M6 26c0-12 12-12 12 0c2 4 8 4 10 0c0-12 12-12 12 0" stroke-width="2.4"/></svg><strong>Joined, all lit</strong></button>
+          </div>
+          <p class="hint hl" id="joinhint" data-noi18n></p>
+          <div class="row"><div><strong>Your own font</strong><span>.ttf, .otf or .woff</span></div><label class="pick"><input class="vh" type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"><span>Choose</span></label></div>
+        </div>
+        <div class="m-svg">
+          <div class="row" id="ghostrow2"><div><strong id="ghost2-l">Show my picture behind</strong><span>For comparing, not built</span></div><button type="button" class="sw" role="switch" id="ghost2" aria-checked="false" aria-labelledby="ghost2-l"></button></div>
+        </div>
       </div>
     </section>
 
-    <div class="lbl" id="parts-l"><span>Parts</span><small>Tap the sign or pick here</small></div>
-    <div class="chips" id="chips" role="group" aria-labelledby="parts-l"></div>
-    <p class="hint" id="striphint" hidden>One strip has one colour.</p>
-    <p class="hint" id="wordhint" hidden>Each word is one strip, in one colour.</p>
+    <!-- 3 Colour -->
+    <section class="step" data-step="3" hidden>
+      <div class="shead"><div class="k">Step 3 of 5</div><h2 tabindex="-1">Which colour?</h2><p>For the whole sign, or pick single parts.</p></div>
+      <div class="pbody needs">
+        <p class="empty">Choose your logo first</p>
+        <div class="lbl"><span id="scope-l">Applies to</span><small>or tap the sign</small></div>
+        <div class="scope" id="chips" role="group" aria-labelledby="scope-l"></div>
+        <div class="lbl"><span id="col-l">Colour</span><small id="colfor" data-noi18n></small></div>
+        <div class="cols" id="swatches" role="radiogroup" aria-labelledby="col-l"></div>
+        <p class="hint hl" id="colhint" data-noi18n></p>
+        <div class="lbl"><span id="tone-l">White tone</span><small>white only</small></div>
+        <div class="tone" id="tones" role="radiogroup" aria-labelledby="tone-l">
+          <button type="button" role="radio" data-k="2700"><i aria-hidden="true"></i><span>Warm</span></button>
+          <button type="button" role="radio" data-k="4000"><i aria-hidden="true"></i><span>Neutral</span></button>
+          <button type="button" role="radio" data-k="6000"><i aria-hidden="true"></i><span>Cool</span></button>
+        </div>
+        <button type="button" class="more" data-sub="3"><span>More options</span><em>Brightness, switch a part off</em><span class="badge" data-noi18n hidden></span><i aria-hidden="true"></i></button>
+      </div>
+    </section>
+    <section class="step sub" data-step="3" data-sub hidden>
+      <div class="shead"><button type="button" class="subback" data-back="3"><i aria-hidden="true"></i><span>Back to Colour</span></button><h2 tabindex="-1">More options</h2><p>Not needed. We check every sign before we build it.</p></div>
+      <div class="pbody">
+        <div class="lbl"><label for="str">Brightness</label><output id="strv" for="str" data-noi18n>100%</output></div>
+        <input type="range" id="str" min="0" max="100" step="1" value="100">
+        <div class="row"><div><strong id="off-l">Switch this part off</strong><span>Stays visible as an unlit tube</span></div><button type="button" class="sw" role="switch" id="off" aria-checked="false" aria-labelledby="off-l"></button></div>
+      </div>
+    </section>
 
-    <div class="lbl" id="col-l">Colour</div>
-    <div id="swatches" role="group" aria-labelledby="col-l"></div>
+    <!-- 4 Size -->
+    <section class="step" data-step="4" hidden>
+      <div class="shead"><div class="k">Step 4 of 5</div><h2 tabindex="-1">How big, and where?</h2><p>The width of the whole sign. We are happy to advise.</p></div>
+      <div class="pbody needs">
+        <p class="empty">Choose your logo first</p>
+        <div class="lbl"><label for="wid">Width</label></div>
+        <div class="big"><span id="widv" data-noi18n>120 cm</span><small id="hgt" data-noi18n></small></div>
+        <input type="range" id="wid" min="30" max="300" step="5" value="120">
+        <div class="presets" id="presets" role="radiogroup" aria-label="Width">
+          <button type="button" role="radio" data-w="60"><b>Small</b><span data-noi18n>60 cm</span></button>
+          <button type="button" role="radio" data-w="120"><b>Medium</b><span data-noi18n>120 cm</span></button>
+          <button type="button" role="radio" data-w="200"><b>Large</b><span data-noi18n>200 cm</span></button>
+        </div>
+        <div class="lbl" id="wall-l">Wall</div>
+        <div class="walls" id="walls" role="radiogroup" aria-labelledby="wall-l">
+          <button type="button" role="radio" data-wall="dark"><span class="w wd" aria-hidden="true"></span><span>Dark wall</span></button>
+          <button type="button" role="radio" data-wall="concrete"><span class="w wc" aria-hidden="true"></span><span>Concrete</span></button>
+          <button type="button" role="radio" data-wall="day"><span class="w wl" aria-hidden="true"></span><span>Daylight</span></button>
+        </div>
+        <button type="button" class="more" data-sub="4"><span>More options</span><em>Tube type</em><span class="badge" data-noi18n hidden></span><i aria-hidden="true"></i></button>
+      </div>
+    </section>
+    <section class="step sub" data-step="4" data-sub hidden>
+      <div class="shead"><button type="button" class="subback" data-back="4"><i aria-hidden="true"></i><span>Back to Size</span></button><h2 tabindex="-1">Tube type</h2><p>Not needed. We check every sign before we build it.</p></div>
+      <div class="pbody">
+        <div class="tube" id="tubes" role="radiogroup" aria-label="Tube type"></div>
+        <button type="button" class="linkish" id="tall">Show all 10 tubes</button>
+        <p class="hint wrap" id="neonm" data-noi18n></p>
+      </div>
+    </section>
 
-    <div class="lbl"><label for="str">Strength</label><output id="strv" for="str" data-noi18n>100%</output></div>
-    <div class="strrow">
-      <input type="range" id="str" min="0" max="100" step="1" value="100">
-      <label class="tog"><input type="checkbox" id="on" checked><span class="knob" aria-hidden="true"></span><span>On</span></label>
+    <!-- 5 Send -->
+    <section class="step" data-step="5" hidden>
+      <div class="shead"><div class="k">Step 5 of 5</div><h2 tabindex="-1">Done? Send it now.</h2><p>Free, no obligation. You get a price and a proposal.</p></div>
+      <div class="pbody">
+        <dl class="sum">
+          <div><dt>Text</dt><dd id="sum1" data-noi18n></dd><button type="button" data-go="1">change</button></div>
+          <div><dt>Style</dt><dd id="sum2" data-noi18n></dd><button type="button" data-go="2">change</button></div>
+          <div><dt>Colour</dt><dd id="sum3" data-noi18n></dd><button type="button" data-go="3">change</button></div>
+          <div><dt>Size</dt><dd id="sum4" data-noi18n></dd><button type="button" data-go="4">change</button></div>
+        </dl>
+        <a class="sendbtn p" href="https://wa.me/41774381807" data-ct="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 1.8a7.9 7.9 0 1 1-4.1 14.7l-.3-.2-2.9.8.8-2.8-.2-.3A7.9 7.9 0 0 1 12 4zm-3 4c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 2-.8 2.2-1.6.3-.8.3-1.5.2-1.6l-.6-.4-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.3.2-.6.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5H9z"/></svg><div><strong>Send via WhatsApp</strong><span>Message already written</span></div></a>
+        <a class="sendbtn s" href="mailto:info@nazalux.com" data-ct="mail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><div><strong>Send by email</strong><span>With the link to your design</span></div></a>
+        <div class="minor">
+          <button type="button" data-dl><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.8 8 10.3l3.5-3.5M2.5 13.5h11"/></svg><span>Save picture</span></button>
+          <button type="button" data-copy><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.6 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7l1.3-1.2"/></svg><span>Copy link</span></button>
+        </div>
+        <p class="priv">Everything stays on your device until you send.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="pfoot">
+    <div class="draft"><small>Your design</small><i id="draftdot" aria-hidden="true"></i><span id="draft" data-noi18n></span></div>
+    <div class="check" id="check" role="status" aria-live="polite" data-noi18n><i aria-hidden="true"></i><svg class="clip" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 4.5 5.6 9.4a1.4 1.4 0 0 0 2 2l5.3-5.3a2.8 2.8 0 0 0-4-4L3.6 7.4a4.2 4.2 0 0 0 6 6l4-4"/></svg><span id="checkt"></span><button type="button" id="checkb" hidden></button></div>
+    <div class="nav">
+      <button type="button" class="back" id="back" aria-label="Back"><span class="ch" aria-hidden="true"></span><b>Back</b></button>
+      <button type="button" class="next" id="next"><span id="nextt" data-noi18n></span><i aria-hidden="true"></i></button>
+      <button type="button" class="send" id="sendnow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 1.8a7.9 7.9 0 1 1-4.1 14.7l-.3-.2-2.9.8.8-2.8-.2-.3A7.9 7.9 0 0 1 12 4zm-3 4c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.6 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 2-.8 2.2-1.6.3-.8.3-1.5.2-1.6l-.6-.4-2.2-1.1c-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.3.2-.6.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5H9z"/></svg><span>Send</span></button>
     </div>
-
-    <label class="lbl" for="prof">Neon tube</label>
-    <select id="prof"></select>
-    <p class="hint" id="profinfo"></p>
-
-    <div class="lbl"><label for="wid">Sign width</label><output id="widv" for="wid">100 cm</output></div>
-    <input type="range" id="wid" min="30" max="300" step="5" value="100">
-    <div class="stat" id="lenbox" hidden><output class="num" id="lennum" data-noi18n></output><span class="unit">neon</span></div>
-    <p class="hint" id="size"></p>
-    <p class="warn" id="shortw" role="note" tabindex="0" data-noi18n hidden></p>
-
-    <div class="lbl" id="wall-l">Wall</div>
-    <div class="seg" id="walls" role="radiogroup" aria-labelledby="wall-l">
-      <button type="button" role="radio" data-wall="dark" aria-checked="true">Dark wall</button>
-      <button type="button" role="radio" data-wall="concrete" aria-checked="false">Concrete</button>
-      <button type="button" role="radio" data-wall="day" aria-checked="false">Daylight</button>
-    </div>
-
-    <div class="acts">
-      <button type="button" class="btn" id="strike"><span class="dot" aria-hidden="true"></span>Switch on</button>
-      <button type="button" class="btn" id="dl">Download picture</button>
-    </div>
-
-    <div class="lbl">Send us this design</div>
-    <div class="sends">
-      <a class="ct-act" href="https://wa.me/41774381807" data-ct="wa" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 10.5h6M9 13.5h4"/></svg></span><span class="ct-t" data-noi18n>WhatsApp</span><span class="ct-d">Message already written</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
-      <a class="ct-act" href="mailto:info@nazalux.com" data-ct="mail"><span class="ct-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></svg></span><span class="ct-t">Email</span><span class="ct-d" data-noi18n>info@nazalux.com</span><span class="ct-go" aria-hidden="true">&rarr;</span></a>
-      <button type="button" class="linkbtn" id="copy">Copy link to this design</button>
-    </div>
-    <p class="hint" id="svgsend" hidden>Please attach your SVG file to the message.</p>
-    <p class="hint" id="imgsend" hidden>Please attach your logo file to the message.</p>
-
-    <p class="status" id="status" role="status" aria-live="polite"></p>
-    <p class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>Everything stays on your device. Nothing is uploaded.</span></p>
   </div>
 </aside>
 
@@ -235,7 +339,7 @@
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=8`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`i18n/${l}.json?v=9`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -266,7 +370,7 @@
 })();
 </script>
 <script src="nzscript.js?v=1"></script>
-<script src="studio.js?v=11q"></script>
+<script src="studio.js?v=13"></script>
 <script>
 /* ---------- embedded on the main page (?embed=1) ----------
    The main page gives the frame a fixed box. The language follows the main page: read from localStorage
