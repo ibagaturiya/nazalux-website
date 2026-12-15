@@ -1615,6 +1615,7 @@ function pooled(key, w, h, read) {
 // give layers back (Safari keeps a tight budget of canvas memory): every key that starts with the prefix
 function freePool(pre) {
   for (const [key, e] of [...POOL]) if (key.startsWith(pre)) { e.c.width = e.c.height = 0; POOL.delete(key); }
+  freeBrick(pre);
 }
 
 // design units -> device px of a layer canvas: device = k * (css + pad); optional mirror about the floor line
@@ -1796,47 +1797,63 @@ function drawWall(ctx, fr, wl, F) {
    light buffer, multiplied by that reflectance and added to the wall, so the brick takes the sign's colour and falloff. */
 const BRICK = { a: null, n: null, ok: false, cmW: 120, cmH: 98 };        // one tile = 5 bricks x 14 courses, 24 x 7 cm
 function brickLoad() {
-  if (BRICK.a) return;
+  if (BRICK.a) return BRICK.p;
   BRICK.a = 1;
   const ld = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  Promise.all([ld('brick/brick-albedo.webp?v=1'), ld('brick/brick-nrm-rough.webp?v=1')])
-    .then(([a, n]) => { BRICK.a = a; BRICK.n = n; BRICK.ok = true; invalidate(); })
-    .catch(() => { BRICK.a = null; });
+  return (BRICK.p = Promise.all([ld('brick/brick-albedo.webp?v=1'), ld('brick/brick-nrm-rough.webp?v=1')])
+    // (while the sign strikes on, its next frame picks the brick up: a redraw now would cut the strike short)
+    .then(([a, n]) => { BRICK.a = a; BRICK.n = n; BRICK.ok = true; if (!anim) invalidate(); })
+    .catch(() => { BRICK.a = null; }));
 }
-// the tile at its size on screen (base px), as pixel data; cached per size
+// the tile scaled down (well filtered) to about its size on screen in base px; the last two sizes are kept
 function brickTile(tw, th) {
-  const T = BRICK.tile;
-  if (T && T.w === tw && T.h === th) return T;
-  const c = document.createElement('canvas'); c.width = tw; c.height = th;
-  const x = c.getContext('2d', { willReadFrequently: true });
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
-  x.drawImage(BRICK.a, 0, 0, tw, th); const A = x.getImageData(0, 0, tw, th).data;
-  x.clearRect(0, 0, tw, th); x.drawImage(BRICK.n, 0, 0, tw, th); const N = x.getImageData(0, 0, tw, th).data;
-  return (BRICK.tile = { w: tw, h: th, A, N });
+  const L = BRICK.tiles || (BRICK.tiles = []), T = L.find(t => t.w === tw && t.h === th);
+  if (T) return T;
+  const one = img => { const c = document.createElement('canvas'); c.width = tw; c.height = th; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, tw, th); return c; };
+  const t = { w: tw, h: th, a: one(BRICK.a), n: one(BRICK.n) }; L.unshift(t); L.length = Math.min(L.length, 2);
+  return t;
 }
-const BR = { key: '', amb: null, ref: null, lb: null };
+// the tile repeated over the whole base, placed at sub-pixel precision (the canvas filters it), as pixel data
+function brickLay(B, k, T, w, h, a, e, d, f) {
+  B.tmp = B.tmp || document.createElement('canvas'); if (B.tmp.width !== w || B.tmp.height !== h) { B.tmp.width = w; B.tmp.height = h; }
+  const x = B.tmp.getContext('2d', { willReadFrequently: true });
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.setTransform(a, 0, 0, d, e, f); x.fillStyle = x.createPattern(T[k], 'repeat');
+  x.fillRect(-e / a - 1, -f / d - 1, w / a + 2, h / d + 2);
+  return x.getImageData(0, 0, w, h).data;
+}
+/* One base per use, each at its own fixed density: 'f' the picture on screen (and the strike, which draws the same
+   wall), 'q' the drag preview at half that, 'x' the saved picture. A base never follows the frame's own density, so
+   the strike's lighter frames and the full picture show the very same wall, and nothing is rebuilt between them. */
+const BRS = {}, BR = { cur: null };
 function brickCanvas(c, w, h) { if (!c) { c = document.createElement('canvas'); c.getContext('2d', { alpha: false }); } if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
-function brickBase(fr, F, kb, w, h) {
+function brickBase(B, fr, F, kb, w, h) {
   // the scale: the sign's own cm (else a 3 m wide view); the courses sit on the floor line
-  const pc = (F && fin(F.pc) && F.pc > 0 ? F.pc : fr.W / 300) * kb;
+  const pcss = F && fin(F.pc) && F.pc > 0 ? F.pc : fr.W / 300, pc = pcss * kb;
   const tw = Math.max(8, Math.round(BRICK.cmW * pc)), th = Math.max(8, Math.round(BRICK.cmH * pc));
   const T = brickTile(tw, th), fy = fr.floor * kb;
-  const ox = Math.round((F ? F.cx : fr.W / 2) * kb) - (tw >> 1), oy = Math.round(fy) % th;
+  // the tile is placed in css px (centred on the sign, a course on the floor line), never by rounded base pixels,
+  // so a base at another density lies exactly on this one
+  const twC = BRICK.cmW * pcss, thC = BRICK.cmH * pcss, ox = (F ? F.cx : fr.W / 2) - twC / 2, oy = fr.floor;
+  const sa = twC * kb / tw, sd = thC * kb / th, se = ox * kb, sf = oy * kb;     // tile px -> base px
   // the light: the nearest point of the sign's core, a few cm off the wall
   const sx0 = F ? (F.cx - F.signW * .42) * kb : w * .5, sx1 = F ? (F.cx + F.signW * .42) * kb : w * .5;
   const sy0 = F ? (F.cy - F.signH * .3) * kb : h * .4, sy1 = F ? (F.cy + F.signH * .3) * kb : h * .4;
   const hz = 7 * pc, cx = (sx0 + sx1) / 2, cy = (sy0 + sy1) / 2, rr = Math.max(w, h) * .75;
-  BR.amb = brickCanvas(BR.amb, w, h); BR.ref = brickCanvas(BR.ref, w, h);
-  const ax = BR.amb.getContext('2d'), rx = BR.ref.getContext('2d');
-  const IA = ax.createImageData(w, h), IR = rx.createImageData(w, h), da = IA.data, dr = IR.data, A = T.A, N = T.N;
+  B.amb = brickCanvas(B.amb, w, h); B.ref = brickCanvas(B.ref, w, h);
+  const ax = B.amb.getContext('2d'), rx = B.ref.getContext('2d');
+  const A = brickLay(B, 'a', T, w, h, sa, se, sd, sf), N = brickLay(B, 'n', T, w, h, sa, se, sd, sf);
+  B.tmp.width = B.tmp.height = 0; B.tmp = null;
+  const IA = ax.createImageData(w, h), IR = rx.createImageData(w, h), da = IA.data, dr = IR.data;
   const fl = Math.max(2, fr.H * kb * .05);
   for (let y = 0; y < h; y++) {
-    const ty = ((y - oy) % th + th) % th, ly = Math.min(Math.max(y, sy0), sy1) - y;
-    const below = Math.min(1, Math.max(0, (y - fy) / fl)), flo = below * below * (3 - 2 * below);
+    const py = y + .5, ly = Math.min(Math.max(py, sy0), sy1) - py;           // (each base pixel at its centre)
+    const below = Math.min(1, Math.max(0, (py - fy) / fl)), flo = below * below * (3 - 2 * below);
     for (let x = 0; x < w; x++) {
-      const tx = ((x - ox) % tw + tw) % tw, t = (ty * tw + tx) * 4, o = (y * w + x) * 4;
+      const px = x + .5, o = (y * w + x) * 4, t = o;
       const nx = N[t] / 127.5 - 1, ny = N[t + 1] / 127.5 - 1, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), ro = N[t + 2] / 255;
-      const lx = Math.min(Math.max(x, sx0), sx1) - x, il = 1 / Math.sqrt(lx * lx + ly * ly + hz * hz);
+      const lx = Math.min(Math.max(px, sx0), sx1) - px, il = 1 / Math.sqrt(lx * lx + ly * ly + hz * hz);
       const Lx = lx * il, Ly = -ly * il, Lz = hz * il;                 // (the normal map is OpenGL: y up)
       const ndl = nx * Lx + ny * Ly + nz * Lz;
       let rel = ndl > 0 ? ndl / Math.max(Lz, .3) : 0; if (rel > 2.6) rel = 2.6;
@@ -1844,7 +1861,7 @@ function brickBase(fr, F, kb, w, h) {
       let ndh = (nx * hx + ny * hy + nz * hzz) * ih; ndh = ndh > 0 ? ndh * ndh : 0; ndh *= ndh; ndh *= ndh; ndh *= ndh;   // ^16
       const sp = (1 - ro) * (1 - ro) * ndh * .5 * (ndl > 0 ? 1 : 0);
       // the room: a dim warm ambient from above, brighter toward the middle
-      const dx = (x - cx) / rr, dy = (y - cy) / rr, amb = (.12 + .16 * Math.max(0, 1 - dx * dx - dy * dy * 1.6)) * (.7 + .3 * nz + .25 * ny);
+      const dx = (px - cx) / rr, dy = (py - cy) / rr, amb = (.12 + .16 * Math.max(0, 1 - dx * dx - dy * dy * 1.6)) * (.7 + .3 * nz + .25 * ny);
       for (let c = 0; c < 3; c++) {
         const al = A[t + c] / 255, tint = c === 0 ? 1 : c === 1 ? .8 : .62;
         const wa = al * amb * tint * (1 - flo * .75), wr = (al * rel + sp) * (1 - flo) + .32 * flo;
@@ -1861,18 +1878,21 @@ function brickBase(fr, F, kb, w, h) {
 }
 const BRICK_GAIN = 5;                                           // the light buffer x reflectance (stored at half) x this
 function drawBrick(ctx, fr, F) {
-  const kb = Math.min(fr.k * .5, 1), w = Math.max(2, Math.round(fr.W * kb)), h = Math.max(2, Math.round(fr.H * kb));
+  const slot = fr.quick ? 'q' : fr.pre === 'x:' ? 'x' : 'f', B = BRS[slot] || (BRS[slot] = { key: '' });
+  // (whole base pixels, drawn at exactly 1/kb css px each: never stretched to fit, so every density lines up)
+  const kb = Math.min((fr.kf || fr.k) * .5, 1) * (fr.quick ? .5 : 1), w = Math.max(2, Math.ceil(fr.W * kb)), h = Math.max(2, Math.ceil(fr.H * kb));
   const r = v => F ? Math.round(v * kb) : 0;
   const key = [w, h, Math.round(fr.floor * kb), F ? Math.round(F.pc * 400) : 0, r(F && F.cx), r(F && F.cy), r(F && F.signW), r(F && F.signH)].join('|');
-  if (BR.key !== key) { brickBase(fr, F, kb, w, h); BR.key = key; }
-  BR.kb = kb;
+  if (B.key !== key) { brickBase(B, fr, F, kb, w, h); B.key = key; }
+  B.kb = kb; BR.cur = B;
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(BR.amb, 0, 0, fr.W * fr.k, fr.H * fr.k);
+  ctx.drawImage(B.amb, 0, 0, w / kb * fr.k, h / kb * fr.k);
 }
+function freeBrick(pre) { for (const s of pre === '' ? ['f', 'q', 'x'] : pre === 'q:' ? ['q'] : pre === 'x:' ? ['x'] : []) delete BRS[s]; }
 // the sign's light on the brick: wash, room and spill into one light buffer, times the reflectance, added to the wall
 function lightBrick(ctx, sc, levels) {
-  const { fr } = sc, kb = BR.kb, w = BR.ref.width, h = BR.ref.height, k = fr.k;
-  BR.lb = brickCanvas(BR.lb, w, h); const x = BR.lb.getContext('2d');
+  const { fr } = sc, B = BR.cur, kb = B.kb, w = B.ref.width, h = B.ref.height, k = fr.k;
+  B.lb = brickCanvas(B.lb, w, h); const x = B.lb.getContext('2d');
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
   x.globalCompositeOperation = 'lighter'; x.imageSmoothingEnabled = true;
@@ -1881,9 +1901,15 @@ function lightBrick(ctx, sc, levels) {
     const L = g.washL; if (L) { x.globalAlpha = v; x.drawImage(L.c, L.x * kb, L.y * kb, L.w * kb, L.h * kb); }
     drawLow(x, g.room, kb, v * 1.15); drawLow(x, g.spill, kb, v);
   });
-  x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.drawImage(BR.ref, 0, 0);
+  x.globalAlpha = 1; x.globalCompositeOperation = 'multiply'; x.drawImage(B.ref, 0, 0);
+  // the gain is added up at base size (cheap), then the wall gets one full-size pass instead of five
+  B.lg = brickCanvas(B.lg, w, h); const xg = B.lg.getContext('2d');
+  xg.setTransform(1, 0, 0, 1, 0, 0); xg.globalCompositeOperation = 'source-over'; xg.globalAlpha = 1; xg.fillStyle = '#000'; xg.fillRect(0, 0, w, h);
+  xg.globalCompositeOperation = 'lighter';
+  for (let g = BRICK_GAIN; g > 0; g--) { xg.globalAlpha = Math.min(1, g); xg.drawImage(B.lb, 0, 0); }
+  xg.globalAlpha = 1;
   ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  for (let g = BRICK_GAIN; g > 0; g--) { ctx.globalAlpha = Math.min(1, g); ctx.drawImage(BR.lb, 0, 0, fr.W * k, fr.H * k); }
+  ctx.globalAlpha = 1; ctx.drawImage(B.lg, 0, 0, w / kb * k, h / kb * k);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
 }
 
@@ -2129,7 +2155,7 @@ function frameNow(kq = 1) {
   let k = Math.min(window.devicePixelRatio || 1, kCap);
   k = Math.min(k, Math.sqrt(6e6 / (W * H)));                     // a sane ceiling for huge screens
   const area = signArea(W, H); area.person = S.step === 4;          // (only on screen: the saved picture has its own area)
-  return { W, H, k: k * kq, area };
+  return { W, H, k: k * kq, kf: k, area };
 }
 function sizeCanvases(fr) {
   const w = Math.round(fr.W * fr.k), h = Math.round(fr.H * fr.k);
@@ -3555,7 +3581,9 @@ RM.addEventListener && RM.addEventListener('change', () => invalidate());
   visited.add(S.step); showStep(false);
   grainImg = new Image(); grainImg.src = '../assets/grain.png';
   const g = new Promise(r => { grainImg.onload = grainImg.onerror = r; setTimeout(r, 2500); });
-  await Promise.all([loadFont(fontOf(S.font)), g, document.fonts.load('500 13px Geist').catch(() => {})]);
+  // the brick's own pictures too: the first strike then shows the real wall, not a plain one that swaps mid-way
+  const bk = wallOf().lit ? Promise.race([brickLoad(), new Promise(r => setTimeout(r, 2500))]) : null;
+  await Promise.all([loadFont(fontOf(S.font)), g, bk, document.fonts.load('500 13px Geist').catch(() => {})]);
   unGeo();
   if (S.mode === 'svg') { setMode('svg'); note(S.pendingSvg && S.pendingSvg.img ? 'Open your logo picture to see this design.' : 'Open your SVG file to see this design.'); }
   else { ensureProps(); ui(); }
