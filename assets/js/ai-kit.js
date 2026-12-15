@@ -40,11 +40,7 @@
         const lamp = v.catalogue.find(l => l.id === id) || v.catalogue[n];
         const mi = v.models.findIndex(m => m.variants.includes(lamp));
         const pic = document.createElement('canvas'); pic.width = 480; pic.height = 300;
-        if (mi >= 0 && v.drawThumb(mi, { pic })) {
-          const c = document.createElement('canvas'); c.width = 240; c.height = 150;   // half size is plenty for a tag
-          c.getContext('2d').drawImage(pic, 0, 0, 240, 150);
-          url = c.toDataURL('image/webp', .85);
-        }
+        if (mi >= 0 && v.drawThumb(mi, { pic })) url = pic.toDataURL('image/webp', .85);   // full size: the product cards show it big
       } catch (e) { /* no picture for this one */ }
       PV.set(id, url);
       waiting.forEach(tag => url ? put(tag, url) : tag.classList.add('no-pv'));
@@ -53,8 +49,10 @@
     setTimeout(step, 1200);
   }
 
-  /* "Lamps used": a calm row UNDER a picture (chef: not on the image, way bigger, no chip look):
-     big 3D preview + lamp name in the page's own type + id · size as plain small text */
+  /* "Lamps used" UNDER a picture (chef: not on the image, no chip look; then: "not a list but previews with image and
+     description"): one small product card per lamp, the big 3D picture of the lamp, its name with id · size, and how
+     many hang in this room and how (from references.json). The grid cards keep a small picture + name. */
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const lampsEl = (list, kind) => {
     const box = document.createElement('div');
     box.className = 'nz-used nz-' + kind;
@@ -68,12 +66,17 @@
       a.className = 'nz-lamp';
       a.title = 'NAZALUX ' + t.id + ' · ' + t.label + ' · ' + t.size;
       const size = (/^(?:Ø\s?)?\d+(?:\s?[×x]\s?\d+)?\s?mm/.exec(t.size) || [''])[0];   // numbers only: "Ø 1200 mm", "1114 mm"
-      a.innerHTML = '<u class="nz-pv" aria-hidden="true"></u><span class="nz-lamp-t"><b></b><small data-noi18n></small></span>';
+      // count and how are English sentences from references.json; the page translates them (i18n keys)
+      const count = t.count && t.count !== '1' ? cap(t.count) : '';
+      const more = kind === 'card' ? '' : (count ? '<span class="nz-lamp-n"></span>' : '') + (t.how ? '<span class="nz-lamp-d"></span>' : '');
+      a.innerHTML = '<u class="nz-pv" aria-hidden="true"></u><span class="nz-lamp-t"><b></b><small data-noi18n></small>' + more + '</span>';
       a.dataset.nz = t.id;
       previewInto(a, t.id);
       // the lamp word (Ring, Line …) is translated by the page; id and size stay as they are
       a.querySelector('b').textContent = t.label.replace(/ (pendant|recessed|surface)$/, '');
       a.querySelector('small').textContent = t.id.replace(/-[A-Z0-9]+$/, '') + (size ? ' · ' + size : '');
+      if (a.querySelector('.nz-lamp-n')) a.querySelector('.nz-lamp-n').textContent = count;
+      if (a.querySelector('.nz-lamp-d')) a.querySelector('.nz-lamp-d').textContent = cap(t.how);
       if (kind !== 'card') a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openInViewer(t); });
       ul.append(a);
     }
@@ -192,7 +195,8 @@
   fetch('catalogue.json?v=1').then(r => r.json()).then(d => { CAT = d.lamps; }).catch(() => {});
   fetch('references.json?v=3').then(r => r.json()).then(data => {
     for (const r of data.references) for (const [img, list] of Object.entries(r.tags)) {
-      const k = key(img); TAGS.set(k, list); REF.set(k, r);
+      // each lamp of a picture gets how many hang in this room and how, for its product card
+      const k = key(img); TAGS.set(k, list.map(t => { const l = r.lamps.find(x => x.id === t.id) || {}; return { ...t, count: l.count, how: l.how }; })); REF.set(k, r);
     }
     tagPage();
     // the overlay is made by the page script; wait for it if needed
