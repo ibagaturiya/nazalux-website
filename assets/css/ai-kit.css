@@ -1,35 +1,37 @@
-/* NAZALUX AI reference kit: lamp tags on lit pictures + AI buttons in the reference overlay (assets/js/ai-kit.js) */
-.nz-tags{position:absolute;left:14px;bottom:14px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 28px);pointer-events:none}
-.nz-tag{pointer-events:auto;display:inline-flex;align-items:baseline;gap:7px;padding:6px 11px 6px 9px;border-radius:999px;background:rgba(12,10,7,.62);border:1px solid rgba(196,175,101,.32);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--text);text-decoration:none;font:400 .7rem/1.1 var(--body);white-space:nowrap;transition:border-color .3s var(--ease-out),background .3s var(--ease-out)}
-.nz-tag b{font:500 .62rem/1 var(--code);letter-spacing:.04em;color:var(--accent)}
-.nz-tag i{font-style:normal;color:var(--text2)}
-.nz-tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px rgba(251,232,166,.7);align-self:center}
-.nz-tag:hover,.nz-tag:focus-visible{border-color:var(--accent);background:rgba(12,10,7,.82);outline:none}
-/* tiny 3D preview of the lamp (drawn by the lamp viewer), bigger on hover */
-.nz-tag{position:relative}
-.nz-pv{display:none;text-decoration:none}
-.nz-tag.has-pv{padding-left:4px}
-.nz-tag.has-pv::before{display:none}
-.nz-tag.has-pv .nz-pv{display:block;align-self:center;width:38px;height:24px;border-radius:999px 6px 6px 999px;background:#0b0907 var(--pv) center/cover no-repeat}
-.nz-tag.has-pv::after{content:"";position:absolute;left:50%;bottom:calc(100% + 8px);width:240px;height:150px;border-radius:10px;border:1px solid rgba(196,175,101,.4);
-  background:#0b0907 var(--pv) center/cover no-repeat;box-shadow:0 20px 50px -16px rgba(0,0,0,.9);opacity:0;transform:translate(-50%,6px) scale(.96);transform-origin:50% 100%;pointer-events:none;transition:opacity .3s var(--ease-out),transform .3s var(--ease-out)}
-.nz-tag.has-pv:hover::after,.nz-tag.has-pv:focus-visible::after{opacity:1;transform:translate(-50%,0) scale(1)}
-.nz-mini .nz-tag.has-pv .nz-pv{width:30px;height:19px}
-.nz-mini .nz-tag.has-pv::after{display:none}
-/* small on the grid cards: id only shows on hover */
-.pc-card .pc-img{position:relative}
-.nz-mini{left:10px;bottom:10px;gap:4px}
-.nz-mini .nz-tag{padding:4px 8px 4px 7px;font-size:.62rem;gap:5px}
-.nz-mini .nz-tag b{display:none}
-@media (hover:hover){.pc-card:hover .nz-mini .nz-tag b{display:inline}}
-/* chapters / corridor: only while the lit picture shows */
+/* NAZALUX AI reference kit: "Lamps used" under lit pictures + AI buttons in the reference overlay (assets/js/ai-kit.js) */
+/* chef: the products go UNDER the picture, way bigger, no chip look: preview + name + id · size as plain text */
+.nz-used{display:flex;align-items:center;gap:14px clamp(22px,2.6vw,44px);flex-wrap:wrap}
+.nz-used-h{margin:0;font:400 .62rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text2);white-space:nowrap}
+.nz-used-list{display:flex;flex-wrap:wrap;gap:14px clamp(22px,2.6vw,44px)}
+.nz-lamp{display:flex;align-items:center;gap:16px;color:var(--text);text-decoration:none}
+.nz-pv{display:block;flex:none;width:128px;height:80px;border-radius:8px;background:#0b0907 var(--pv) center/cover no-repeat;text-decoration:none;transition:box-shadow .4s var(--ease-out)}
+.nz-lamp.no-pv .nz-pv{display:none}
+.nz-lamp-t{display:grid;gap:7px}
+.nz-lamp-t b{font:400 clamp(1.2rem,1.45vw,1.55rem)/1.05 var(--display);letter-spacing:-.01em;color:var(--text);transition:color .3s var(--ease-out)}
+.nz-lamp-t small{font:400 .66rem/1 var(--mono);letter-spacing:.12em;color:var(--text2);white-space:nowrap}
+a.nz-lamp:hover .nz-lamp-t b,a.nz-lamp:focus-visible .nz-lamp-t b{color:#fbe8a6}
+a.nz-lamp:hover .nz-pv,a.nz-lamp:focus-visible .nz-pv{box-shadow:0 0 0 1px rgba(251,232,166,.7),0 0 24px rgba(255,236,170,.25)}
+a.nz-lamp:focus-visible{outline:none}
+/* strip right after a full-screen chapter / Light it yourself: in line with the chapter text */
+.nz-strip{padding:clamp(26px,4vh,44px) clamp(22px,5vw,88px);background:var(--canvas)}
+/* grid cards: under the card's caption, smaller but still a picture + a name */
+.nz-card{margin-top:12px;gap:10px 18px}
+.nz-card .nz-used-h{display:none}
+.nz-card .nz-used-list{gap:10px 18px}
+.nz-card .nz-lamp{gap:10px}
+.nz-card .nz-pv{width:64px;height:40px;border-radius:5px}
+.nz-card .nz-lamp-t{gap:5px}
+.nz-card .nz-lamp-t b{font:400 .95rem/1.05 var(--display)}
+.nz-card .nz-lamp-t small{font-size:.56rem}
+/* the corridor: in the text column beside the picture, while the lit picture shows */
+.nz-side{margin-top:clamp(24px,4vh,40px);align-items:flex-start;flex-direction:column;gap:14px}
 .nz-follow{opacity:0;transition:opacity .6s var(--ease-out)}
 .nz-follow.on{opacity:1}
-.ch-fig .nz-tags{left:auto;right:clamp(14px,3vw,40px);bottom:clamp(14px,4vh,40px);justify-content:flex-end}
-.up-fig .nz-tags{left:14px;bottom:14px}
+/* reference overlay: under the big picture, above the moods */
+.nz-ov{justify-content:center;margin:12px 0 4px}
+.nz-ov .nz-pv{width:104px;height:65px}
+.pc-back.nz-has-lamps .pc-ov-fig img{max-height:calc(100vh - 390px);max-height:calc(100svh - 390px)}
 /* overlay */
-.pc-ov-fig .nz-tags{left:50%;transform:translateX(-50%);bottom:14px;justify-content:center;width:max-content;max-width:calc(100% - 28px)}
 .pc-ov-top{align-items:flex-start}
 .nz-ai{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:10px 22px;align-items:center;padding:12px 16px 12px 18px;border:1px solid var(--line);border-radius:12px;background:rgba(23,20,15,.7)}
 .nz-ai[hidden]{display:none}
@@ -54,10 +56,6 @@
 .nz-ai-pro{grid-column:1/-1;justify-self:start;padding:0 0 2px;border:0;border-bottom:1px solid var(--accent-muted);background:none;color:var(--text2);font:400 .6rem/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
 .nz-ai-pro:hover,.nz-ai-pro:focus-visible,.nz-ai-pro.done{color:var(--accent);border-color:var(--accent);outline:none}
 @media (max-width:720px){
-  .nz-tags{left:10px;bottom:10px;gap:4px}
-  .nz-tag{font-size:.62rem;padding:4px 8px 4px 7px}
-  .nz-tag i{display:none}
-  .ch-fig .nz-tags{right:10px;bottom:auto;top:84px}
   .pc-ov-top{flex-wrap:wrap}
   .pc-ov-top>div:first-child{flex:1;min-width:0}
   .nz-ai-cap{white-space:nowrap}
@@ -68,5 +66,27 @@
   .nz-ai-cap b{font-size:.7rem}
   .nz-ai-steps button{flex:1;justify-content:center;padding:9px 10px 9px 8px;font-size:.6rem;letter-spacing:.08em}
 }
-#paint .nz-tags{z-index:6;left:auto;right:clamp(16px,2vw,32px);top:clamp(16px,3vh,32px);bottom:auto;justify-content:flex-end}
-@media (max-width:720px){#paint .nz-tags{top:auto;bottom:84px;right:10px}}
+@media (max-width:720px){
+  .nz-strip{padding:22px 22px 30px}
+  .nz-used{gap:12px 22px}
+  .nz-used-list{gap:14px 22px}
+  .nz-lamp{gap:12px}
+  .nz-pv{width:96px;height:60px}
+  .nz-lamp-t b{font-size:1.15rem}
+  .nz-ov{justify-content:flex-start}
+  .nz-ov .nz-pv{width:72px;height:45px}
+  .pc-back.nz-has-lamps .pc-ov-fig img{max-height:calc(100svh - 330px)}
+  .nz-card .nz-pv{width:56px;height:35px}
+}
+/* upright screens: the corridor lamps sit under the picture, centred like the text there */
+.up-after .nz-side{align-items:center}
+@media (max-width:720px){
+  /* overlay on phones: two lamps per line, so the picture keeps its height */
+  .nz-ov{gap:10px}
+  .nz-ov .nz-used-list{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;width:100%}
+  .nz-ov .nz-lamp{gap:9px;min-width:0}
+  .nz-ov .nz-pv{width:56px;height:35px;border-radius:5px}
+  .nz-ov .nz-lamp-t{gap:5px;min-width:0}
+  .nz-ov .nz-lamp-t b{font-size:1rem}
+  .nz-ov .nz-lamp-t small{font-size:.56rem;letter-spacing:.08em}
+}

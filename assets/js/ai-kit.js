@@ -1,5 +1,6 @@
 /* NAZALUX AI reference kit (15.12.2026)
-   - lamp tags on every lit picture that references.json knows (grid cards, the reference overlay, chapters, the corridor)
+   - "Lamps used" under every lit picture that references.json knows (grid cards, the reference overlay, chapters,
+     Light it yourself, the corridor): big 3D preview + name + id · size, never on the picture itself (chef)
    - in the reference overlay: Copy AI prompt / Planner version / Download (picture + prompt .txt)
    - a tag opens that lamp's shape in the lamp viewer (#katalog)
    Data: references.json + catalogue.json (built by 02_work/_lab/ai-kit/build_kit.py, our own NZ ids, no supplier codes). */
@@ -16,7 +17,7 @@
   let CAT = null;            // catalogue.json lamps (same order as assets/lamps.json)
   function previewInto(tag, id) {
     const v = PV.get(id);
-    if (typeof v === 'string') return put(tag, v);
+    if (typeof v === 'string') return v ? put(tag, v) : tag.classList.add('no-pv');
     if (v) v.push(tag); else { PV.set(id, [tag]); drawSoon(); }
   }
   function put(tag, url) {
@@ -29,7 +30,7 @@
     const t0 = Date.now();
     const step = () => {
       const v = $('.lamp-viewer')?._lampViewer;
-      if (!v || !CAT) { if (Date.now() - t0 < 30000) return setTimeout(step, 400); drawing = false; return; }
+      if (!v || !CAT) { if (Date.now() - t0 < 30000) return setTimeout(step, 400); PV.forEach(w => Array.isArray(w) && w.forEach(t => t.classList.add('no-pv'))); drawing = false; return; }
       const id = [...PV.keys()].find(k => typeof PV.get(k) !== 'string');
       if (!id) { drawing = false; return; }
       const waiting = PV.get(id);
@@ -46,31 +47,35 @@
         }
       } catch (e) { /* no picture for this one */ }
       PV.set(id, url);
-      if (url) waiting.forEach(tag => put(tag, url));
+      waiting.forEach(tag => url ? put(tag, url) : tag.classList.add('no-pv'));
       (window.requestIdleCallback || setTimeout)(step, { timeout: 600 });
     };
     setTimeout(step, 1200);
   }
 
-  const tagsEl = (list, mini) => {
+  /* "Lamps used": a calm row UNDER a picture (chef: not on the image, way bigger, no chip look):
+     big 3D preview + lamp name in the page's own type + id · size as plain small text */
+  const lampsEl = (list, kind) => {
     const box = document.createElement('div');
-    box.className = 'nz-tags' + (mini ? ' nz-mini' : '');
+    box.className = 'nz-used nz-' + kind;
+    box.innerHTML = '<p class="nz-used-h">Lamps used</p><div class="nz-used-list"></div>';
+    const ul = box.lastChild, seenIds = new Set();
     for (const t of list) {
-      // on the grid cards the card itself is the button: plain labels there (no link inside a button)
-      const a = document.createElement(mini ? 'span' : 'a');
-      if (!mini) a.href = '#katalog';
-      a.className = 'nz-tag';
+      if (seenIds.has(t.id)) continue; seenIds.add(t.id);
+      // on the grid cards the card itself is the button: plain text there (no link inside a button)
+      const a = document.createElement(kind === 'card' ? 'span' : 'a');
+      if (kind !== 'card') a.href = '#katalog';
+      a.className = 'nz-lamp';
       a.title = 'NAZALUX ' + t.id + ' · ' + t.label + ' · ' + t.size;
-      // id and size stay as they are; the lamp word (Ring, Line …) is translated by the page
       const size = (/^(?:Ø\s?)?\d+(?:\s?[×x]\s?\d+)?\s?mm/.exec(t.size) || [''])[0];   // numbers only: "Ø 1200 mm", "1114 mm"
-      a.innerHTML = `<u class="nz-pv" aria-hidden="true"></u><b data-noi18n></b><span></span>${mini || !size ? '' : '<i data-noi18n></i>'}`;
+      a.innerHTML = '<u class="nz-pv" aria-hidden="true"></u><span class="nz-lamp-t"><b></b><small data-noi18n></small></span>';
       a.dataset.nz = t.id;
       previewInto(a, t.id);
-      a.querySelector('b').textContent = t.id.replace(/-[A-Z0-9]+$/, '');
-      a.querySelector('span').textContent = t.label.replace(/ (pendant|recessed|surface)$/, '');
-      if (!mini && size) a.querySelector('i').textContent = size;
-      if (!mini) a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openInViewer(t); });
-      box.append(a);
+      // the lamp word (Ring, Line …) is translated by the page; id and size stay as they are
+      a.querySelector('b').textContent = t.label.replace(/ (pendant|recessed|surface)$/, '');
+      a.querySelector('small').textContent = t.id.replace(/-[A-Z0-9]+$/, '') + (size ? ' · ' + size : '');
+      if (kind !== 'card') a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openInViewer(t); });
+      ul.append(a);
     }
     return box;
   };
@@ -93,38 +98,38 @@
     setTimeout(turn, 400);
   }
 
-  // tags on pictures that sit on the page
+  // "Lamps used" under the pictures that sit on the page
   function tagPage() {
-    // grid cards: the cover picture of each card
-    $$('.pc-card .pc-img').forEach(box => {
-      const list = TAGS.get(key($('img', box)?.getAttribute('src')));
-      if (list && !$('.nz-tags', box)) box.append(tagsEl(list, true));
+    const tagsOf = img => img && TAGS.get(key(img.getAttribute('src')));
+    // grid cards: under the card's own caption
+    $$('.pc-card').forEach(card => {
+      const list = tagsOf($('.pc-img img', card));
+      if (list && !$('.nz-used', card)) card.append(lampsEl(list, 'card'));
     });
-    // chapters, the corridor and "Light it yourself": a picture's tags show only while that picture is the one on top
-    const seen = op => img => +getComputedStyle(img).opacity > .6;
-    const groups = [
-      ['.ch-fig', ['img.l-mid', 'img.l-lit'], seen()],
-      ['.up-fig', ['img.up-lit'], seen()],
-      ['#paint', ['img.pa'], () => !!document.querySelector('#try.lit')],   // painted with WebGL: the section says when it is lit
-    ];
-    for (const [fs, imgs, isOn] of groups) $$(fs).forEach(fig => {
-      const els = [];
-      for (const is of imgs) {
-        const img = $(is, fig), list = img && TAGS.get(key(img.getAttribute('src')));
-        if (!list) continue;
-        const el = tagsEl(list); el.classList.add('nz-follow'); el._img = img; el._on = isOn; el._mates = els; els.push(el); fig.append(el);
-      }
+    // chapters (full-screen pictures, nothing under them): a strip right after the chapter, all its lit pictures together
+    $$('article.ch').forEach(ch => {
+      const list = $$('.ch-fig img.l-mid, .ch-fig img.l-lit', ch).flatMap(i => tagsOf(i) || []);
+      if (list.length) ch.after(lampsEl(list, 'strip'));
     });
-    const follow = $$('.nz-follow');
-    if (!follow.length) return;
-    let q = 0;
-    // of the pictures stacked in one figure, the last one that is visible wins
-    const sync = () => { q = 0; for (const el of follow) { const top = [...el._mates].reverse().find(m => m._on(m._img)); el.classList.toggle('on', top === el); } };
-    const ask = () => { if (!q) q = requestAnimationFrame(sync); };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
-    document.addEventListener('pointerup', () => setTimeout(ask, 50)); document.addEventListener('pointerdown', () => setTimeout(ask, 50));
-    setInterval(ask, 700);   // cheap: a handful of elements; catches hold-to-see and timed switches
-    sync();
+    // "Light it yourself": a strip after the section
+    const pa = tagsOf($('#paint img.pa'));
+    if (pa) $('#paint').closest('section').after(lampsEl(pa, 'strip'));
+    // the corridor: in the text column beside the picture, while the lit picture shows
+    const up = $('.up-fig'), upList = up && tagsOf($('img.up-lit', up)), upCopy = up && up.parentElement.querySelector('.up-copy');
+    if (upList && upCopy) {
+      const el = lampsEl(upList, 'side'); el.classList.add('nz-follow');
+      // on upright screens (phones) the text sits above the picture: there the lamps go under it, into the line that follows the picture
+      const phone = matchMedia('(max-aspect-ratio: 1/1)'), after = $('.up-after');
+      const place = () => (phone.matches && after ? after : upCopy).append(el);
+      phone.addEventListener('change', place); place();
+      const lit = $('img.up-lit', up);
+      let q = 0;
+      const sync = () => { q = 0; el.classList.toggle('on', +getComputedStyle(lit).opacity > .6); };
+      const ask = () => { if (!q) q = requestAnimationFrame(sync); };
+      addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask);
+      setInterval(ask, 700);
+      sync();
+    }
   }
 
   // the reference overlay: tags on the big picture + the AI buttons
@@ -147,14 +152,16 @@
     $('.pc-ov-close', ov).before(bar);
     const thumb = $('.nz-ai-thumb', bar);
     let cur = null;
+    const back = fig.parentElement;
     const put = () => {
-      $('.nz-tags', fig)?.remove();
+      $('.nz-used', back)?.remove();
       const k = key(big.getAttribute('src'));
       cur = REF.get(k) || null;
       bar.hidden = !cur;
       thumb.src = big.getAttribute('src') || '';
       const list = TAGS.get(k);
-      if (list) fig.append(tagsEl(list));
+      if (list) fig.after(lampsEl(list, 'ov'));       // under the big picture, above the moods
+      back.classList.toggle('nz-has-lamps', !!list);
     };
     new MutationObserver(put).observe(big, { attributes: true, attributeFilter: ['src'] });
     const flash = (b, text) => { const t = $('.t', b), o = b.dataset.o || (b.dataset.o = t.dataset.en || t.textContent); t.textContent = text; b.classList.add('done'); setTimeout(() => { t.textContent = tr(o); b.classList.remove('done'); }, 1800); };
