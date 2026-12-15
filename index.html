@@ -1468,7 +1468,7 @@ requestAnimationFrame(frame);
       <p class="label">What we do</p>
       <p class="up-one-src">Designed, planned, delivered, installed: <em>your light from a single team.</em></p>
       <p class="up-one" aria-hidden="true" data-noi18n></p>
-      <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling. You have one contact for everything.</p>
+      <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
       <ol class="up-steps"><li><b>01</b>Design</li><li><b>02</b>Light concept</li><li><b>03</b>Lamps delivered</li><li><b>04</b>Installed by us</li></ol>
     </div></div>
     <div class="up-pin"><div class="up-sticky">
@@ -3370,7 +3370,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=19`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=20`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
@@ -3402,6 +3402,6 @@ requestAnimationFrame(frame);
   if (saved !== 'en') set(saved, false);
 })();
 </script>
-<script type="module" src="assets/js/lamp-viewer.js?v=261214l"></script>
+<script type="module" src="assets/js/lamp-viewer.js?v=261215c"></script>
 </body>
 </html>

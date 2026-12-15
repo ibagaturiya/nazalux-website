@@ -486,7 +486,7 @@ class LampViewer {
     const cct0 = (first.down || first.up).cct || 3000;
     this.state = {
       on: false,
-      night: false,
+      night: true,                                     // black like the page until the opening plays in view (chef: no grey left behind)
       party: false,
       down: { kind: 'cct', cct: 3000, hex: srgbToHex(kelvinToSRGB(3000)) },   // standard: 3000K down
       up: { kind: 'rainbow', hex: '#c86bff' },                                  // standard: rainbow up
@@ -1352,15 +1352,35 @@ class LampViewer {
       setTimeout(() => this.root.classList.remove('lv-revealing'), 3200);
       this.kick();
     };
+    // the opening plays only for someone who stops here: the window has to stay well in view for a moment,
+    // passing by on the way down does not start it (and leaves no grey behind)
     this.introIo = new IntersectionObserver((entries) => {
-      if (!entries.some((en) => en.isIntersecting)) return;
-      this.introIo.disconnect();
-      // the run starts once its shaders are compiled, so it never stutters
-      (this.ready || Promise.resolve()).then(() => this.startIntro());
+      const inView = entries.some((en) => en.isIntersecting);
+      clearTimeout(this.introWait);
+      if (!inView) return;
+      this.introWait = setTimeout(() => {
+        this.introIo.disconnect();
+        // the run starts once its shaders are compiled, so it never stutters
+        (this.ready || Promise.resolve()).then(() => this.startIntro());
+      }, 700);
     }, { threshold: 0.45 });
     this.introIo.observe(this.stage);
+    // scrolled away while the opening is still running: it ends at once where it would have ended, at night
+    this.leaveIo = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) return;
+      if (this.introTimers.length) this.stopIntro(true);
+      // off screen nothing is drawn, so a fade would freeze half way: go to night at once
+      if (this.state.night && this.cur.night < 1) {
+        this.cur.night = 1; this.dayVar = '0.000';
+        const host = this.root.closest('section') || this.root;
+        for (const n of new Set([this.root, host])) n.style.setProperty('--lv-day', '0.000');
+        host.classList.remove('lv-is-day');
+      }
+    }, { threshold: 0.15 });
+    this.leaveIo.observe(this.stage);
     this.startIntro = () => {
       const at = (ms, fn) => this.introTimers.push(setTimeout(() => { fn(); this.syncUi(); this.kick(); }, ms));
+      this.state.night = false; this.syncUi(); this.kick();   // day fades in now, while someone is looking
       // a quick run through a few different shapes, so it is clear there are many lamps, landing on ORA
       const homeLook = Math.max(0, this.lookIndexById('ring'));
       // a computer that can only draw a few frames a second gets the ring straight away, without the run through the lamps
@@ -1534,7 +1554,7 @@ class LampViewer {
     this.bloom = bloom;
 
     // animated values (current -> target, eased)
-    this.cur = { light: 0, night: 0, fade: 1, dist: 3, ty: -0.7, downOn: 1, upOn: 1 };
+    this.cur = { light: 0, night: 1, fade: 1, dist: 3, ty: -0.7, downOn: 1, upOn: 1 };
     this.downCol = new THREE.Color();
     this.upCol = new THREE.Color();
     this.downTarget = new THREE.Color();
