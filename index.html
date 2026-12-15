@@ -371,7 +371,8 @@ body.menu-open .scrim::after{opacity:1}
 /* neon studio, after the products: the studio itself in a box with no frame; its dark wall fades into the page at every
    edge. It takes the pointer only after a click (the page scrolls past it as usual). Phones get a picture and a button */
 .studio-sec{padding-bottom:clamp(60px,9vh,120px);background:linear-gradient(to bottom,transparent calc(100% - 160px),rgba(15,13,10,.6) calc(100% - 70px),var(--canvas))}   /* (the page glow fades into the next section's background, one page black for all, instead of stopping at a line) */
-.st-box{max-width:1600px;margin:clamp(34px,5vh,60px) auto 0}
+.st-box{margin:clamp(34px,5vh,60px) calc(0px - clamp(22px,6vw,104px)) 0}   /* the whole page width, edge to edge (chef) */
+.st-box .st-frame{border-radius:0}
 .st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:var(--canvas) center/cover no-repeat;
   --st-fx:linear-gradient(to right,transparent,rgba(0,0,0,.3) 30px,rgba(0,0,0,.75) 62px,#000 96px,#000 calc(100% - 96px),rgba(0,0,0,.75) calc(100% - 62px),rgba(0,0,0,.3) calc(100% - 30px),transparent);
   --st-fy:linear-gradient(to bottom,transparent,rgba(0,0,0,.3) 34px,rgba(0,0,0,.75) 70px,#000 104px,#000 calc(100% - 104px),rgba(0,0,0,.75) calc(100% - 70px),rgba(0,0,0,.3) calc(100% - 34px),transparent);
