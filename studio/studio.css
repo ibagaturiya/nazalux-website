@@ -474,6 +474,6 @@ body[data-wall=day] .full{color:#4a4238;text-shadow:none}
 #person svg{display:block;width:100%;height:100%;overflow:visible}
 #person .hit{pointer-events:visiblePainted;fill:transparent;cursor:grab;touch-action:none}
 #person.drag .hit{cursor:grabbing}
-#person.day .rim{display:none}
+#person .rim{display:none}
 #person .phint{position:absolute;left:50%;bottom:100%;margin-bottom:10px;transform:translateX(-50%);white-space:nowrap;color:rgba(239,232,218,.62);font-size:.74rem;text-shadow:var(--tshadow);opacity:0;transition:opacity .6s var(--ease-out);pointer-events:none}
 #person.hint .phint{opacity:1}

@@ -166,7 +166,7 @@ const S = {
   mode: 'text', text: LOGO_WORD, font: 'nzx', style: 'solid', profile: 's12', width: 120, wall: 'dark',
   tc: [], sc: [],                 // per curve: { c: colour id, s: strength 0-100, on }
   lp: [],                         // the NAZALUX logo: its one strip
-  strip: false, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
+  strip: true, lit: false, tl: [],   // the whole line as one strip (connections painted over, or lit); its parts per line
   mid: false,                     // SVG: filled shapes as a tube along their middle (else round their outline)
   nodots: false,                  // the NAZALUX handwriting without dot rings (i j: none, umlauts: one short bar)
   svg: null,                      // { items:[{path, box}], box, n, ras } (ras: a traced picture, see traceRaster)
@@ -3299,7 +3299,7 @@ function designState() {
   const G = geom(), n = G ? G.items.length : 0, pr = props().slice(0, n);
   const o = { v: 1, m: S.mode === 'svg' ? 's' : 't', p: S.profile, u: S.tube, st: S.step, w: S.width, l: S.wall,
     c: packArr(pr.map(c => c.c)), s: packArr(pr.map(c => c.s)), o: packArr(pr.map(c => c.on ? 1 : 0)) };
-  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } }   // with j, c/s/o are per line
+  if (S.mode === 'text') { o.t = S.text; o.f = S.font; o.y = S.style; if (stripOn()) { o.j = 1; if (S.lit) o.k = 1; } else o.j = 0; }   // with j, c/s/o are per line
   if (scriptOn()) o.q = S.nodots ? 1 : 0;                       // the NAZALUX handwriting (c/s/o are per word)
   if (logoOn()) o.r = 'logo';                                   // the preset: the NAZALUX logo, one part
   else { o.n = n; if (S.mid) o.x = 1; }
@@ -3313,7 +3313,7 @@ const link = () => pageUrl() + '#d=' + b64(JSON.stringify(designState()));
 let hashT = 0;
 function saveHash() { clearTimeout(hashT); hashT = setTimeout(() => { try { history.replaceState(null, '', '#d=' + b64(JSON.stringify(designState()))); } catch (_) { /* file:// or blocked */ } }, 400); }
 // a damaged or hand-made link never breaks the page: anything odd falls back to the default design
-const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, tube: 'auto', step: 1, sub: 0, width: S.width, wall: S.wall, strip: false, lit: false, mid: false, nodots: false });
+const DEFAULTS = JSON.stringify({ mode: S.mode, text: S.text, font: S.font, style: S.style, profile: S.profile, tube: 'auto', step: 1, sub: 0, width: S.width, wall: S.wall, strip: true, lit: false, mid: false, nodots: false });
 function restore() {
   try { return restoreFrom(); }
   catch (_) { Object.assign(S, JSON.parse(DEFAULTS), { tc: [], sc: [], tl: [], lp: [], pendingSvg: null }); return false; }
