@@ -27,7 +27,7 @@ const TILEJSON = 'https://tiles.openfreemap.org/planet';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 let libP = null;
-const loadLib = () => libP || (libP = new Promise((res, rej) => {
+export const loadLib = () => libP || (libP = new Promise((res, rej) => {
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = VENDOR + 'maplibre-gl.css'; document.head.append(css);
   const js = document.createElement('script'); js.src = VENDOR + 'maplibre-gl.js'; js.onload = () => res(window.maplibregl); js.onerror = rej; document.head.append(js);
 }));
@@ -48,7 +48,7 @@ const warm = c => {
 };
 const walk = x => Array.isArray(x) ? x.map(walk) : (typeof x === 'string' && /^(#|rgb|hsl)/.test(x) ? warm(x) : x);
 
-const buildStyle = async () => {
+export const buildStyle = async () => {
   const [style, tj] = await Promise.all([fetch(STYLE).then(r => r.json()), fetch(TILEJSON).then(r => r.json())]);
   style.sources.openmaptiles = { type: 'vector', tiles: tj.tiles, minzoom: tj.minzoom ?? 0, maxzoom: tj.maxzoom ?? MAXZ };
   delete style.sources.ne2_shaded;
@@ -77,7 +77,7 @@ const WORDS = {
   fr: { in: 'Zoom avant', out: 'Zoom arrière', win: 'Ctrl + molette pour zoomer', mac: '⌘ + molette pour zoomer', touch: 'Utilisez deux doigts pour déplacer la carte' },
   it: { in: 'Ingrandisci', out: 'Riduci', win: 'Usa Ctrl + scorrimento per lo zoom', mac: 'Usa ⌘ + scorrimento per lo zoom', touch: 'Usa due dita per spostare la mappa' }
 };
-const words = lang => WORDS[(lang || 'en').slice(0, 2)] || WORDS.en;
+export const words = lang => WORDS[(lang || 'en').slice(0, 2)] || WORDS.en;
 
 let cssDone = false;
 const addCss = () => {
@@ -94,7 +94,7 @@ const addCss = () => {
   document.head.append(st);
 };
 
-const zoomButtons = (map, lang) => ({
+export const zoomButtons = (map, lang) => ({
   onAdd() {
     addCss();
     const w = words(lang()), el = document.createElement('div');

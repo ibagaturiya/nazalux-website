@@ -454,7 +454,7 @@ body.menu-open .scrim::after{opacity:1}
 .pcanvas > .wrap{max-width:none}   /* heading, chips and grid share one left edge */
 .pcanvas .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap}
 /* references (chef: luxury, professional, calm, not wobbly): style chips, then an even grid; the card flip stays */
-.pc-filters{display:flex;flex-wrap:wrap;gap:10px;margin:clamp(30px,4vw,52px) 0 0}
+.pc-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0}
 .pc-filters button{padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;background:none;color:var(--text2);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .3s var(--ease-out),border-color .3s var(--ease-out),background .3s var(--ease-out)}
 .pc-filters button:hover,.pc-filters button:focus-visible{color:var(--text);border-color:var(--accent);outline:none}
 .pc-filters button[aria-pressed="true"]{color:#14110b;background:var(--accent);border-color:var(--accent)}
@@ -476,6 +476,59 @@ body.menu-open .scrim::after{opacity:1}
 @media (max-width:1100px){.pc-stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.pc-stage{grid-template-columns:1fr}.pc-filters{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(0px - clamp(22px,6vw,104px));padding-bottom:6px}.pc-filters button{flex:none}}
 @media (prefers-reduced-motion:reduce){.pc-card.in{animation:none}}
+/* references toolbar (chef, Dec 2026): Grid / Map, sort, one labelled chip row per filter; the map loads only on demand */
+.pc-bar{display:flex;flex-direction:column;gap:12px;margin:clamp(30px,4vw,52px) 0 0}
+.pc-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:4px}
+.pc-view{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line-strong);border-radius:999px}
+.pc-view button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--text2);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .3s var(--ease-out),background .3s var(--ease-out)}
+.pc-view svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
+.pc-view button:not([aria-pressed="true"]):hover,.pc-view button:not([aria-pressed="true"]):focus-visible{color:var(--text);outline:none}
+.pc-view button[aria-pressed="true"]{background:var(--accent);color:#14110b}
+.pc-view button:focus-visible{outline:1px solid #fbe8a6;outline-offset:2px}
+.pc-sort{display:inline-flex;align-items:center;gap:10px;font:400 .6rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text2)}
+.pc-sort select{-webkit-appearance:none;appearance:none;padding:10px 34px 10px 16px;border:1px solid var(--line-strong);border-radius:999px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c4af65' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 14px center/10px 6px;color:var(--text);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:border-color .3s var(--ease-out)}
+.pc-sort select:hover,.pc-sort select:focus-visible{border-color:var(--accent);outline:none}
+.pc-sort option{background:#17140f;color:var(--text);text-transform:none;letter-spacing:0}
+.pc-town{display:inline-flex;align-items:center;gap:8px;padding:9px 12px 9px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--accent);color:#14110b;font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.pc-town[hidden]{display:none}
+.pc-town svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+.pc-town:focus-visible{outline:1px solid #fbe8a6;outline-offset:2px}
+.pc-row{flex:none;min-width:7.5em;font:400 .58rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.pc-filters button.nil{opacity:.36}
+.pc-demo{margin:2px 0 0;font:400 .6rem/1.4 var(--mono);letter-spacing:.08em;color:var(--text2);opacity:.7}
+.pc-stage{scroll-margin-top:90px}
+.pc-group{grid-column:1/-1;margin:clamp(6px,1vw,14px) 0 calc(0px - clamp(14px,1.6vw,30px));padding-top:14px;border-top:1px solid var(--line);font:400 .62rem/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--accent)}
+.pc-group:first-child{margin-top:0}
+.pc-group[hidden]{display:none}
+.pc-meta{display:block;margin-top:7px;font:400 .58rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text2);opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-empty{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:clamp(26px,3vw,44px)}
+.pc-empty[hidden]{display:none}
+.pc-empty p{flex-basis:100%;margin:0;font:400 clamp(1.05rem,1.3vw,1.3rem)/1.3 var(--display);color:var(--text)}
+.pc-empty button{padding:11px 18px;border:1px solid var(--line-strong);border-radius:999px;background:none;color:var(--text2);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.pc-empty button:hover,.pc-empty button:focus-visible{color:var(--text);border-color:var(--accent);outline:none}
+.pc-map{position:relative;isolation:isolate;height:clamp(340px,56vh,560px);margin-top:clamp(22px,3vw,36px);border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;background:#14110c}
+.pc-map[hidden]{display:none}
+.pc-map-box{position:absolute;inset:0}
+.pc-map.wait::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:1px solid var(--line-strong);border-top-color:var(--accent);border-radius:50%;animation:pcspin 1s linear infinite}
+@keyframes pcspin{to{transform:rotate(1turn)}}
+.pc-attr{position:absolute;z-index:500;right:12px;bottom:8px;margin:0;font:400 .56rem/1 var(--mono);color:var(--text2);opacity:.6}
+.pc-attr a{color:inherit}
+.pc-dot{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .3s var(--ease-out)}
+.pc-dot b{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#fbe8a6;color:#14110b;font:600 .62rem/1 var(--body);box-shadow:0 0 14px 3px rgba(251,232,166,.45),0 0 40px 8px rgba(216,196,124,.2);transition:box-shadow .3s var(--ease-out),background .3s var(--ease-out)}
+.pc-dot span{font:400 .6rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--text);text-shadow:0 1px 6px #000,0 0 2px #000;white-space:nowrap}
+.pc-dot:hover b,.pc-dot:focus-visible b{box-shadow:0 0 0 1px #14110c,0 0 0 2px #fbe8a6,0 0 26px 6px rgba(251,232,166,.55)}
+.pc-dot:focus-visible{outline:none}
+.pc-dot[aria-pressed="true"] b{background:var(--accent);box-shadow:0 0 0 2px #14110c,0 0 0 3px #fbe8a6,0 0 26px 8px rgba(251,232,166,.6)}
+.pc-dot.nil{opacity:.3}
+.pc-map.no-map{height:auto}
+.pc-map.no-map .pc-map-box{position:static!important}
+.pc-map.no-map .pc-map-box{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 24px;padding:28px 20px 36px}
+@media (max-width:720px){
+  .pc-sort>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .pc-view button{padding:8px 12px}
+  .pc-row{min-width:0;margin-right:4px}
+  .pc-map{height:min(62svh,460px);border-radius:16px}
+}
 /* the room, up close */
 .pc-ov{position:fixed;inset:0;z-index:80;perspective:2400px;background:rgba(10,8,5,0);transition:background .6s var(--ease-out)}
 /* a click turns the card over: its back is the project page (chef) */
@@ -696,6 +749,13 @@ html.nz-m .hd{--sw:min(var(--lw),var(--lh) * 350 / 585);--sb:calc(var(--lt) + va
 .hd-copy .hd-note b{margin-right:.9em;font-weight:500;letter-spacing:.08em;color:#ffe2c4;text-shadow:0 0 12px rgba(255,140,60,.5)}
 .hd.part-on .hd-copy .kick{opacity:0}
 .hd.part-on .hd-copy .hd-note{opacity:1}
+/* the promise under the headline (chef: one call, we do everything) */
+.hd-copy .hd-promise{margin:clamp(14px,2.4vh,26px) auto 0;max-width:44ch;font:400 clamp(.92rem,1.05vw,1.08rem)/1.5 var(--body);color:rgba(236,228,218,.74);text-shadow:0 1px 8px rgba(8,6,4,.9)}
+.hd-copy .hd-promise a{margin-left:.35em;color:var(--accent);text-decoration:none;white-space:nowrap;transition:color .3s var(--ease-out)}
+.hd-copy .hd-promise a:hover,.hd-copy .hd-promise a:focus-visible{color:var(--accent-hover)}
+@media (max-width:720px){.hd-copy .hd-promise{font-size:.9rem;max-width:30ch}}
+@media (max-height:500px) and (orientation:landscape){.hd-copy .hd-promise{display:none}}
+@media (max-width:720px) and (max-height:760px){.hd-copy .hd-promise span{display:none}}
 /* (stacked phone sign: a two-line note grows upwards from the kicker's line, into the gap under the sign, never onto the h1) */
 html.nz-m .hd-copy .hd-note{transform:translateY(calc(-100% + 1.5em))}
 /* the part in the spotlight burns a little whiter */
@@ -736,12 +796,12 @@ html.nz-m .hd-copy .hd-note{transform:translateY(calc(-100% + 1.5em))}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
 /* the hand-off from the loader: nothing moves; the loader fades off the same room, then the words and the page's chrome fade in */
-html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){opacity:0}
+html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.side-call,.hd-cue,.lang){opacity:0}
 html.hd-intro .hd-copy{transform:translateY(14px)}
 html:is(.hd-intro,.hd-go) .hd-sign{will-change:transform}
 html.hd-go .hd-sign{transition:transform .8s var(--ease-io)}
 html.hd-go .hd-copy{transition:opacity 1.4s var(--ease-out) .2s,transform 1.6s var(--ease-out) .2s}
-html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
+html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.side-call,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
 @media (max-width:1099px){.hd-cue{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* touch screens have no pointer to carry the light: the words sit a little lighter, a finger still lights them */
 @media (hover:none),(pointer:coarse){.hd-base{color:#5b4838}.hd.neo-on .hd-base{color:#8e6d52}}
@@ -936,6 +996,15 @@ body.menu-open .shade::after{opacity:1}
 @media (max-width:1099px){.side-cta{right:clamp(10px,2vw,28px);top:auto;bottom:16px;transform:none;animation-name:sideinPhone}.side-cta:hover,.side-cta:focus-visible{transform:none}}
 @media (max-width:720px){.side-cta{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.side-cta svg{width:14px}}
 @media (prefers-reduced-motion:reduce){.side-cta{animation:none;transition:background .35s}}
+/* one tap to call, next to the request pill (chef: call us as early as possible) */
+.side-call{position:fixed;z-index:52;right:clamp(14px,2vw,28px);top:calc(50% + 30px);display:flex;align-items:center;gap:0;height:40px;min-width:40px;padding:0 12px;box-sizing:border-box;border-radius:999px;background:rgba(20,17,11,.82);border:1px solid var(--accent-muted);color:var(--accent);text-decoration:none;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:opacity .35s var(--ease-out),gap .45s var(--ease-out),border-color .35s,color .35s}
+.side-call svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.side-call span{font:500 .72rem/1 var(--body);letter-spacing:.08em;white-space:nowrap;max-width:0;overflow:hidden;opacity:0;transition:max-width .45s var(--ease-out),opacity .3s var(--ease-out)}
+.side-call:hover,.side-call:focus-visible{gap:9px;border-color:var(--accent);color:var(--accent-hover)}
+.side-call:hover span,.side-call:focus-visible span{max-width:170px;opacity:1}
+.side-call.off{opacity:0;pointer-events:none}
+@media (max-width:1099px){.side-call{top:auto;right:auto;left:clamp(10px,2vw,28px);bottom:16px;height:44px;min-width:44px;padding:0 13px}.side-call:hover span,.side-call:focus-visible span{max-width:0;opacity:0}.side-call:hover,.side-call:focus-visible{gap:0}}
+@media (prefers-reduced-motion:reduce){.side-call,.side-call span{transition:none}}
 
 @media (prefers-reduced-motion: reduce){
   .ch.on .l-lit{animation:none;opacity:1}
@@ -965,11 +1034,16 @@ body.menu-open .shade::after{opacity:1}
 .up-one-src{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .up-one .w{display:inline-block;white-space:nowrap}
 .up-one .lt{display:inline-block;opacity:var(--v,0);filter:blur(calc((1 - var(--v,0)) * 14px));transform:translateY(calc((1 - var(--v,0)) * .16em))}   /* --v per letter, set by the scroll */
-.up-intro .label,.up-intro .up-sub{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
+.up-intro .label,.up-intro .up-sub,.up-intro .up-how{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
 .up-intro.on .label{opacity:1;transform:none;filter:none}
-.up-intro.on2 .up-sub{opacity:1;transform:none;filter:none}
-@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub{transition:none}}
+.up-intro.on2 .up-sub,.up-intro.on2 .up-how{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub,.up-intro .up-how{transition:none}}
 .up-sub{margin:30px auto 0;max-width:46ch;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.6;color:var(--text2)}
+/* how it works, one line under "what we do" (chef: call, scan, visualisation, installation) */
+.up-how{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:28px auto 0;padding:0;list-style:none;font:400 .74rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2)}
+.up-how li+li::before{content:"·";margin-right:14px;color:var(--accent)}
+@media (max-width:720px){.up-how{font-size:.64rem;letter-spacing:.12em;gap:8px 10px}.up-how li+li::before{margin-right:10px}}
+@media (max-height:500px) and (orientation:landscape){.up-how{display:none}}
 .up-pin{width:100%;height:150vh;position:relative}
 .up-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(380px,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);width:100%;max-width:1440px;margin:0 auto;padding:clamp(70px,9vh,96px) clamp(20px,4vw,48px) clamp(20px,4vh,40px);text-align:left}
 .up-copy .emblem{margin:0 0 28px}
@@ -1450,6 +1524,7 @@ requestAnimationFrame(frame);
 </nav>
 <a class="lang" href="?pick" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
 <a class="side-cta" href="#kontakt"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
+<a class="side-call" href="tel:+41774381807" aria-label="Call us" title="+41 77 438 18 07"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg><span data-noi18n>+41 77 438 18 07</span></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-wall"></div><div class="hd-floor"></div>
@@ -1461,6 +1536,7 @@ requestAnimationFrame(frame);
   <div class="hd-copy">
     <p class="kick">NAZALUX · Light design</p><p class="hd-note" data-noi18n aria-hidden="true"></p>
     <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its</span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its</span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its</span></span><span class="hd-sr"> character.</span><span class="hd-neo" aria-hidden="true"></span></h1>
+    <p class="hd-promise"><span>One call: we plan, deliver and install everything, down to the last lamp.</span> <a href="tel:+41774381807" data-noi18n>+41 77 438 18 07</a></p>
   </div>
   <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="hd-grain g1"></div><div class="hd-grain g2"></div>
@@ -1475,6 +1551,7 @@ requestAnimationFrame(frame);
       <p class="up-one-src">Designed, planned, delivered, installed: <em>your light from a single team.</em></p>
       <p class="up-one" aria-hidden="true" data-noi18n></p>
       <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
+      <ol class="up-how" aria-label="How it works"><li>Call</li><li>Scan</li><li>Visualisation</li><li>Installation</li></ol>
     </div></div>
     <!-- the kinds of rooms we light, right under "what we do" (chef: gyms, bars, restaurants come early) -->
     <div class="wrap wd-spaces">
@@ -1520,62 +1597,99 @@ requestAnimationFrame(frame);
         <div>
           <p class="label" style="--i:0">References</p>
           <h2 class="big" id="pc-h" style="--i:1">Every room, as it is and as it <em>could be.</em></h2>
-          <p class="lede" style="--i:2">Pick a style, then a room to step inside and see all its moods.</p>
+          <p class="lede" style="--i:2">Pick a use or lamp shape, then a room to step inside and see all its moods.</p>
         </div>
         <div style="--i:3"><a class="btn ghost" href="#kontakt">Start with your room</a></div>
       </div>
     </div>
-    <div class="pc-filters" role="group" aria-label="Styles"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
+    <!-- References toolbar (chef, Dec 2026): Grid / Map, sort, then one labelled chip row per filter. Plain HTML and a few
+         lines of script; the map (MapLibre, assets/js/projects-map.js) loads only when someone presses "Map". -->
+    <div class="pc-bar">
+      <div class="pc-top">
+        <div class="pc-view" role="group" aria-label="View">
+          <button type="button" data-view="grid" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Grid</button>
+          <button type="button" data-view="map" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-7.8a4.5 4.5 0 0 0-9 0C3.5 10.3 8 14.5 8 14.5z"/><circle cx="8" cy="6.7" r="1.6"/></svg>Map</button>
+        </div>
+        <label class="pc-sort"><span>Sort</span><select id="pc-sort"><option value="new">Newest</option><option value="use">Use</option><option value="style">Lamp shape</option></select></label>
+        <button class="pc-town" type="button" title="Show all towns" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      </div>
+      <div class="pc-filters" role="group" aria-label="Use" data-key="use"><span class="pc-row" aria-hidden="true">Use</span><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="gym" aria-pressed="false">Gym</button><button type="button" data-f="bar" aria-pressed="false">Bar</button><button type="button" data-f="shop" aria-pressed="false">Shop</button><button type="button" data-f="office" aria-pressed="false">Office</button></div>
+      <div class="pc-filters" role="group" aria-label="Lamp shape" data-key="style"><span class="pc-row" aria-hidden="true">Lamp shape</span><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
+      <!-- PLACEHOLDER note: delete this line once the cards carry real towns, years and uses -->
+      <p class="pc-demo">Towns, years and uses are examples for now.</p>
+    </div>
+    <div class="pc-map" hidden>
+      <div class="pc-map-box" role="region" aria-label="Map of Switzerland with one dot per project town"></div>
+      <p class="pc-attr" data-noi18n>© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    </div>
+    <div class="pc-empty" hidden>
+      <p>No reference with this mix yet, so yours could be the first.</p>
+      <button type="button">Clear filters</button>
+      <a class="btn ghost" href="#kontakt">Start with your room</a>
+    </div>
+    <!-- PLACEHOLDER data (chef, Dec 2026): data-town, data-year, data-use and the .pc-meta line are examples until the real
+         reference list is in. data-style (lamp shape) is real. Towns need a lat/lng entry in assets/js/projects-map.js (TOWNS). -->
     <div class="pc-stage">
-      <button class="pc-card" type="button" data-style="lines" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
+      <button class="pc-card" type="button" data-style="lines" data-use="gym" data-town="Wetzikon" data-year="2026" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-room-magenta.webp" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Training floor</b><span>Lines</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Wetzikon</span> · 2026</span>
       </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
+      <button class="pc-card" type="button" data-style="lines" data-use="office" data-town="Zug" data-year="2025" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-corridor-warm.webp" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, wood</b><span>Lines</span></span>
+        <span class="pc-meta"><span>Office</span> · <span>Zug</span> · 2025</span>
       </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
+      <button class="pc-card" type="button" data-style="lines" data-use="gym" data-town="Zurich" data-year="2025" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-pace.webp" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Lines</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Zurich</span> · 2025</span>
       </button>
-      <button class="pc-card" type="button" data-style="lines" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
+      <button class="pc-card" type="button" data-style="lines" data-use="shop" data-town="Winterthur" data-year="2024" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-corridor-green.webp" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, pipes</b><span>Lines</span></span>
+        <span class="pc-meta"><span>Shop</span> · <span>Winterthur</span> · 2024</span>
       </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
+      <button class="pc-card" type="button" data-style="rings" data-use="gym" data-town="Winterthur" data-year="2026" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-hall.webp" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Main hall</b><span>Rings</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Winterthur</span> · 2026</span>
       </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
+      <button class="pc-card" type="button" data-style="rings" data-use="gym" data-town="Rapperswil" data-year="2024" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-yoga-night.webp" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Rings</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Rapperswil</span> · 2024</span>
       </button>
-      <button class="pc-card" type="button" data-style="rings" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
+      <button class="pc-card" type="button" data-style="rings" data-use="gym" data-town="Lucerne" data-year="2023" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-boxing.webp" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Boxing room</b><span>Rings</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Lucerne</span> · 2023</span>
       </button>
-      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
+      <button class="pc-card" type="button" data-style="hex" data-use="gym" data-town="Bern" data-year="2025" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-hexagon.webp" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Bern</span> · 2025</span>
       </button>
-      <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
+      <button class="pc-card" type="button" data-style="hex" data-use="gym" data-town="Basel" data-year="2023" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-freeweights.webp" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Basel</span> · 2023</span>
       </button>
-      <button class="pc-card" type="button" data-style="curves" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
+      <button class="pc-card" type="button" data-style="curves" data-use="bar" data-town="St. Gallen" data-year="2024" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-corridor.webp" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, pipes</b><span>Curves</span></span>
+        <span class="pc-meta"><span>Bar</span> · <span>St. Gallen</span> · 2024</span>
       </button>
-      <button class="pc-card" type="button" data-style="shapes" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
+      <button class="pc-card" type="button" data-style="shapes" data-use="gym" data-town="Chur" data-year="2025" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-halle-rgb.webp" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Main hall</b><span>Shapes</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Chur</span> · 2025</span>
       </button>
-      <button class="pc-card" type="button" data-style="indirect" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
+      <button class="pc-card" type="button" data-style="indirect" data-use="gym" data-town="Zurich" data-year="2023" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
         <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-yoga.webp" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Indirect</span></span>
+        <span class="pc-meta"><span>Gym</span> · <span>Zurich</span> · 2023</span>
       </button>
-    </div>
     </div>
   </section>
 
@@ -1777,7 +1891,7 @@ requestAnimationFrame(frame);
         <div class="ct-swiss"><svg class="ch-flag" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h32v32H0zM13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg><span>Swiss made</span></div>
         <a class="ct-open" href="https://www.google.com/maps/search/?api=1&amp;query=F%C3%A4llmisstrasse%2064%2C%208832%20Wilen%20b.%20Wollerau%2C%20Switzerland" target="_blank" rel="noopener">Open in maps</a>
         <p class="ct-attr" data-noi18n>© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
-      </figure
+      </figure>
     </div>
   </section>
 </main>
@@ -2451,13 +2565,14 @@ requestAnimationFrame(frame);
   // (the lamp picker in the lamp window, the team stories); everywhere else it is there in full
   (() => {
     const tab = $('.side-cta'); if (!tab) return;
+    const call = $('.side-call');
     const wideMQ = matchMedia('(min-width: 1100px)');
     function check() {
       const mid = innerHeight / 2;
       const stage = $('#products .lv-stage');                          // built later by the lamp viewer
       let off = false;
       // the pill's own band: the middle on computers, the bottom edge on smaller screens
-      const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 60 : innerHeight;
+      const lo = wideMQ.matches ? mid - 60 : innerHeight - 90, hi = wideMQ.matches ? mid + 80 : innerHeight;
       // folded over the lamp window, the team (the right-hand stories open where the pill sits) and the contact buttons
       for (const z of [stage, $('#process .pr-stage'), $('#process .pr-steps'), $('#team .team'), $('#contact .ct-acts'), $('#studio .st-frame')]) {
         if (off || !z) continue;
@@ -2465,6 +2580,10 @@ requestAnimationFrame(frame);
         off = r.top < hi && r.bottom > lo;
       }
       tab.classList.toggle('off', off);
+      // the call button also steps aside over the map zoom buttons (contact map, references map)
+      let offCall = off;
+      for (const z of [$('#contact .ct-leaf'), $('#projects .pc-map:not([hidden])')]) { if (offCall || !z) continue; const r = z.getBoundingClientRect(); offCall = r.top < hi && r.bottom > lo; }
+      if (call) call.classList.toggle('off', offCall);
     }
     let pillRaf = 0; const later = () => { if (!pillRaf) pillRaf = requestAnimationFrame(() => { pillRaf = 0; check(); }); };
     addEventListener('scroll', later, { passive: true });
@@ -3112,17 +3231,89 @@ requestAnimationFrame(frame);
     const stage = $('#projects .pc-stage'); if (!stage) return;
     new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $$('img', stage).forEach(im => { im.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '0px 0px 1500px 0px' }).observe(stage);
     const tr = k => (window.nzI18n && nzI18n.look(k)) || k;
-    // style chips: only the cards of that style; they come in one after the other
-    const chips = $$('#projects .pc-filters button');
-    chips.forEach(b => b.addEventListener('click', () => {
-      const f = b.dataset.f; let k = 0;
-      chips.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      $$('.pc-card', stage).forEach(c => {
-        const show = f === 'all' || c.dataset.style === f;
+    // references toolbar (chef, Dec 2026): Grid / Map, sort by newest, use or lamp shape, one chip row per filter and a
+    // town picked on the map. Filters combine; sorting by use or shape groups the cards under a small heading.
+    const sec = $('#projects'), cards = $$('.pc-card', stage);
+    cards.forEach((c, i) => { c._i = i; });
+    const ORDER = { use: ['gym', 'bar', 'shop', 'office'], style: ['lines', 'rings', 'hex', 'curves', 'shapes', 'indirect'] };
+    const NAME = { gym: 'Gym', bar: 'Bar', restaurant: 'Restaurant', shop: 'Shop', office: 'Office', lines: 'Lines', rings: 'Rings', hex: 'Hexagons', curves: 'Curves', shapes: 'Shapes', indirect: 'Indirect' };
+    const st = { use: 'all', style: 'all', town: null, sort: 'new' };
+    const fit = (c, skip) => (skip === 'use' || st.use === 'all' || c.dataset.use === st.use)
+      && (skip === 'style' || st.style === 'all' || c.dataset.style === st.style)
+      && (skip === 'town' || !st.town || c.dataset.town === st.town);
+    const rows = $$('.pc-filters', sec), sortSel = $('#pc-sort'), townBtn = $('.pc-town', sec), empty = $('.pc-empty', sec);
+    const heads = {};
+    const head = key => heads[key] || (heads[key] = Object.assign(document.createElement('h3'), { className: 'pc-group', textContent: NAME[key] || key }));
+    let mapApi = null;
+    const render = (anim = true) => {
+      const by = st.sort === 'new' ? null : st.sort, o = by && ORDER[by];
+      const list = [...cards].sort((a, b) => (by ? o.indexOf(a.dataset[by]) - o.indexOf(b.dataset[by]) : 0) || (b.dataset.year - a.dataset.year) || (a._i - b._i));
+      const out = []; let g = null, h = null, k = 0;
+      for (const c of list) {
+        if (by && c.dataset[by] !== g) { g = c.dataset[by]; h = head(g); h.hidden = true; out.push(h); }
+        const show = fit(c);
         c.hidden = !show; c.classList.remove('in');
-        if (show) { c.style.setProperty('--k', k++); void c.offsetWidth; c.classList.add('in'); }
+        if (show) { k++; if (h) h.hidden = false; }
+        out.push(c);
+      }
+      stage.replaceChildren(...out);
+      if (anim) { void stage.offsetWidth; let n = 0; for (const c of list) if (!c.hidden) { c.style.setProperty('--k', n++); c.classList.add('in'); } }
+      // a chip that would show nothing next to the other filters is dimmed (still clickable)
+      rows.forEach(r => { const key = r.dataset.key; $$('button', r).forEach(b => b.classList.toggle('nil', b.dataset.f !== 'all' && !cards.some(c => c.dataset[key] === b.dataset.f && fit(c, key)))); });
+      empty.hidden = k > 0;
+      townBtn.hidden = !st.town; $('span', townBtn).textContent = st.town || '';
+      if (mapApi) mapApi.update();
+    };
+    rows.forEach(r => {
+      const key = r.dataset.key, bs = $$('button', r);
+      bs.forEach(b => b.addEventListener('click', () => { st[key] = b.dataset.f; bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); render(); }));
+    });
+    sortSel.addEventListener('change', () => { st.sort = sortSel.value; render(); });
+    const setTown = t => { st.town = t && st.town !== t ? t : null; render(); };
+    townBtn.addEventListener('click', () => setTown(null));
+    $('button', empty).addEventListener('click', () => {
+      st.use = st.style = 'all'; st.town = null;
+      rows.forEach(r => $$('button', r).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === 'all'))));
+      render();
+    });
+    // the map: MapLibre (about 0.9 MB) loads on "Map", or is reused if the contact map already loaded it; it sits above the grid, a dot filters the grid
+    const views = $$('.pc-view button', sec), mapEl = $('.pc-map', sec), mapBox = $('.pc-map-box', mapEl);
+    const MAPJS = './assets/js/projects-map.js?v=1';
+    const towns = [...new Set(cards.map(c => c.dataset.town))];
+    const paint = (el, t) => {
+      const n = cards.filter(c => c.dataset.town === t && fit(c, 'town')).length;
+      el.firstChild.textContent = n; el.classList.toggle('nil', !n); el.setAttribute('aria-pressed', String(st.town === t));
+    };
+    const pick = t => {
+      setTown(t);
+      if (st.town && stage.getBoundingClientRect().top > innerHeight * .85) stage.scrollIntoView({ behavior: reducedMQ.matches ? 'auto' : 'smooth', block: 'start' });
+    };
+    // no map (offline, blocked tiles): the towns as plain buttons in the same box
+    const fallback = () => {
+      mapBox.removeAttribute('style'); mapBox.className = 'pc-map-box';
+      mapEl.classList.add('no-map');
+      const dots = [...towns].sort().map(t => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pc-dot';
+        b.innerHTML = '<b data-noi18n></b><span></span>'; b.lastChild.textContent = t;
+        b.addEventListener('click', () => pick(t)); return [t, b];
       });
+      mapBox.replaceChildren(...dots.map(d => d[1]));
+      return { update: () => dots.forEach(([t, b]) => paint(b, t)) };
+    };
+    let mapP = null;
+    const openMap = () => mapP || (mapEl.classList.add('wait'), mapP = import(MAPJS)
+      .then(m => m.mountProjectsMap(mapBox, { towns, paint, pick }))
+      .catch(() => fallback())
+      .then(api => { mapApi = api; mapEl.classList.remove('wait'); api.update(); return api; }));
+    views.forEach(b => b.addEventListener('click', () => {
+      const map = b.dataset.view === 'map';
+      views.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      mapEl.hidden = !map;
+      if (map) openMap().then(api => { if (api.show) api.show(); });
     }));
+    // a head start: the small module (not MapLibre) as soon as the pointer heads for "Map"
+    views.find(b => b.dataset.view === 'map').addEventListener('pointerenter', () => { import(MAPJS).catch(() => {}); }, { once: true });
+    render(false);
     const ov = document.createElement('div');
     ov.className = 'pc-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `<div class="pc-flip"><div class="pc-face pc-front"><img alt=""></div><div class="pc-face pc-back"><div class="pc-ov-top"><div><p class="label"></p><h3 class="pc-ov-title"></h3></div><button class="pc-ov-close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3154,7 +3345,7 @@ requestAnimationFrame(frame);
     };
     const open = card => {
       from = card; set = JSON.parse(card.dataset.moods);
-      $('.label', ov).textContent = tr('Fitness studio, Zurich Oberland');
+      $('.label', ov).textContent = [tr(NAME[card.dataset.use] || ''), tr(card.dataset.town || '')].filter(Boolean).join(' · ') || tr('Fitness studio, Zurich Oberland');
       $('.pc-ov-title', ov).textContent = tr(card.dataset.name);
       ov.setAttribute('aria-label', tr(card.dataset.name));
       moodsEl.replaceChildren(...set.map(([f, name], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<img src="assets/${f}.jpg" alt="" loading="lazy">`; b.append(tr(name)); b.addEventListener('click', () => show(i, true)); return b; }));
@@ -3215,7 +3406,7 @@ requestAnimationFrame(frame);
       const c = svgL.querySelector('circle'); c.setAttribute('cx', ax - 8); c.setAttribute('cy', y0);
     };
     addEventListener('resize', () => lead());
-    import('./assets/js/contact-map.js')
+    import('./assets/js/contact-map.js?v=2')
       .then(m => m.mountContactMap(box, { onFail: () => box.classList.add('no-map'), onMove: lead, onLand: pt => { lead(pt); setTimeout(() => svgL.classList.add('on'), 150); } }))
       .catch(() => box.classList.add('no-map'));
   })();
@@ -3535,7 +3726,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=43`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=44`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
