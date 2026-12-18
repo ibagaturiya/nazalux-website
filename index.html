@@ -26,7 +26,7 @@
 <script type="importmap">{"imports":{"three":"./assets/vendor/three-0.170.0/build/three.module.min.js","three/addons/":"./assets/vendor/three-0.170.0/examples/jsm/","@sparkjsdev/spark":"./assets/vendor/spark-2.2.0/dist/spark.module.js"},"scopes":{"./assets/vendor/spark-2.2.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"},"./assets/vendor/three-0.180.0/":{"three":"./assets/vendor/three-0.180.0/build/three.module.js","three/addons/":"./assets/vendor/three-0.180.0/examples/jsm/"}}}</script>
 <!-- the lamp viewer's 3D modules are no longer preloaded: the viewer loads one screen before the products (chef: fast) -->
 <link rel="stylesheet" href="assets/css/lamp-viewer.css?v=261215p">
-<link rel="stylesheet" href="assets/css/ai-kit.css?v=15">
+<link rel="stylesheet" href="assets/css/ai-kit.css?v=16">
 <link rel="stylesheet" href="assets/css/fonts.css">
 <style>
 :root{
@@ -367,7 +367,7 @@ body.menu-open .scrim::after{opacity:1}
 
 /* neon studio, after the products: the studio itself in a box with no frame; its dark wall fades into the page at every
    edge. It takes the pointer only after a click (the page scrolls past it as usual). Phones get a picture and a button */
-.studio-sec{padding-bottom:clamp(60px,9vh,120px);background:linear-gradient(to bottom,transparent calc(100% - 160px),rgba(15,13,10,.6) calc(100% - 70px),var(--canvas))}   /* (the page glow fades into the next section's background, one page black for all, instead of stopping at a line) */
+.studio-sec{padding-bottom:clamp(60px,9vh,120px)}   /* no fade to a flat colour at its foot: it drew a dark box under the studio (chef "??") */   /* (the page glow fades into the next section's background, one page black for all, instead of stopping at a line) */
 .st-box{margin:clamp(34px,5vh,60px) calc(0px - clamp(22px,6vw,104px)) 0}   /* the whole page width, edge to edge (chef) */
 .st-box .st-frame{border-radius:0}
 .st-frame{position:relative;z-index:46;width:100%;aspect-ratio:16/9;max-height:86vh;max-height:86svh;border-radius:26px;overflow:hidden;background:var(--canvas) center/cover no-repeat;
