@@ -797,12 +797,12 @@ html.nz-m .hd-copy .hd-note{transform:translateY(calc(-100% + 1.5em))}
 .hd-cue svg{width:14px;height:22px;animation:hdnudge 2.6s var(--ease-io) infinite}
 @keyframes hdnudge{0%,100%{transform:translateY(-3px);opacity:.5}50%{transform:translateY(4px);opacity:1}}
 /* the hand-off from the loader: nothing moves; the loader fades off the same room, then the words and the page's chrome fade in */
-html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.side-call,.hd-cue,.lang){opacity:0}
+html.hd-intro .hd-copy,html.hd-intro :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){opacity:0}
 html.hd-intro .hd-copy{transform:translateY(14px)}
 html:is(.hd-intro,.hd-go) .hd-sign{will-change:transform}
 html.hd-go .hd-sign{transition:transform .8s var(--ease-io)}
 html.hd-go .hd-copy{transition:opacity 1.4s var(--ease-out) .2s,transform 1.6s var(--ease-out) .2s}
-html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.side-call,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
+html.hd-go :is(.nav,.burger,.sidemenu,.side-cta,.hd-cue,.lang){transition:opacity 1s var(--ease-out) .9s}
 @media (max-width:1099px){.hd-cue{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 /* touch screens have no pointer to carry the light: the words sit a little lighter, a finger still lights them */
 @media (hover:none),(pointer:coarse){.hd-base{color:#5b4838}.hd.neo-on .hd-base{color:#8e6d52}}
@@ -998,14 +998,6 @@ body.menu-open .shade::after{opacity:1}
 @media (max-width:720px){.side-cta{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.side-cta svg{width:14px}}
 @media (prefers-reduced-motion:reduce){.side-cta{animation:none;transition:background .35s}}
 /* one tap to call, next to the request pill (chef: call us as early as possible) */
-.side-call{position:fixed;z-index:52;right:clamp(14px,2vw,28px);top:calc(50% + 30px);display:flex;align-items:center;gap:0;height:40px;min-width:40px;padding:0 12px;box-sizing:border-box;border-radius:999px;background:rgba(20,17,11,.82);border:1px solid var(--accent-muted);color:var(--accent);text-decoration:none;box-shadow:0 10px 34px rgba(0,0,0,.4);transition:opacity .35s var(--ease-out),gap .45s var(--ease-out),border-color .35s,color .35s}
-.side-call svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
-.side-call span{font:500 .72rem/1 var(--body);letter-spacing:.08em;white-space:nowrap;max-width:0;overflow:hidden;opacity:0;transition:max-width .45s var(--ease-out),opacity .3s var(--ease-out)}
-.side-call:hover,.side-call:focus-visible{gap:9px;border-color:var(--accent);color:var(--accent-hover)}
-.side-call:hover span,.side-call:focus-visible span{max-width:170px;opacity:1}
-.side-call.off{opacity:0;pointer-events:none}
-@media (max-width:1099px){.side-call{top:auto;right:auto;left:clamp(10px,2vw,28px);bottom:16px;height:44px;min-width:44px;padding:0 13px}.side-call:hover span,.side-call:focus-visible span{max-width:0;opacity:0}.side-call:hover,.side-call:focus-visible{gap:0}}
-@media (prefers-reduced-motion:reduce){.side-call,.side-call span{transition:none}}
 
 @media (prefers-reduced-motion: reduce){
   .ch.on .l-lit{animation:none;opacity:1}
@@ -1525,7 +1517,6 @@ requestAnimationFrame(frame);
 </nav>
 <a class="lang" href="?pick" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
 <a class="side-cta" href="#kontakt"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a>
-<a class="side-call" href="tel:+41774381807" aria-label="Call us" title="+41 77 438 18 07"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg><span data-noi18n>+41 77 438 18 07</span></a>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-wall"></div><div class="hd-floor"></div>
@@ -2565,7 +2556,6 @@ requestAnimationFrame(frame);
   // (the lamp picker in the lamp window, the team stories); everywhere else it is there in full
   (() => {
     const tab = $('.side-cta'); if (!tab) return;
-    const call = $('.side-call');
     const wideMQ = matchMedia('(min-width: 1100px)');
     function check() {
       const mid = innerHeight / 2;
@@ -2580,10 +2570,6 @@ requestAnimationFrame(frame);
         off = r.top < hi && r.bottom > lo;
       }
       tab.classList.toggle('off', off);
-      // the call button also steps aside over the map zoom buttons (contact map, references map)
-      let offCall = off;
-      for (const z of [$('#contact .ct-leaf'), $('#projects .pc-map:not([hidden])')]) { if (offCall || !z) continue; const r = z.getBoundingClientRect(); offCall = r.top < hi && r.bottom > lo; }
-      if (call) call.classList.toggle('off', offCall);
     }
     let pillRaf = 0; const later = () => { if (!pillRaf) pillRaf = requestAnimationFrame(() => { pillRaf = 0; check(); }); };
     addEventListener('scroll', later, { passive: true });
@@ -2864,7 +2850,7 @@ requestAnimationFrame(frame);
       if (raf === null) raf = requestAnimationFrame(draw);
     }, { passive: true });
     // buttons stay readable: the trail is cut out where a button sits, so it passes behind them
-    const BTN = 'button, select, [role="button"], .btn, .side-cta, .side-call, .ct-act, .ct-open, .lang, .st-phone, .textlink';
+    const BTN = 'button, select, [role="button"], .btn, .side-cta, .ct-act, .ct-open, .lang, .st-phone, .textlink';
     const seen = new Set(), radius = new WeakMap();
     let btnAt = 0;
     const btnIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); }) : null;
