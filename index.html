@@ -592,7 +592,12 @@ body.menu-open .scrim::after{opacity:1}
 .tm-intro .placeholder{margin-top:clamp(20px,3vw,34px)}
 .tm-lede{margin:clamp(20px,3vw,34px) 0 0;max-width:44ch;color:var(--text2);font-size:clamp(1rem,1.1vw,1.1rem);line-height:1.7}
 .tm{margin:0;outline:none;display:flex;flex-direction:column;gap:12px}
-.tm-img{overflow:hidden;background:#151413}
+.tm-img{position:relative;overflow:hidden;background:#151413}
+/* phone and e-mail on the portrait, shown on hover (chef: for now the same number and address for everyone) */
+.tm-ct{position:absolute;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:4px 18px;padding:34px 16px 13px;background:linear-gradient(to top,rgba(10,9,7,.9),rgba(10,9,7,.55) 55%,rgba(10,9,7,0));opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .35s var(--ease-out),transform .45s var(--ease-out)}
+.tm:hover .tm-ct,.tm:focus-within .tm-ct{opacity:1;transform:none;pointer-events:auto}
+.tm-ct a{font:400 clamp(.7rem,.78vw,.8rem)/1.3 var(--body);letter-spacing:.04em;color:var(--text);text-decoration:none;white-space:nowrap;transition:color .25s var(--ease-out)}
+.tm-ct a:hover,.tm-ct a:focus-visible{color:var(--accent-hover)}
 .tm img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;filter:grayscale(1);transition:transform 1.2s var(--ease-out)}
 .tm:hover img,.tm:focus-visible img{transform:scale(1.025)}
 /* one portrait in focus: the others step back into the dark */
@@ -612,6 +617,7 @@ body.menu-open .scrim::after{opacity:1}
   .tm-bio{position:static;width:auto;opacity:1;transform:none;padding:0;pointer-events:auto}
   .tm-bio h3{font-size:clamp(1.6rem,6vw,2.2rem)}
   .wrap.team:has(.tm:hover,.tm:focus-visible) .tm:not(:hover):not(:focus-visible) .tm-img{opacity:1}
+  .tm-ct{opacity:1;transform:none;pointer-events:auto}
 }
 @media (max-width:560px){.about .wrap.team{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.tm-bio{transition:opacity .2s;transform:none!important}}
@@ -1855,12 +1861,12 @@ requestAnimationFrame(frame);
         <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
         <p class="tm-lede">Founded in 2025 and based in Switzerland. We are an interdisciplinary team from design, 3D visualisation and lighting technology. Together we give everyday spaces their character: we design the light, show it in photos of your own room and install it.</p>
       </div>
-      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Loris</h3><p>Founder of NAZALUX.</p></figcaption></figure>
-      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Fabio</h3><p>Any question about your project: call Fabio.</p></figcaption></figure>
-      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Ivan</h3><p>Design concepts, ideas and everything creative: talk to Ivan.</p></figcaption></figure>
-      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Flurin</h3><p>Technical and electrical questions go to Flurin.</p></figcaption></figure>
-      <figure class="tm" style="--i:4" tabindex="0"><div class="tm-img"><img src="assets/team/team-5.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Dani, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Dani</h3></figcaption></figure>
-      <figure class="tm" style="--i:5" tabindex="0"><div class="tm-img"><img src="assets/team/team-6.webp?v=1" width="1195" height="896" loading="lazy" decoding="async" alt="Michi, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Michi</h3></figcaption></figure>
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Loris</h3><p>Founder of NAZALUX.</p></figcaption></figure>
+      <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Fabio</h3><p>Any question about your project: call Fabio.</p></figcaption></figure>
+      <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Ivan</h3><p>Design concepts, ideas and everything creative: talk to Ivan.</p></figcaption></figure>
+      <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Flurin</h3><p>Technical and electrical questions go to Flurin.</p></figcaption></figure>
+      <figure class="tm" style="--i:4" tabindex="0"><div class="tm-img"><img src="assets/team/team-5.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Dani, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Dani</h3></figcaption></figure>
+      <figure class="tm" style="--i:5" tabindex="0"><div class="tm-img"><img src="assets/team/team-6.webp?v=1" width="1195" height="896" loading="lazy" decoding="async" alt="Michi, NAZALUX team"><div class="tm-ct" data-noi18n><a href="tel:+41774381807">+41 77 438 18 07</a><a href="mailto:info@nazalux.com">info@nazalux.com</a></div></div><figcaption class="tm-bio"><h3 data-noi18n>Michi</h3></figcaption></figure>
     </div>
   </section>
 
