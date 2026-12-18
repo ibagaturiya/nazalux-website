@@ -2863,9 +2863,41 @@ requestAnimationFrame(frame);
       cv.classList.remove('idle');
       if (raf === null) raf = requestAnimationFrame(draw);
     }, { passive: true });
+    // buttons stay readable: the trail is cut out where a button sits, so it passes behind them
+    const BTN = 'button, select, [role="button"], .btn, .side-cta, .side-call, .ct-act, .ct-open, .lang, .st-phone, .textlink';
+    const seen = new Set(), radius = new WeakMap();
+    let btnAt = 0;
+    const btnIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); }) : null;
+    function buttons(now) {                                            // new buttons (filters, viewer) are picked up every 2 s while the trail draws
+      if (!btnIO || now - btnAt < 2000) return;
+      btnAt = now;
+      for (const el of document.querySelectorAll(BTN)) if (!radius.has(el)) { radius.set(el, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0); btnIO.observe(el); }
+      for (const el of seen) if (!el.isConnected) { seen.delete(el); btnIO.unobserve(el); }
+    }
+    function cutButtons() {
+      if (!seen.size) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of pts) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+      x0 -= 160; y0 -= 160; x1 += 160; y1 += 160;                      // glow reach
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      let any = false;
+      for (const el of seen) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || r.right < x0 || r.left > x1 || r.bottom < y0 || r.top > y1) continue;
+        if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const rr = Math.min(radius.get(el) || 0, r.height / 2, r.width / 2) * dpr;
+        if (ctx.roundRect) ctx.roundRect(r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr, rr);
+        else ctx.rect(r.left * dpr, r.top * dpr, r.width * dpr, r.height * dpr);
+        any = true;
+      }
+      if (any) ctx.fill();
+    }
     function draw(now) {
       raf = null;
       if (op < 0.01) { wipe(); return; }
+      buttons(now);
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
@@ -2904,6 +2936,7 @@ requestAnimationFrame(frame);
         L.y.drawImage(L.c, 0, 0);
         ctx.drawImage(L.b, 0, 0, cv.width, cv.height);
       }
+      cutButtons();
       ctx.globalCompositeOperation = 'source-over';
       raf = requestAnimationFrame(draw);
     }
