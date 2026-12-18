@@ -477,7 +477,8 @@ body.menu-open .scrim::after{opacity:1}
 @media (max-width:720px){.pc-stage{grid-template-columns:1fr}.pc-filters{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(0px - clamp(22px,6vw,104px));padding-bottom:6px}.pc-filters button{flex:none}}
 @media (prefers-reduced-motion:reduce){.pc-card.in{animation:none}}
 /* references toolbar (chef, Dec 2026): Grid / Map, sort, one labelled chip row per filter; the map loads only on demand */
-.pc-bar{display:flex;flex-direction:column;gap:12px;margin:clamp(30px,4vw,52px) 0 0}
+.pc-bar{position:relative;z-index:46;display:flex;flex-direction:column;gap:12px;margin:clamp(30px,4vw,52px) 0 0}   /* above the light trail (z 45): the trail passes behind the buttons, their words stay readable (chef) */
+.pc-bar .pc-filters button:not([aria-pressed="true"]),.pc-bar .pc-view,.pc-bar .pc-sort select{background-color:#14110c}   /* solid: the trail stays hidden behind them */
 .pc-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:4px}
 .pc-view{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line-strong);border-radius:999px}
 .pc-view button{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:0;border-radius:999px;background:none;color:var(--text2);font:400 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .3s var(--ease-out),background .3s var(--ease-out)}
