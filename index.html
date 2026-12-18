@@ -1099,7 +1099,14 @@ function stackD(d) {
 const KEY = PH ? [[-106, 140], [108, 220], [-83, 308], [101, 390], [-140, 470], [67, 635]] : [[82, 140], [296, 220], [296, 220], [496, 220], [496, 220], [735, 225]];
 if (PH) document.documentElement.classList.add('nz-m');
 const NS = 'http://www.w3.org/2000/svg', nz = document.querySelector('.nzx-load'), root = document.documentElement, VB = PH ? '-175 82 350 585' : '-20 0 880 290';
-const len = (d) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); s.style.cssText = 'position:absolute;visibility:hidden'; s.append(p); document.body.append(s); const l = p.getTotalLength(); s.remove(); return l; };
+// line lengths on a path outside the page: no layout of the whole page for each one (slow machines: ~1 s at start), and each remembered
+const lenP = document.createElementNS(NS, 'path'), lenC = new Map();
+const len = (d) => { let l = lenC.get(d); if (l != null) return l; lenP.setAttribute('d', d); try { l = lenP.getTotalLength(); } catch (_) { l = 0; }
+  if (!l) { const s = document.createElementNS(NS, 'svg'), q = document.createElementNS(NS, 'path'); q.setAttribute('d', d); s.style.cssText = 'position:absolute;visibility:hidden'; s.append(q); document.body.append(s); l = q.getTotalLength(); s.remove(); }
+  lenC.set(d, l); return l; };
+const ptC = new WeakMap();
+window.nzPt = (el, at) => { let f = ptC.get(el); if (f === undefined) { f = document.createElementNS(NS, 'path'); f.setAttribute('d', el.getAttribute('d'));
+  try { f.getPointAtLength(0); } catch (_) { f = null; } ptC.set(el, f); } return (f || el).getPointAtLength(at); };
 /* A glass tube cannot fold back on itself: wherever the line reverses (sharper than ~100 degrees) the bender makes a
    small loop. Found and built from the line, so the letters keep their shape and every bend stays round. */
 function loopCusps(d, h = 26, w = 24) {
@@ -1141,7 +1148,7 @@ function makePulse(o) {
   hot.style.cssText = 'mix-blend-mode:screen;transition:opacity .2s;pointer-events:none';     // only adds light, never darkens
   const PULSE = [[190, 30, C.spill, .22, 1], [120, 16, C.halo, .3, 1], [110, 3.6, '#ffe3c2', .2], [70, 3.6, '#ffe9d2', .25], [40, 3.6, '#fff4e6', .35], [20, 3.6, '#ffffff', .45]];
   let pts = null, mvRaf = 0, mvE = null, charge = 0, lastAt = -1e9, lastT = 0, decayT = 0, dist = 1e9, nearAt = -1;
-  const sample = () => { pts = []; for (let s = o.GA; s <= o.GB; s += 3) { const p = o.probe.getPointAtLength(s); pts.push([s, p.x, p.y]); } };
+  const sample = () => { pts = []; for (let s = o.GA; s <= o.GB; s += 3) { const p = nzPt(o.probe, s); pts.push([s, p.x, p.y]); } };
   const nearest = (e, g = 14) => {
     const M = o.glass.getScreenCTM(); if (!M) return -1;
     if (!pts) sample();
@@ -1232,7 +1239,7 @@ const cable = [3, .7].flatMap((w, j) => [0, 1].map((k) => ({ p: path(under, w, j
 const blk = PH ? [[SN, SZ], [S1, SL]].map(([a, b]) => { const p = path(glass, 7, '#0e0b09', .94, a, a); p.style.strokeLinecap = 'butt'; return [p, a, b]; }) : [];
 const tube = [path(glass, 7.2, 'rgba(255,236,214,.07)', 1, S0, S0), path(glass, .6, 'rgba(255,245,230,.33)', 1, S0, S0, 'translate(-.8 -1.4)'), edge];
 const probe = cable[0].p;
-const tangent = (at) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(L, at + 1)); return [p, Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI]; };
+const tangent = (at) => { const p = nzPt(probe, at), q = nzPt(probe, Math.min(L, at + 1)); return [p, Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI]; };
 const caps = [S0, S2].map((at) => { const [p, ang] = tangent(at); const c = document.createElementNS(NS, 'rect'); c.setAttribute('x', -7); c.setAttribute('y', -3.5); c.setAttribute('width', 14); c.setAttribute('height', 7); c.setAttribute('rx', 2.5); c.setAttribute('fill', '#141210'); c.setAttribute('stroke', '#3a332c'); c.setAttribute('stroke-width', .5); c.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`); c.style.opacity = 0; glass.append(c); return { c, at }; });
 const wash = nz.querySelector('.nz-wash'), pool = nz.querySelector('.nz-pool');
 
@@ -1826,7 +1833,7 @@ requestAnimationFrame(frame);
     const svg = (cls, parent, vb = VB) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); parent.append(s); return s; };
     const mk = (d, len) => (s, w, col, op, a = 0, b = len, tf) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); p.setAttribute('opacity', op); if (tf) p.setAttribute('transform', tf); p.style.strokeDasharray = `${Math.max(0, b - a)} ${len * 2}`; p.style.strokeDashoffset = String(-a); s.append(p); return p; };
     const path = mk(D, L);
-    const cap = (s, probe, at, len, k = 1) => { const p = probe.getPointAtLength(at), q = probe.getPointAtLength(Math.min(len, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7 * k], ['y', -3.5 * k], ['width', 14 * k], ['height', 7 * k], ['rx', 3.5 * k], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5 * k], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([n, v]) => c.setAttribute(n, v)); s.append(c); };
+    const cap = (s, probe, at, len, k = 1) => { const p = nzPt(probe, at), q = nzPt(probe, Math.min(len, at + 1)); const c = document.createElementNS(NS, 'rect'); [['x', -7 * k], ['y', -3.5 * k], ['width', 14 * k], ['height', 7 * k], ['rx', 3.5 * k], ['fill', '#141210'], ['stroke', '#3a332c'], ['stroke-width', .5 * k], ['transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI})`]].forEach(([n, v]) => c.setAttribute(n, v)); s.append(c); };
     const cables = (s, id, x0, x1, draw) => { s.innerHTML = '<defs>' + [['0', '#020202'], ['1', '#2c2723']].map(([j, c]) => `<linearGradient id="${id}${j}" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".1" stop-color="${c}"/><stop offset=".9" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`).join('') + '</defs>'; [[3, `url(#${id}0)`], [.7, `url(#${id}1)`]].forEach(([w, c]) => draw(w, c)); };
     const SEC = [[S0 + DARK, SN], [SZ, S1], [SL, S2 - DARK]];   // na · za · lux
     // behind: cables fading into the wall, the tube's soft shadow
@@ -1934,8 +1941,10 @@ requestAnimationFrame(frame);
         [G0, G1].forEach(at => cap(ng, pr, at, LU, W));
         if (on) lit.forEach(el => { el.style.opacity = 1; });
       };
-      build('en');
-      addEventListener('nz-lang', e => build(e.detail));
+      let builtLg = null; const buildLg = lg => { lg = CHARS[lg] ? lg : 'en'; if (lg === builtLg) return; builtLg = lg; build(lg); };
+      let first = 'en'; try { first = localStorage.getItem('nzx-lang') || 'en'; } catch (_) { /* storage blocked */ }
+      buildLg(first);
+      addEventListener('nz-lang', e => buildLg(e.detail));
       const set = (v, fade) => lit.forEach(el => { el.style.transition = fade ? `opacity ${fade}ms ease-out` : ''; el.style.opacity = v; });
       const clear = () => { tm.forEach(clearTimeout); tm = []; };
       // a cold strike: two short blinks, a flutter, then it catches
@@ -2450,9 +2459,10 @@ requestAnimationFrame(frame);
       }
       tab.classList.toggle('off', off);
     }
-    addEventListener('scroll', check, { passive: true });
-    addEventListener('resize', check);
-    new MutationObserver(check).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    let pillRaf = 0; const later = () => { if (!pillRaf) pillRaf = requestAnimationFrame(() => { pillRaf = 0; check(); }); };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('resize', later);
+    new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     check();
   })();
 
@@ -2467,6 +2477,13 @@ requestAnimationFrame(frame);
     const style = document.createElement('style');
     document.head.append(style);
     function paint(hue, k, ring) {
+      const key = 'nzx-cur-' + hue + '-' + (document.documentElement.style.getPropertyValue('--krgb') || '').trim() + '-' + k + (ring ? 'r' : '');
+      try { const kept = localStorage.getItem(key); if (kept) return kept; } catch (_) { /* storage blocked */ }
+      const url = paintNow(hue, k, ring);
+      try { localStorage.setItem(key, url); } catch (_) { /* full or blocked */ }
+      return url;
+    }
+    function paintNow(hue, k, ring) {
       const cv = document.createElement('canvas');
       cv.width = cv.height = S * k;
       const g = cv.getContext('2d');
@@ -2503,7 +2520,7 @@ requestAnimationFrame(frame);
       `cursor: image-set(url(${one}) 1x, url(${two}) 2x) ${C} ${C}, auto !important;`].join('');
     let built = '';
     function build() {
-      const hue = getComputedStyle(document.documentElement).getPropertyValue('--hue').trim() || '44';
+      const hue = document.documentElement.style.getPropertyValue('--hue').trim() || (built ? built : getComputedStyle(document.documentElement).getPropertyValue('--hue').trim()) || '44';
       if (hue === built) return;
       built = hue;
       const hot = `:is(${HOT})`;
@@ -2513,7 +2530,7 @@ requestAnimationFrame(frame);
       document.documentElement.classList.add('glow-cursor');
     }
     // the trail script below picks this visit's colour; build once it has
-    queueMicrotask(build);
+    if ('requestIdleCallback' in window) requestIdleCallback(build, { timeout: 2500 }); else setTimeout(build, 800);
     new MutationObserver(build).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
   })();
 
@@ -2699,15 +2716,9 @@ requestAnimationFrame(frame);
     const layers = LAYERS.map(([wd, l, sc, bl]) => { const c = document.createElement('canvas'), b = document.createElement('canvas'); return { wd, col: rgb(l), sc, bl, c, x: c.getContext('2d'), b, y: b.getContext('2d') }; });
     let pts = [], raf = null, dpr = 1, w = 0, h = 0, op = 1;
     // Safari has no blur filter on a 2D canvas (it silently draws sharp): there the glow is made from soft shadows instead
-    const canFilter = (() => {
-      try {
-        const t = document.createElement('canvas'); t.width = t.height = 12;
-        const g = t.getContext('2d');
-        if (!('filter' in g)) return false;
-        g.filter = 'blur(3px)'; g.fillStyle = '#fff'; g.fillRect(4, 4, 4, 4);
-        return g.getImageData(0, 6, 1, 1).data[3] > 0;
-      } catch (_) { return false; }
-    })();
+    // Safari (WebKit, not Chrome) is the one that draws sharp; decided from the name, no test drawing read back (slow machines)
+    const canFilter = (() => { const ua = navigator.userAgent; if (/AppleWebKit/.test(ua) && !/Chrome|Chromium|CriOS|Edg|Android/.test(ua)) return false;
+      try { return 'filter' in document.createElement('canvas').getContext('2d'); } catch (_) { return false; } })();
     function size() {
       dpr = Math.min(devicePixelRatio || 1, 1.75);
       w = innerWidth; h = innerHeight;
@@ -2974,6 +2985,9 @@ requestAnimationFrame(frame);
       near.disconnect(); box.classList.add('go'); go();
     }, { rootMargin: '120% 0px' });
     near.observe(box);
+    // a head start on slow lines (chef: a dark screen while the scan loaded): as soon as the visitor leaves the first screen
+    const early = () => { if (scrollY < innerHeight * .6) return; removeEventListener('scroll', early); near.disconnect(); if (!box.classList.contains('go')) { box.classList.add('go'); go(); } };
+    addEventListener('scroll', early, { passive: true });
     const go = () => {
     if (!able()) { pictures(); return; }
     box.classList.add('live');
@@ -2992,8 +3006,9 @@ requestAnimationFrame(frame);
       if (begun) return; begun = true;
       // phones and tablets get the lighter scan file
       const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 1100;
-      // a download that hangs (never fails, never arrives): the pictures after 30 s. Not a speed test: a slow machine has loaded long before
-      if (ask !== 'live') stall = setTimeout(() => { if (!box.classList.contains('ready')) fallback(); }, 30000);
+      // no give-up timer any more (chef: only the big scan): on a slow line it took longer than 30 s and the small pictures came instead
+      // the point cloud downloads at the same time as the 3D libraries, not after them (slow lines: seconds earlier)
+      for (const f of ['scan-points.json', 'scan-points.bin']) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'assets/process/live/' + f; document.head.append(l); }
       import('./assets/js/scan-live.js?v=261214b').then(m => m.start({
         pin, sticky: $('.pr-sticky', box), canvas: $('.pr-live', box), steps: $$('.pr-steps button', box),
         phone: small, strict: true,   /* strict: never swapped for the pictures because the machine is slow (chef, for now) */ base: 'assets/process/live/', alive: () => !gone,
