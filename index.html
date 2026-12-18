@@ -986,23 +986,25 @@ body.menu-open .shade::after{opacity:1}
 .side-cta span{font:500 .72rem/1 var(--body);letter-spacing:.11em;text-transform:uppercase;white-space:nowrap;max-width:260px;overflow:hidden;transition:max-width .5s var(--ease-out),opacity .35s var(--ease-out),margin .5s var(--ease-out)}
 .side-cta{transition:transform .6s var(--ease-out),background .35s var(--ease-out),box-shadow .45s var(--ease-out)}
 /* the phone sits inside the pill, behind a thin line: one gold pill, nothing floating next to it (chef) */
-.side-cta a{display:flex;align-items:center;color:inherit;text-decoration:none;border-radius:inherit}
+.side-cta a{display:flex;align-items:center;color:inherit;text-decoration:none}
 .sc-go{gap:9px;padding:10px 14px 10px 18px;transition:padding .5s var(--ease-out),gap .5s var(--ease-out)}
 .sc-go svg{width:14px;height:10px;flex:none;transition:transform .35s var(--ease-out)}
-.sc-tel{justify-content:center;padding:0 14px 0 12px;border-left:1px solid rgba(20,17,11,.28);overflow:hidden;max-width:60px;transition:max-width .5s var(--ease-out),padding .5s var(--ease-out),opacity .35s var(--ease-out)}
-.sc-tel svg{width:15px;height:15px;flex:none}
-.sc-tel:hover svg,.sc-tel:focus-visible svg{transform:rotate(-12deg)}
+.sc-tel{position:relative;padding:0 16px 0 14px;overflow:hidden;max-width:220px;transition:max-width .5s var(--ease-out),padding .5s var(--ease-out),opacity .35s var(--ease-out)}
+.sc-tel::before{content:'';position:absolute;left:0;top:50%;width:1px;height:14px;margin-top:-7px;background:rgba(20,17,11,.3)}   /* a short line, not the full height */
+.sc-tel svg{width:14px;height:14px;flex:none}
+.side-cta .sc-num{max-width:0;opacity:0;margin-left:0;letter-spacing:.06em;transition:max-width .45s var(--ease-out),opacity .3s var(--ease-out),margin .45s var(--ease-out)}
+.side-cta .sc-tel:hover .sc-num,.side-cta .sc-tel:focus-visible .sc-num{max-width:160px;opacity:1;margin-left:9px}   /* the number shows on hover (chef) */
 .side-cta:hover,.side-cta:focus-within{background:#fbe8a6;transform:translate(-4px,-50%);box-shadow:0 0 0 1px rgba(255,242,190,.95),0 0 14px 3px rgba(255,230,150,.85),0 0 40px 12px rgba(244,208,120,.55),0 0 110px 40px rgba(232,190,96,.3),0 10px 34px rgba(0,0,0,.4)}
 .sc-go:hover svg,.sc-go:focus-visible svg{transform:translateX(4px)}
 /* where big pictures need the edge it folds into a small round with the arrow (never gone); a hover opens it again */
 .side-cta.off:not(:hover):not(:focus-within) .sc-go{padding:12px 11px;gap:0}
 .side-cta.off:not(:hover):not(:focus-within) span{max-width:0;opacity:0}
-.side-cta.off:not(:hover):not(:focus-within) .sc-tel{max-width:0;padding:0;opacity:0;border-left-width:0}
+.side-cta.off:not(:hover):not(:focus-within) .sc-tel{max-width:0;padding:0;opacity:0}
 @keyframes sidein{from{transform:translate(calc(100% + 40px),-50%)}}
 @keyframes sideinPhone{from{transform:translateX(calc(100% + 40px))}}
 /* below 1100px the middle of the right edge is needed by the words: the pill sits bottom right */
 @media (max-width:1099px){.side-cta{right:clamp(10px,2vw,28px);top:auto;bottom:16px;transform:none;animation-name:sideinPhone}.side-cta:hover,.side-cta:focus-within{transform:none}}
-@media (max-width:720px){.sc-go{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.sc-go svg{width:14px}.sc-tel{padding:0 14px 0 12px}}
+@media (max-width:720px){.sc-go{padding:12px 13px 12px 16px;gap:8px}.side-cta span{font-size:.6rem;letter-spacing:.1em}.sc-go svg{width:14px}.sc-tel{padding:0 16px 0 14px}}
 @media (prefers-reduced-motion:reduce){.side-cta{animation:none;transition:background .35s}}
 /* one tap to call, next to the request pill (chef: call us as early as possible) */
 
@@ -1022,6 +1024,8 @@ body.menu-open .shade::after{opacity:1}
 #character{flex-direction:column;justify-content:center;overflow-x:clip}   /* what we do: blocks under each other (was tied to the scan being inside) */
 .scan-sec{position:relative;overflow-x:clip}   /* the scan, after logos & signs (chef) */
 .scan-sec .pr{margin-top:0}
+/* the scan fills its section, not the window: with the side menu pinned the section starts right of it and would cut the text */
+@media (min-aspect-ratio:1001/1000){.scan-sec .pr{max-width:none;padding:0}.scan-sec .pr-sticky{width:auto;margin-left:0;padding-left:max(clamp(20px,4vw,48px),calc((100% - 1180px) / 2 + clamp(20px,4vw,48px)));padding-right:max(clamp(20px,4vw,48px),calc((100% - 1180px) / 2 + clamp(20px,4vw,48px)))}}
 /* upgrade: the corridor today, then lit; the headline's second half and the text come with the light (chef: the one picture that explains what we do) */
 .up-intro-pin{width:100%;height:120vh;height:120svh;position:relative}
 .up-intro{position:sticky;top:0;width:100%;max-width:1640px;height:100vh;height:100svh;margin:0 auto;padding:0 clamp(20px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -1523,7 +1527,7 @@ requestAnimationFrame(frame);
   </ul>
 </nav>
 <a class="lang" href="?pick" data-noi18n aria-label="Language · Sprache · Langue · Lingua: English" title="Language · Sprache · Langue · Lingua"><span>EN</span></a>
-<div class="side-cta"><a class="sc-go" href="#kontakt"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a><a class="sc-tel" href="tel:+41774381807" aria-label="Call us" title="+41 77 438 18 07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg></a></div>
+<div class="side-cta"><a class="sc-go" href="#kontakt"><span>Request a light concept</span><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h15M11 1l5 5-5 5"/></svg></a><a class="sc-tel" href="tel:+41774381807" aria-label="Call us"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16 16 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4z"/></svg><span class="sc-num" data-noi18n>+41 77 438 18 07</span></a></div>
 
 <header class="hd" id="top" aria-labelledby="hd-h">
   <div class="hd-wall"></div><div class="hd-floor"></div>
