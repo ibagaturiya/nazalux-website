@@ -18,9 +18,11 @@
   const PV_V = 1;
   function previewInto(tag, id) {
     const im = tag.querySelector('.nz-pv'); if (!im) return;
+    const src = `assets/lamp-pv/${id}.webp?v=${PV_V}`;
     im.onload = () => tag.classList.add('has-pv');
-    im.onerror = () => tag.classList.add('no-pv');
-    im.src = `assets/lamp-pv/${id}.webp?v=${PV_V}`;
+    // one quiet retry (a busy line can drop a request), then the card simply goes without a picture
+    im.onerror = () => { im.onerror = () => tag.classList.add('no-pv'); setTimeout(() => { im.src = src + '&r=1'; }, 1500); };
+    im.src = src;
   }
 
   /* "Lamps used" UNDER a picture (chef: not on the image, no chip look; then: "not a list but previews with image and
