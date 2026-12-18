@@ -750,13 +750,6 @@ html.nz-m .hd{--sw:min(var(--lw),var(--lh) * 350 / 585);--sb:calc(var(--lt) + va
 .hd-copy .hd-note b{margin-right:.9em;font-weight:500;letter-spacing:.08em;color:#ffe2c4;text-shadow:0 0 12px rgba(255,140,60,.5)}
 .hd.part-on .hd-copy .kick{opacity:0}
 .hd.part-on .hd-copy .hd-note{opacity:1}
-/* the promise under the headline (chef: one call, we do everything) */
-.hd-copy .hd-promise{margin:clamp(14px,2.4vh,26px) auto 0;max-width:44ch;font:400 clamp(.92rem,1.05vw,1.08rem)/1.5 var(--body);color:rgba(236,228,218,.74);text-shadow:0 1px 8px rgba(8,6,4,.9)}
-.hd-copy .hd-promise a{margin-left:.35em;color:var(--accent);text-decoration:none;white-space:nowrap;transition:color .3s var(--ease-out)}
-.hd-copy .hd-promise a:hover,.hd-copy .hd-promise a:focus-visible{color:var(--accent-hover)}
-@media (max-width:720px){.hd-copy .hd-promise{font-size:.9rem;max-width:30ch}}
-@media (max-height:500px) and (orientation:landscape){.hd-copy .hd-promise{display:none}}
-@media (max-width:720px) and (max-height:760px){.hd-copy .hd-promise span{display:none}}
 /* (stacked phone sign: a two-line note grows upwards from the kicker's line, into the gap under the sign, never onto the h1) */
 html.nz-m .hd-copy .hd-note{transform:translateY(calc(-100% + 1.5em))}
 /* the part in the spotlight burns a little whiter */
@@ -1038,16 +1031,20 @@ body.menu-open .shade::after{opacity:1}
 .up-one-src{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .up-one .w{display:inline-block;white-space:nowrap}
 .up-one .lt{display:inline-block;opacity:var(--v,0);filter:blur(calc((1 - var(--v,0)) * 14px));transform:translateY(calc((1 - var(--v,0)) * .16em))}   /* --v per letter, set by the scroll */
-.up-intro .label,.up-intro .up-sub,.up-intro .up-how{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
+.up-intro .label,.up-intro .up-sub,.up-intro .up-how,.up-intro .up-promise{opacity:0;transform:translateY(14px);filter:blur(6px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out),filter 1s var(--ease-out)}
 .up-intro.on .label{opacity:1;transform:none;filter:none}
-.up-intro.on2 .up-sub,.up-intro.on2 .up-how{opacity:1;transform:none;filter:none}
-@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub,.up-intro .up-how{transition:none}}
+.up-intro.on2 .up-sub,.up-intro.on2 .up-how,.up-intro.on2 .up-promise{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.up-one .lt,.up-intro .label,.up-intro .up-sub,.up-intro .up-how,.up-intro .up-promise{transition:none}}
 .up-sub{margin:30px auto 0;max-width:46ch;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.6;color:var(--text2)}
 /* how it works, one line under "what we do" (chef: call, scan, visualisation, installation) */
 .up-how{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin:28px auto 0;padding:0;list-style:none;font:400 .74rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text2)}
 .up-how li+li::before{content:"·";margin-right:14px;color:var(--accent)}
 @media (max-width:720px){.up-how{font-size:.64rem;letter-spacing:.12em;gap:8px 10px}.up-how li+li::before{margin-right:10px}}
 @media (max-height:500px) and (orientation:landscape){.up-how{display:none}}
+/* the one-call promise, under "what we do" (chef: not on the landing page) */
+.up-promise{margin:24px auto 0;max-width:48ch;font:400 clamp(.92rem,1.05vw,1.05rem)/1.55 var(--body);color:var(--text2)}
+.up-promise a{margin-left:.35em;color:var(--accent);text-decoration:none;white-space:nowrap;transition:color .3s var(--ease-out)}
+.up-promise a:hover,.up-promise a:focus-visible{color:var(--accent-hover)}
 .up-pin{width:100%;height:150vh;position:relative}
 .up-sticky{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(380px,1fr) auto;align-items:center;gap:clamp(28px,4vw,72px);width:100%;max-width:1440px;margin:0 auto;padding:clamp(70px,9vh,96px) clamp(20px,4vw,48px) clamp(20px,4vh,40px);text-align:left}
 .up-copy .emblem{margin:0 0 28px}
@@ -1539,7 +1536,6 @@ requestAnimationFrame(frame);
   <div class="hd-copy">
     <p class="kick">NAZALUX · Light design</p><p class="hd-note" data-noi18n aria-hidden="true"></p>
     <h1 class="hd-h" id="hd-h"><span class="hd-base">We give your<br class="ph"> space its</span><span class="hd-warm" aria-hidden="true">We give your<br class="ph"> space its</span><span class="hd-shwin" aria-hidden="true"><span class="hd-shtxt">We give your<br class="ph"> space its</span></span><span class="hd-sr"> character.</span><span class="hd-neo" aria-hidden="true"></span></h1>
-    <p class="hd-promise"><span>One call: we plan, deliver and install everything, down to the last lamp.</span> <a href="tel:+41774381807" data-noi18n>+41 77 438 18 07</a></p>
   </div>
   <a class="hd-cue" href="#character"><span>Scroll</span><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M2 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="hd-grain g1"></div><div class="hd-grain g2"></div>
@@ -1555,6 +1551,7 @@ requestAnimationFrame(frame);
       <p class="up-one" aria-hidden="true" data-noi18n></p>
       <p class="up-sub">One creative team from the first sketch to the last lamp on the ceiling.</p>
       <ol class="up-how" aria-label="How it works"><li>Call</li><li>Scan</li><li>Visualisation</li><li>Installation</li></ol>
+      <p class="up-promise"><span>One call: we plan, deliver and install everything, down to the last lamp.</span> <a href="tel:+41774381807" data-noi18n>+41 77 438 18 07</a></p>
     </div></div>
     <!-- the kinds of rooms we light, right under "what we do" (chef: gyms, bars, restaurants come early) -->
     <div class="wrap wd-spaces">
