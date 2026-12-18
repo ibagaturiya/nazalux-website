@@ -39,7 +39,8 @@
   --tshadow:0 1px 2px rgba(8,6,4,.95),0 3px 12px rgba(8,6,4,.78),0 10px 44px rgba(8,6,4,.8);
 }
 *{box-sizing:border-box}
-html{overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable}   /* the scrollbar's room is kept while the loader locks scrolling, so nothing shifts when it comes back */
+html{background:var(--canvas);overflow-x:hidden;overflow-x:clip;scroll-behavior:smooth;scrollbar-gutter:stable}   /* the scrollbar's room is kept while the loader locks scrolling, so nothing shifts when it comes back */
+/* the page colour on html too: the light trail (a blended full-screen layer) otherwise turned the page black around boxes while it drew (chef: "sometimes grey sometimes black") */
 /* no accidental highlighting while clicking, dragging or double-tapping; address and email stay copyable */
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none}
@@ -1029,13 +1030,6 @@ body.menu-open .shade::after{opacity:1}
 /* no window: the scan's ground is the page colour and its edges fade into the page */
 .pr-stage{position:relative;height:100%;min-height:0;display:grid;place-items:center}
 .pr-stage>*{grid-area:1/1}
-.pr-still,.pr-still img{display:block;width:min(100%,calc(78svh * 1200 / 940));height:auto;aspect-ratio:1200/940;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
-.pr-still img{width:100%;-webkit-mask-image:none;mask-image:none}
-/* the 3D scan is an extra: a still and this button until someone asks for it (chef: nothing may slow the page) */
-.pr-open{position:relative;z-index:4;align-self:center;justify-self:center;display:inline-flex;align-items:center;gap:11px;padding:14px 22px;border:1px solid rgba(251,232,166,.45);border-radius:999px;background:rgba(15,13,10,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#f3ead6;font:500 .66rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:border-color .3s,color .3s,box-shadow .3s,opacity .5s}
-.pr-open svg{width:18px;height:18px;fill:none;stroke:#fbe8a6;stroke-width:1.4;stroke-linejoin:round}
-.pr-open:hover,.pr-open:focus-visible{border-color:#ffc58a;color:#ffe2c4;outline:none;box-shadow:0 0 5px 1px rgba(255,170,90,.45),0 0 16px 3px rgba(255,122,48,.2)}
-.pr.go .pr-open{opacity:0;pointer-events:none}
 .pr:not(.go) .pr-steps,.pr:not(.go) .pr-rot{visibility:hidden}
 .pr-cv{display:block;width:min(100%,calc(78svh * 1200 / 940));height:auto;aspect-ratio:1200/940;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 66%,transparent 100%);mask-image:radial-gradient(closest-side,#000 66%,transparent 100%)}
 @media (max-aspect-ratio:1/1){
@@ -1047,7 +1041,7 @@ body.menu-open .shade::after{opacity:1}
   .pr-head{padding:0 clamp(20px,6vw,28px)}
   .pr-h{font-size:clamp(1.7rem,7vw,2.3rem)}
   .pr-stage{align-self:stretch}
-  .pr-cv,.pr-still{width:min(122%,calc(58svh * 1200 / 940))}
+  .pr-cv{width:min(122%,calc(58svh * 1200 / 940))}
 }
 
 </style>
@@ -1509,8 +1503,6 @@ requestAnimationFrame(frame);
             <h3 class="pr-h" style="--i:1">First, we create <em>a digital twin</em> of your space.</h3>
           </div>
           <div class="pr-stage">
-            <picture class="pr-still"><source media="(max-aspect-ratio: 1/1), (max-width: 900px)" srcset="assets/process/seq/m/130.webp" width="640" height="501"><img src="assets/process/seq/d/130.webp" width="1000" height="783" alt="The scan of the fitness studio from above, as a Gaussian splat" loading="lazy" decoding="async"></picture>
-            <button class="pr-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Open the 3D scan</span></button>
             <canvas class="pr-cv" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
           </div>
           <canvas class="pr-live" role="img" aria-label="The scan of the floor, turning as you scroll: first as a point cloud, then as a Gaussian splat in colour"></canvas>
@@ -2387,7 +2379,8 @@ requestAnimationFrame(frame);
   addEventListener('scroll', () => { if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) > 1) scrollTo({ top: hold.y, behavior: 'instant' }); }, { passive: true });
   // Main hall (chef): a quick stop too. When a scroll by hand carries its top across the top of the screen,
   // the page rests on the whole room while it lights up; a menu jump or a link passes straight through
-  const restChs = chs.filter(ch => !ch.classList.contains('ch-steps')), restWas = new Map();
+  // Dumbbells too (chef: 'the scroll should also stop as on the other')
+  const restChs = [...chs.filter(ch => !ch.classList.contains('ch-steps')), $('#try')].filter(Boolean), restWas = new Map();
   addEventListener('scroll', () => restChs.forEach(ch => {
     const t = ch.getBoundingClientRect().top, was = restWas.get(ch); restWas.set(ch, t);
     if (was == null || reducedMQ.matches || performance.now() - lastInput > 400 || hold) return;
@@ -2975,8 +2968,12 @@ requestAnimationFrame(frame);
     };
     const told = () => document.dispatchEvent(new CustomEvent('nz:scan-ready'));
     told();                                               // the loading screen never waits for the scan any more
-    const open = $('.pr-open', box);
-    if (open) open.addEventListener('click', () => { box.classList.add('go'); go(); }, { once: true });
+    // only the big scan, no still (chef): it starts loading a little before the section comes into view, never at page load
+    const near = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      near.disconnect(); box.classList.add('go'); go();
+    }, { rootMargin: '120% 0px' });
+    near.observe(box);
     const go = () => {
     if (!able()) { pictures(); return; }
     box.classList.add('live');
@@ -2990,7 +2987,7 @@ requestAnimationFrame(frame);
       setTimeout(() => box.classList.remove('live'), 1200);
     };
     let stall = 0;
-    // loaded only after the click on 'Open the 3D scan' (chef: extras must never slow the page)
+    // loaded only when the visitor comes near the section (chef: extras must never slow the page)
     (() => {
       if (begun) return; begun = true;
       // phones and tablets get the lighter scan file
@@ -3270,16 +3267,16 @@ requestAnimationFrame(frame);
       if (row.scrollLeft < W * .5) row.scrollLeft += W; else if (row.scrollLeft > W * 1.5) row.scrollLeft -= W;
       pos = row.scrollLeft;
     };
-    const SPEED = 26;                                      // px per second: calm, the eye can follow; the signs flow to the right (chef)
+    const SPEED = 34;                                      // px per second: calm, the eye can follow; the signs come in from the right and move left (chef)
     let restUntil = 0, inView = false, over = false, last = 0, af = 0, settle = 0;
     const rest = (ms = 3500) => { restUntil = performance.now() + ms; };
-    const moving = () => !reducedMQ.matches && inView && !over && !document.hidden && lb.hidden !== false && performance.now() > restUntil && !row.matches(':focus-within');
+    const moving = () => !reducedMQ.matches && inView && !document.hidden && lb.hidden !== false && performance.now() > restUntil && !row.matches(':focus-within');
     const tick = now => {
       af = 0;
       const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
       if (moving()) {
         if (Math.abs(row.scrollLeft - pos) > 2) pos = row.scrollLeft;   // someone moved it meanwhile: carry on from there
-        pos -= SPEED * dt; row.scrollLeft = pos;
+        pos += SPEED * dt; row.scrollLeft = pos;
         if (W && (pos > W * 1.5 || pos < W * .5)) wrap();
       } else last = 0;
       if (inView) af = requestAnimationFrame(tick);
@@ -3288,12 +3285,13 @@ requestAnimationFrame(frame);
     new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView) { if (!W) { W = setW(); row.scrollLeft = W; pos = W; } run(); } }, { rootMargin: '100px 0px' }).observe(row);
     row.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') over = true; });
     row.addEventListener('pointerleave', () => { over = false; rest(1200); });
-    for (const t of ['pointerdown', 'wheel', 'touchstart', 'keydown']) row.addEventListener(t, () => rest(), { passive: true });
+    for (const t of ['pointerdown', 'touchstart', 'keydown']) row.addEventListener(t, () => rest(), { passive: true });
+    row.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rest(); }, { passive: true });   // a sideways swipe pauses it, a page scroll over it does not
     // after a hand-made scroll has settled, quietly move back into the middle set
     row.addEventListener('scroll', () => { if (!moving()) { clearTimeout(settle); settle = setTimeout(wrap, 180); } }, { passive: true });
     addEventListener('resize', () => { W = 0; requestAnimationFrame(() => { W = setW(); wrap(); }); }, { passive: true });
     const step = d => { rest(5000); row.scrollBy({ left: d * row.clientWidth * .6, behavior: reducedMQ.matches ? 'auto' : 'smooth' }); };
-    // the right arrow brings the next signs in from the right, the left arrow the ones before (chef); the slow drift still flows right
+    // the right arrow brings the next signs in from the right, the left arrow the ones before (chef); the slow drift goes the same way
     prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
     if (!lb) return;
     document.body.append(lb);                                        // out of the section, so nothing on the page sits above it
@@ -3515,7 +3513,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=42`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=43`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
