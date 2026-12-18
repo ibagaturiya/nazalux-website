@@ -462,7 +462,8 @@ body.menu-open .scrim::after{opacity:1}
 .pc-card[hidden]{display:none}
 .pc-card.in{animation:pcin .6s var(--ease-out) both;animation-delay:calc(var(--k,0) * 45ms)}
 @keyframes pcin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.pc-img{display:block;aspect-ratio:4/3;overflow:hidden;background:#1a1610;transition:box-shadow .5s var(--ease-out)}
+.pc-tag{position:absolute;left:10px;top:10px;z-index:2;font:400 .58rem/1 var(--mono);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,248,230,.9);background:rgba(12,10,8,.55);padding:6px 8px;border-radius:2px;pointer-events:none}
+.pc-img{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#1a1610;transition:box-shadow .5s var(--ease-out)}
 .pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out),filter .6s var(--ease-out);filter:saturate(.9) brightness(.9)}
 .pc-cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 0;border-top:1px solid transparent}
 .pc-cap b{font:400 clamp(1.05rem,1.25vw,1.3rem)/1.15 var(--display);letter-spacing:-.01em;color:var(--text);transition:color .4s var(--ease-out)}
@@ -1546,51 +1547,51 @@ requestAnimationFrame(frame);
     <div class="pc-filters" role="group" aria-label="Styles"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="lines" aria-pressed="false">Lines</button><button type="button" data-f="rings" aria-pressed="false">Rings</button><button type="button" data-f="hex" aria-pressed="false">Hexagons</button><button type="button" data-f="curves" aria-pressed="false">Curves</button><button type="button" data-f="shapes" aria-pressed="false">Shapes</button><button type="button" data-f="indirect" aria-pressed="false">Indirect</button></div>
     <div class="pc-stage">
       <button class="pc-card" type="button" data-style="lines" data-name="Training floor" data-moods="[[&quot;ex-room-today&quot;, &quot;Today&quot;, 1], [&quot;ex-room-white&quot;, &quot;Warm white&quot;], [&quot;ex-room-turquoise&quot;, &quot;Turquoise&quot;], [&quot;ex-room-magenta&quot;, &quot;Magenta&quot;], [&quot;ex-room-rainbow&quot;, &quot;Rainbow&quot;]]" style="--i:0">
-        <span class="pc-img"><img src="assets/thumb/ex-room-magenta.webp" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-room-magenta.webp" alt="A training floor with columns, lit by magenta lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Training floor</b><span>Lines</span></span>
       </button>
       <button class="pc-card" type="button" data-style="lines" data-name="Corridor, wood" data-moods="[[&quot;ex-corridor-warm&quot;, &quot;Warm white&quot;], [&quot;ex-corridor-rainbow&quot;, &quot;After hours&quot;]]" style="--i:1">
-        <span class="pc-img"><img src="assets/thumb/ex-corridor-warm.webp" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-corridor-warm.webp" alt="A wood panelled corridor with warm white lines on a black ceiling" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, wood</b><span>Lines</span></span>
       </button>
       <button class="pc-card" type="button" data-style="lines" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:2">
-        <span class="pc-img"><img src="assets/thumb/proj-pace.webp" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-pace.webp" alt="A group fitness room with diagonal light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Lines</span></span>
       </button>
       <button class="pc-card" type="button" data-style="lines" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:3">
-        <span class="pc-img"><img src="assets/thumb/ex-corridor-green.webp" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-corridor-green.webp" alt="A corridor under pipes, lit by green lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, pipes</b><span>Lines</span></span>
       </button>
       <button class="pc-card" type="button" data-style="rings" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:4">
-        <span class="pc-img"><img src="assets/thumb/proj-hall.webp" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-hall.webp" alt="The main hall with a large ring and light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Main hall</b><span>Rings</span></span>
       </button>
       <button class="pc-card" type="button" data-style="rings" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:5">
-        <span class="pc-img"><img src="assets/thumb/ex-yoga-night.webp" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/ex-yoga-night.webp" alt="The group fitness room at night with floating rings of light" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Rings</span></span>
       </button>
       <button class="pc-card" type="button" data-style="rings" data-name="Boxing room" data-moods="[[&quot;proj-boxing&quot;, &quot;One ring of light&quot;]]" style="--i:6">
-        <span class="pc-img"><img src="assets/thumb/proj-boxing.webp" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-boxing.webp" alt="A wood panelled boxing room with a single ring light over the bag" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Boxing room</b><span>Rings</span></span>
       </button>
       <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:7">
-        <span class="pc-img"><img src="assets/thumb/proj-hexagon.webp" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-hexagon.webp" alt="Free weight area under a hexagon grid of coloured light" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
       </button>
       <button class="pc-card" type="button" data-style="hex" data-name="Free weights" data-moods="[[&quot;proj-freeweights&quot;, &quot;Hexagon grid&quot;], [&quot;proj-hexagon&quot;, &quot;In colour&quot;]]" style="--i:8">
-        <span class="pc-img"><img src="assets/thumb/proj-freeweights.webp" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-freeweights.webp" alt="Free weight area under a white hexagon grid" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Free weights</b><span>Hexagons</span></span>
       </button>
       <button class="pc-card" type="button" data-style="curves" data-name="Corridor, pipes" data-moods="[[&quot;proj-corridor&quot;, &quot;Slalom under the pipes&quot;], [&quot;ex-corridor-green&quot;, &quot;Green lines&quot;]]" style="--i:9">
-        <span class="pc-img"><img src="assets/thumb/proj-corridor.webp" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-corridor.webp" alt="A corridor with a line of light that snakes under the pipes" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Corridor, pipes</b><span>Curves</span></span>
       </button>
       <button class="pc-card" type="button" data-style="shapes" data-name="Main hall" data-moods="[[&quot;proj-hall&quot;, &quot;Rings and lines&quot;], [&quot;proj-halle-rgb&quot;, &quot;In colour&quot;]]" style="--i:10">
-        <span class="pc-img"><img src="assets/thumb/proj-halle-rgb.webp" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-halle-rgb.webp" alt="The main hall with a square frame and coloured light lines" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Main hall</b><span>Shapes</span></span>
       </button>
       <button class="pc-card" type="button" data-style="indirect" data-name="Group fitness" data-moods="[[&quot;proj-pace&quot;, &quot;Pace lines&quot;], [&quot;proj-yoga&quot;, &quot;Yoga mode&quot;], [&quot;ex-yoga-night&quot;, &quot;Rings at night&quot;]]" style="--i:11">
-        <span class="pc-img"><img src="assets/thumb/proj-yoga.webp" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
+        <span class="pc-img"><i class="pc-tag">Visualisation</i><img src="assets/thumb/proj-yoga.webp" alt="The group fitness room in soft indirect light along the walls" loading="lazy" decoding="async"></span>
         <span class="pc-cap"><b>Group fitness</b><span>Indirect</span></span>
       </button>
     </div>
@@ -1611,7 +1612,7 @@ requestAnimationFrame(frame);
     <div class="shade" aria-hidden="true"></div>
     <div class="lp-meta">
       <span class="tag" id="lp-tag">Today</span>
-      <span class="where">Real project · Fitness studio, Zurich Oberland</span>
+      <span class="where">Visualisation · Fitness studio, Zurich Oberland</span>
     </div>
     <button class="lp-switch" id="lp-switch" type="button" aria-pressed="false"><i aria-hidden="true"></i><span class="lbl">Move across the room to light it</span></button>
     <p class="sr" id="lp-status" aria-live="polite"></p>
@@ -1627,7 +1628,7 @@ requestAnimationFrame(frame);
   <section class="chapters" id="project" aria-labelledby="ch-h">
     <div class="ch-intro">
       <div class="wrap reveal">
-        <p class="label" style="--i:0">Examples · Real project · Fitness studio, Zurich Oberland</p>
+        <p class="label" style="--i:0">Examples · Visualisation · Fitness studio, Zurich Oberland</p>
         <h2 class="big" id="ch-h" style="--i:1">One studio, room by room. <em>Lit as you arrive.</em></h2>
         <p class="lede" style="--i:2"><strong>Each room starts as a photo of the real space.</strong> Scroll and it switches on with the light we designed for it. Hold the button to see it today.</p>
       </div>
@@ -1740,7 +1741,7 @@ requestAnimationFrame(frame);
         <h2 class="big" id="team-h">The people behind <em>the light.</em></h2>
         <p class="tm-lede">Founded in 2025 and based in Switzerland. We are an interdisciplinary team from design, 3D visualisation and lighting technology. Together we give everyday spaces their character: we design the light, show it in photos of your own room and install it.</p>
       </div>
-      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Loris</h3></figcaption></figure>
+      <figure class="tm" style="--i:0" tabindex="0"><div class="tm-img"><img src="assets/team/team-1.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Loris, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Loris</h3><p>Founder of NAZALUX.</p></figcaption></figure>
       <figure class="tm" style="--i:1" tabindex="0"><div class="tm-img"><img src="assets/team/team-2.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Fabio, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Fabio</h3><p>Any question about your project: call Fabio.</p></figcaption></figure>
       <figure class="tm" style="--i:2" tabindex="0"><div class="tm-img"><img src="assets/team/team-3.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Ivan, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Ivan</h3><p>Design concepts, ideas and everything creative: talk to Ivan.</p></figcaption></figure>
       <figure class="tm" style="--i:3" tabindex="0"><div class="tm-img"><img src="assets/team/team-4.webp?v=3" width="1195" height="896" loading="lazy" decoding="async" alt="Flurin, NAZALUX team"></div><figcaption class="tm-bio"><h3 data-noi18n>Flurin</h3><p>Technical and electrical questions go to Flurin.</p></figcaption></figure>
@@ -3517,7 +3518,7 @@ requestAnimationFrame(frame);
   async function set(l, save = true) {
     if (!LANGS.includes(l)) l = 'en';
     if (l !== 'en' && !dicts[l]) {
-      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=41`)).json(); } catch (_) { return; }
+      try { dicts[l] = await (await fetch(`assets/i18n/${l}.json?v=42`)).json(); } catch (_) { return; }
     }
     lang = l; D = dicts[l] || null;
     if (save) { try { localStorage.setItem(KEY, l); } catch (_) { /* storage blocked */ } }
