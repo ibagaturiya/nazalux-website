@@ -15,7 +15,7 @@
   /* lamp pictures: rendered once from the lamp viewer's own 3D models (lit at night) into assets/lamp-pv/<NZ id>.webp
      (3-7 KB each), loaded lazily like any picture. Nothing is drawn live, so the kit never waits for or slows the 3D viewer
      (chef: the extras must not slow the page). A lamp without a file simply shows no picture. */
-  const PV_V = 1;
+  const PV_V = 2;   // 2: transparent background (chef)
   function previewInto(tag, id) {
     const im = tag.querySelector('.nz-pv'); if (!im) return;
     const src = `assets/lamp-pv/${id}.webp?v=${PV_V}`;
@@ -157,7 +157,7 @@
       const src = big.currentSrc || big.src, ext = (/\.(\w+)(?:\?|$)/.exec(src) || [, 'jpg'])[1];
       try { const blob = await (await fetch(src)).blob(); const u = URL.createObjectURL(blob); save(u, base + '.' + ext); setTimeout(() => URL.revokeObjectURL(u), 4000); }
       catch (_) { save(src, base + '.' + ext); }
-      const txt = `NAZALUX ${cur.id} · ${cur.name}${cur.town ? ' · ' + cur.town : ''}\n\n=== AI prompt (paste with your room photo as image 1 and this picture as image 2) ===\n\n${cur.prompt.client}\n\n=== Planner version ===\n\n${cur.prompt.planner}\n\nLamp facts: https://nazalux.com/catalogue.json\n`;
+      const txt = `NAZALUX ${cur.id} · ${cur.name}${cur.town ? ' · ' + cur.town : ''}\n\n=== AI prompt (paste with your room photo as image 1 and this picture as image 2) ===\n\n${cur.prompt.client}\n\n=== Planner version ===\n\n${cur.prompt.planner}\n\nLamp facts: ${new URL('catalogue.json', location.href).href}\n`;   // the live address, wherever the site runs
       const u2 = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
       setTimeout(() => { save(u2, base + '_prompt.txt'); setTimeout(() => URL.revokeObjectURL(u2), 4000); }, 400);
       flash(b, tr('Saved'));
@@ -171,7 +171,7 @@
   let started = false;
   function start() {
     if (started) return; started = true;
-    fetch('references.json?v=3').then(r => r.json()).then(data => {
+    fetch('references.json?v=4').then(r => r.json()).then(data => {
       for (const r of data.references) for (const [img, list] of Object.entries(r.tags)) {
         // each lamp of a picture gets how many hang in this room and how, for its product card
         const k = key(img); TAGS.set(k, list.map(t => { const l = r.lamps.find(x => x.id === t.id) || {}; return { ...t, count: l.count, how: l.how }; })); REF.set(k, r);

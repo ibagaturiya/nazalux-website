@@ -1,6 +1,6 @@
 {
 "name": "NAZALUX lamp catalogue",
-"about": "https://nazalux.com/llms.txt",
+"about": "https://ibagaturiya.github.io/nazalux-website/llms.txt",
 "updated": "2026-12-15",
 "note": "NAZALUX own lamp ids. Sizes in mm, light in lumen and Kelvin. Every lamp can also be made to glow in any colour (RGB).",
 "count": 76,
@@ -40,7 +40,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -79,7 +79,7 @@
 "textured",
 "black"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -123,7 +123,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -163,7 +163,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -203,7 +203,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -243,7 +243,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -283,7 +283,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -319,7 +319,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -355,7 +355,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -391,7 +391,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -433,7 +433,7 @@
 "black",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -471,7 +471,7 @@
 "black",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -505,7 +505,7 @@
 "textured",
 "black"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "free"
 },
 {
@@ -545,7 +545,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -585,7 +585,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -626,7 +626,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -667,7 +667,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -708,7 +708,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -749,7 +749,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "ring"
 },
 {
@@ -801,7 +801,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "square"
 },
 {
@@ -853,7 +853,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "square"
 },
 {
@@ -909,7 +909,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "square"
 },
 {
@@ -961,7 +961,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "rect"
 },
 {
@@ -1013,7 +1013,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "oval"
 },
 {
@@ -1052,7 +1052,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "hexagon"
 },
 {
@@ -1090,7 +1090,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1128,7 +1128,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1166,7 +1166,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1204,7 +1204,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1242,7 +1242,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1280,7 +1280,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1318,7 +1318,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1356,7 +1356,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1399,7 +1399,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1437,7 +1437,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1479,7 +1479,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1517,7 +1517,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1555,7 +1555,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1597,7 +1597,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1639,7 +1639,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1684,7 +1684,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1723,7 +1723,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1766,7 +1766,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1808,7 +1808,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1846,7 +1846,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1884,7 +1884,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1926,7 +1926,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -1968,7 +1968,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2013,7 +2013,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2052,7 +2052,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2095,7 +2095,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2141,7 +2141,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2183,7 +2183,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2221,7 +2221,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2259,7 +2259,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2304,7 +2304,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2343,7 +2343,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2381,7 +2381,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2418,7 +2418,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2463,7 +2463,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2502,7 +2502,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2544,7 +2544,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2586,7 +2586,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2624,7 +2624,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2662,7 +2662,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2700,7 +2700,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2738,7 +2738,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2776,7 +2776,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2814,7 +2814,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2853,7 +2853,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2890,7 +2890,7 @@
 "black",
 "white"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2928,7 +2928,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -2966,7 +2966,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -3004,7 +3004,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -3042,7 +3042,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "line"
 },
 {
@@ -3084,7 +3084,7 @@
 "white",
 "silver"
 ],
-"viewer": "https://nazalux.com/#katalog",
+"viewer": "https://ibagaturiya.github.io/nazalux-website/#katalog",
 "viewerShape": "round"
 }
 ]
