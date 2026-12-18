@@ -546,8 +546,65 @@ function maskSize(w, h) {
   M.x.setTransform(1, 0, 0, 1, 0, 0); M.x.clearRect(0, 0, w, h); M.x.fillStyle = '#fff';
   return M.x;
 }
+/* a script a whose stem is fused into its bowl thins to a plain ring (an o), at most with a tail off it. It is
+   drawn the way a sign maker bends the NAZALUX a: round the bowl from its top right corner, up its right side,
+   back down a stem of its own just beside it and out into the tail, all one tube. Only an a that thinned to such a
+   ring is changed; an a whose stem shows (it runs past the bowl) keeps its own line. */
+function stemA(sk, ch) {
+  if (!sk || ch.normalize('NFD')[0] !== 'a') return sk;
+  const g = sk.g, E = sk.edges.filter(e => !e.dot);
+  const rings = E.filter(e => e.closed || e.a === e.b);
+  if (rings.length !== 1) return sk;
+  const ring = rings[0], J = ring.closed ? -1 : ring.a;
+  const att = E.filter(e => e !== ring && J >= 0 && (e.a === J || e.b === J));
+  if (att.length > 1) return sk;
+  let R = ring.p.slice(); if (!ring.closed && R.length > 2 && dist(R[0], R[R.length - 1]) < 1e-6) R.pop();
+  const Lr = plen(R) + dist(R[0], R[R.length - 1]);
+  if (R.length < 6 || Lr < 4 * g) return sk;
+  R = resample(R, Lr / 160, true);
+  const n = R.length;
+  let y0 = Infinity, y1 = -Infinity, cx = 0, cy = 0;
+  for (const q of R) { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); cx += q[0] / n; cy += q[1] / n; }
+  const H = y1 - y0;
+  // (anything else must be apart from the bowl, above it: an accent)
+  if (E.some(e => e !== ring && !att.includes(e) && ((J >= 0 && (e.a === J || e.b === J)) || Math.max(...e.p.map(q => q[1])) > y0 + .2 * H))) return sk;
+  // the stem: from the bowl's top right corner down to where the tail leaves (or the bowl's bottom right)
+  let iC = 0; R.forEach((q, i) => { if (q[0] - q[1] > R[iC][0] - R[iC][1]) iC = i; });
+  let tail = att.length ? (att[0].a === J ? att[0].p.slice() : rev(att[0].p)) : null;
+  let iB = 0;
+  if (tail) { const at = tail[0]; R.forEach((q, i) => { if (dist(q, at) < dist(R[iB], at)) iB = i; }); }
+  else { iB = -1; R.forEach((q, i) => { if (q[1] > R[iC][1] + .5 * H && (iB < 0 || q[0] + q[1] > R[iB][0] + R[iB][1])) iB = i; }); if (iB < 0) return sk; }
+  const C = R[iC], B = R[iB];
+  if (B[1] - C[1] < .4 * H) return sk;
+  const d = unit(C, B);
+  let nr = [-d[1], d[0]]; if (nr[0] * (C[0] - cx) + nr[1] * (C[1] - cy) < 0) nr = [-nr[0], -nr[1]];   // pointing out of the bowl
+  // round the bowl the long way first (over its top), then up the short way, its right side, to the corner
+  const fw = (iB - iC + n) % n, arcF = fw > n / 2;                    // going forward from C reaches B the long way
+  const loop = []; for (let k = 0; k <= n; k++) loop.push(R[((arcF ? iC + k : iC - k) % n + n) % n]);
+  const off = .85 * g, oIn = .4 * off, oOut = off - oIn, LB = dist(C, B);
+  const moved = loop.map(q => {
+    const t = ((q[0] - C[0]) * d[0] + (q[1] - C[1]) * d[1]) / LB, s = (q[0] - C[0]) * nr[0] + (q[1] - C[1]) * nr[1];
+    const wt = clamp(t < 0 ? 1 + t / .3 : t > .8 ? 1 - (t - .8) / .35 : 1, 0, 1), ws = s >= 0 ? 1 : clamp(1 + s / (.8 * g), 0, 1);
+    const o = oIn * wt * ws; return [q[0] - nr[0] * o, q[1] - nr[1] * o];
+  });
+  const st = trimStart(moved, .6 * g); if (!st) return sk;
+  // the stem down beside it, to the baseline of the bowl, then out into the tail
+  const P = st.slice(), top = [C[0] + nr[0] * oOut, C[1] + nr[1] * oOut];
+  let bot = [B[0] + nr[0] * oOut, B[1] + nr[1] * oOut];
+  if (!tail) { const ex = Math.max(0, y1 - B[1]) / Math.max(d[1], .3); bot = [bot[0] + d[0] * ex, bot[1] + d[1] * ex]; }
+  for (let k = 0; k <= 8; k++) { const t = k / 8; P.push([top[0] + (bot[0] - top[0]) * t, top[1] + (bot[1] - top[1]) * t]); }
+  if (tail) { const r = trimStart(tail, 1.2 * oOut); if (r) P.push(...r); }
+  else {
+    // (a short flick to the right, the way the a leaves for the next letter)
+    const p1 = [bot[0] + d[0] * .12 * H, bot[1] + d[1] * .12 * H], p2 = [p1[0] + .28 * H, p1[1] - .06 * H];
+    for (let k = 1; k <= 8; k++) { const t = k / 8, u = 1 - t; P.push([u * u * bot[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * bot[1] + 2 * u * t * p1[1] + t * t * p2[1]]); }
+  }
+  const nodes = sk.nodes.concat([{ x: P[0][0], y: P[0][1] }, { x: P[P.length - 1][0], y: P[P.length - 1][1] }]);
+  const keep = sk.edges.filter(e => e !== ring && !att.includes(e));
+  return Object.assign({}, sk, { nodes, edges: keep.concat([{ p: P, a: nodes.length - 2, b: nodes.length - 1, closed: false, own: true }]) });
+}
 // one letter's centreline, kept per font and letter (the font drawn so its stroke is about 11 px)
-const SKC = new Map();
+const SKC = new Map(), STEM_A = new Set(['Pacifico', 'Yellowtail']);
 function glyphSk(fam, wt, ch, g) {
   const key = wt + '|' + fam + '|' + ch;
   if (SKC.has(key)) return SKC.get(key);
@@ -560,7 +617,9 @@ function glyphSk(fam, wt, ch, g) {
   if (w * h > 4e6) return null;
   const c = maskSize(w, h); c.font = font; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   c.fillText(ch, pad + L, pad + A);
-  const sk = skeleton(readMask(w, h), w, h, g * sc, pad + L, pad + A, sc);
+  let sk = skeleton(readMask(w, h), w, h, g * sc, pad + L, pad + A, sc);
+  // (the joined scripts only: their a thins to an o)
+  if (STEM_A.has(fam)) try { sk = stemA(sk, ch); } catch (_) { }
   if (document.fonts.check(`${wt} 100px "${fam}"`)) SKC.set(key, sk);
   return sk;
 }
@@ -926,7 +985,7 @@ function gsmooth(p, closed, s) {
 }
 function pieces(sk, dx, dy, tU, gD, rB) {
   const N = sk.nodes.map(n => ({ x: n.x + dx, y: n.y + dy, ends: [] }));
-  const E = sk.edges.map(e => ({ p: e.p.map(q => [q[0] + dx, q[1] + dy]), a: e.a, b: e.b, closed: e.closed, dot: e.dot ? e : null, cut: [0, 0], ext: [false, false], link: [null, null] }));
+  const E = sk.edges.map(e => ({ p: e.p.map(q => [q[0] + dx, q[1] + dy]), a: e.a, b: e.b, closed: e.closed, dot: e.dot ? e : null, own: e.own, cut: [0, 0], ext: [false, false], link: [null, null] }));
   E.forEach((e, k) => { if (e.closed) return; N[e.a].ends.push([k, 0]); N[e.b].ends.push([k, 1]); });
   const lnk = (A, B) => { E[A[0]].link[A[1]] = B; E[B[0]].link[B[1]] = A; };
   const Rj = 1.5 * gD, ext = Math.max(0, .5 * gD - .5 * tU);
@@ -1013,8 +1072,10 @@ function pieces(sk, dx, dy, tU, gD, rB) {
     }
     if (cyc) { add(pts, true); continue; }
     let p = pts;
-    if (sCut) p = trimStart(p, sCut); else if (sExt) p = freeEnd(p, ext, gD);
-    if (p) { if (eCut) { const r = trimStart(rev(p), eCut); p = r && rev(r); } else if (eExt) p = rev(freeEnd(rev(p), ext, gD)); }
+    // (a line drawn here, not thinned from the letter, has no slanted cut to follow at its ends)
+    const fe = E[k0].own ? (q, e) => extendStart(q, e) : (q, e) => freeEnd(q, e, gD);
+    if (sCut) p = trimStart(p, sCut); else if (sExt) p = fe(p, ext);
+    if (p) { if (eCut) { const r = trimStart(rev(p), eCut); p = r && rev(r); } else if (eExt) p = rev(fe(rev(p), ext)); }
     if (p && plen(p) > .25 * tU) add(p, false);
   }
   return out;
