@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRABEO modular pendant</title>
+<meta name="claude:search" content="Page for TRABEO, a modular pendant lamp. It shows renderings of the lamp in three rooms, a landing picture where each module lights up when tapped, and a 3D constructor with night and day light where visitors rotate the lamp, hang it in a dining room, office or living room and choose or build combinations of the modules T1 to T6. White, grey and orange look. Also: lamp configurator, product landing page.">
+<style>
+/* grey and orange, one accent only */
+@font-face{font-family:Jost;src:url(jost.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--navy:#2b2d2f;--ink:#2b2d2f;--acc:#f26a1b;--grey:#6b6e71;--rule:#cfd1d3;--pale:#efeff0}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:#fff;color:var(--ink);letter-spacing:.005em;font:400 18px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,figure,dl,dd{margin:0;padding:0}ul{list-style:none}img{display:block;width:100%;height:auto}a{color:var(--navy)}
+h1{font-weight:300;letter-spacing:.06em;margin-right:-.06em!important;font-size:clamp(38px,6.4vw,84px);line-height:1.02;color:var(--navy);text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.15;color:var(--navy);text-transform:uppercase}h3{font-size:19px;line-height:1.25;color:var(--navy);text-transform:uppercase}
+.wrap{max-width:1360px;margin:auto;padding-inline:clamp(18px,4vw,56px)}section{padding-block:clamp(52px,7vw,96px)}h2+*{margin-top:clamp(22px,3vw,40px)}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;min-height:44px;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-block;border:1px solid var(--navy);color:var(--navy);padding:0 20px;line-height:44px;text-decoration:none}.btn.f{background:var(--acc);border-color:var(--acc);color:#1d1e1f}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--rule)}.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px}
+.nav{transition:background .25s,border-color .25s}.nav a:first-child{font-size:30px;line-height:44px;font-weight:300;letter-spacing:.06em;text-decoration:none;transition:opacity .25s}.nav.top{background:transparent;border-color:transparent}.nav.top a:first-child{opacity:0;pointer-events:none}
+.hero{position:relative;margin-top:-61px;height:100vh;height:100svh;min-height:340px;overflow:hidden;background:#393b3e;color:#fff}
+.pic{--w:max(100vw,187.1svh);position:absolute;width:var(--w);aspect-ratio:2101/1123;left:calc(50% - var(--w)/2);top:calc((100svh - var(--w)*.5345)*.2);isolation:isolate}.pic img,.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.on{mix-blend-mode:screen;opacity:0;transition:opacity .45s ease-out}.on.lit{opacity:1}
+.pic polygon{fill:transparent;stroke:transparent;stroke-width:44;stroke-linejoin:round;pointer-events:all;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.pic polygon:focus-visible{stroke:var(--acc);stroke-width:6}
+.hero .wrap{position:absolute;inset:auto 0 0;padding-bottom:clamp(24px,4vw,48px);pointer-events:none}.hero h1{color:#fff;font-size:clamp(60px,min(23vw,20svh),210px);line-height:.9;margin-left:-.05em}.hero .def{margin-top:14px;color:#fff;font-size:clamp(18px,1.6vw,22px);line-height:1.35;max-width:24em}.hero .tip{margin:0 0 20px;color:#fff;font-size:18px;transition:opacity .4s}.hero .tip.off{opacity:0}
+@media(min-aspect-ratio:13/10){.hero .wrap{text-align:right}.hero h1{margin-right:-.06em!important}.hero .def{margin-left:auto;max-width:none}.hero .tip{margin-bottom:12px}}
+@media(max-aspect-ratio:13/10){.pic{--w:118vw;top:calc(40% - 32vw);-webkit-mask:linear-gradient(transparent,#000 14%,#000 80%,transparent);mask:linear-gradient(transparent,#000 14%,#000 80%,transparent)}}
+</style>
+<nav class="nav top" id="nav" aria-label="Main"><div class="wrap"><a href="#top">TRABEO</a><a class="btn f" href="#build">Constructor</a></div></nav>
+<header class="hero" id="top"><div class="pic" id="pic"><img src="img/off.jpg" alt="The lamp from below in a dark room"><img class="on" id="onT1" src="img/on-t1.jpg" alt=""><img class="on" id="onT2" src="img/on-t2.jpg" alt=""><img class="on" id="onT3" src="img/on-t3.jpg" alt=""><img class="on" id="onT4" src="img/on-t4.jpg" alt=""><img class="on" id="onT5" src="img/on-t5.jpg" alt=""><img class="on" id="onT6" src="img/on-t6.jpg" alt=""><svg viewBox="0 0 2101 1123" role="group" aria-label="The six modules, each one a switch"><polygon data-k="T4" points="527,427 887,280 1100,343 1328,265 1347,267 1347,341 1381,352 1395,345 1400,425 1722,512 1722,534 1340,614 1109,566 1018,589 954,576 954,536 527,449" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T4"/><polygon data-k="T3" points="546,545 720,485 817,500 817,507 573,584 543,578" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T3"/><polygon data-k="T2" points="303,620 546,542 546,578 574,582 571,650 368,716 330,717 300,712" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T2"/><polygon data-k="T5" points="1347,267 1656,161 1662,255 1676,261 1383,353 1347,342" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T5"/><polygon data-k="T1" points="214,640 263,621 305,627 301,712 330,716 367,705 367,752 314,765 203,753 207,738" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T1"/><polygon data-k="T6" points="1655,153 1750,119 1815,149 1823,253 1727,282 1663,258" tabindex="0" role="button" aria-pressed="false" aria-label="Light module T6"/></svg></div><div class="wrap"><p class="tip" id="tip">Tap a part of the lamp to light it.</p><h1>TRABEO</h1><p class="def">from Latin <i>trabs</i>, beam. Trabeated: built from beams, not arches.</p></div></header>
+<main>
+<style>
+.sw{display:inline-flex;border:1px solid var(--navy);background:#fff}.sw button{padding:0 18px;color:var(--navy)}.sw [aria-pressed=true]{background:var(--acc);color:#1d1e1f}
+.rooms{display:grid;gap:16px}.rooms img:first-child{grid-column:1/-1}.rooms img{aspect-ratio:7.5/4.05;object-fit:cover}@media(min-width:700px){.rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.note{color:var(--grey);font-size:16px;margin-top:12px}
+</style>
+<section id="rooms" aria-label="Renderings"><div class="wrap"><div class="rooms"><img src="img/living-low.jpg" width="1024" height="553" alt="Living room, main combination"><img src="img/dining.jpg" width="1024" height="553" alt="Dining room, main combination"><img src="img/meeting.jpg" width="1024" height="553" alt="Meeting room, two crosses"></div><p class="note">AI visualisations</p></div></section>
+<style>
+.stage{position:sticky;top:60px;z-index:5;height:60svh;min-height:380px;background:#0f0d0a;overflow:hidden}.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.stage .sw{position:absolute;left:14px;bottom:12px}.stage #spaces{left:14px;right:14px;top:12px;bottom:auto;display:flex}#spaces button{flex:1;padding:0 4px}@media(min-width:960px){.stage #spaces{right:auto}#spaces button{padding:0 22px}}#apart{position:absolute;right:14px;bottom:12px;background:#fff;border:1px solid var(--navy);color:var(--navy);padding:0 18px}
+#say{position:absolute;left:14px;right:14px;top:66px;text-align:center;color:#fff;font-size:19px;line-height:1.25;pointer-events:none}
+#say{text-shadow:0 0 8px #0f0d0a,0 0 2px #0f0d0a}.stage.day #say{color:#111;text-shadow:none}.side section{padding-block:36px}.side h3+p{margin-top:4px}
+#pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}#pre button{border:1px solid var(--rule);padding:8px 4px;font-size:16px;line-height:1.2;color:var(--ink)}#pre svg{display:block;width:100%;height:44px;margin-bottom:6px}#pre [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.plus{margin:22px 0 8px;font-weight:700;color:var(--navy)}svg.m{display:block;width:62px;height:32px;margin:0 auto 4px;color:#3f4346}
+#rnd{width:100%;margin-top:8px}#strip{display:flex;overflow-x:auto;gap:6px;margin-top:28px;padding:3px 3px 8px}#strip button{flex:none;width:80px;padding:8px 0;border:1px solid var(--rule);font-weight:700;color:var(--navy)}#strip [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.acts[hidden]{display:none}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts button{border:1px solid var(--navy);color:var(--navy);padding:0 14px}.acts button:disabled{opacity:.35;cursor:default}
+#add{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#add button{border:1px solid var(--rule);padding:8px 2px;font-weight:700;color:var(--navy)}#add svg.m{width:100%;max-width:48px;height:26px}
+@media(min-width:960px){.work{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stage{height:calc(100svh - 60px)}.side .wrap{padding-inline:36px}}
+</style>
+<div class="work" id="build"><div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Rotatable 3D model of the lamp"></canvas><div class="sw" id="spaces" role="group" aria-label="Room"><button data-s="dining" aria-pressed="true">Dining</button><button data-s="office" aria-pressed="false">Office</button><button data-s="living" aria-pressed="false">Living</button><button data-s="lamp" aria-pressed="false">Lamp</button></div><div id="say" aria-live="polite">Loading 3D model</div>
+<div class="sw" role="group" aria-label="Light in the room"><button id="nt" aria-pressed="true">Night</button><button id="dy" aria-pressed="false">Day</button></div><button id="apart" aria-pressed="false">Take apart</button></div>
+<div class="side"><section aria-label="Constructor"><div class="wrap"><div id="pre"></div><button class="btn f" id="rnd">Random</button><div id="strip" aria-label="Modules in this lamp"></div><div class="acts" id="acts"><button id="turn">Turn</button><button id="left" aria-label="Move left">←</button><button id="right" aria-label="Move right">→</button><button id="del">Remove</button></div><p class="plus">Add</p><div id="add"></div></div></section></div></div>
+<style>
+#joint{background:var(--pale)}.jt{display:grid;gap:24px}#jbox{position:relative;height:clamp(300px,46svh,520px);background:#e4e4e5;overflow:hidden;margin-inline:calc(-1*clamp(18px,4vw,56px))}#jbox canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#jbox b,#joint li::before{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--ink);font-weight:500;font-size:16px;line-height:1}#jbox b{position:absolute;left:0;top:0;pointer-events:none}#jbox b i{position:absolute;z-index:-1;left:50%;top:50%;width:var(--l);height:1px;background:var(--ink);transform-origin:0 50%;transform:rotate(var(--r))}#jbox b i::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#jbox b span{position:absolute;inset:0;border-radius:50%;background:#fff;display:grid;place-items:center}
+#jsay{position:absolute;left:18px;top:14px}#jgo{position:absolute;right:14px;bottom:12px;min-width:140px}
+#joint ol{list-style:none;padding:0;margin:0;counter-reset:n}#joint li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule);line-height:1.35}#joint li::before{content:counter(n)}
+@media(min-width:900px){.jt{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;align-items:center}#jbox{margin:0}}
+</style>
+<section id="joint"><div class="wrap"><h2>Connection</h2><div class="jt"><div id="jbox"><canvas id="jcv" role="img" aria-label="3D detail of the connection between two modules"></canvas><b><i></i><span>1</span></b><b><i></i><span>2</span></b><b><i></i><span>3</span></b><b><i></i><span>4</span></b><span id="jsay" aria-live="polite"></span><button class="btn f" id="jgo">Connect</button></div>
+<div><ol><li>Magnets pull the modules together and centre them.</li><li>Steel pins carry the weight.</li><li>A sprung bolt locks. It only opens with the orange button.</li><li>Contacts pass on power and data.</li></ol><p class="note">Concept, not yet load tested.</p></div></div></div></section>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const $=i=>document.getElementById(i);
+// Module catalogue. len is the length along the lamp; svg is a 70 x 36 side view.
+const M={
+ head:{n:'T1',len:1,svg:'<path d="M23 7h24v20H23z"/><path class="l" d="M23 28h24v3H23z"/>'},
+ step:{n:'T2',len:4,svg:'<path d="M5 7h60v18H5z"/><path class="l" d="M5 26h60v3H5z"/>'},
+ slim:{n:'T3',len:5,svg:'<path d="M3 7h64v8H3z"/><path class="l" d="M3 16h64v3H3z"/>'},
+ core:{n:'T4',len:3,svg:'<path d="M9 3h52v14H9zM9 24h52v9H9z"/><path class="l" d="M1 18h68v5H1z"/>'},
+ line:{n:'T5',len:2,svg:'<path d="M5 7h60v8H5z"/><path class="l" d="M5 16h60v8H5z"/>'},
+ spot:{n:'T6',len:0.5,svg:'<path d="M23 7h24v22H23z"/><path class="l" d="M29 29h12l4 6H25z"/>'}};
+// Constellations. A number after a module type turns the lamp there: 1 = 90 degrees right, -1 = left.
+const SETS=[['Main','head step slim core line spot'],['Two crosses','head step core slim core step spot'],['Centre','spot slim core slim spot'],['Long','head slim step slim line spot'],['Slim','spot slim slim slim spot'],['Beam','spot step step step spot'],['Glow','head line line line line spot'],['Rhythm','spot step line step line step spot'],['Corner','head step slim spot line:1 core spot']];
+const parse=s=>s.split(' ').map(x=>{const[k,t]=x.split(':');return{k,turn:+t||0}});
+// Lays the modules out on the ceiling plane; returns centre x, z and direction (quarter turns) for each
+function layout(ms){
+ let x=0,z=0,d=0;const D=[[1,0],[0,1],[-1,0],[0,-1]],out=[];
+ ms.forEach((m,i)=>{const l=M[m.k].len;
+  if(i&&m.turn){const o=D[d],pl=M[ms[i-1].k].len,c=pl===1?.5:.25;x-=o[0]*c;z-=o[1]*c;d=(d+m.turn+4)%4;x+=D[d][0]*c;z+=D[d][1]*c}
+  const v=D[d];out.push({x:x+v[0]*l/2,z:z+v[1]*l/2,d,l});x+=v[0]*l;z+=v[1]*l});
+ let a=1e9,b=-1e9,e=1e9,f=-1e9;out.forEach(o=>{const h=o.d%2,w=h?.25:o.l/2,q=h?o.l/2:.25;a=Math.min(a,o.x-w);b=Math.max(b,o.x+w);e=Math.min(e,o.z-q);f=Math.max(f,o.z+q)});
+ out.forEach(o=>{o.x-=(a+b)/2;o.z-=(e+f)/2});return{out,w:b-a,h:f-e}}
+// straight lamps are drawn from the side, so the modules can be told apart; heights are exaggerated a little
+const side=ms=>{const L=layout(ms),W=18.5,k=1.5,b=(x,y,w,h,c)=>`<rect x="${x-w/2}" y="${y*k}" width="${w}" height="${h*k}" fill="${c}"/>`,c='currentColor',o='#f26a1b';
+ return`<svg viewBox="${-W/2} -1.6 ${W} 4.6" aria-hidden="true">`+L.out.map((p,i)=>{const x=p.x,l=p.l;return{head:()=>b(x,0,l,.92,c)+b(x,.92,l,.16,o),step:()=>b(x,0,l,.65,c)+b(x,.65,l,.16,o),slim:()=>b(x,0,l,.21,c)+b(x,.21,l,.16,o),core:()=>b(x,0,l,.75,c)+b(x,.75,l,.16,o)+b(x,.91,l,.3,c),line:()=>b(x,0,l,.15,c)+b(x,.15,l,.3,o),spot:()=>b(x,0,l,.5,c)+b(x,.5,.3,.12,o)}[ms[i].k]()}).join('')+'</svg>'};
+const plan=ms=>{if(ms.every(m=>!m.turn))return side(ms);const L=layout(ms),W=Math.max(L.w,12)+1,H=Math.max(L.h,6.5)+.8;return`<svg viewBox="${-W/2} ${-H/2} ${W} ${H}" aria-hidden="true">`+L.out.map((o,i)=>{const k=ms[i].k,c=o.l===1?1:o.l<1?.7:.42,r=`<g transform="translate(${o.x} ${o.z}) rotate(${o.d*90})">`;
+ return r+(k==='core'?`<rect x="${-o.l/2}" y="-3.25" width="${o.l}" height="6.5" fill="#8b8d8f" opacity=".28"/>`:'')+`<rect x="${-o.l/2}" y="${-c/2}" width="${o.l}" height="${c}" fill="currentColor"/></g>`}).join('')+'</svg>'};
+const icon=t=>`<svg class="m" viewBox="0 0 70 36" fill="currentColor" aria-hidden="true">${M[t].svg.replace(/class="l"/g,'fill="#f26a1b"')}</svg>`;
+let night=true,mods=parse(SETS[0][1]),preset=0,sel=-1,apart=false;
+
+$('add').innerHTML=Object.keys(M).map(t=>`<button data-t="${t}">${icon(t)}<span>${M[t].n}</span></button>`).join('');
+$('pre').innerHTML=SETS.map((c,i)=>`<button data-i="${i}" aria-pressed="${!i}">${plan(parse(c[1]))}${c[0]}</button>`).join('');
+
+
+let rebuild=()=>{},mark=()=>{};
+const size=()=>{const L=layout(mods),w=Math.round(L.w*200),h=Math.round(L.h*200);return h>100?w+' × '+h+' mm':w+' mm'};
+function say(){$('say').textContent=sel>=0?M[mods[sel].k].n+', '+M[mods[sel].k].len*200+' mm':(preset===-2?'Random':preset<0?'Your own':SETS[preset][0])+', '+size()}
+function ui(){
+ $('strip').innerHTML=mods.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===sel}">${icon(m.k)}${M[m.k].n}</button>`).join('');
+ $('turn').disabled=$('left').disabled=sel<1;$('right').disabled=sel<0||sel>mods.length-2;$('del').disabled=sel<0||mods.length<3;
+ [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===preset));
+ for(const b of $('add').children)b.disabled=mods.length>11;
+ $('acts').hidden=sel<0;
+ say();
+}
+function pick(i){sel=i===sel?-1:i;const x=$('strip').scrollLeft;ui();$('strip').scrollLeft=x;mark()}
+function change(){const x=$('strip').scrollLeft;ui();$('strip').scrollLeft=x;rebuild()}
+$('strip').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+$('add').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const at=sel<0?mods.length:sel+1;mods.splice(at,0,{k:b.dataset.t,turn:0});sel=at;preset=-1;change()};
+const swap=d=>{const t=mods[sel].k;mods[sel].k=mods[sel+d].k;mods[sel+d].k=t;sel+=d;preset=-1;change()};
+$('left').onclick=()=>swap(-1);$('right').onclick=()=>swap(1);
+$('del').onclick=()=>{mods.splice(sel,1);sel=-1;preset=-1;change()};
+// Random lamp: beams T2, T3, T5 in a line between two end cubes; sometimes one glass cross, sometimes one corner
+function random(){
+ const R=Math.random,any=a=>a[Math.floor(R()*a.length)],was=mods.map(m=>m.k+m.turn).join();
+ const beams=n=>{const o=[];while(o.length<n){const k=any(['step','slim','slim','line']);if(k!==o[o.length-1])o.push(k)}return o};
+ let out;
+ do{const a=beams(2+Math.floor(R()*3)),end=any(['head','spot']);
+  out=[end,...a].map(k=>({k,turn:0}));
+  if(R()<.08){out.push({k:'spot',turn:0});beams(1+Math.floor(R()*2)).forEach((k,i)=>out.push({k,turn:i?0:any([1,-1])}))}
+  else if(R()<.25)out.splice(1+Math.floor(R()*(a.length+1)),0,{k:'core',turn:0});
+  out.push({k:'spot',turn:0})}while(out.map(m=>m.k+m.turn).join()===was);
+ mods=out;preset=-2;sel=-1;change();$('strip').scrollLeft=0}
+$('rnd').onclick=random;
+$('turn').onclick=()=>{const m=mods[sel];m.turn=m.turn===0?1:m.turn===1?-1:0;preset=-1;change()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;preset=+b.dataset.i;mods=parse(SETS[preset][1]);sel=-1;change()};
+function setApart(v){apart=v;$('apart').textContent=v?'Put together':'Take apart';$('apart').setAttribute('aria-pressed',v)}
+$('apart').onclick=()=>setApart(!apart);
+let light=()=>{},space='dining';
+$('spaces').onclick=e=>{const b=e.target.closest('button');if(!b)return;space=b.dataset.s;for(const c of $('spaces').children)c.setAttribute('aria-pressed',c===b);light()};
+function room(n){night=n;$('nt').setAttribute('aria-pressed',n);$('dy').setAttribute('aria-pressed',!n);$('stage').classList.toggle('day',!n);light()}
+$('nt').onclick=()=>room(true);$('dy').onclick=()=>room(false);
+ui();
+new IntersectionObserver(e=>$('nav').classList.toggle('top',e[0].isIntersecting),{rootMargin:'-70px 0px 0px'}).observe($('top'));
+
+// landing: every module of the lamp is its own switch
+const flip=(p,v)=>{const on=v??p.getAttribute('aria-pressed')!=='true';p.setAttribute('aria-pressed',on);$('on'+p.dataset.k).classList.toggle('lit',on)};
+let touched=false;const press=e=>{const p=e.target.closest('polygon');if(!p)return;if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault()}touched=true;$('tip').classList.add('off');flip(p)};
+$('pic').addEventListener('click',press);$('pic').addEventListener('keydown',press);
+setTimeout(()=>{if(!touched)flip(document.querySelector('[data-k=T4]'),true)},700);
+
+async function start3d(){
+ // Same setup as the NAZALUX viewer: three.js 0.170, a real ceiling, area lights, HDR bloom, ACES tone mapping. 1 unit = 1 m.
+ const [T,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RectAreaLightUniformsLib},{RoundedBoxGeometry}]=await Promise.all([import('three'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),import('three/addons/lights/RectAreaLightUniformsLib.js'),import('three/addons/geometries/RoundedBoxGeometry.js')]);
+ RectAreaLightUniformsLib.init();
+ const cv=$('cv'),box=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;
+ const S=new T.Scene(),bgN=new T.Color(0x0f0d0a),bgD=new T.Color(0xa09a8f);S.background=bgN.clone();S.fog=new T.Fog(0x0f0d0a,4,16);
+ const C=new T.PerspectiveCamera(38,1,.05,80);
+ const std=(color,roughness,metalness,o={})=>new T.MeshStandardMaterial({color,roughness,metalness,...o});
+ const ceil=new T.Mesh(new T.PlaneGeometry(40,40),std(0xd9d3c7,.94,0));ceil.rotation.x=Math.PI/2;S.add(ceil);
+ // daylight from a window, soft ambient, and the light of the lamp itself
+ const hemi=new T.HemisphereLight(0xffffff,0xcfc6b8,.5);S.add(hemi);
+ const win=new T.RectAreaLight(0xdfe6ee,0,8,2.6);win.position.set(-5.2,-1.5,2);win.lookAt(0,-.3,0);S.add(win);
+ const WARM=0xffc48a,rect=()=>{const h=new T.Object3D(),l=new T.RectAreaLight(WARM,0,1,.05);l.rotation.x=Math.PI/2;h.add(l);S.add(h);return{h,l,k:0}};
+ const ups=[rect(),rect(),rect(),rect()],bounce=rect();bounce.h.position.y=-2.9;
+ const fill=new T.PointLight(WARM,0,7,2);fill.position.set(0,-2.2,.6);S.add(fill);
+ // a light surface: HDR emissive, so the bloom pass makes the halo
+ const glow=k=>{const m=std(0xe9e5dc,.45,0,{emissive:0xffd3a3,emissiveIntensity:0});m.userData.k=k;return m};
+ const strip=glow(1),face=glow(.62),edge=glow(.8),opal=glow(.7);const glows=[strip,face,edge,opal];
+ const glass=std(0xe8ecee,.18,0,{transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,emissive:0xffd3a3,emissiveIntensity:0});
+ const rail=std(0xb9bab8,.45,.4,{transparent:true}),steel=std(0x9a9893,.35,.9),cordM=std(0x141312,.7,0);
+ // ---------- rooms: simple furniture under the lamp, floor at y = -2.7 ----------
+ const FL=-2.7,room=new T.Group();S.add(room);
+ const grain=(w,h,base,amp,planks)=>{const d=new Uint8Array(w*h*4);let q=7;const rn=()=>(q=q*16807%2147483647)/2147483647;const rows=planks||1,tone=[],cut=[];for(let i=0;i<rows;i++){tone.push(.82+rn()*.36);cut.push(Math.floor(rn()*w))}
+  const line=Array.from({length:h},()=>rn()),nz=Array.from({length:h*64},()=>rn());
+  for(let y=0;y<h;y++){const r=Math.floor(y*rows/h),edge=planks&&(y*rows/h-r)<rows/h*1.2;for(let x=0;x<w;x++){const u=x/w*63,i=Math.floor(u),f=u-i,n=nz[y*64+i]*(1-f)+nz[y*64+(i+1)%64]*f,seam=planks&&Math.abs(x-cut[r])<1.2;
+   const k=(edge||seam)?.45:((x>cut[r])?tone[r]:tone[(r+3)%rows]||1)*(1+(line[y]*.45+n*.55-.5)*amp),p=(y*w+x)*4;for(let c=0;c<3;c++)d[p+c]=Math.max(0,Math.min(255,base[c]*k));d[p+3]=255}}
+  const t=new T.DataTexture(d,w,h);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+ const walnut=std(0xffffff,.5,0,{map:grain(256,256,[104,70,48],.42)});
+ const mBlack=std(0x1a1a1b,.5,.3),mDark=std(0x2c2b2a,.75,0),mSofa=std(0x8b8883,.95,0),mLight=std(0xd8d4cc,.7,0),mOr=std(0xe8611a,.75,0),mPane=std(0x0a0e14,.12,.2,{emissive:0xdfe9f2,emissiveIntensity:0});
+ const put=(g,m,mat,x,y,z)=>{const o=new T.Mesh(m,mat);o.position.set(x,FL+y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ // box standing at height y (bottom), rounded edge r
+ const bx=(g,mat,x,y,z,w,h,d,r=.008)=>put(g,new RoundedBoxGeometry(w,h,d,3,Math.min(r,w/2.1,h/2.1,d/2.1)),mat,x,y+h/2,z);
+ const cy=(g,mat,x,y,z,r,h,r2=r)=>put(g,new T.CylinderGeometry(r2,r,h,40),mat,x,y+h/2,z);
+ const lathe=(g,mat,x,y,z,p)=>put(g,new T.LatheGeometry(p.map(a=>new T.Vector2(a[0],a[1])),48),mat,x,y,z);
+ const sub=(g,x,z,ry)=>{const s=new T.Group();s.position.set(x,0,z);s.rotation.y=ry;g.add(s);return s};
+ mLight.side=mDark.side=T.DoubleSide;
+ const art=(g,x,y,z,w,h,ry=0)=>{const s=sub(g,x,z,ry);bx(s,mBlack,0,y,0,w,h,.03,.004);bx(s,mLight,0,y+.02,.008,w-.04,h-.04,.03,.002);const c=put(s,new T.CircleGeometry(h*.26,64),mOr,-w*.1,y+h*.56,.026);c.castShadow=false;bx(s,mDark,w*.14,y+h*.16,.012,w*.5,h*.2,.03,.002)};
+ const vase=(g,x,y,z)=>{lathe(g,mDark,x,y,z,[[0,0],[.055,0],[.085,.07],[.075,.15],[.03,.21],[.034,.24]]);for(let i=0;i<5;i++){const a=i*1.26,c=new T.CatmullRomCurve3([new T.Vector3(0,.2,0),new T.Vector3(Math.cos(a)*.05,.36,Math.sin(a)*.05),new T.Vector3(Math.cos(a)*.16,.5+i*.02,Math.sin(a)*.16)]);put(g,new T.TubeGeometry(c,12,.0035,5),walnut,x,y,z);put(g,new T.SphereGeometry(.016,12,10),mOr,x+Math.cos(a)*.16,y+.5+i*.02,z+Math.sin(a)*.16)}};
+ // ---------- three rooms that share nothing but the lamp: walls, floor, ceiling height, furniture and mood are their own ----------
+ const noiseTex=(w,h,f)=>{const d=new Uint8Array(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=f(x,y),p=(y*w+x)*4;for(let i=0;i<3;i++)d[p+i]=Math.max(0,Math.min(255,c[i]));d[p+3]=255}
+  const t=new T.DataTexture(d,w,h);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t};
+ const rnd=q=>()=>(q=q*16807%2147483647)/2147483647;
+ const cloud=(seed,n)=>{const r=rnd(seed),g=[4,9,23,61].map(s=>({s,v:Array.from({length:s*s},r)}));return(x,y)=>{let a=0,k=.5;for(const{s,v}of g){const u=x/n*s,w=y/n*s,i=Math.floor(u),j=Math.floor(w),f=u-i,e=w-j,F=f*f*(3-2*f),E=e*e*(3-2*e),P=(a,b)=>v[(b%s)*s+a%s];a+=k*((P(i,j)*(1-F)+P(i+1,j)*F)*(1-E)+(P(i,j+1)*(1-F)+P(i+1,j+1)*F)*E);k*=.55}return a/1.0-.45}};
+ const cA=cloud(5,256),cB=cloud(9,256);
+ const conc=noiseTex(256,256,(x,y)=>{let v=150+cA(x,y)*75;if(x<1.5||y<1.5)v*=.55;for(const a of[52,204])for(const b of[52,204])if(Math.hypot(x-a,y-b)<4.5)v*=.4;return[v,v*.995,v*.98]});
+ const screed=noiseTex(256,256,(x,y)=>{const v=128+cB(x,y)*95;return[v,v*.99,v*.97]});screed.repeat.set(2,2);
+ const stone=noiseTex(256,256,(x,y)=>{const n=cA(x,y),m=cB(y,x),v=Math.abs(Math.sin((x*.02+y*.035+n*9)))<.03?58:26+m*22;return[v,v*.97,v*.94]});
+ const trav=noiseTex(256,256,(x,y)=>{const v=186+Math.sin(y*.16+cA(x,y)*7)*9+cB(x,y)*40;return[v,v*.94,v*.85]});
+ const oakT=grain(512,512,[186,160,128],.16,6);oakT.repeat.set(2.2,2.2);const smokeT=grain(512,512,[98,74,58],.3,10);smokeT.repeat.set(3,3);
+ const flat=o=>std(0xffffff,o.r??.9,0,o.m?{map:o.m}:{color:o.c});
+ const mStone=flat({m:stone,r:.22}),mTrav=flat({m:trav,r:.75}),mOak=flat({m:oakT,r:.6}),mSmoke=flat({m:smokeT,r:.42}),mScreed=flat({m:screed,r:.38});
+ const mPlaster=std(0xe6ded1,.96,0),mCream=std(0xc2baac,1,0),mVelvet=std(0x8a6a50,.8,0),mChar=std(0x5a514a,.95,0),mRugL=std(0xa9a194,1,0),mWhite=std(0xbfc0bf,.5,0),mShell=std(0xa9acae,.7,0),mLeaf=std(0x5d6850,.8,0,{side:T.DoubleSide}),mSheer=std(0xe9e4da,.95,0,{side:T.DoubleSide,emissive:0xf1ece2,emissiveIntensity:0});
+ const mFire=std(0x000000,1,0,{emissive:0xff6a1c,emissiveIntensity:2.2}),mScreen=std(0x111214,.3,0,{emissive:0xb9c6d2,emissiveIntensity:.35});
+ // walls face inwards only, so the camera can stand outside; the height is measured from the floor
+ const wall=(g,mat,w,h,x,z,ry,y=h/2)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),mat);o.position.set(x,FL+y,z);o.rotation.y=ry;o.receiveShadow=true;g.add(o);return o};
+ const ground=(g,mat,w,d,z=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,d),mat);o.rotation.x=-Math.PI/2;o.position.set(0,FL,z);o.receiveShadow=true;g.add(o)};
+ const tiled=(t,x,y)=>{const c=t.clone();c.repeat.set(x,y);c.needsUpdate=true;return c};
+ // a ring sector standing on the floor: curved sofas and barrel chairs; opens towards +z
+ const arc=(g,mat,x,y,z,r0,r1,h,a,b=.05)=>{const s=new T.Shape(),m=-Math.PI/2;s.absarc(0,0,r1-b,m-a,m+a,false);s.absarc(0,0,r0+b,m+a,m-a,true);const e=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:5,curveSegments:40});e.rotateX(Math.PI/2);e.scale(1,1,1);const o=put(g,e,mat,x,y+h-b,z);return o};
+ // night and day view of a town behind the studio window
+ const town=dayT=>noiseTex(1024,256,(()=>{const r=rnd(77),B=[];for(let l=0;l<3;l++){let x=-20;while(x<1040){const w=26+r()*60*(1+l*.3);B.push({l,x,w,h:(l===0?118:l===1?88:58)+r()*(70-l*14),s:Math.floor(r()*9999)});x+=w+(r()<.25?10+r()*24:1)}}
+  const top=Array.from({length:3},(_,l)=>{const a=new Array(1024);for(const b of B)if(b.l===l)for(let x=Math.max(0,b.x|0);x<Math.min(1024,b.x+b.w);x++)a[x]=b;return a});
+  return(x,y)=>{for(let l=2;l>=0;l--){const b=top[l][x];if(!b||y>b.h)continue;const i=Math.floor((x-b.x)/7),j=Math.floor(y/9),wx=(x-b.x)%7,wy=y%9,win=wx>2&&wx<6&&wy>2.5&&wy<7&&b.h-y>5&&b.w-(x-b.x)>4;const v=Math.abs(Math.sin((i*12.9+j*78.2+b.s)*43.7))%1;
+    if(dayT){const k=[196,172,150][l]+(win?-22:0);return[k,k*1.01,k*1.03]}const k=[50,38,27][l];if(win&&v<.36)return v<.05?[255,150,80]:[214-l*8,172,118];return[k,k*1.05,k*1.18]}
+   const q=y/256;return dayT?[232-q*22,236-q*14,240-q*4]:[96-q*78,84-q*62,86-q*52]}})());
+ const mNight=new T.MeshBasicMaterial({map:town(false),fog:false}),mDay=new T.MeshBasicMaterial({map:town(true),fog:false,transparent:true,opacity:0});
+ const barrel=(g,x,z,ry,mat)=>{const s=sub(g,x,z,ry);cy(s,mat,0,.36,.01,.235,.1,.24);arc(s,mat,0,.34,.02,.205,.275,.42,1.75,.028);cy(s,mBlack,0,.02,0,.03,.34);cy(s,mBlack,0,0,0,.2,.018)};
+ const task=(g,x,z,ry,mat)=>{const s=sub(g,x,z,ry);bx(s,mat,0,.45,0,.47,.05,.46,.024);const b=bx(s,mat,0,.62,-.24,.43,.42,.035,.017);b.rotation.x=-.13;bx(s,mBlack,0,.46,-.245,.05,.22,.02,.006);cy(s,mBlack,0,.09,0,.024,.37);for(let i=0;i<5;i++){const a=sub(s,0,0,i*Math.PI*.4);bx(a,mBlack,.14,.06,0,.28,.026,.035,.01);cy(a,mBlack,.27,0,0,.026,.055)}};
+ const plate=(g,x,y,z)=>{lathe(g,mLight,x,y,z,[[0,.004],[.085,.004],[.135,.02],[.138,.018],[.088,0],[0,0]])},cup=(g,x,y,z)=>lathe(g,mDark,x,y,z,[[0,0],[.032,0],[.036,.09],[.033,.09],[.03,.008],[0,.008]]);
+ const tree=(g,x,z,H)=>{const r=rnd(31),s=sub(g,x,z,0);lathe(s,mTrav,0,0,0,[[0,0],[.17,0],[.24,.2],[.23,.42],[.205,.42],[.2,.36],[0,.36]]);const tips=[];const br=(p,q,w)=>{const c=new T.CatmullRomCurve3([p,p.clone().lerp(q,.5).add(new T.Vector3((r()-.5)*.09,0,(r()-.5)*.09)),q]);put(s,new T.TubeGeometry(c,10,w,6),mDark,0,0,0);for(let i=0;i<60;i++){const u=c.getPoint(.35+r()*.65);tips.push(u.add(new T.Vector3((r()-.5)*.3,(r()-.5)*.26,(r()-.5)*.3)))}};
+  const base=new T.Vector3(0,.34,0),f=new T.Vector3(.04,H*.52,.02);br(base,f,.02);tips.length=0;for(let i=0;i<9;i++){const a=i*2.4;br(new T.Vector3(.04,H*(.42+i*.02),.02),new T.Vector3(Math.cos(a)*(.24+r()*.26),H*(.66+r()*.34),Math.sin(a)*(.24+r()*.24)),.007)}
+  const lf=new T.SphereGeometry(1,6,4),im=new T.InstancedMesh(lf,mLeaf,tips.length),o=new T.Object3D();tips.forEach((p,i)=>{o.position.set(p.x,FL+p.y,p.z);o.rotation.set(r()*6,r()*6,r()*6);o.scale.set(.052,.005,.017);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=true;s.add(im)};
+ const SPACE={
+  // evening: walnut slats, smoked floor, black stone table, velvet barrel chairs
+  dining(g){
+   ground(g,mSmoke,9,9.2,.8);wall(g,mBlack,9,2.7,0,-3.6,0);wall(g,mChar,9,2.7,0,5.4,Math.PI);wall(g,mChar,9.2,2.7,-4.5,.8,Math.PI/2);wall(g,mChar,9.2,2.7,4.5,.8,-Math.PI/2);
+   const n=110,sl=new T.InstancedMesh(new T.BoxGeometry(.045,2.7,.04),walnut,n),mt=new T.Matrix4();for(let i=0;i<n;i++)sl.setMatrixAt(i,mt.makeTranslation(-4.46+i*.0818,FL/2,-3.56));sl.receiveShadow=true;g.add(sl);
+   const top=cy(g,mStone,0,.7,0,.56,.045);top.scale.set(2.7,1,1);const lip=cy(g,mStone,0,.685,0,.52,.015);lip.scale.set(2.72,1,1);
+   for(const x of[-.72,.72]){cy(g,mBlack,x,0,0,.2,.69);for(let i=0;i<22;i++){const a=i/22*Math.PI*2;cy(g,mBlack,x+Math.cos(a)*.2,0,Math.sin(a)*.2,.022,.69)}}
+   for(const x of[-.78,0,.78]){const z=x?.78:.86;barrel(g,x,z,Math.PI+x*.12,mVelvet);barrel(g,x,-z,-x*.12,mVelvet)}barrel(g,-1.86,0,Math.PI/2,mVelvet);barrel(g,1.86,0,-Math.PI/2,mVelvet);
+   for(const x of[-.78,0,.78])for(const s of[-1,1]){plate(g,x,.746,s*.33);cup(g,x+.2,.746,s*.24)}for(const x of[-1.24,1.24])plate(g,x,.746,0);
+   vase(g,-.38,.746,0);lathe(g,mLight,.4,.746,0,[[0,.01],[.06,.01],[.15,.075],[.155,.072],[.065,0],[0,0]]);
+   bx(g,mBlack,0,.3,-3.3,3.4,.5,.42,.006);art(g,.5,1.05,-3.5,1.5,1.05);vase(g,-1.15,.8,-3.3)},
+  // daytime work: high concrete loft, steel window over the town, white worktable with a model
+  office(g){
+   const h=3.5;ground(g,mScreed,10,9.6,.8);const cw=(w,H)=>flat({m:tiled(conc,w/1.2,H/1.2),r:.92});wall(g,cw(9.6,h),9.6,h,-5,.8,Math.PI/2);wall(g,cw(9.6,h),9.6,h,5,.8,-Math.PI/2);wall(g,cw(10,h),10,h,0,5.6,Math.PI);
+   const beam=cw(10,.35);bx(g,beam,0,h-.38,-3.75,10,.38,.4,.004);for(const x of[-2.6,2.6])bx(g,cw(.4,8),x,h-.3,.8,.3,.3,9.6,.004);bx(g,beam,0,0,-3.8,10,.22,.3,.004);
+   for(const mm of[mNight,mDay]){const o=wall(g,mm,15,4.1,0,mm===mDay?-4.68:-4.7,0,1.75);o.receiveShadow=false}
+   for(let i=0;i<=8;i++)bx(g,mBlack,-5+i*1.25,.2,-3.72,i%2?.035:.07,h-.55,.07,.003);for(const y of[.2,1.15,2.1,3.06])bx(g,mBlack,0,y,-3.72,10,.05,.06,.003);
+   {const p=cy(g,mShell,0,0,0,.15,9.9);p.rotation.z=Math.PI/2;p.position.set(0,FL+h-.42,-2.5);for(let i=0;i<9;i++){const r=cy(g,mShell,0,0,0,.158,.03);r.rotation.z=Math.PI/2;r.position.set(-4.4+i*1.1,FL+h-.42,-2.5)}}
+   bx(g,mWhite,0,.71,0,3.3,.035,1.35,.006);for(const x of[-1.25,1.25]){for(const s of[-1,1]){const a=cy(g,mBlack,x,0,s*.36,.016,.73);a.rotation.x=s*-.3;}bx(g,mBlack,x,.68,0,.04,.03,1.0,.004);bx(g,mBlack,x,.2,0,.02,.02,.85,.004)}
+   for(const x of[-1.05,1.0]){const s=sub(g,x,-.22,x<0?.12:-.12);bx(s,mBlack,0,.745,0,.2,.012,.16,.004);bx(s,mBlack,0,.75,-.03,.04,.2,.02,.004);bx(s,mBlack,0,.87,0,.62,.36,.02,.006);const q=put(s,new T.PlaneGeometry(.6,.34),mScreen,0,1.05,.012);q.castShadow=false;bx(s,mShell,0,.746,.3,.38,.012,.12,.004)}
+   {const r=rnd(8);bx(g,mShell,0,.745,-.05,.78,.02,.62,.002);for(let i=0;i<5;i++)for(let j=0;j<4;j++){if(r()<.18)continue;const H=.04+r()*r()*.3;bx(g,i===3&&j===1?mOr:mWhite,-.29+i*.145,.765,-.27+j*.145,.085+r()*.03,i===3&&j===1?.24:H,.085+r()*.03,.001)}}
+   for(const[x,z,l]of[[-.55,.42,.5],[.62,.45,.42]]){const p=cy(g,mWhite,x,0,z,.022,l);p.rotation.z=Math.PI/2;p.rotation.y=.25;p.position.set(x,FL+.768,z)}bx(g,mDark,.35,.745,.45,.21,.012,.3,.002);cup(g,-.2,.745,.5);
+   task(g,-1.05,.95,Math.PI+.2,mShell);task(g,.1,1.05,Math.PI-.25,mOr);task(g,1.1,.95,Math.PI-.05,mShell);task(g,-.6,-1.1,.15,mShell);task(g,.8,-1.1,-.1,mShell);
+   {const s=sub(g,-4.75,-.6,Math.PI/2);for(let i=0;i<4;i++)bx(s,mBlack,0,.35+i*.62,0,3.6,.02,.34,.002);for(const x of[-1.79,-.6,.6,1.79])for(const z of[-.16,.16])bx(s,mBlack,x,0,z,.022,2.3,.022,.002);const r=rnd(19);for(let i=0;i<4;i++)for(let x=-1.7;x<1.65;){if(r()<.22){x+=.25;continue}const w=.2+r()*.2;if(x+w>1.75)break;bx(s,[mWhite,mShell,mDark,mWhite,r()<.4?mOr:mWhite][Math.floor(r()*5)],x+w/2,.372+i*.62,0,w*.93,.14+r()*.26,.28,.003);x+=w}}
+   bx(g,mWhite,4.86,.9,-.3,.05,1.3,2.6,.006);for(let i=0;i<9;i++){const p=bx(g,i===4?mOr:[mShell,mLight][i%2],4.825,1.02+(i%3)*.38,-1.2+Math.floor(i/3)*.8+(i%3)*.12,.006,.3,.42,.001);p.rotation.x=(i%2-.5)*.04}},
+  // Sunday: pale plaster, oak, a curved sofa, sheer curtains and a fire
+  living(g){
+   ground(g,mOak,8.4,9.2,.8);const hx=3.9;wall(g,mPlaster,8.4,2.7,0,-3.6,0);wall(g,mPlaster,8.4,2.7,0,5.4,Math.PI);wall(g,mPlaster,9.2,2.7,-hx-.3,.8,Math.PI/2);wall(g,mPlaster,9.2,2.7,hx+.3,.8,-Math.PI/2);
+   wall(g,mPane,5.6,2.6,-1.1,-3.58,0,1.32);
+   {const w=6.3,N=520,H=2.68,p=new T.PlaneGeometry(w,H,N,1),a=p.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i);a.setZ(i,Math.sin(x*31+Math.sin(x*3.1)*1.7)*.045+Math.sin(x*12.3)*.018)}p.computeVertexNormals();const o=put(g,p,mSheer,-1.05,H/2,-3.36);o.castShadow=false}
+   // chimney breast on the right wall
+   {const s=sub(g,hx,-1.0,-Math.PI/2);bx(s,mPlaster,0,0,-.05,2.5,.42,.75,.02);bx(s,mPlaster,0,1.02,-.08,2.5,1.68,.68,.02);for(const x of[-1.1,1.1])bx(s,mPlaster,x,.4,-.08,.3,.64,.68,.02);bx(s,mBlack,0,.42,-.33,1.92,.6,.03,.002);bx(s,mDark,0,.42,-.02,1.86,.03,.42,.004);
+    const r=rnd(12);for(let i=0;i<13;i++){const h=.12+r()*.2,f=lathe(s,mFire,-.72+i*.12,.45,-.04+(r()-.5)*.14,[[.004,0],[.03,h*.2],[.034,h*.36],[.018,h*.7],[.001,h]]);f.castShadow=false}for(let i=0;i<5;i++){const l=cy(s,mDark,0,0,0,.035,.46);l.rotation.z=Math.PI/2;l.rotation.y=.2-i*.1;l.position.set(-.55+i*.28,FL+.475,.02)}
+    }
+   {const r=cy(g,mRugL,.0,0,.05,1.95,.016);r.scale.z=.86}
+   arc(g,mCream,-.1,.06,1.15,1.62,2.62,.36,.86,.07);arc(g,mCream,-.1,.3,1.15,2.38,2.68,.44,.9,.1);arc(g,mBlack,-.1,0,1.15,1.8,2.45,.07,.8,.01);
+   for(const[a,m]of[[-.62,mOr],[.5,mSofa],[.68,mLight]]){const c=put(g,new T.SphereGeometry(.2,28,18),m,-.1+Math.sin(a)*2.2,.6,1.15-Math.cos(a)*2.2);c.scale.set(1,.92,.62);c.rotation.y=-a;c.rotation.x=-.2}
+   cy(g,mTrav,-.28,0,.12,.46,.32);cy(g,mTrav,.42,0,.52,.3,.42);bx(g,mDark,-.42,.32,.05,.3,.03,.22,.004);bx(g,mOr,-.4,.35,.05,.23,.022,.17,.004);lathe(g,mLight,-.08,.32,.24,[[0,.01],[.05,.01],[.12,.06],[.125,.058],[.055,0],[0,0]]);cup(g,.42,.42,.52);
+   {const s=sub(g,2.0,1.15,-2.1);arc(s,mSofa,0,.08,0,.3,.52,.62,1.7,.08);cy(s,mSofa,0,.08,.04,.38,.32);const c=bx(s,mOr,0,.42,-.2,.36,.3,.1,.045);c.rotation.x=-.25}
+   tree(g,2.62,-2.75,2.3);tree(g,-3.3,-2.3,1.7)}};
+ const LOOK={dining:{box:[4.2,5.1],turn:[-.75,1.3],drop:1,low:0,yaw:.55,ceil:0xc9b9a4,sky:0xffe9d2,amb:.75,win:[-5.2,-1.5,2]},office:{box:[4.3,5.3],turn:[-1.2,1.2],drop:1.72,low:.8,yaw:.24,ceil:0xb6b7b7,sky:0xe4ebf5,amb:1.25,win:[-.5,-1.6,-4.2]},living:{box:[3.0,5.1],turn:[-1.2,.7],drop:.86,low:0,yaw:-.5,ceil:0xeee8dc,sky:0xfff0dc,amb:.62,win:[-1,-1.4,-3.2]},lamp:{drop:.62,low:0,yaw:.72,ceil:0xd9d3c7,sky:0xffffff,amb:.14,win:[-5.2,-1.5,2]}};
+ const sets={};for(const k in SPACE){const g=new T.Group();SPACE[k](g);g.visible=false;g.position.y=-LOOK[k].low;room.add(g);sets[k]=g}
+ // lamp light into the room: an area light downwards and one soft shadow
+ const down=rect();down.l.rotation.x=-Math.PI/2;
+ const spot=new T.SpotLight(WARM,0,9,1.2,1,1.6);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.radius=9;spot.shadow.bias=-.0006;spot.shadow.normalBias=.03;spot.shadow.camera.near=.1;spot.shadow.autoUpdate=false;S.add(spot,spot.target);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const lamp=new T.Group(),rig=new T.Group();lamp.scale.setScalar(.2);S.add(lamp,rig);
+ const cube=(g,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+ const DROP=.62;
+ // each builder draws a module centred on x=0, top at y=0, in units of 200 mm
+ const B={
+  head(g,d){cube(g,d,0,-.4625,0,1,.925,1);cube(g,face,0,-.9625,0,.985,.075,.985)},
+  step(g,d,l){cube(g,d,0,-.375,0,l,.65,.25);cube(g,strip,0,-.725,0,l-.02,.05,.235);cube(g,strip,0,-.025,0,l-.02,.05,.235)},
+  slim(g,d,l){cube(g,d,0,-.105,0,l,.21,.25);cube(g,strip,0,-.23,0,l-.01,.04,.21)},
+  core(g,d,l){cube(g,d,0,-.375,0,l,.75,.5);cube(g,strip,0,-.8,0,l-.04,.1,.4);cube(g,d,0,-.975,0,l,.25,.5);
+   for(const s of[-1,1]){cube(g,glass,0,-.8,s*1.75,l,.1,3);cube(g,edge,0,-.8,s*3.262,l,.1,.024);for(const e of[-1,1])cube(g,edge,e*(l/2+.006),-.8,s*1.75,.012,.1,3)}},
+  line(g,d,l){cube(g,d,0,-.075,0,l,.15,.25);cube(g,opal,0,-.26,0,l-.01,.22,.245)},
+  spot(g,d){cube(g,d,0,-.25,0,.5,.5,.5);const c=new T.Mesh(new T.CircleGeometry(.17,48),strip);c.rotation.x=Math.PI/2;c.position.y=-.503;g.add(c)}};
+ const LM={head:900,step:2400,slim:1500,core:3200,line:1400,spot:500};
+ let parts=[],wires=[],t=0,fit=1,lm=0,dirty=true;
+ const wipe=g=>{for(const c of[...g.children]){g.remove(c);c.traverse(o=>o.geometry&&o.geometry.dispose())}};
+ function build(){
+  wipe(lamp);wipe(rig);parts=[];wires=[];lm=0;const L=layout(mods);
+  let rx=L.w/2,rz=L.h/2;mods.forEach((m,i)=>{if(m.k!=='core')return;const o=L.out[i],h=o.d%2;rx=Math.max(rx,Math.abs(o.x)+(h?3.3:1.5));rz=Math.max(rz,Math.abs(o.z)+(h?1.5:3.3))});
+  fit=Math.max(1.1,Math.hypot(rx,rz)*.4);
+  mods.forEach((m,i)=>{const o=L.out[i],g=new T.Group(),d=std(0x3a3b3d,.6,.15);B[m.k](g,d,o.l);g.userData.i=i;g.rotation.y=-o.d*Math.PI/2;
+   const r=cube(lamp,rail,0,.08,0,o.l,.12,.25);r.rotation.y=g.rotation.y;lamp.add(g);parts.push({g,d,k:m.k,x:o.x,z:o.z,r});lm+=LM[m.k];
+   if(!i||i===mods.length-1||mods[i+1].turn){const w=new T.Group(),c=new T.Mesh(new T.CylinderGeometry(.0022,.0022,DROP,6),steel),e=new T.Mesh(new T.CylinderGeometry(.011,.011,.02,16),steel);c.position.y=-DROP/2;e.position.y=-.01;w.add(c,e);rig.add(w);wires.push({w,x:o.x,z:o.z})}});
+  const pts=[];for(let i=0;i<=24;i++)pts.push(new T.Vector3(Math.sin(i*.75)*.022*Math.sin(i/24*Math.PI),-i/24*DROP,0));
+  const q=L.out[L.out.length-1],cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),60,.0032,6),cordM);rig.add(cord);wires.push({w:cord,x:q.x-(q.d%2?0:.32),z:q.z-(q.d%2?.32:0)});
+  // light going up: first the T2 strips, then the glass wings
+  const src=[...parts.filter(p=>p.k==='step'),...parts.filter(p=>p.k==='core')];
+  ups.forEach((u,i)=>{const p=src[i];u.p=p;if(!p){u.k=0;return}const s=p.k==='step';u.l.width=s?.8:.6;u.l.height=s?.05:1.3;u.k=s?1900*.00105/.04:1500*.00105/.78;u.h.rotation.y=p.g.rotation.y});
+  bounce.l.width=Math.max(.9,rx*.4);bounce.l.height=Math.max(.9,rz*.4);
+  mark();dirty=true}
+ mark=()=>{parts.forEach((p,i)=>p.sel=i===sel);dirty=true};
+ light=()=>{dirty=true;last=performance.now()};rebuild=build;build();
+ // post processing in HDR, multisampled
+ const comp=new EffectComposer(R,new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(S,C));
+ const bloom=new UnrealBloomPass(new T.Vector2(512,512),.5,.3,.8);bloom.compositeMaterial.uniforms.bloomFactors.value=[1,.9,.55,.22,.08];comp.addPass(bloom);
+ const out=new OutputPass();// a trace of dither, so the dark gradients show no steps
+ out.material.fragmentShader=out.material.fragmentShader.replace(/}\s*$/,'float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor.rgb+=(n-.5)*.007;}');comp.addPass(out);
+ // drag to rotate, pinch or ctrl and wheel to zoom
+ let yaw=.72,pit=-.55,rpit=.05,zoom=1,auto=!still,moved=0,pinch=0;const P=new Map(),zs=v=>{zoom=Math.min(1.6,Math.max(.4,v));dirty=true};
+ cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);moved=0;auto=false;pinch=0});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];P.set(e.pointerId,n);
+  if(P.size>1){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zs(zoom*pinch/d);pinch=d;moved=99;return}
+  const dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.009;const tr=LOOK[space].turn;if(tr)yaw=Math.min(tr[1],Math.max(tr[0],yaw));if(space==='lamp')pit=Math.min(-.04,Math.max(-1.45,pit+dy*.006));else rpit=Math.min(.24,Math.max(-.24,rpit+dy*.004));dirty=true});
+ const ray=new T.Raycaster();
+ cv.addEventListener('pointerup',e=>{const one=P.size===1;P.delete(e.pointerId);pinch=0;if(!one||moved>8)return;
+  const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C);
+  const h=ray.intersectObjects(parts.map(p=>p.g),true)[0];if(!h)return;let o=h.object;while(o.userData.i===undefined)o=o.parent;pick(o.userData.i)});
+ cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pinch=0});
+ cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();zs(zoom*(1+e.deltaY*.01))},{passive:false});
+ // sharpness steps down on slow phones
+ const STEPS=[1,.82,.68,.55];let q=0,slow=0;
+ const size=()=>{const w=box.clientWidth,h=box.clientHeight,pr=Math.min(devicePixelRatio,1.75)*STEPS[q];R.setPixelRatio(pr);R.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix();dirty=true};
+ new ResizeObserver(size).observe(box);size();
+ let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=true}).observe(box);
+ let last=0,span=fit,n=night?1:0,m=space==='lamp'?0:1,drop=LOOK[space].drop,low=LOOK[space].low,shown='';
+ function frame(ms){requestAnimationFrame(frame);if(!seen||document.hidden){last=ms;return}
+  const raw=ms-last,dt=Math.min(.05,raw/1000);last=ms;
+  if(raw<400){slow=raw>30?slow+1:Math.max(0,slow-2);if(slow>45&&q<STEPS.length-1){q++;slow=0;size()}}
+  const to=(v,g,k)=>{const d=g-v;if(Math.abs(d)<.0015)return g;dirty=true;return still?g:v+d*(1-Math.exp(-dt*k))};
+  t=to(t,apart?1:0,6);n=to(n,night?1:0,5);span=to(span,fit*(1+.3*t),5);m=to(m,space==='lamp'?0:1,4);const K=LOOK[space];drop=to(drop,K.drop,5);low=to(low,K.low,5);
+  if(shown!==space){if(shown)auto=!still;shown=space;yaw=K.yaw;ceil.material.color.set(K.ceil);hemi.color.set(K.sky);win.position.set(...K.win);K.win[2]<-3?win.lookAt(K.win[0],K.win[1],4):win.lookAt(0,-.3,0);if(space==='living'){fill.position.set(3.2,-2.15,-1);fill.color.set(0xff7a30)}else{fill.position.set(0,-2.2,.6);fill.color.set(WARM)}dirty=true;for(const k in sets)sets[k].visible=k===space;spot.shadow.needsUpdate=true}room.visible=m>.02;if(drop!==K.drop)spot.shadow.needsUpdate=true;
+  if(auto){yaw=K.yaw+Math.sin(ms/4500)*(.4-.16*m);dirty=true}if(!dirty)return;dirty=false;
+  const k1=1+.3*t,day=1-n;lamp.position.y=-drop;rail.opacity=Math.min(1,t*1.4);
+  parts.forEach(p=>{p.g.position.set(p.x*k1,-.75*t,p.z*k1);p.r.position.set(p.x*k1,-.06,p.z*k1);p.r.scale.x=k1;p.r.visible=t>.02;
+   if(p.sel)p.d.emissive.set(0xff5a0a).multiplyScalar(1.5);else p.d.emissive.copy(p.d.color).multiplyScalar(n*(.2+.75*m))});
+  wires.forEach(o=>{o.w.position.set(o.x*k1*.2,0,o.z*k1*.2);o.w.scale.y=drop/DROP});
+  ups.forEach(u=>{if(u.p)u.h.position.set(u.p.x*k1*.2,-drop+.005-.15*t,u.p.z*k1*.2);u.l.intensity=u.k*(.28+.72*n)*Math.min(1,.35+fit*.22)});
+  const vf=(19+5*m)*Math.PI/180;
+  const hf=Math.atan(Math.tan(vf)*C.aspect),mix=(a,b)=>a+(b-a)*m,p=mix(pit,rpit);
+  let D=mix(Math.max(span/(1.86*Math.tan(hf)),span*.62/(1.25*Math.tan(vf)),1.1)*zoom+span*.14,Math.max(3.4,Math.max(span,2.9)/(1.75*Math.tan(hf))+.45)*zoom),ty=mix(-drop-.05-.08*t,-1.52-low*.86);
+  // the camera never leaves the room: it stops before the walls and opens its angle instead
+  let fv=vf;if(K.box&&m>.02){const ax=Math.abs(Math.sin(yaw)*Math.cos(p)),az=Math.cos(yaw)*Math.cos(p),far=Math.min(K.box[0]/Math.max(ax,.001),az>0?K.box[1]/Math.max(az,.001):2.6/Math.max(-az,.001));if(D>far){fv=Math.min(.62,Math.atan(Math.tan(vf)*D/far));D=far}}
+  if(Math.abs(C.fov-fv*114.592)>.01){C.fov=fv*114.592;C.updateProjectionMatrix()}
+  C.position.set(Math.sin(yaw)*Math.cos(p)*D,Math.min(-.12,Math.max(FL-low+.12,ty+Math.sin(p)*D)),Math.cos(yaw)*Math.cos(p)*D);C.lookAt(0,ty,0);
+  S.background.copy(bgN).lerp(bgD,day);S.fog.color.copy(S.background);S.fog.near=D+1.2-.95*day*(1-m)+3*m;S.fog.far=D+9-7.4*day*(1-m)+9*m;
+  hemi.intensity=.85*day+(.14+(K.amb-.14)*m)*n;mSheer.emissiveIntensity=.42*day+.02*n;mDay.opacity=day;mNight.color.setScalar(.8*n+.1);mPane.emissiveIntensity=1.5*day+.035*n;down.h.position.y=-drop-.3;down.l.width=bounce.l.width;down.l.height=Math.min(1.4,bounce.l.height*.6);down.l.intensity=m*lm*(.00016+.0005*n)/(down.l.width*down.l.height);spot.position.set(0,-drop-.28,0);spot.target.position.set(0,FL-low,0);spot.intensity=m*(2+9*n)*Math.min(1.3,lm/7000);win.intensity=4.2*day;
+  glows.forEach(m=>m.emissiveIntensity=(2.4+3.4*n)*m.userData.k);glass.emissiveIntensity=.1+.3*n;glass.opacity=.26+.12*day;
+  bounce.l.intensity=lm*(.00012+.00026*n)/(bounce.l.width*bounce.l.height);fill.intensity=space==='living'?(.5+1.3*n)*m:(.15+.3*n)*(1-m);
+  const small=box.clientWidth<720;bloom.strength=(.22+.3*n)*(small?.6:.8);bloom.radius=small?.2:.35;bloom.threshold=.8-.25*n+.13*day;bloom.highPassUniforms.smoothWidth.value=Math.max(.01,.25*n);
+  comp.render(dt)}
+ requestAnimationFrame(frame);say();
+ // ---------- connection detail, units in mm: magnets align, pins carry, a sprung bolt locks ----------
+ (function joint(){
+  const cv=$('jcv'),bx=$('jbox'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+  const S=new T.Scene();S.background=new T.Color(0xe4e4e5);const C=new T.PerspectiveCamera(26,1,10,3000);
+  S.add(new T.HemisphereLight(0xffffff,0xb9b9bb,1.7));const a=new T.DirectionalLight(0xffffff,2.6);a.position.set(-120,260,220);const b=new T.DirectionalLight(0xffffff,1);b.position.set(200,40,-160);S.add(a,b);
+  const m=(c,r=.45,e=.25,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:e,...o});
+  const dark=m(0x3a3c3e,.6,.1),steel=m(0xb9bcbf,.3,.45),mag=m(0x7c8084,.35,.4),gold=m(0xd9a441,.35,.4),org=m(0xf26a1b,.5,0),hole=m(0x101112,.9,0),ghost=m(0x55585b,.4,.1,{transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}),edge=new T.LineBasicMaterial({color:0x55585b});
+  const led=()=>m(0x8f9193,.5,0,{emissive:0xffa24d,emissiveIntensity:0}),ledL=led(),ledR=led();ledL.emissiveIntensity=1.6;
+  const L=new T.Group(),Q=new T.Group(),bolt=new T.Group();S.add(L,Q);L.add(bolt);
+  const box=(g,mt,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);g.add(o);return o};
+  const cyl=(g,mt,x,y,z,r,h,ax='x')=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,32),mt);if(ax==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);g.add(o);return o};
+  for(const[g,s]of[[L,-1],[Q,1]]){const h=box(g,ghost,s*60,0,0,120,50,50);const e=new T.LineSegments(new T.EdgesGeometry(h.geometry),edge);e.position.copy(h.position);g.add(e);
+   box(g,s<0?ledL:ledR,s*61,-23,0,116,4,42);box(g,dark,s*5,1,0,10,44,46);for(const z of[-15,15])cyl(g,mag,s*4.2,-10,z,6,9)}
+  // fixed side: holes, contact pads, the sprung bolt with its release button
+  for(const z of[-16,16])cyl(L,hole,-.1,8,z,3.6,.4);box(L,hole,-.1,8,0,.4,6.4,11.4);for(const z of[-5.5,0,5.5])box(L,gold,0,-10,z,.8,6,3.6);
+  cyl(bolt,org,-13,3,0,2.5,14,'y');box(bolt,org,-13,-5,0,6,2,19);for(const z of[-8.5,8.5])box(bolt,org,-13,9.5,z,3,31,2);cyl(bolt,org,-13,26.5,0,10,3.6,'y');
+  const coil=[];for(let i=0;i<=120;i++)coil.push(new T.Vector3(Math.cos(i/120*Math.PI*10)*3.6,i/120-1,Math.sin(i/120*Math.PI*10)*3.6));const spring=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(coil),240,.09,6),steel);spring.position.set(-13,-6,0);L.add(spring);
+  // moving side: steel pins, tongue with a slot for the bolt, sprung contacts
+  for(const z of[-16,16]){cyl(Q,steel,-3,8,z,3,26);const t=new T.Mesh(new T.SphereGeometry(3,24,16),steel);t.position.set(-16,8,z);Q.add(t)}
+  box(Q,steel,-20,8,0,4,5,10);box(Q,steel,-3,8,0,14,5,10);for(const z of[-3.9,3.9])box(Q,steel,-14,8,z,10,5,2.2);
+  for(const z of[-5.5,0,5.5])cyl(Q,gold,-.6,-10,z,1.3,3);
+  const tag=[...document.querySelectorAll('#jbox b')],at=[()=>[Q,0,-10,15],()=>[Q,-13,10,-16],()=>[bolt,-13,28,0],()=>[Q,-1,-11,0]],off=[[46,34],[-6,-62],[-76,-2],[4,74]],v=new T.Vector3();
+  let on=false,g=52,open=0,yaw=-.62,pit=.36,dirty=true,seen=false,last=0,press=0;const G=52;
+  const show=()=>{$('jgo').textContent=on?'Disconnect':'Connect';$('jsay').textContent=on?(g<.01&&open<.02?'Connected and locked':'Connecting'):(g>G-.5?'Disconnected':open>.9?'Unlocked':'Releasing')};
+  $('jgo').onclick=()=>{on=!on;dirty=true;last=performance.now();show()};
+  const size=()=>{const w=bx.clientWidth,h=bx.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();dirty=true};new ResizeObserver(size).observe(bx);
+  new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=true}).observe(bx);
+  let dr=null;cv.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>dr=null);cv.addEventListener('pointercancel',()=>dr=null);
+  cv.addEventListener('pointermove',e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.009;pit=Math.min(1.3,Math.max(-1.2,pit+(e.clientY-dr[1])*.007));dr=[e.clientX,e.clientY];dirty=true});
+  const step=(x,to,s)=>x<to?Math.min(to,x+s):Math.max(to,x-s);
+  function frame(ms){requestAnimationFrame(frame);if(!seen||document.hidden){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;
+   const g0=g,o0=open;
+   if(on){// by hand up to 10 mm, then the magnets pull; the tongue pushes the bolt down until its slot is above it
+    g=step(g,0,dt*(g>10?46:g*9+30));open=g>22?step(open,0,dt*5):g>0?step(open,1,dt*9):step(open,0,dt*14)}
+   else{if(g<=0&&open<1)open=step(open,1,dt*4);else{g=step(g,G,dt*(g<8?26:60));open=g>24?step(open,0,dt*5):open}}
+   if(still&&(on?g>0||open>0:g<G)){g=on?0:G;open=0}
+   if(g!==g0||open!==o0){dirty=true;show()}if(!dirty)return;dirty=false;
+   L.position.x=-g/2;Q.position.x=g/2;bolt.position.y=-11*open;spring.scale.set(1,15-11*open,1);spring.position.y=-6-11*open;
+   ledR.emissiveIntensity=g<.6?1.6:0;
+   const hf=Math.atan(Math.tan(13*Math.PI/180)*C.aspect),D=Math.max(118/Math.tan(hf)*.62,58/Math.tan(13*Math.PI/180))+30;
+   C.position.set(Math.sin(yaw)*Math.cos(pit)*D,Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);C.lookAt(0,0,0);R.render(S,C);
+   tag.forEach((t,i)=>{const[o,x,y,z]=at[i]();v.set(x,y,z);o.localToWorld(v);v.project(C);const[p,q]=off[i];t.style.transform=`translate(${(v.x+1)/2*bx.clientWidth+p}px,${(1-v.y)/2*bx.clientHeight+q}px) translate(-50%,-50%)`;t.style.setProperty('--l',Math.hypot(p,q)+'px');t.style.setProperty('--r',Math.atan2(-q,-p)+'rad')})}
+  size();show();requestAnimationFrame(frame)})();
+}
+start3d().catch(e=>{console.error(e);$('say').textContent='3D could not start in this browser';$('apart').hidden=true});
+}
+
+</script>
+</body></html>
