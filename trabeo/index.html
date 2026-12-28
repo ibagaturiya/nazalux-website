@@ -71,22 +71,25 @@ button{font:inherit;color:inherit;background:none;border:0;border-radius:0;min-h
 #pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}#pre button{border:1px solid var(--rule);padding:8px 4px;font-size:16px;line-height:1.2;color:var(--ink)}#pre svg{display:block;width:100%;height:44px;margin-bottom:6px}#pre [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .plus{margin:22px 0 8px;font-weight:700;color:var(--navy)}svg.m{display:block;width:62px;height:32px;margin:0 auto 4px;color:#3f4346}
 #rnd{width:100%;margin-top:8px}#strip{display:flex;overflow-x:auto;gap:6px;margin-top:28px;padding:3px 3px 8px}#strip button{flex:none;width:80px;padding:8px 0;border:1px solid var(--rule);font-weight:700;color:var(--navy)}#strip [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.ang[hidden]{display:none}.ang{display:grid;grid-template-columns:1fr auto;margin-top:10px}.ang input{grid-column:1/-1}output{font-weight:500}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}.rng::-webkit-slider-runnable-track{height:2px;background:var(--ink)}.rng::-moz-range-track{height:2px;background:var(--ink)}.rng::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-12px;border-radius:50%;background:var(--acc);border:1px solid var(--ink)}.rng::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--acc);border:1px solid var(--ink)}
+#tags{position:absolute;inset:0;pointer-events:none;opacity:0;color:#fff;font-size:15px;line-height:1.25}#tags svg{position:absolute;inset:0;width:100%;height:100%}#tags path{stroke:currentColor;stroke-width:1;fill:none}#tags circle{fill:var(--acc)}#tags div{position:absolute;left:0;top:0;white-space:nowrap;text-shadow:0 0 6px #0f0d0a,0 0 2px #0f0d0a}#tags b{display:block;font-weight:500}#tags.many div{font-size:0}#tags.many b{font-size:14px}.stage.day #tags{color:#111}.stage.day #tags div{text-shadow:0 0 5px #fff,0 0 2px #fff}@media(min-width:760px){#tags{font-size:17px}}
 .acts[hidden]{display:none}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts button{border:1px solid var(--navy);color:var(--navy);padding:0 14px}.acts button:disabled{opacity:.35;cursor:default}
 #add{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#add button{border:1px solid var(--rule);padding:8px 2px;font-weight:700;color:var(--navy)}#add svg.m{width:100%;max-width:48px;height:26px}
 @media(min-width:960px){.work{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.stage{height:calc(100svh - 60px)}.side .wrap{padding-inline:36px}}
 </style>
-<div class="work" id="build"><div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Rotatable 3D model of the lamp"></canvas><div class="sw" id="spaces" role="group" aria-label="Room"><button data-s="dining" aria-pressed="true">Dining</button><button data-s="office" aria-pressed="false">Office</button><button data-s="living" aria-pressed="false">Living</button><button data-s="lamp" aria-pressed="false">Lamp</button></div><div id="say" aria-live="polite">Loading 3D model</div>
+<div class="work" id="build"><div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Rotatable 3D model of the lamp"></canvas><div class="sw" id="spaces" role="group" aria-label="Room"><button data-s="dining" aria-pressed="true">Dining</button><button data-s="office" aria-pressed="false">Office</button><button data-s="living" aria-pressed="false">Living</button><button data-s="lamp" aria-pressed="false">Lamp</button></div><div id="tags"></div><div id="say" aria-live="polite">Loading 3D model</div>
 <div class="sw" role="group" aria-label="Light in the room"><button id="nt" aria-pressed="true">Night</button><button id="dy" aria-pressed="false">Day</button><button id="cl" aria-pressed="false">RGB</button></div><input type="range" id="hue" min="0" max="360" step="1" aria-label="Light colour" hidden><button id="apart" aria-pressed="false">Take apart</button></div>
-<div class="side"><section><div class="wrap"><h2>Constructor</h2><p class="lead">Pick a combination, or build your own below.</p><div id="pre"></div><button class="btn f" id="rnd">Random</button><div id="strip" aria-label="Modules in this lamp"></div><div class="acts" id="acts"><button id="turn">Turn</button><button id="left" aria-label="Move left">←</button><button id="right" aria-label="Move right">→</button><button id="del">Remove</button></div><p class="plus">Add</p><div id="add"></div></div></section></div></div>
+<div class="side"><section><div class="wrap"><h2>Constructor</h2><p class="lead">Pick a combination, or build your own below.</p><div id="pre"></div><button class="btn f" id="rnd">Random</button><div id="strip" aria-label="Modules in this lamp"></div><label class="ang" id="ang" hidden><span>Angle to the module before</span><output id="deg">0°</output><input class="rng" type="range" id="turn" min="-135" max="135" step="1" value="0"></label><div class="acts" id="acts"><button id="left" aria-label="Move left">←</button><button id="right" aria-label="Move right">→</button><button id="del">Remove</button></div><p class="plus">Add</p><div id="add"></div></div></section></div></div>
 <style>
 #joint{background:#fff}.jt{display:grid;gap:24px}#jbox{position:relative;height:clamp(300px,46svh,520px);background:#e4e4e5;overflow:hidden;margin-inline:calc(-1*clamp(18px,4vw,56px))}#jbox canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #jbox b,#joint li::before{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--ink);font-weight:500;font-size:16px;line-height:1}#jbox b{position:absolute;left:0;top:0;pointer-events:none}#jbox b i{position:absolute;z-index:-1;left:50%;top:50%;width:var(--l);height:1px;background:var(--ink);transform-origin:0 50%;transform:rotate(var(--r))}#jbox b i::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#jbox b span{position:absolute;inset:0;border-radius:50%;background:#fff;display:grid;place-items:center}
-#jsay{position:absolute;left:18px;top:14px}#jgo{position:absolute;right:14px;bottom:12px;min-width:140px}
+#jsay{position:absolute;left:18px;top:14px}.jc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:14px}.jc label{display:grid;grid-template-columns:1fr auto}.jc input{grid-column:1/-1}#jgo{min-width:128px}
 #joint ol{list-style:none;padding:0;margin:0;counter-reset:n}#joint li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule);line-height:1.35}#joint li::before{content:counter(n)}
 @media(min-width:900px){.jt{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:48px;align-items:center}#jbox{margin:0}}
 </style>
-<section id="joint"><div class="wrap"><h2>Connection</h2><div class="jt"><div id="jbox"><canvas id="jcv" role="img" aria-label="3D detail of the connection between two modules"></canvas><b><i></i><span>1</span></b><b><i></i><span>2</span></b><b><i></i><span>3</span></b><b><i></i><span>4</span></b><span id="jsay" aria-live="polite"></span><button class="btn f" id="jgo">Connect</button></div>
-<div><ol><li>Magnets pull the modules together and centre them.</li><li>Steel pins carry the weight.</li><li>A sprung bolt locks. It only opens with the orange button.</li><li>Contacts pass on power and data.</li></ol><p class="note">Concept, not yet load tested.</p></div></div></div></section>
+<section id="joint"><div class="wrap"><h2>Connection</h2><p class="lead">One round joint for every angle, up to 135° to each side.</p><div class="jt"><div><div id="jbox"><canvas id="jcv" role="img" aria-label="3D detail of the connection between two modules"></canvas><b><i></i><span>1</span></b><b><i></i><span>2</span></b><b><i></i><span>3</span></b><b><i></i><span>4</span></b><span id="jsay" aria-live="polite"></span></div><div class="jc"><label><span>Angle</span><output id="jdeg">30°</output><input class="rng" type="range" id="jang" min="-135" max="135" step="1" value="30"></label><button class="btn f" id="jgo">Connect</button></div></div>
+<div><ol><li>Ring magnets pull the two discs together and centre them, at any angle.</li><li>The upper disc rests on the lower one, so the magnets carry no weight.</li><li>The orange knob clamps the pin. The angle is fixed and the module is locked.</li><li>Ring contacts pass on power and data in every position.</li></ol><p class="note">Concept, not yet load tested.</p></div></div></div></section>
 </main>
 <style>.foot{background:#393b3e;color:#fff;padding-block:clamp(56px,8vw,110px) 36px}.foot b{display:block;font-weight:300;letter-spacing:.06em;font-size:clamp(52px,12vw,170px);line-height:.95;margin-left:-.05em}.foot div div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;margin-top:36px;padding-top:18px;border-top:1px solid #6b6e71}.foot a{color:#fff;text-underline-offset:5px}</style>
 <footer class="foot"><div class="wrap"><b>TRABEO</b><div><span>Modular pendant lamp. Concept, 2026.</span><a href="#top">Back to top</a></div></div></footer>
@@ -103,21 +106,24 @@ const M={
  core:{n:'T4',len:3,svg:'<path d="M9 3h52v14H9zM9 24h52v9H9z"/><path class="l" d="M1 18h68v5H1z"/>'},
  line:{n:'T5',len:2,svg:'<path d="M5 7h60v8H5z"/><path class="l" d="M5 16h60v8H5z"/>'},
  spot:{n:'T6',len:0.5,svg:'<path d="M23 7h24v22H23z"/><path class="l" d="M29 29h12l4 6H25z"/>'}};
-// Constellations. A number after a module type turns the lamp there: 1 = 90 degrees right, -1 = left.
-const SETS=[['Main','head step slim core line spot'],['Two crosses','head step core slim core step spot'],['Centre','spot slim core slim spot'],['Long','head slim step slim line spot'],['Slim','spot slim slim slim spot'],['Beam','spot step step step spot'],['Glow','head line line line line spot'],['Rhythm','spot step line step line step spot'],['Corner','head step slim spot line:1 core spot']];
+// Constellations. A number after a module type turns the lamp there by that many degrees, to the right if positive.
+const SETS=[['Main','head step slim core line spot'],['Two crosses','head step core slim core step spot'],['Centre','spot slim core slim spot'],['Long','head slim step slim line spot'],['Slim','spot slim slim slim spot'],['Beam','spot step step step spot'],['Glow','head line line line line spot'],['Rhythm','spot step line step line step spot'],['Angle','head step slim slim:35 line spot']];
 const parse=s=>s.split(' ').map(x=>{const[k,t]=x.split(':');return{k,turn:+t||0}});
-// Lays the modules out on the ceiling plane; returns centre x, z and direction (quarter turns) for each
+// Lays the modules out on the ceiling plane; returns centre x, z and direction a (radians) for each.
+// The joint is a vertical axis just inside the end of a beam, or the middle of a cube.
 function layout(ms){
- let x=0,z=0,d=0;const D=[[1,0],[0,1],[-1,0],[0,-1]],out=[];
- ms.forEach((m,i)=>{const l=M[m.k].len;
-  if(i&&m.turn){const o=D[d],pl=M[ms[i-1].k].len,c=pl===1?.5:.25;x-=o[0]*c;z-=o[1]*c;d=(d+m.turn+4)%4;x+=D[d][0]*c;z+=D[d][1]*c}
-  const v=D[d];out.push({x:x+v[0]*l/2,z:z+v[1]*l/2,d,l});x+=v[0]*l;z+=v[1]*l});
- let a=1e9,b=-1e9,e=1e9,f=-1e9;out.forEach(o=>{const h=o.d%2,w=h?.25:o.l/2,q=h?o.l/2:.25;a=Math.min(a,o.x-w);b=Math.max(b,o.x+w);e=Math.min(e,o.z-q);f=Math.max(f,o.z+q)});
- out.forEach(o=>{o.x-=(a+b)/2;o.z-=(e+f)/2});return{out,w:b-a,h:f-e}}
+ let x=0,z=0,a=0;const out=[];
+ ms.forEach((m,i)=>{const l=M[m.k].len;let j=0;
+  if(i&&m.turn){const pl=M[ms[i-1].k].len;j=pl===1?.5:pl<1?.25:.13;x-=Math.cos(a)*j;z-=Math.sin(a)*j;a+=m.turn*Math.PI/180;x+=Math.cos(a)*j;z+=Math.sin(a)*j}
+  const c=Math.cos(a),s=Math.sin(a);out.push({x:x+c*l/2,z:z+s*l/2,a,l,j});x+=c*l;z+=s*l});
+ let p=1e9,b=-1e9,e=1e9,f=-1e9;out.forEach(o=>{const c=Math.abs(Math.cos(o.a)),s=Math.abs(Math.sin(o.a)),w=c*o.l/2+s*.25,q=s*o.l/2+c*.25;p=Math.min(p,o.x-w);b=Math.max(b,o.x+w);e=Math.min(e,o.z-q);f=Math.max(f,o.z+q)});
+ out.forEach(o=>{o.x-=(p+b)/2;o.z-=(e+f)/2});return{out,w:b-p,h:f-e}}
+// two glass wings leave less room to fold than two beams
+const maxTurn=i=>mods[i].k==='core'||mods[i-1].k==='core'?85:135;
 // straight lamps are drawn from the side, so the modules can be told apart; heights are exaggerated a little
 const side=ms=>{const L=layout(ms),W=18.5,k=1.5,b=(x,y,w,h,c)=>`<rect x="${x-w/2}" y="${y*k}" width="${w}" height="${h*k}" fill="${c}"/>`,c='currentColor',o='#f26a1b" class="lt';
  return`<svg viewBox="${-W/2} -1.6 ${W} 4.6" aria-hidden="true">`+L.out.map((p,i)=>{const x=p.x,l=p.l;return{head:()=>b(x,0,l,.92,c)+b(x,.92,l,.16,o),step:()=>b(x,0,l,.65,c)+b(x,.65,l,.16,o),slim:()=>b(x,0,l,.21,c)+b(x,.21,l,.16,o),core:()=>b(x,0,l,.75,c)+b(x,.75,l,.16,o)+b(x,.91,l,.3,c),line:()=>b(x,0,l,.15,c)+b(x,.15,l,.3,o),spot:()=>b(x,0,l,.5,c)+b(x,.5,.3,.12,o)}[ms[i].k]()}).join('')+'</svg>'};
-const plan=ms=>{if(ms.every(m=>!m.turn))return side(ms);const L=layout(ms),W=Math.max(L.w,12)+1,H=Math.max(L.h,6.5)+.8;return`<svg viewBox="${-W/2} ${-H/2} ${W} ${H}" aria-hidden="true">`+L.out.map((o,i)=>{const k=ms[i].k,c=o.l===1?1:o.l<1?.7:.42,r=`<g transform="translate(${o.x} ${o.z}) rotate(${o.d*90})">`;
+const plan=ms=>{if(ms.every(m=>!m.turn))return side(ms);const L=layout(ms),W=Math.max(L.w,12)+1,H=Math.max(L.h,6.5)+.8;return`<svg viewBox="${-W/2} ${-H/2} ${W} ${H}" aria-hidden="true">`+L.out.map((o,i)=>{const k=ms[i].k,c=o.l===1?1:o.l<1?.7:.42,r=`<g transform="translate(${o.x} ${o.z}) rotate(${(o.a*180/Math.PI).toFixed(1)})">`;
  return r+(k==='core'?`<rect x="${-o.l/2}" y="-3.25" width="${o.l}" height="6.5" fill="#8b8d8f" opacity=".28"/>`:'')+`<rect x="${-o.l/2}" y="${-c/2}" width="${o.l}" height="${c}" fill="currentColor"/></g>`}).join('')+'</svg>'};
 const icon=t=>`<svg class="m" viewBox="0 0 70 36" fill="currentColor" aria-hidden="true">${M[t].svg.replace(/class="l"/g,'fill="#f26a1b"')}</svg>`;
 let night=true,mods=parse(SETS[0][1]),preset=0,sel=-1,apart=false;
@@ -131,14 +137,14 @@ const size=()=>{const L=layout(mods),w=Math.round(L.w*200),h=Math.round(L.h*200)
 function say(){$('say').textContent=sel>=0?M[mods[sel].k].n+', '+M[mods[sel].k].len*200+' mm':(preset===-2?'Random':preset<0?'Your own':SETS[preset][0])+', '+size()}
 function ui(){
  $('strip').innerHTML=mods.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===sel}">${icon(m.k)}${M[m.k].n}</button>`).join('');
- $('turn').disabled=$('left').disabled=sel<1;$('right').disabled=sel<0||sel>mods.length-2;$('del').disabled=sel<0||mods.length<3;
+ $('left').disabled=sel<1;$('ang').hidden=sel<1;if(sel>0){const q=maxTurn(sel),t=$('turn');t.min=-q;t.max=q;t.value=mods[sel].turn;$('deg').textContent=mods[sel].turn+'°'}$('right').disabled=sel<0||sel>mods.length-2;$('del').disabled=sel<0||mods.length<3;
  [...$('pre').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===preset));
  for(const b of $('add').children)b.disabled=mods.length>11;
  $('acts').hidden=sel<0;
  say();
 }
 function pick(i){sel=i===sel?-1:i;const x=$('strip').scrollLeft;ui();$('strip').scrollLeft=x;mark()}
-function change(){const x=$('strip').scrollLeft;ui();$('strip').scrollLeft=x;rebuild()}
+function change(){mods.forEach((m,i)=>{if(i){const q=maxTurn(i);m.turn=Math.max(-q,Math.min(q,m.turn))}else m.turn=0});const x=$('strip').scrollLeft;ui();$('strip').scrollLeft=x;rebuild()}
 $('strip').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
 $('add').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const at=sel<0?mods.length:sel+1;mods.splice(at,0,{k:b.dataset.t,turn:0});sel=at;preset=-1;change()};
 const swap=d=>{const t=mods[sel].k;mods[sel].k=mods[sel+d].k;mods[sel+d].k=t;sel+=d;preset=-1;change()};
@@ -151,17 +157,20 @@ function random(){
  let out;
  do{const a=beams(2+Math.floor(R()*3)),end=any(['head','spot']);
   out=[end,...a].map(k=>({k,turn:0}));
-  if(R()<.08){out.push({k:'spot',turn:0});beams(1+Math.floor(R()*2)).forEach((k,i)=>out.push({k,turn:i?0:any([1,-1])}))}
+  if(R()<.08){out.push({k:'spot',turn:0});beams(1+Math.floor(R()*2)).forEach((k,i)=>out.push({k,turn:i?0:any([1,-1])*(15+5*Math.floor(R()*16))}))}
   else if(R()<.25)out.splice(1+Math.floor(R()*(a.length+1)),0,{k:'core',turn:0});
   out.push({k:'spot',turn:0})}while(out.map(m=>m.k+m.turn).join()===was);
  mods=out;preset=-2;sel=-1;change();$('strip').scrollLeft=0}
 $('rnd').onclick=random;
-$('turn').onclick=()=>{const m=mods[sel];m.turn=m.turn===0?1:m.turn===1?-1:0;preset=-1;change()};
+let due=0;$('turn').oninput=e=>{if(sel<1)return;let v=+e.target.value;for(const s of[-90,-45,0,45,90])if(Math.abs(v-s)<3)v=s;mods[sel].turn=v;$('deg').textContent=v+'°';if(preset!==-1){preset=-1;[...$('pre').children].forEach(b=>b.setAttribute('aria-pressed',false))}if(!due)due=requestAnimationFrame(()=>{due=0;rebuild()})};
 $('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;preset=+b.dataset.i;mods=parse(SETS[preset][1]);sel=-1;change()};
-function setApart(v){apart=v;$('apart').textContent=v?'Put together':'Take apart';$('apart').setAttribute('aria-pressed',v)}
+// taken apart, the lamp is shown alone, seen from below, with a leader line to every module
+let home='dining',explode=()=>{};
+function setApart(v){if(v===apart)return;apart=v;$('apart').textContent=v?'Put together':'Take apart';$('apart').setAttribute('aria-pressed',v);if(v){home=space;setSpace('lamp')}else if(space==='lamp')setSpace(home);explode(v)}
 $('apart').onclick=()=>setApart(!apart);
 let light=()=>{},space='dining';
-$('spaces').onclick=e=>{const b=e.target.closest('button');if(!b)return;space=b.dataset.s;for(const c of $('spaces').children)c.setAttribute('aria-pressed',c===b);light()};
+function setSpace(k){space=k;for(const c of $('spaces').children)c.setAttribute('aria-pressed',c.dataset.s===k);light()}
+$('spaces').onclick=e=>{const b=e.target.closest('button');if(!b)return;home=b.dataset.s;setSpace(home);setApart(false)};
 // RGB: the lamp drifts through all colours until one is picked on the slider
 let rgb=false,cycle=true,hue=285;
 function room(n,c=false){night=n;rgb=c;cycle=true;$('nt').setAttribute('aria-pressed',n&&!c);$('dy').setAttribute('aria-pressed',!n);$('cl').setAttribute('aria-pressed',c);$('hue').hidden=!c;$('hue').value=hue;$('stage').classList.toggle('day',!n);light()}
@@ -194,7 +203,7 @@ setTimeout(()=>{if(!touched)flip(document.querySelector('[data-k=T4]'),true)},70
 
 async function start3d(){
  // Same setup as the NAZALUX viewer: three.js 0.170, a real ceiling, area lights, HDR bloom, ACES tone mapping. 1 unit = 1 m.
- const [T,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RectAreaLightUniformsLib},{RoundedBoxGeometry}]=await Promise.all([import('three'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),import('three/addons/lights/RectAreaLightUniformsLib.js'),import('three/addons/geometries/RoundedBoxGeometry.js')]);
+ const [T,{EffectComposer},{RenderPass},{UnrealBloomPass},{OutputPass},{RectAreaLightUniformsLib},{RoundedBoxGeometry},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/postprocessing/EffectComposer.js'),import('three/addons/postprocessing/RenderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),import('three/addons/postprocessing/OutputPass.js'),import('three/addons/lights/RectAreaLightUniformsLib.js'),import('three/addons/geometries/RoundedBoxGeometry.js'),import('three/addons/environments/RoomEnvironment.js')]);
  RectAreaLightUniformsLib.init();
  const cv=$('cv'),box=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;
@@ -312,7 +321,8 @@ async function start3d(){
  const spot=new T.SpotLight(WARM,0,9,1.2,1,1.6);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.radius=9;spot.shadow.bias=-.0006;spot.shadow.normalBias=.03;spot.shadow.camera.near=.1;spot.shadow.autoUpdate=false;S.add(spot,spot.target);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const lamp=new T.Group(),rig=new T.Group();lamp.scale.setScalar(.2);S.add(lamp,rig);
  const cube=(g,m,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
- const DROP=.62;
+ {const g=new T.PMREMGenerator(R),e=new RoomEnvironment();S.environment=g.fromScene(e,.04).texture;S.environmentIntensity=.1;g.dispose()}
+ const DROP=.62,knob=std(0xf26a1b,.5,0);
  // each builder draws a module centred on x=0, top at y=0, in units of 200 mm
  const B={
   head(g,d){cube(g,d,0,-.4625,0,1,.925,1);cube(g,face,0,-.9625,0,.985,.075,.985)},
@@ -327,13 +337,16 @@ async function start3d(){
  const wipe=g=>{for(const c of[...g.children]){g.remove(c);c.traverse(o=>o.geometry&&o.geometry.dispose())}};
  function build(){
   wipe(lamp);wipe(rig);parts=[];wires=[];lm=0;const L=layout(mods);
-  let rx=L.w/2,rz=L.h/2;mods.forEach((m,i)=>{if(m.k!=='core')return;const o=L.out[i],h=o.d%2;rx=Math.max(rx,Math.abs(o.x)+(h?3.3:1.5));rz=Math.max(rz,Math.abs(o.z)+(h?1.5:3.3))});
+  let rx=L.w/2,rz=L.h/2;mods.forEach((m,i)=>{if(m.k!=='core')return;const o=L.out[i],c=Math.abs(Math.cos(o.a)),q=Math.abs(Math.sin(o.a));rx=Math.max(rx,Math.abs(o.x)+c*1.5+q*3.3);rz=Math.max(rz,Math.abs(o.z)+q*1.5+c*3.3)});
   fit=Math.max(1.1,Math.hypot(rx,rz)*.4);
-  mods.forEach((m,i)=>{const o=L.out[i],g=new T.Group(),d=std(0x3a3b3d,.6,.15);B[m.k](g,d,o.l);g.userData.i=i;g.rotation.y=-o.d*Math.PI/2;
-   const r=cube(lamp,rail,0,.08,0,o.l,.12,.25);r.rotation.y=g.rotation.y;lamp.add(g);parts.push({g,d,k:m.k,x:o.x,z:o.z,r});lm+=LM[m.k];
+  mods.forEach((m,i)=>{const o=L.out[i],g=new T.Group(),d=std(0x3a3b3d,.6,.15);B[m.k](g,d,o.l);g.userData.i=i;g.rotation.y=-o.a;
+   // inside the module: light parts drop out of the body, glass wings slide sideways
+   for(const c of g.children){const y=c.position.y,z=c.position.z;c.userData.y=y;c.userData.z=z;c.userData.ez=Math.abs(z)>1?Math.sign(z)*1.1:0;c.userData.ey=c.material===d?(m.k==='core'&&y<-.9?-1.5:0):y>-.06?.5:m.k==='core'?-.75:-.55}
+   if(m.turn){const h=new T.Mesh(new T.CylinderGeometry(.2,.2,.27,40),d),n=new T.Mesh(new T.CylinderGeometry(.075,.075,.06,32),knob);h.position.set(-o.l/2-o.j,-.115,0);n.position.set(-o.l/2-o.j,.05,0);for(const c of[h,n]){c.userData={y:c.position.y,z:0,ey:c===n?.35:0,ez:0};g.add(c)}}
+   const r=cube(lamp,rail,0,.08,0,o.l,.12,.25);r.rotation.y=g.rotation.y;lamp.add(g);parts.push({g,d,k:m.k,x:o.x,z:o.z,l:o.l,r});lm+=LM[m.k];
    if(!i||i===mods.length-1||mods[i+1].turn){const w=new T.Group(),c=new T.Mesh(new T.CylinderGeometry(.0022,.0022,DROP,6),steel),e=new T.Mesh(new T.CylinderGeometry(.011,.011,.02,16),steel);c.position.y=-DROP/2;e.position.y=-.01;w.add(c,e);rig.add(w);wires.push({w,x:o.x,z:o.z})}});
   const pts=[];for(let i=0;i<=24;i++)pts.push(new T.Vector3(Math.sin(i*.75)*.022*Math.sin(i/24*Math.PI),-i/24*DROP,0));
-  const q=L.out[L.out.length-1],cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),60,.0032,6),cordM);rig.add(cord);wires.push({w:cord,x:q.x-(q.d%2?0:.32),z:q.z-(q.d%2?.32:0)});
+  const q=L.out[L.out.length-1],cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),60,.0032,6),cordM);rig.add(cord);wires.push({w:cord,x:q.x-Math.cos(q.a)*.32,z:q.z-Math.sin(q.a)*.32});
   // light going up: first the T2 strips, then the glass wings
   const src=[...parts.filter(p=>p.k==='step'),...parts.filter(p=>p.k==='core')];
   ups.forEach((u,i)=>{const p=src[i];u.p=p;if(!p){u.k=0;return}const s=p.k==='step';u.l.width=s?.8:.6;u.l.height=s?.05:1.3;u.k=s?1900*.00105/.04:1500*.00105/.78;u.h.rotation.y=p.g.rotation.y});
@@ -364,77 +377,95 @@ async function start3d(){
  new ResizeObserver(size).observe(box);size();
  let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=true}).observe(box);
  let last=0,span=fit,n=night?1:0,m=space==='lamp'?0:1,drop=LOOK[space].drop,low=LOOK[space].low,shown='',cx=0,lift=1;const cW=new T.Color(WARM),cE=new T.Color(0xffd3a3),cH=new T.Color(),cT=new T.Color();
+ // leader lines: short texts beside the lamp, spread so they never overlap
+ const TAG={T1:'UV disinfection',T2:'Room and ceiling light',T3:'Table light',T4:'Soft light, glass wings',T5:'Main light',T6:'Spotlight'};const PIT=-.55;let goal=null,lead=[];
+ explode=v=>{goal=v?'out':null;auto=!v&&!still;dirty=true;last=performance.now()};
+ cv.addEventListener('pointermove',()=>{if(P.size)goal=null});
+ const label=()=>{$('tags').innerHTML='<svg aria-hidden="true">'+parts.map(()=>'<path/><circle r="3.5"/>').join('')+'</svg>'+parts.map(p=>{const n=M[p.k].n;return`<div><b>${n} ${USE[n][0]}</b>${TAG[n]}</div>`}).join('');$('tags').classList.toggle('many',parts.length>7);const e=[...$('tags').children],q=[...e[0].children];lead=parts.map((p,i)=>({p,el:e[i+1],path:q[i*2],dot:q[i*2+1],w:e[i+1].offsetWidth,h:e[i+1].offsetHeight}))};
+ const wp=new T.Vector3();
+ function leaders(){const W=box.clientWidth,H=box.clientHeight,show=t>.6;$('tags').style.opacity=show?Math.min(1,(t-.6)*3):0;if(!show)return;if(lead.length!==parts.length||lead.some((l,i)=>l.p!==parts[i]))label();
+  for(const l of lead){wp.set(0,-.45,0);l.p.g.localToWorld(wp);wp.project(C);l.x=(wp.x+1)/2*W;l.y=(1-wp.y)/2*H}
+  const tall=W<H*1.15,top=112,bot=H-(rgb?116:70),A=lead[0],Z=lead[lead.length-1],up=(Z.y-A.y)*(Z.x-A.x)<=0;
+  // tall screens: columns left and right of the diagonal lamp; wide screens: rows above and below it
+  const rank=[...lead].sort((a,b)=>a.y-b.y),half=Math.ceil(lead.length/2);
+  for(const s of[0,1]){const q=tall?rank.filter((l,i)=>(i<half)===((s===0)===up)):lead.filter((l,i)=>i%2===s);if(!q.length)continue;
+   if(tall){q.sort((a,b)=>a.y-b.y);const hh=q[0].h+6,left=s===0;q.forEach((l,i)=>{l.ty=l.y+(left===up?-1:1)*(l.p.k==='core'?70:34)-l.h/2;l.tx=left?12:W-12-l.w});q.forEach((l,i)=>{l.ty=Math.max(l.ty,i?q[i-1].ty+hh:top)});for(let i=q.length-1;i>=0;i--)q[i].ty=Math.min(q[i].ty,i===q.length-1?bot-q[i].h:q[i+1].ty-hh);q.forEach(l=>{l.ax=left?l.tx+l.w+4:l.tx-4;l.ay=l.ty+11})}
+   else{q.sort((a,b)=>a.x-b.x);q.forEach(l=>l.tx=l.x-l.w/2);q.forEach((l,i)=>l.tx=Math.max(l.tx,i?q[i-1].tx+q[i-1].w+18:16));for(let i=q.length-1;i>=0;i--)q[i].tx=Math.min(q[i].tx,i===q.length-1?W-16-q[i].w:q[i+1].tx-q[i].w-18);const Y=s===0?Math.max(top,Math.min(...lead.map(l=>l.y))-150):Math.min(bot-q[0].h,Math.max(...lead.map(l=>l.y))+110);q.forEach(l=>{l.ty=Y;l.ax=l.tx+l.w/2;l.ay=s===0?Y+l.h+4:Y-4})}}
+  for(const l of lead){l.el.style.transform=`translate(${l.tx}px,${l.ty}px)`;l.path.setAttribute('d',`M${l.ax} ${l.ay}L${l.x} ${l.y}`);l.dot.setAttribute('cx',l.x);l.dot.setAttribute('cy',l.y)}}
  function frame(ms){requestAnimationFrame(frame);if(!seen||document.hidden){last=ms;return}
   const raw=ms-last,dt=Math.min(.05,raw/1000);last=ms;
   if(raw<400){slow=raw>30?slow+1:Math.max(0,slow-2);if(slow>45&&q<STEPS.length-1){q++;slow=0;size()}}
   const to=(v,g,k)=>{const d=g-v;if(Math.abs(d)<.0015)return g;dirty=true;return still?g:v+d*(1-Math.exp(-dt*k))};
   t=to(t,apart?1:0,6);n=to(n,night?1:0,5);span=to(span,fit*(1+.3*t),5);m=to(m,space==='lamp'?0:1,4);cx=to(cx,rgb?1:0,5);if(rgb&&cycle&&!still){hue=(hue+dt*14)%360;$('hue').value=hue;dirty=true}const K=LOOK[space];drop=to(drop,K.drop,5);low=to(low,K.low,5);
   if(shown!==space){if(shown)auto=!still;shown=space;yaw=K.yaw;ceil.material.color.set(K.ceil);hemi.color.set(K.sky);win.position.set(...K.win);K.win[2]<-3?win.lookAt(K.win[0],K.win[1],4):win.lookAt(0,-.3,0);if(space==='living'){fill.position.set(3.2,-2.15,-1);fill.color.set(0xff7a30)}else{fill.position.set(0,-2.2,.6);fill.color.set(WARM)}dirty=true;for(const k in sets)sets[k].visible=k===space;spot.shadow.needsUpdate=true}room.visible=m>.02;if(drop!==K.drop)spot.shadow.needsUpdate=true;
+  if(apart)auto=false;if(goal){const tall=C.aspect<1.15;yaw=to(yaw,tall?.95:.22,3.5);pit=to(pit,tall?-.98:-.5,3.5)}else if(!apart&&t>0&&!P.size)pit=to(pit,PIT,3);
   if(auto){yaw=K.yaw+Math.sin(ms/4500)*(.4-.16*m);dirty=true}if(!dirty)return;dirty=false;
   // coloured light: every light source of the lamp takes the hue; dark hues such as blue get more power
   cH.setHSL(hue/360,1,.5);lift=1+cx*(.55/Math.max(.2,cH.r*.3+cH.g*.59+cH.b*.18)-.55);cT.copy(cW).lerp(cH,cx);for(const l of[bounce.l,down.l,spot,...ups.map(u=>u.l)])l.color.copy(cT);if(space!=='living')fill.color.copy(cT);
   const cG=cT.copy(cE).lerp(cH,cx);glows.forEach(g=>g.emissive.copy(cG));glass.emissive.copy(cG);
-  const k1=1+.3*t,day=1-n;lamp.position.y=-drop;rail.opacity=Math.min(1,t*1.4);
-  parts.forEach(p=>{p.g.position.set(p.x*k1,-.75*t,p.z*k1);p.r.position.set(p.x*k1,-.06,p.z*k1);p.r.scale.x=k1;p.r.visible=t>.02;
+  const k1=1+.75*t,day=1-n;lamp.position.y=-drop;rail.opacity=Math.min(1,t*1.4);
+  parts.forEach(p=>{p.g.position.set(p.x*k1,-.75*t,p.z*k1);for(const c of p.g.children){const u=c.userData;if(u.ey||u.ez){c.position.y=u.y+u.ey*t;c.position.z=u.z+u.ez*t}}p.r.position.set(p.x*k1,-.06,p.z*k1);p.r.scale.x=k1;p.r.visible=t>.02;
    if(p.sel)p.d.emissive.set(0xff5a0a).multiplyScalar(1.5);else p.d.emissive.copy(p.d.color).multiplyScalar(n*(.2+.75*m))});
   wires.forEach(o=>{o.w.position.set(o.x*k1*.2,0,o.z*k1*.2);o.w.scale.y=drop/DROP});
-  ups.forEach(u=>{if(u.p)u.h.position.set(u.p.x*k1*.2,-drop+.005-.15*t,u.p.z*k1*.2);u.l.intensity=lift*u.k*(.28+.72*n)*Math.min(1,.35+fit*.22)});
+  ups.forEach(u=>{if(u.p)u.h.position.set(u.p.x*k1*.2,-drop+.005-.15*t,u.p.z*k1*.2);u.l.intensity=(1-.72*t)*lift*u.k*(.28+.72*n)*Math.min(1,.35+fit*.22)});
   const vf=(19+5*m)*Math.PI/180;
   const hf=Math.atan(Math.tan(vf)*C.aspect),mix=(a,b)=>a+(b-a)*m,p=mix(pit,rpit);
   let D=mix(Math.max(span/(1.86*Math.tan(hf)),span*.62/(1.25*Math.tan(vf)),1.1)*zoom+span*.14,Math.max(3.4,Math.max(span,2.9)/(1.75*Math.tan(hf))+.45)*zoom),ty=mix(-drop-.05-.08*t,-1.52-low*.86);
+  if(t>.002){// far enough away that every part and both ends of the lamp fit
+   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(p),sp=Math.sin(p),tv=Math.tan(vf)*.66,th=Math.tan(hf)*.86;let N=1;for(const q of parts){const a=q.g.rotation.y,l=q.l/2,z=q.k==='core'?4.4:.3;for(const e of[-l,l])for(const f of[-z,z]){const X=(q.x*k1+Math.cos(a)*e+Math.sin(a)*f)*.2,Z=(q.z*k1-Math.sin(a)*e+Math.cos(a)*f)*.2,w=X*sy*cp+Z*cy*cp;N=Math.max(N,Math.abs(X*cy-Z*sy)/th+w,Math.abs(-X*sy*sp-Z*cy*sp)/tv+w)}}
+   D+=(N*zoom-D)*t}
   // the camera never leaves the room: it stops before the walls and opens its angle instead
   let fv=vf;if(K.box&&m>.02){const ax=Math.abs(Math.sin(yaw)*Math.cos(p)),az=Math.cos(yaw)*Math.cos(p),far=Math.min(K.box[0]/Math.max(ax,.001),az>0?K.box[1]/Math.max(az,.001):2.6/Math.max(-az,.001));if(D>far){fv=Math.min(.62,Math.atan(Math.tan(vf)*D/far));D=far}}
   if(Math.abs(C.fov-fv*114.592)>.01){C.fov=fv*114.592;C.updateProjectionMatrix()}
-  C.position.set(Math.sin(yaw)*Math.cos(p)*D,Math.min(-.12,Math.max(FL-low+.12,ty+Math.sin(p)*D)),Math.cos(yaw)*Math.cos(p)*D);C.lookAt(0,ty,0);
+  C.position.set(Math.sin(yaw)*Math.cos(p)*D,Math.min(-.12,Math.max(mix(-30,FL-low+.12),ty+Math.sin(p)*D)),Math.cos(yaw)*Math.cos(p)*D);C.lookAt(0,ty,0);
   S.background.copy(bgN).lerp(bgD,day);S.fog.color.copy(S.background);S.fog.near=D+1.2-.95*day*(1-m)+3*m;S.fog.far=D+9-7.4*day*(1-m)+9*m;
   hemi.intensity=.85*day+(.14+(K.amb-.14)*m)*n*(1-.6*cx);mSheer.emissiveIntensity=.42*day+.02*n;mDay.opacity=day;mNight.color.setScalar(.8*n+.1);mPane.emissiveIntensity=1.5*day+.035*n;down.h.position.y=-drop-.3;down.l.width=bounce.l.width;down.l.height=Math.min(1.4,bounce.l.height*.6);down.l.intensity=lift*m*lm*(.00016+.0005*n)/(down.l.width*down.l.height);spot.position.set(0,-drop-.28,0);spot.target.position.set(0,FL-low,0);spot.intensity=lift*m*(2+9*n)*Math.min(1.3,lm/7000);win.intensity=4.2*day;
-  glows.forEach(m=>m.emissiveIntensity=(2.4+3.4*n)*(1-.45*cx)*m.userData.k);glass.emissiveIntensity=.1+.3*n+.5*cx;glass.opacity=.26+.12*day;
-  bounce.l.intensity=lift*lm*(.00012+.00026*n)/(bounce.l.width*bounce.l.height);fill.intensity=space==='living'?(.5+1.3*n)*m:(.15+.3*n)*(1-m);
+  glows.forEach(m=>m.emissiveIntensity=(2.4+3.4*n)*(1-.45*cx)*(1-.35*t)*m.userData.k);glass.emissiveIntensity=.1+.3*n+.5*cx;glass.opacity=.26+.12*day;
+  bounce.l.intensity=(1-.6*t)*lift*lm*(.00012+.00026*n)/(bounce.l.width*bounce.l.height);fill.intensity=space==='living'?(.5+1.3*n)*m:(.15+.3*n)*(1-m);
   const small=box.clientWidth<720;bloom.strength=(.22+.3*n)*(small?.6:.8);bloom.radius=small?.2:.35;bloom.threshold=.8-.25*n+.13*day;bloom.highPassUniforms.smoothWidth.value=Math.max(.01,.25*n);
-  comp.render(dt)}
+  comp.render(dt);leaders()}
  requestAnimationFrame(frame);say();
- // ---------- connection detail, units in mm: magnets align, pins carry, a sprung bolt locks ----------
+ // ---------- connection detail, units in mm: two half height discs on one vertical axis, so any angle works ----------
  (function joint(){
-  const cv=$('jcv'),bx=$('jbox'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+  const cv=$('jcv'),bx=$('jbox'),R=new T.WebGLRenderer({canvas:cv,antialias:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
   const S=new T.Scene();S.background=new T.Color(0xe4e4e5);const C=new T.PerspectiveCamera(26,1,10,3000);
-  S.add(new T.HemisphereLight(0xffffff,0xb9b9bb,1.7));const a=new T.DirectionalLight(0xffffff,2.6);a.position.set(-120,260,220);const b=new T.DirectionalLight(0xffffff,1);b.position.set(200,40,-160);S.add(a,b);
+  S.add(new T.HemisphereLight(0xffffff,0xb9b9bb,1.5));const a=new T.DirectionalLight(0xffffff,2.6);a.position.set(-120,260,160);const b=new T.DirectionalLight(0xffffff,1);b.position.set(200,40,-160);S.add(a,b);
   const m=(c,r=.45,e=.25,o={})=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:e,...o});
-  const dark=m(0x3a3c3e,.6,.1),steel=m(0xb9bcbf,.3,.45),mag=m(0x7c8084,.35,.4),gold=m(0xd9a441,.35,.4),org=m(0xf26a1b,.5,0),hole=m(0x101112,.9,0),ghost=m(0x55585b,.4,.1,{transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}),edge=new T.LineBasicMaterial({color:0x55585b});
-  const led=()=>m(0x8f9193,.5,0,{emissive:0xffa24d,emissiveIntensity:0}),ledL=led(),ledR=led();ledL.emissiveIntensity=1.6;
-  const L=new T.Group(),Q=new T.Group(),bolt=new T.Group();S.add(L,Q);L.add(bolt);
+  const body=m(0x55585b,.5,.15),plate=m(0x8b8f92,.45,.25),clear=m(0x6b6f72,.35,.1,{transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide}),steel=m(0xc3c6c9,.28,.45),mag=m(0x46494c,.3,.45),gold=m(0xd9a441,.35,.4),org=m(0xf26a1b,.5,0),dark=m(0x232526,.8,0),line=new T.LineBasicMaterial({color:0x3a3c3e});
+  const led=()=>m(0x8f9193,.5,0,{emissive:0xffa24d,emissiveIntensity:0}),ledL=led(),ledQ=led();ledL.emissiveIntensity=1.6;
+  const L=new T.Group(),Q=new T.Group(),lock=new T.Group(),jaw=[];S.add(L,Q);Q.add(lock);
   const box=(g,mt,x,y,z,w,h,d)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),mt);o.position.set(x,y,z);g.add(o);return o};
-  const cyl=(g,mt,x,y,z,r,h,ax='x')=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,32),mt);if(ax==='x')o.rotation.z=Math.PI/2;o.position.set(x,y,z);g.add(o);return o};
-  for(const[g,s]of[[L,-1],[Q,1]]){const h=box(g,ghost,s*60,0,0,120,50,50);const e=new T.LineSegments(new T.EdgesGeometry(h.geometry),edge);e.position.copy(h.position);g.add(e);
-   box(g,s<0?ledL:ledR,s*61,-23,0,116,4,42);box(g,dark,s*5,1,0,10,44,46);for(const z of[-15,15])cyl(g,mag,s*4.2,-10,z,6,9)}
-  // fixed side: holes, contact pads, the sprung bolt with its release button
-  for(const z of[-16,16])cyl(L,hole,-.1,8,z,3.6,.4);box(L,hole,-.1,8,0,.4,6.4,11.4);for(const z of[-5.5,0,5.5])box(L,gold,0,-10,z,.8,6,3.6);
-  cyl(bolt,org,-13,3,0,2.5,14,'y');box(bolt,org,-13,-5,0,6,2,19);for(const z of[-8.5,8.5])box(bolt,org,-13,9.5,z,3,31,2);cyl(bolt,org,-13,26.5,0,10,3.6,'y');
-  const coil=[];for(let i=0;i<=120;i++)coil.push(new T.Vector3(Math.cos(i/120*Math.PI*10)*3.6,i/120-1,Math.sin(i/120*Math.PI*10)*3.6));const spring=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(coil),240,.09,6),steel);spring.position.set(-13,-6,0);L.add(spring);
-  // moving side: steel pins, tongue with a slot for the bolt, sprung contacts
-  for(const z of[-16,16]){cyl(Q,steel,-3,8,z,3,26);const t=new T.Mesh(new T.SphereGeometry(3,24,16),steel);t.position.set(-16,8,z);Q.add(t)}
-  box(Q,steel,-20,8,0,4,5,10);box(Q,steel,-3,8,0,14,5,10);for(const z of[-3.9,3.9])box(Q,steel,-14,8,z,10,5,2.2);
-  for(const z of[-5.5,0,5.5])cyl(Q,gold,-.6,-10,z,1.3,3);
-  const tag=[...document.querySelectorAll('#jbox b')],at=[()=>[Q,0,-10,15],()=>[Q,-13,10,-16],()=>[bolt,-13,28,0],()=>[Q,-1,-11,0]],off=[[46,34],[-6,-62],[-76,-2],[4,74]],v=new T.Vector3();
-  let on=false,g=52,open=0,yaw=-.62,pit=.36,dirty=true,seen=false,last=0,press=0;const G=52;
-  const show=()=>{$('jgo').textContent=on?'Disconnect':'Connect';$('jsay').textContent=on?(g<.01&&open<.02?'Connected and locked':'Connecting'):(g>G-.5?'Disconnected':open>.9?'Unlocked':'Releasing')};
+  const cyl=(g,mt,y,r,h,x=0,z=0)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,h,48),mt);o.position.set(x,y,z);g.add(o);return o};
+  const ring=(g,mt,y,r0,r1,h)=>{const o=new T.Mesh(new T.LatheGeometry([[r0,0],[r1,0],[r1,h],[r0,h],[r0,0]].map(p=>new T.Vector2(...p)),64),mt);o.position.y=y;g.add(o);return o};
+  // half height plate with a round end over the axis; s is the side of its beam
+  const tongue=(g,mt,s,y)=>{const p=new T.Shape();p.moveTo(-62,-25);p.lineTo(0,-25);p.absarc(0,0,25,-Math.PI/2,Math.PI/2,false);p.lineTo(-62,25);const e=new T.ExtrudeGeometry(p,{depth:24.6,bevelEnabled:false,curveSegments:40});e.rotateX(-Math.PI/2);if(s>0)e.rotateY(Math.PI);const o=new T.Mesh(e,mt);o.position.y=y;g.add(o);const l=new T.LineSegments(new T.EdgesGeometry(e,30),line);l.position.y=y;g.add(l)};
+  const beam=(g,s,l)=>{box(g,body,s*89,2,0,54,46,50);box(g,l,s*89,-23,0,54,4,42)};
+  beam(L,-1,ledL);tongue(L,plate,-1,-25);ring(L,mag,-4,16.5,22.5,4.3);ring(L,dark,-1,7,15.2,1.1);ring(L,gold,-.4,12.6,14.4,.9);ring(L,gold,-.4,8.8,10.6,.9);
+  cyl(L,steel,4.5,4.8,9);cyl(L,steel,11,3.2,5);{const c=new T.Mesh(new T.CylinderGeometry(3.4,4.8,5,48),steel);c.position.y=15.5;L.add(c)}
+  beam(Q,1,ledQ);tongue(Q,clear,1,.2);ring(Q,mag,.4,16.5,22.5,4.3);for(let i=0;i<4;i++){const r=i%2?9.7:13.5,t=i*Math.PI/2+.6;cyl(Q,gold,1.6,1,3.4,Math.cos(t)*r,Math.sin(t)*r)}
+  for(const s of[-1,1]){const j=box(Q,org,s*7,11,0,6,3.6,8);j.userData.s=s;jaw.push(j)}
+  cyl(Q,steel,20,2.6,12);cyl(lock,org,28,12,6.4);box(lock,dark,0,31.4,6,2,.6,9);
+  const tag=[...document.querySelectorAll('#jbox b')],at=[[L,-14,.5,13.5],[L,-40,-12,25],[lock,0,31,0],[L,9.5,.6,-9.5]],off=[[-34,78],[-26,44],[-62,-34],[64,-66]],v=new T.Vector3();
+  const G=54;let on=false,g=G,k=0,ang=30,shown=30,yaw=.35,pit=.66,dirty=true,seen=false,last=0,held=0;
+  const show=()=>{$('jgo').textContent=on?'Disconnect':'Connect';$('jdeg').textContent=ang+'°';$('jsay').textContent=on?(g>.01?'Connecting':k>.98?'Locked at '+ang+'°':'Loose, turn it'):(g>G-.5?'Disconnected':'Releasing')};
   $('jgo').onclick=()=>{on=!on;dirty=true;last=performance.now();show()};
+  $('jang').oninput=e=>{ang=+e.target.value;for(const s of[-90,-45,0,45,90])if(Math.abs(ang-s)<3)ang=s;held=performance.now()+650;dirty=true;show()};
   const size=()=>{const w=bx.clientWidth,h=bx.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();dirty=true};new ResizeObserver(size).observe(bx);
   new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=true}).observe(bx);
   let dr=null;cv.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointerup',()=>dr=null);cv.addEventListener('pointercancel',()=>dr=null);
-  cv.addEventListener('pointermove',e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.009;pit=Math.min(1.3,Math.max(-1.2,pit+(e.clientY-dr[1])*.007));dr=[e.clientX,e.clientY];dirty=true});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;yaw-=(e.clientX-dr[0])*.009;pit=Math.min(1.45,Math.max(-1,pit+(e.clientY-dr[1])*.007));dr=[e.clientX,e.clientY];dirty=true});
   const step=(x,to,s)=>x<to?Math.min(to,x+s):Math.max(to,x-s);
   function frame(ms){requestAnimationFrame(frame);if(!seen||document.hidden){last=ms;return}const dt=Math.min(.05,(ms-last)/1000);last=ms;
-   const g0=g,o0=open;
-   if(on){// by hand up to 10 mm, then the magnets pull; the tongue pushes the bolt down until its slot is above it
-    g=step(g,0,dt*(g>10?46:g*9+30));open=g>22?step(open,0,dt*5):g>0?step(open,1,dt*9):step(open,0,dt*14)}
-   else{if(g<=0&&open<1)open=step(open,1,dt*4);else{g=step(g,G,dt*(g<8?26:60));open=g>24?step(open,0,dt*5):open}}
-   if(still&&(on?g>0||open>0:g<G)){g=on?0:G;open=0}
-   if(g!==g0||open!==o0){dirty=true;show()}if(!dirty)return;dirty=false;
-   L.position.x=-g/2;Q.position.x=g/2;bolt.position.y=-11*open;spring.scale.set(1,15-11*open,1);spring.position.y=-6-11*open;
-   ledR.emissiveIntensity=g<.6?1.6:0;
-   const hf=Math.atan(Math.tan(13*Math.PI/180)*C.aspect),D=Math.max(118/Math.tan(hf)*.62,58/Math.tan(13*Math.PI/180))+30;
-   C.position.set(Math.sin(yaw)*Math.cos(pit)*D,Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);C.lookAt(0,0,0);R.render(S,C);
-   tag.forEach((t,i)=>{const[o,x,y,z]=at[i]();v.set(x,y,z);o.localToWorld(v);v.project(C);const[p,q]=off[i];t.style.transform=`translate(${(v.x+1)/2*bx.clientWidth+p}px,${(1-v.y)/2*bx.clientHeight+q}px) translate(-50%,-50%)`;t.style.setProperty('--l',Math.hypot(p,q)+'px');t.style.setProperty('--r',Math.atan2(-q,-p)+'rad')})}
+   const g0=g,k0=k,s0=shown;
+   // connect: lowered by hand, the last 12 mm the magnets pull, then the knob clamps. Turning loosens the knob first
+   const turning=ms<held;if(on){if(g>0)g=step(g,0,dt*(g>12?52:g*9+34));k=step(k,g>0||turning?0:1,dt*3.2)}else if(k>0)k=step(k,0,dt*3.2);else g=step(g,G,dt*(g<8?26:62));
+   if(!on||k<.05||g>0)shown=Math.abs(ang-shown)<.2?ang:shown+(ang-shown)*(1-Math.exp(-dt*14));
+   if(still){shown=ang;if(!turning){g=on?0:G;k=on?1:0}}
+   if(g!==g0||k!==k0||shown!==s0){dirty=true;show()}if(!dirty)return;dirty=false;
+   Q.position.y=g;Q.rotation.y=-shown*Math.PI/180;lock.rotation.y=-k*Math.PI/2;jaw.forEach(j=>j.position.x=j.userData.s*(9.4-3*k));ledQ.emissiveIntensity=g<.6?1.6:0;
+   const D=Math.max(112/Math.tan(Math.atan(Math.tan(13*Math.PI/180)*C.aspect)),118/Math.tan(13*Math.PI/180))*.98+40,ty=12;
+   C.position.set(Math.sin(yaw)*Math.cos(pit)*D,ty+Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);C.lookAt(0,ty,0);R.render(S,C);
+   tag.forEach((t,i)=>{const[o,x,y,z]=at[i],[p,q]=off[i];v.set(x,y,z);o.localToWorld(v);v.project(C);t.style.transform=`translate(${(v.x+1)/2*bx.clientWidth+p}px,${(1-v.y)/2*bx.clientHeight+q}px) translate(-50%,-50%)`;t.style.setProperty('--l',Math.hypot(p,q)+'px');t.style.setProperty('--r',Math.atan2(-q,-p)+'rad')})}
   size();show();requestAnimationFrame(frame)})();
 }
 start3d().catch(e=>{console.error(e);$('say').textContent='3D could not start in this browser';$('apart').hidden=true});
